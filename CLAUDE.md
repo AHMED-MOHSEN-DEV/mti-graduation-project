@@ -35,6 +35,7 @@
 - مشروع Supabase: `hgttcbiiyhzzyekfcfmz` (الجداول والـ functions والبيانات متطبقة عليه بالفعل من ملفات `supabase/`).
 - الواجهة بالعربي والإنجليزي (RTL مدعوم).
 - أي تعديل على الداتابيز يبقى ملف migration جديد في `supabase/`، مش تعديل على ملف قديم اتشغل.
+- أي function جديدة في `public` لازم يتعملها `revoke execute ... from public, anon`، لأن Supabase بيدي الـ anon صلاحية تلقائيًا.
 
 ## الأدوار
 `student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` · `instructor`
@@ -58,6 +59,14 @@
 | `current_user_role()` | الكل | الدور بتاع المستخدم الحالي |
 | `my_offered_sections()` | طالب | صف لكل سكشن متاح من خطته في الترم الحالي (تحت) |
 | `my_registration()` | طالب | JSON: `{semester, request, items, total_credits, max_credits}` |
+| `admin_prerequisite_map(p_program)` | أدمن / منسق | صف لكل مادة: `course_id, code, title, credits, phase, requirement, prerequisites, unlocks` |
+| `admin_prerequisite_candidates(p_course)` | أدمن | كل المواد ومعاها `allowed` و `reason` لو مينفعش تبقى متطلب للمادة دي |
+| `admin_add_prerequisite(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `same_course` / `already_exists` / `not_found` / `invalid_grade` / `cycle_detected` |
+| `admin_update_prerequisite_grade(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `invalid_grade` / `not_found` |
+| `admin_remove_prerequisite(p_course, p_prerequisite)` | أدمن | `ok` / `not_allowed` / `not_found` |
+
+المتطلب الدائري ممنوع جوه الداتابيز (trigger)، حتى لو حد عدّل الجدول مباشرة.
+`prerequisites` في الخريطة: `[{course_id, code, title, min_grade}]`، و `unlocks`: `[{course_id, code, title}]`.
 | `record_semester_warnings(p_semester)` | أدمن | عدد الإنذارات الجديدة |
 
 الـ functions اللي بتاخد `p_student` زي `student_gpa` و `check_eligibility` داخلية بس، والتطبيق ممنوع يناديها.
@@ -115,7 +124,7 @@ lib/
 │   ├── coordination/# coordinator final approval
 │   └── admin/       # web dashboard
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 05 (كلها متطبقة)، وأي تعديل جديد يبقى 06 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 09 (كلها متطبقة)، وأي تعديل جديد يبقى 10 وهكذا
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
 
