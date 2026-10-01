@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/admin/presentation/admin_prerequisites_screen.dart';
+import '../../features/advising/presentation/advisor_shell.dart';
+import '../../features/advising/presentation/requests_screen.dart';
+import '../../features/advising/presentation/students_screen.dart';
 import '../../features/admin/presentation/admin_shell.dart';
 import '../../features/admin/presentation/admin_students_screen.dart';
 import '../../features/admin/presentation/student_grades_screen.dart';
@@ -28,6 +31,8 @@ abstract final class AppRoutes {
   static const studentCourses = '/student/courses';
   static const studentCart = '/student/cart';
   static const studentPlan = '/student/plan';
+  static const advisorHome = '/advisor';
+  static const advisorStudents = '/advisor/students';
   static const adminHome = '/admin';
   static const adminStudents = '/admin/students';
 
@@ -83,8 +88,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       _studentRoutes(),
       _adminRoutes(),
+      _advisorRoutes(),
+      // صفحات كاملة للمرشد (فوق الـ shell) للموبايل والتابلت
+      GoRoute(
+        path: '/advisor/request/:requestId',
+        builder: (context, state) => RequestDetailScreen(
+          requestId: int.tryParse(state.pathParameters['requestId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/advisor/student/:studentId',
+        builder: (context, state) =>
+            StudentDetailScreen(studentId: state.pathParameters['studentId']!),
+      ),
       for (final role in UserRole.values)
         if (role != UserRole.student &&
+            role != UserRole.advisor &&
             role != UserRole.admin &&
             role != UserRole.systemManager)
           GoRoute(
@@ -138,6 +157,26 @@ RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
           GoRoute(
             path: AppRoutes.studentPlan,
             builder: (context, state) => const StudyPlanScreen(),
+          ),
+        ]),
+      ],
+    );
+
+/// شاشات المرشد الأكاديمي: طلبات التسجيل وطلابه.
+RouteBase _advisorRoutes() => StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AdvisorShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.advisorHome,
+            builder: (context, state) => const RequestsScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.advisorStudents,
+            builder: (context, state) => const StudentsScreen(),
           ),
         ]),
       ],

@@ -74,6 +74,8 @@
 | `admin_add_prerequisite(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `same_course` / `already_exists` / `not_found` / `invalid_grade` / `cycle_detected` |
 | `admin_update_prerequisite_grade(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `invalid_grade` / `not_found` |
 | `admin_remove_prerequisite(p_course, p_prerequisite)` | أدمن | `ok` / `not_allowed` / `not_found` |
+| `advisor_requests()` | مرشد | طلبات (غير المسودات) طلابه في الفصل الحالي، بالطالب وملخصه والمواد والمواعيد والساعات من الحد الأقصى. المنتظرة قراره الأول. `not_allowed` (exception) لغير المرشد |
+| `advisor_students()` | مرشد | طلابه: `student_id, university_code, full_name, program_name, status, gpa, earned_credits, program_credits, level, request_status, warnings_count` |
 | `my_study_plan()` | طالب | صف لكل مادة في برنامجه ومعاها حالته فيها (تحت) |
 | `admin_student_plan(p_student)` | أدمن / منسق / مرشد الطالب | نفس الصفوف لطالب معين، أو exception `not_allowed` |
 | `admin_list_students()` | أدمن / منسق | `id, university_code, full_name, program, status, gpa, earned_credits, total_credits, level` |
@@ -171,12 +173,12 @@ lib/
 │   ├── auth/        # login, role redirect
 │   ├── courses/     # available courses, course details
 │   ├── registration/# cart, request status, schedule
-│   ├── advising/    # advisor screens
+│   ├── advising/    # المرشد: طلبات التسجيل (موافقة/رفض بملاحظة، مادة إضافية للتخرج) وطلابه وخططهم
 │   ├── coordination/# coordinator final approval
 │   ├── admin/       # المتطلبات السابقة + درجات الطلاب (للأدمن ومسئول النظام)
 │   └── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 17 (كلها متطبقة)، وأي تعديل جديد يبقى 18 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 18 (كلها متطبقة)، وأي تعديل جديد يبقى 19 وهكذا
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
 
