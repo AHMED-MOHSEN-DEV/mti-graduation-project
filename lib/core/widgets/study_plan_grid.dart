@@ -105,20 +105,24 @@ class _StudyPlanGridState<T> extends State<StudyPlanGrid<T>> {
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?widget.header,
-          Scrollbar(
+    // الـ scroll الأفقي هو الخارجي عشان شريط التحريك يفضل ظاهر تحت الشاشة،
+    // مش في آخر الجدول. والرأسي جواه.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?widget.header,
+        Expanded(
+          child: Scrollbar(
             controller: _horizontal,
+            thumbVisibility: true,
+            trackVisibility: true,
             child: SingleChildScrollView(
               key: const Key('plan-grid-columns'),
               controller: _horizontal,
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-              child: Row(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final y in years)
@@ -139,10 +143,11 @@ class _StudyPlanGridState<T> extends State<StudyPlanGrid<T>> {
                     ),
                 ],
               ),
+              ),
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

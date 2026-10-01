@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ class App extends ConsumerWidget {
     return MaterialApp.router(
       title: 'تسجيل المواد',
       debugShowCheckedModeBanner: false,
+      scrollBehavior: const _AppScrollBehavior(),
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       locale: const Locale('ar'),
@@ -29,6 +31,15 @@ class App extends ConsumerWidget {
       routerConfig: ref.watch(appRouterProvider),
     );
   }
+}
+
+/// على الديسكتوب الماوس كمان يقدر يسحب أي محتوى أعرض من الشاشة يمين وشمال
+/// (الافتراضي في Flutter إن السحب للـ touch بس).
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  const _AppScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => PointerDeviceKind.values.toSet();
 }
 
 /// بتظهر لو التطبيق اشتغل من غير `--dart-define-from-file=dev.json`.
