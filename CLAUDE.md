@@ -38,7 +38,7 @@
 - أي function جديدة في `public` لازم يتعملها `revoke execute ... from public, anon`، لأن Supabase بيدي الـ anon صلاحية تلقائيًا.
 
 ## الأدوار
-`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` · `instructor` · `system_manager` (مسئول النظام)
+`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` (مدير النظام) · `instructor` (عضو هيئة التدريس) · `system_manager` (مسئول النظام)
 
 - **`system_manager`**: بيعمل كل اللي بيعمله الأدمن (`is_admin()` في الداتابيز بترجع true للاتنين)، وزيادة: إضافة الحسابات
   (واحد أو استيراد من ملف)، تعديل اللوائح والبرامج والمواد والخطط والمجموعات الاختيارية، ونقل بيانات الجامعة (تصدير/استيراد).
@@ -81,6 +81,25 @@
 | `admin_list_students()` | أدمن / منسق | `id, university_code, full_name, program, status, gpa, earned_credits, total_credits, level` |
 | `admin_set_grade(p_student, p_course, p_semester, p_grade)` | أدمن | `ok` / `not_allowed` / `student_not_found` / `not_in_study_plan` / `semester_not_found` / `invalid_grade` |
 | `admin_delete_grade(p_student, p_course, p_semester)` | أدمن | `ok` / `not_allowed` / `not_found` |
+
+### المنسق والأدمن وعضو هيئة التدريس
+| Function | مين يستخدمها | بترجع |
+|---|---|---|
+| `coordinator_requests()` | منسق / أدمن | الطلبات المنتظرة اعتماده + اللي قرر فيها، بنفس شكل `advisor_requests()` + `advisor_name` |
+| `staff_overview()` | منسق / أدمن | JSON أرقام الفصل الحالي: الطلبات في كل مرحلة، الطلاب، الشعب (ممتلئة/قريبة)، الانتظار، الإنذارات |
+| `staff_sections(p_semester)` | منسق / أدمن | الشعب بسعتها والمحجوز والمعتمد وقائمة الانتظار والمدرس والمواعيد (`null` = الفصل الحالي) |
+| `staff_warnings(p_semester)` | منسق / أدمن | الإنذارات الأكاديمية |
+| `record_semester_warnings(p_semester)` | أدمن | عدد الإنذارات الجديدة |
+| `admin_save_semester(...)` / `admin_delete_semester(p_id)` | أدمن | `ok` / `invalid_semester` / `invalid_dates` / `semester_exists` / `in_use`. فصل واحد بس بيبقى `is_current` |
+| `admin_save_section(p_id, p_semester, p_course, p_section_no, p_capacity, p_instructor)` / `admin_delete_section` | أدمن | `ok` / `section_exists` / `instructor_not_found` / `capacity_below_enrolled` / `has_enrollments` |
+| `admin_set_section_meetings(p_section, p_meetings)` | أدمن | بيستبدل المواعيد: `ok` / `invalid_meeting` / `instructor_conflict` / `room_conflict` |
+| `instructor_sections()` | مدرس | شعبه في الفصل الحالي |
+| `instructor_roster(p_section)` | مدرس | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
+| `instructor_set_grade(p_section, p_student, p_grade)` | مدرس | `ok` / `not_allowed` / `not_found` / `invalid_grade`. `null` بيمسح الدرجة، و `W` محجوزة للنظام |
+
+الشاشات: المنسق (`/coordinator`): نظرة عامة، الاعتماد، الطلاب، الشعب، الإنذارات. الأدمن (`/admin`): نفس شاشات المنسق + الفصول والشعب
+ومواعيدها + المتطلبات والدرجات. المدرس (`/instructor`): شعبه وكشف طلابها لرصد الدرجات، وجدوله الأسبوعي.
+التبويبات أكتر من 5 على الموبايل بتتجمع في "المزيد" (`AdaptiveScaffold`).
 
 ### مسئول النظام (`sm_*`، كلها `not_allowed` لغيره)
 | Function | بترجع |
@@ -174,11 +193,12 @@ lib/
 │   ├── courses/     # available courses, course details
 │   ├── registration/# cart, request status, schedule
 │   ├── advising/    # المرشد: طلبات التسجيل (موافقة/رفض بملاحظة، مادة إضافية للتخرج) وطلابه وخططهم
-│   ├── coordination/# coordinator final approval
+│   ├── coordination/# المنسق (والأدمن): الاعتماد النهائي، نظرة عامة، الشعب والسعة، الإنذارات
 │   ├── admin/       # المتطلبات السابقة + درجات الطلاب (للأدمن ومسئول النظام)
-│   └── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
+│   ├── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
+│   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 18 (كلها متطبقة)، وأي تعديل جديد يبقى 19 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 20 (كلها متطبقة)، وأي تعديل جديد يبقى 21 وهكذا
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
 

@@ -22,8 +22,10 @@ import '../../features/manager/presentation/accounts_screen.dart';
 import '../../features/manager/presentation/data_screen.dart';
 import '../../features/manager/presentation/regulations_screen.dart';
 import '../../features/auth/data/user_role.dart';
+import '../../features/teaching/presentation/instructor_shell.dart';
+import '../../features/teaching/presentation/schedule_screen.dart';
+import '../../features/teaching/presentation/teaching_sections_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
-import '../../features/auth/presentation/role_home_placeholder.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/providers/auth_providers.dart';
 import '../../features/courses/presentation/courses_screen.dart';
@@ -40,6 +42,7 @@ abstract final class AppRoutes {
   static const studentCart = '/student/cart';
   static const studentPlan = '/student/plan';
   static const coordinatorHome = '/coordinator';
+  static const instructorHome = '/instructor';
   static const advisorHome = '/advisor';
   static const advisorStudents = '/advisor/students';
   static const adminHome = '/admin';
@@ -100,6 +103,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       _adminRoutes(),
       _advisorRoutes(),
       _coordinatorRoutes(),
+      _instructorRoutes(),
+      GoRoute(
+        path: '/instructor/section/:sectionId',
+        builder: (context, state) => SectionRosterScreen(
+          sectionId: int.tryParse(state.pathParameters['sectionId']!),
+        ),
+      ),
       // صفحات كاملة للمنسق والأدمن (فوق الـ shell) للموبايل والتابلت
       for (final base in const ['/coordinator', '/admin']) ...[
         GoRoute(
@@ -127,16 +137,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             StudentDetailScreen(studentId: state.pathParameters['studentId']!),
       ),
-      for (final role in UserRole.values)
-        if (role != UserRole.student &&
-            role != UserRole.advisor &&
-            role != UserRole.coordinator &&
-            role != UserRole.admin &&
-            role != UserRole.systemManager)
-          GoRoute(
-            path: role.homePath,
-            builder: (context, state) => RoleHomePlaceholder(role: role),
-          ),
     ],
   );
 
@@ -184,6 +184,26 @@ RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
           GoRoute(
             path: AppRoutes.studentPlan,
             builder: (context, state) => const StudyPlanScreen(),
+          ),
+        ]),
+      ],
+    );
+
+/// شاشات عضو هيئة التدريس: شعبه ورصد الدرجات، وجدوله الأسبوعي.
+RouteBase _instructorRoutes() => StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          InstructorShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.instructorHome,
+            builder: (context, state) => const TeachingSectionsScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/instructor/schedule',
+            builder: (context, state) => const ScheduleScreen(),
           ),
         ]),
       ],
