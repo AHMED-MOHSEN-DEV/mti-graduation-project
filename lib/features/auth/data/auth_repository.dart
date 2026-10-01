@@ -36,6 +36,18 @@ class AuthRepository {
 
   Future<void> signOut() => _client.auth.signOut();
 
+  /// اسم المستخدم الحالي من `profiles`.
+  Future<String?> fetchFullName() async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return null;
+    final row = await _client
+        .from('profiles')
+        .select('full_name')
+        .eq('id', userId)
+        .maybeSingle();
+    return row?['full_name'] as String?;
+  }
+
   /// الدور بتاع المستخدم الحالي، أو null لو ملوش profile.
   Future<UserRole?> fetchRole() async {
     final result = await _client.rpc('current_user_role');

@@ -7,11 +7,20 @@ class AdaptiveDestination {
     required this.icon,
     required this.label,
     this.selectedIcon,
+    this.badge = 0,
   });
 
   final IconData icon;
   final IconData? selectedIcon;
   final String label;
+
+  /// عدد بيظهر فوق الأيقونة (زي عدد المواد في السلة). 0 = مفيش.
+  final int badge;
+
+  Widget _icon(bool selected) {
+    final child = Icon(selected ? selectedIcon ?? icon : icon);
+    return badge > 0 ? Badge.count(count: badge, child: child) : child;
+  }
 }
 
 /// الـ layout الموحد لكل الشاشات:
@@ -59,8 +68,8 @@ class AdaptiveScaffold extends StatelessWidget {
                 destinations: [
                   for (final d in destinations)
                     NavigationDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selectedIcon ?? d.icon),
+                      icon: d._icon(false),
+                      selectedIcon: d._icon(true),
                       label: d.label,
                     ),
                 ],
@@ -86,8 +95,8 @@ class AdaptiveScaffold extends StatelessWidget {
               destinations: [
                 for (final d in destinations)
                   NavigationRailDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon ?? d.icon),
+                    icon: d._icon(false),
+                    selectedIcon: d._icon(true),
                     label: Text(d.label),
                   ),
               ],

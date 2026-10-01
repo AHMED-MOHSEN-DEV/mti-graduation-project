@@ -22,9 +22,14 @@ const Map<String, String> rejectionMessagesAr = {
   'empty_request': 'السلة فارغة، أضف مواد أولًا',
   'not_allowed': 'غير مسموح لك بتنفيذ هذه العملية',
   'wrong_status': 'تغيرت حالة الطلب، يرجى تحديث الصفحة والمحاولة مرة أخرى',
+  'not_found': 'هذه المادة غير موجودة في تسجيلك',
+  'not_active': 'هذه المادة لم تعد مسجلة لديك',
   'dropped': 'تم حذف المادة',
   'withdrawn': 'تم الانسحاب من المادة',
 };
+
+/// الأكواد اللي معناها إن العملية نجحت.
+const successCodes = {'ok', 'dropped', 'withdrawn'};
 
 /// الرسالة العربي لكود راجع من الداتابيز، أو رسالة عامة لو الكود مش معروف.
 String rejectionMessage(String? code) {

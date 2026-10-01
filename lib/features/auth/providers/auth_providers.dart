@@ -26,3 +26,10 @@ final userRoleProvider = FutureProvider<UserRole?>((ref) async {
   if (userId == null) return null;
   return ref.watch(authRepositoryProvider).fetchRole();
 });
+
+/// اسم المستخدم الحالي، للترحيب.
+final currentUserNameProvider = FutureProvider<String?>((ref) async {
+  final userId = ref.watch(sessionProvider.select((s) => s?.user.id));
+  if (userId == null) return null;
+  return ref.watch(authRepositoryProvider).fetchFullName();
+});

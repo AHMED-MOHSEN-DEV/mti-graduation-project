@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -7,11 +7,21 @@ import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/role_home_placeholder.dart';
 import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/providers/auth_providers.dart';
+import '../../features/courses/presentation/courses_screen.dart';
+import '../../features/courses/presentation/section_details_screen.dart';
+import '../../features/registration/presentation/cart_screen.dart';
+import '../../features/registration/presentation/student_home_screen.dart';
+import '../../features/registration/presentation/student_shell.dart';
 
 abstract final class AppRoutes {
   static const splash = '/splash';
   static const login = '/login';
+  static const studentHome = '/student';
+  static const studentCourses = '/student/courses';
+  static const studentCart = '/student/cart';
 }
+
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   // بيخلّي الـ router يعيد حساب الـ redirect مع أي تغيير في الدخول أو الدور
@@ -20,6 +30,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.listen(userRoleProvider, (_, _) => refresh.value++);
 
   final router = GoRouter(
+    navigatorKey: _rootNavigatorKey,
     initialLocation: AppRoutes.splash,
     refreshListenable: refresh,
     redirect: (context, state) {
@@ -49,11 +60,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.login,
         builder: (context, state) => const LoginScreen(),
       ),
+      _studentRoutes(),
       for (final role in UserRole.values)
-        GoRoute(
-          path: role.homePath,
-          builder: (context, state) => RoleHomePlaceholder(role: role),
-        ),
+        if (role != UserRole.student)
+          GoRoute(
+            path: role.homePath,
+            builder: (context, state) => RoleHomePlaceholder(role: role),
+          ),
     ],
   );
 
@@ -63,3 +76,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   });
   return router;
 });
+
+/// شاشات الطالب: كل tab ليه navigation stack لوحده.
+RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          StudentShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.studentHome,
+            builder: (context, state) => const StudentHomeScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.studentCourses,
+            builder: (context, state) => const CoursesScreen(),
+            routes: [
+              // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
+              GoRoute(
+                path: ':sectionId',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (context, state) => SectionDetailsScreen(
+                  sectionId: int.tryParse(state.pathParameters['sectionId']!),
+                ),
+              ),
+            ],
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.studentCart,
+            builder: (context, state) => const CartScreen(),
+          ),
+        ]),
+      ],
+    );
