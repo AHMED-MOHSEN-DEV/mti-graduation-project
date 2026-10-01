@@ -51,26 +51,74 @@ class AdaptiveScaffold extends StatelessWidget {
 
   bool get _hasNavigation => destinations.length >= 2;
 
+  /// أقصى عدد عناصر في الـ NavigationBar (Material بتوصي بـ 5).
+  static const _maxBarItems = 5;
+
+  /// الصفحة اللي بتعرض التبويبات اللي مش ظاهرة تحت.
+  Future<void> _showMore(BuildContext context, int from) =>
+      showModalBottomSheet<void>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        builder: (sheetContext) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (var i = from; i < destinations.length; i++)
+                ListTile(
+                  selected: i == selectedIndex,
+                  leading: destinations[i]._icon(i == selectedIndex),
+                  title: Text(destinations[i].label),
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    onDestinationSelected?.call(i);
+                  },
+                ),
+            ],
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final size = context.screenSize;
     final content = _constrained(body);
 
     if (!_hasNavigation || size == ScreenSize.mobile) {
+      // أكتر من 5 تبويبات مبتتحطش كلها تحت: أول 4 + "المزيد" بيفتح الباقي
+      final overflow = destinations.length > _maxBarItems;
+      final inBar =
+          overflow ? destinations.take(_maxBarItems - 1).toList() : destinations;
+      final moreIndex = inBar.length;
+
       return Scaffold(
         appBar: AppBar(title: Text(title), actions: actions),
         body: SafeArea(child: content),
         floatingActionButton: floatingActionButton,
         bottomNavigationBar: _hasNavigation
             ? NavigationBar(
-                selectedIndex: selectedIndex,
-                onDestinationSelected: onDestinationSelected,
+                selectedIndex: overflow && selectedIndex >= moreIndex
+                    ? moreIndex
+                    : selectedIndex,
+                onDestinationSelected: (i) => overflow && i == moreIndex
+                    ? _showMore(context, moreIndex)
+                    : onDestinationSelected?.call(i),
                 destinations: [
-                  for (final d in destinations)
+                  for (final d in inBar)
                     NavigationDestination(
                       icon: d._icon(false),
                       selectedIcon: d._icon(true),
                       label: d.label,
+                    ),
+                  if (overflow)
+                    NavigationDestination(
+                      icon: Badge(
+                        isLabelVisible: destinations
+                            .skip(moreIndex)
+                            .any((d) => d.badge > 0),
+                        child: const Icon(Icons.more_horiz),
+                      ),
+                      label: 'المزيد',
                     ),
                 ],
               )
@@ -85,21 +133,31 @@ class AdaptiveScaffold extends StatelessWidget {
       body: SafeArea(
         child: Row(
           children: [
-            NavigationRail(
-              extended: extended,
-              labelType: extended
-                  ? NavigationRailLabelType.none
-                  : NavigationRailLabelType.all,
-              selectedIndex: selectedIndex,
-              onDestinationSelected: onDestinationSelected,
-              destinations: [
-                for (final d in destinations)
-                  NavigationRailDestination(
-                    icon: d._icon(false),
-                    selectedIcon: d._icon(true),
-                    label: Text(d.label),
+            // الـ rail بيتحرك رأسيًا لو التبويبات أكتر من طول الشاشة
+            LayoutBuilder(
+              builder: (context, constraints) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: IntrinsicHeight(
+                    child: NavigationRail(
+                      extended: extended,
+                      labelType: extended
+                          ? NavigationRailLabelType.none
+                          : NavigationRailLabelType.all,
+                      selectedIndex: selectedIndex,
+                      onDestinationSelected: onDestinationSelected,
+                      destinations: [
+                        for (final d in destinations)
+                          NavigationRailDestination(
+                            icon: d._icon(false),
+                            selectedIcon: d._icon(true),
+                            label: Text(d.label),
+                          ),
+                      ],
+                    ),
                   ),
-              ],
+                ),
+              ),
             ),
             const VerticalDivider(width: 1),
             Expanded(child: content),

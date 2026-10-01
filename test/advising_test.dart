@@ -1,5 +1,6 @@
 import 'package:course_registration/app.dart';
 import 'package:course_registration/features/advising/data/advising_models.dart';
+import 'package:course_registration/features/registration/data/review_request.dart';
 import 'package:course_registration/features/advising/data/advising_repository.dart';
 import 'package:course_registration/features/advising/presentation/widgets/request_detail_view.dart';
 import 'package:course_registration/features/advising/providers/advising_providers.dart';
@@ -134,8 +135,8 @@ class FakeAdvisingRepository implements AdvisingRepository {
   ];
 
   @override
-  Future<List<AdvisorRequest>> fetchRequests() async =>
-      [for (final r in requests) AdvisorRequest.fromJson(r)];
+  Future<List<ReviewRequest>> fetchRequests() async =>
+      [for (final r in requests) ReviewRequest.fromJson(r)];
 
   @override
   Future<List<AdvisedStudent>> fetchStudents() async =>
@@ -221,7 +222,7 @@ Future<void> scrollToDecision(WidgetTester tester) async {
 
 void main() {
   test('requests parse the rows of advisor_requests', () {
-    final r = AdvisorRequest.fromJson(requestJson(id: 1, code: '20260001', name: 'أحمد'));
+    final r = ReviewRequest.fromJson(requestJson(id: 1, code: '20260001', name: 'أحمد'));
     expect(r.isPending, isTrue);
     expect(r.items.map((i) => i.code), ['ELTE 310', 'MATH 101']);
     expect(r.items.last.isImprovement, isTrue);
@@ -229,14 +230,14 @@ void main() {
     expect(r.addDeadline, DateTime(2026, 10, 16));
     expect(r.overLimit, isFalse);
     expect(
-        AdvisorRequest.fromJson(requestJson(id: 2, code: '1', name: 'x', totalCredits: 21))
+        ReviewRequest.fromJson(requestJson(id: 2, code: '1', name: 'x', totalCredits: 21))
             .overLimit,
         isTrue);
     expect(r.matches('2026'), isTrue);
     expect(r.matches('أحمد'), isTrue);
     expect(r.matches('zzz'), isFalse);
     // ملاحظة فاضية بتتعامل كأنها مفيش
-    expect(AdvisorRequest.fromJson(requestJson(id: 1, code: '1', name: 'x', advisorNote: '  ')).advisorNote,
+    expect(ReviewRequest.fromJson(requestJson(id: 1, code: '1', name: 'x', advisorNote: '  ')).advisorNote,
         isNull);
   });
 

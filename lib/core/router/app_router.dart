@@ -4,6 +4,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/admin/presentation/admin_prerequisites_screen.dart';
 import '../../features/advising/presentation/advisor_shell.dart';
+import '../../features/coordination/presentation/approvals_screen.dart';
+import '../../features/coordination/presentation/coordinator_shell.dart';
+import '../../features/coordination/presentation/overview_screen.dart';
+import '../../features/coordination/presentation/sections_screen.dart';
+import '../../features/coordination/presentation/staff_students_screen.dart';
+import '../../features/coordination/presentation/warnings_screen.dart';
 import '../../features/advising/presentation/requests_screen.dart';
 import '../../features/advising/presentation/students_screen.dart';
 import '../../features/admin/presentation/admin_shell.dart';
@@ -31,6 +37,7 @@ abstract final class AppRoutes {
   static const studentCourses = '/student/courses';
   static const studentCart = '/student/cart';
   static const studentPlan = '/student/plan';
+  static const coordinatorHome = '/coordinator';
   static const advisorHome = '/advisor';
   static const advisorStudents = '/advisor/students';
   static const adminHome = '/admin';
@@ -89,6 +96,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       _studentRoutes(),
       _adminRoutes(),
       _advisorRoutes(),
+      _coordinatorRoutes(),
+      // صفحات كاملة للمنسق والأدمن (فوق الـ shell) للموبايل والتابلت
+      for (final base in const ['/coordinator', '/admin']) ...[
+        GoRoute(
+          path: '$base/request/:requestId',
+          builder: (context, state) => ApprovalDetailScreen(
+            requestId: int.tryParse(state.pathParameters['requestId']!),
+            basePath: base,
+          ),
+        ),
+        GoRoute(
+          path: '$base/student/:studentId',
+          builder: (context, state) =>
+              StaffStudentPlanScreen(studentId: state.pathParameters['studentId']!),
+        ),
+      ],
       // صفحات كاملة للمرشد (فوق الـ shell) للموبايل والتابلت
       GoRoute(
         path: '/advisor/request/:requestId',
@@ -104,6 +127,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       for (final role in UserRole.values)
         if (role != UserRole.student &&
             role != UserRole.advisor &&
+            role != UserRole.coordinator &&
             role != UserRole.admin &&
             role != UserRole.systemManager)
           GoRoute(
@@ -157,6 +181,49 @@ RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
           GoRoute(
             path: AppRoutes.studentPlan,
             builder: (context, state) => const StudyPlanScreen(),
+          ),
+        ]),
+      ],
+    );
+
+/// شاشات منسق البرنامج: نظرة عامة، الاعتماد النهائي، الطلاب، الشعب، الإنذارات.
+RouteBase _coordinatorRoutes() => StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          CoordinatorShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.coordinatorHome,
+            builder: (context, state) => const OverviewScreen(
+              basePath: AppRoutes.coordinatorHome,
+              studentsPath: '/coordinator/students',
+            ),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/coordinator/requests',
+            builder: (context, state) =>
+                const ApprovalsScreen(basePath: AppRoutes.coordinatorHome),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/coordinator/students',
+            builder: (context, state) =>
+                const StaffStudentsScreen(basePath: AppRoutes.coordinatorHome),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/coordinator/sections',
+            builder: (context, state) => const SectionsScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/coordinator/warnings',
+            builder: (context, state) => const WarningsScreen(),
           ),
         ]),
       ],

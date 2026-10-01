@@ -1,3 +1,4 @@
+import '../../registration/data/review_request.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../courses/data/plan_course.dart';
@@ -9,11 +10,11 @@ class AdvisingRepository {
 
   final SupabaseClient _client;
 
-  Future<List<AdvisorRequest>> fetchRequests() async {
+  Future<List<ReviewRequest>> fetchRequests() async {
     final rows = await _client.rpc('advisor_requests') as List;
     return [
       for (final row in rows)
-        AdvisorRequest.fromJson(Map<String, dynamic>.from(row as Map)),
+        ReviewRequest.fromJson(Map<String, dynamic>.from(row as Map)),
     ];
   }
 

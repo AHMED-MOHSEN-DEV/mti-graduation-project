@@ -1,3 +1,4 @@
+import '../../registration/data/review_request.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_provider.dart';
@@ -12,7 +13,7 @@ final advisingRepositoryProvider = Provider<AdvisingRepository>(
   (ref) => AdvisingRepository(ref.watch(supabaseClientProvider)),
 );
 
-final advisorRequestsProvider = FutureProvider<List<AdvisorRequest>>((ref) {
+final advisorRequestsProvider = FutureProvider<List<ReviewRequest>>((ref) {
   ref.watch(sessionProvider.select((s) => s?.user.id));
   return ref.watch(advisingRepositoryProvider).fetchRequests();
 });
@@ -37,7 +38,7 @@ enum RequestFilter {
 
   final String label;
 
-  bool accepts(AdvisorRequest r) => switch (this) {
+  bool accepts(ReviewRequest r) => switch (this) {
         pending => r.isPending,
         decided => !r.isPending,
         all => true,

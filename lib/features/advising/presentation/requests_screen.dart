@@ -1,3 +1,4 @@
+import '../../registration/data/review_request.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +9,6 @@ import '../../../core/theme/status_style.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/status_badge.dart';
-import '../data/advising_models.dart';
 import '../providers/advising_providers.dart';
 import 'widgets/request_detail_view.dart';
 
@@ -18,7 +18,7 @@ class RequestsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AsyncValueView<List<AdvisorRequest>>(
+    return AsyncValueView<List<ReviewRequest>>(
       value: ref.watch(advisorRequestsProvider),
       onRetry: () => ref.invalidate(advisorRequestsProvider),
       loading: const SkeletonList(itemHeight: 84),
@@ -34,7 +34,7 @@ class RequestsScreen extends ConsumerWidget {
 class _RequestsPane extends ConsumerWidget {
   const _RequestsPane(this.requests);
 
-  final List<AdvisorRequest> requests;
+  final List<ReviewRequest> requests;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -140,7 +140,7 @@ class _RequestsPane extends ConsumerWidget {
 class _RequestCard extends StatelessWidget {
   const _RequestCard(this.request, {required this.selected, required this.onTap});
 
-  final AdvisorRequest request;
+  final ReviewRequest request;
   final bool selected;
   final VoidCallback onTap;
 
@@ -205,7 +205,7 @@ class _RequestCard extends StatelessWidget {
 class _DetailPane extends ConsumerWidget {
   const _DetailPane(this.requests);
 
-  final List<AdvisorRequest> requests;
+  final List<ReviewRequest> requests;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,7 +233,7 @@ class RequestDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('مراجعة الطلب')),
       body: SafeArea(
-        child: AsyncValueView<List<AdvisorRequest>>(
+        child: AsyncValueView<List<ReviewRequest>>(
           value: ref.watch(advisorRequestsProvider),
           onRetry: () => ref.invalidate(advisorRequestsProvider),
           loading: const SkeletonList(itemHeight: 84),
