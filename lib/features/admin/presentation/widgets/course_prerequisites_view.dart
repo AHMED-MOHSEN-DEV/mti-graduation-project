@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
+import '../../../auth/data/user_role.dart';
+import '../../../auth/providers/auth_providers.dart';
+import '../../../manager/presentation/widgets/course_form_dialog.dart';
+import '../../../manager/providers/catalog_providers.dart';
 import '../../data/prerequisite_models.dart';
 import '../../providers/admin_providers.dart';
 import 'add_prerequisite_dialog.dart';
@@ -39,6 +43,14 @@ class _CoursePrerequisitesViewState
     await runRegistrationAction(context,
         action: action, successMessage: successMessage, messages: _messages);
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// بيانات المادة نفسها (الكود والساعات...) من الكتالوج. مسئول النظام بس.
+  Future<void> _editCourse() async {
+    final courses = await ref.read(catalogCoursesProvider.future);
+    final info = courses.where((c) => c.id == _course.courseId).firstOrNull;
+    if (info == null || !mounted) return;
+    await showCourseFormDialog(context, course: info);
   }
 
   Future<void> _add() async {
@@ -84,10 +96,25 @@ class _CoursePrerequisitesViewState
     final course = _course;
     final grades = ref.watch(passingGradesProvider).value ?? const <String>[];
 
+    final isManager = ref.watch(userRoleProvider).value == UserRole.systemManager;
+
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        CourseHeading(code: course.code, title: course.title, large: true),
+        Row(
+          children: [
+            Expanded(
+              child: CourseHeading(
+                  code: course.code, title: course.title, large: true),
+            ),
+            if (isManager)
+              TextButton.icon(
+                onPressed: _busy ? null : _editCourse,
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('تعديل المادة'),
+              ),
+          ],
+        ),
         const SizedBox(height: 8),
         Text(
           [

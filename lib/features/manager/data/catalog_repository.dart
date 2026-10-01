@@ -1,0 +1,189 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'catalog_models.dart';
+import 'manager_models.dart';
+
+/// اللوائح والبرامج والمواد والخطط. القراءة من الجداول (مفتوحة لأي مستخدم مسجل)،
+/// والكتابة من خلال `sm_*` functions لمسئول النظام بس، والتحقق في الداتابيز.
+class CatalogRepository {
+  CatalogRepository(this._client);
+
+  final SupabaseClient _client;
+
+  Future<List<Regulation>> fetchRegulations() async {
+    final rows = await _client.from('regulations').select().order('code');
+    return [for (final row in rows) Regulation.fromJson(row)];
+  }
+
+  Future<List<ProgramOption>> fetchPrograms() async {
+    final rows = await _client.from('programs').select().order('code');
+    return [for (final row in rows) ProgramOption.fromJson(row)];
+  }
+
+  Future<List<CourseInfo>> fetchCourses() async {
+    final rows = await _client.from('courses').select().order('code');
+    return [for (final row in rows) CourseInfo.fromJson(row)];
+  }
+
+  Future<List<ElectiveGroup>> fetchGroups(int programId) async {
+    final rows = await _client
+        .from('elective_groups')
+        .select()
+        .eq('program_id', programId)
+        .order('code');
+    return [for (final row in rows) ElectiveGroup.fromJson(row)];
+  }
+
+  Future<List<PlanEntry>> fetchPlan(int programId) async {
+    final rows = await _client
+        .from('program_courses')
+        .select('*, courses(*), elective_groups(name)')
+        .eq('program_id', programId);
+    return [for (final row in rows) PlanEntry.fromJson(row)];
+  }
+
+  // ---------- الكتابة: كل واحدة بترجع كود النتيجة ----------
+
+  Future<SaveResult> saveRegulation({
+    int? id,
+    required String code,
+    required String nameAr,
+    String? nameEn,
+    int? year,
+    required int maxDefault,
+    required int maxHigh,
+    required double threshold,
+    required int maxSummer,
+  }) =>
+      _save('sm_save_regulation', {
+        'p_id': id,
+        'p_code': code,
+        'p_name_ar': nameAr,
+        'p_name_en': nameEn,
+        'p_year': year,
+        'p_max_default': maxDefault,
+        'p_max_high': maxHigh,
+        'p_threshold': threshold,
+        'p_max_summer': maxSummer,
+      });
+
+  Future<String> deleteRegulation(int id) =>
+      _call('sm_delete_regulation', {'p_id': id});
+
+  Future<SaveResult> saveProgram({
+    int? id,
+    required int regulationId,
+    required String code,
+    required String nameAr,
+    required String nameEn,
+    required int totalCredits,
+    required int maxTerms,
+    int? minCredits,
+  }) =>
+      _save('sm_save_program', {
+        'p_id': id,
+        'p_regulation': regulationId,
+        'p_code': code,
+        'p_name_ar': nameAr,
+        'p_name_en': nameEn,
+        'p_total_credits': totalCredits,
+        'p_max_terms': maxTerms,
+        'p_min_credits': minCredits,
+      });
+
+  Future<String> deleteProgram(int id) =>
+      _call('sm_delete_program', {'p_id': id});
+
+  Future<SaveResult> duplicateProgram({
+    required int id,
+    required int regulationId,
+    required String code,
+    required String nameAr,
+    required String nameEn,
+  }) =>
+      _save('sm_duplicate_program', {
+        'p_id': id,
+        'p_regulation': regulationId,
+        'p_code': code,
+        'p_name_ar': nameAr,
+        'p_name_en': nameEn,
+      });
+
+  Future<SaveResult> saveCourse({
+    int? id,
+    required String code,
+    required String title,
+    required int credits,
+    required int lectureHours,
+    required int exerciseHours,
+    required int labHours,
+    required String kind,
+    required bool countsInGpa,
+  }) =>
+      _save('sm_save_course', {
+        'p_id': id,
+        'p_code': code,
+        'p_title': title,
+        'p_credits': credits,
+        'p_lecture': lectureHours,
+        'p_exercise': exerciseHours,
+        'p_lab': labHours,
+        'p_kind': kind,
+        'p_counts_in_gpa': countsInGpa,
+      });
+
+  Future<String> deleteCourse(int id) =>
+      _call('sm_delete_course', {'p_id': id});
+
+  Future<SaveResult> saveGroup({
+    int? id,
+    required int programId,
+    required String code,
+    required String name,
+    required String phase,
+    required int minCredits,
+  }) =>
+      _save('sm_save_elective_group', {
+        'p_id': id,
+        'p_program': programId,
+        'p_code': code,
+        'p_name': name,
+        'p_phase': phase,
+        'p_min_credits': minCredits,
+      });
+
+  Future<String> deleteGroup(int id) =>
+      _call('sm_delete_elective_group', {'p_id': id});
+
+  Future<String> setPlanCourse({
+    required int programId,
+    required int courseId,
+    required String phase,
+    required String requirement,
+    int? groupId,
+    int? year,
+    int? term,
+  }) =>
+      _call('sm_set_plan_course', {
+        'p_program': programId,
+        'p_course': courseId,
+        'p_phase': phase,
+        'p_requirement': requirement,
+        'p_group': groupId,
+        'p_year': year,
+        'p_term': term,
+      });
+
+  Future<String> removePlanCourse(int programId, int courseId) => _call(
+      'sm_remove_plan_course', {'p_program': programId, 'p_course': courseId});
+
+  Future<String> _call(String fn, Map<String, dynamic> params) async =>
+      await _client.rpc(fn, params: params) as String;
+
+  Future<SaveResult> _save(String fn, Map<String, dynamic> params) async {
+    final rows = await _client.rpc(fn, params: params) as List;
+    final row = Map<String, dynamic>.from(rows.first as Map);
+    return SaveResult(
+        result: row['result'] as String, id: row['saved_id'] as int?);
+  }
+}

@@ -6,6 +6,7 @@ import '../../../../core/theme/status_style.dart';
 import '../../../auth/data/user_role.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
+import '../../providers/catalog_providers.dart';
 import '../../providers/manager_providers.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
 import 'credentials_dialog.dart';

@@ -1,0 +1,171 @@
+/// لائحة: حدود الساعات اللي بتطبقها قواعد التسجيل على كل برامجها.
+class Regulation {
+  const Regulation({
+    required this.id,
+    required this.code,
+    required this.nameAr,
+    required this.maxCreditsDefault,
+    required this.maxCreditsHigh,
+    required this.highGpaThreshold,
+    required this.maxCreditsSummer,
+    this.nameEn,
+    this.effectiveYear,
+  });
+
+  factory Regulation.fromJson(Map<String, dynamic> json) => Regulation(
+        id: json['id'] as int,
+        code: json['code'] as String,
+        nameAr: json['name_ar'] as String,
+        nameEn: json['name_en'] as String?,
+        effectiveYear: json['effective_year'] as int?,
+        maxCreditsDefault: json['max_credits_default'] as int,
+        maxCreditsHigh: json['max_credits_high'] as int,
+        highGpaThreshold: (json['high_gpa_threshold'] as num).toDouble(),
+        maxCreditsSummer: json['max_credits_summer'] as int,
+      );
+
+  final int id;
+  final String code;
+  final String nameAr;
+  final String? nameEn;
+  final int? effectiveYear;
+
+  /// الحد الأقصى العادي، وللمعدل العالي، وفي الصيف.
+  final int maxCreditsDefault;
+  final int maxCreditsHigh;
+  final double highGpaThreshold;
+  final int maxCreditsSummer;
+
+  String get limitsLabel =>
+      'الحد الأقصى $maxCreditsDefault ساعة، و$maxCreditsHigh لمعدل ${highGpaThreshold.toStringAsFixed(2)} فأكثر، و$maxCreditsSummer صيفًا';
+}
+
+class CourseInfo {
+  const CourseInfo({
+    required this.id,
+    required this.code,
+    required this.title,
+    required this.credits,
+    required this.lectureHours,
+    required this.exerciseHours,
+    required this.labHours,
+    required this.kind,
+    required this.countsInGpa,
+  });
+
+  factory CourseInfo.fromJson(Map<String, dynamic> json) => CourseInfo(
+        id: json['id'] as int,
+        code: json['code'] as String,
+        title: json['title'] as String,
+        credits: json['credits'] as int,
+        lectureHours: json['lecture_hours'] as int? ?? 0,
+        exerciseHours: json['exercise_hours'] as int? ?? 0,
+        labHours: json['lab_hours'] as int? ?? 0,
+        kind: json['kind'] as String? ?? 'regular',
+        countsInGpa: json['counts_in_gpa'] as bool? ?? true,
+      );
+
+  final int id;
+  final String code;
+  final String title;
+  final int credits;
+  final int lectureHours;
+  final int exerciseHours;
+  final int labHours;
+
+  /// `regular` / `project` / `training` / `zero_credit`
+  final String kind;
+  final bool countsInGpa;
+
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    final c = code.toLowerCase();
+    return c.contains(q) ||
+        c.replaceAll(' ', '').contains(q.replaceAll(' ', '')) ||
+        title.toLowerCase().contains(q);
+  }
+}
+
+const courseKinds = {
+  'regular': 'عادية',
+  'project': 'مشروع تخرج',
+  'training': 'تدريب',
+  'zero_credit': 'صفر ساعات',
+};
+
+class ElectiveGroup {
+  const ElectiveGroup({
+    required this.id,
+    required this.programId,
+    required this.code,
+    required this.name,
+    required this.phase,
+    required this.minCredits,
+  });
+
+  factory ElectiveGroup.fromJson(Map<String, dynamic> json) => ElectiveGroup(
+        id: json['id'] as int,
+        programId: json['program_id'] as int,
+        code: json['code'] as String,
+        name: json['name'] as String,
+        phase: json['phase'] as String,
+        minCredits: json['min_credits'] as int,
+      );
+
+  final int id;
+  final int programId;
+  final String code;
+  final String name;
+  final String phase;
+
+  /// أقل عدد ساعات مطلوب من المجموعة.
+  final int minCredits;
+}
+
+/// مادة في خطة برنامج: بياناتها + مكانها (مرحلة، إجباري/اختياري، مجموعة، سنة وترم).
+class PlanEntry {
+  const PlanEntry({
+    required this.programId,
+    required this.course,
+    required this.phase,
+    required this.requirement,
+    this.groupId,
+    this.groupName,
+    this.planYear,
+    this.planTerm,
+  });
+
+  factory PlanEntry.fromJson(Map<String, dynamic> json) => PlanEntry(
+        programId: json['program_id'] as int,
+        course: CourseInfo.fromJson(
+            Map<String, dynamic>.from(json['courses'] as Map)),
+        phase: json['phase'] as String,
+        requirement: json['requirement'] as String,
+        groupId: json['elective_group_id'] as int?,
+        groupName: (json['elective_groups'] as Map?)?['name'] as String?,
+        planYear: json['plan_year'] as int?,
+        planTerm: json['plan_term'] as int?,
+      );
+
+  final int programId;
+  final CourseInfo course;
+  final String phase;
+  final String requirement;
+  final int? groupId;
+  final String? groupName;
+  final int? planYear;
+  final int? planTerm;
+
+  bool get isElective => requirement == 'elective';
+}
+
+/// نتيجة حفظ (إضافة أو تعديل) عنصر في الكتالوج.
+class SaveResult {
+  const SaveResult({required this.result, this.id});
+
+  final String result;
+  final int? id;
+
+  bool get ok => result == 'ok';
+}

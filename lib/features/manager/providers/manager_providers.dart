@@ -16,11 +16,6 @@ final managedUsersProvider = FutureProvider<List<ManagedUser>>((ref) {
   return ref.watch(managerRepositoryProvider).fetchUsers();
 });
 
-final programsProvider = FutureProvider<List<ProgramOption>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
-  return ref.watch(managerRepositoryProvider).fetchPrograms();
-});
-
 /// المرشدين، للاختيار من قائمة وقت إضافة طالب.
 final advisorsProvider = Provider<List<ManagedUser>>((ref) => [
       for (final u in ref.watch(managedUsersProvider).value ?? const <ManagedUser>[])

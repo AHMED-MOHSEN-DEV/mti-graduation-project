@@ -1,208 +1,15 @@
-import 'package:course_registration/app.dart';
 import 'package:course_registration/core/errors/rejection_messages.dart';
 import 'package:course_registration/core/files/csv.dart';
 import 'package:course_registration/core/files/file_gateway.dart';
-import 'package:course_registration/features/admin/providers/admin_providers.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
-import 'package:course_registration/features/auth/providers/auth_providers.dart';
 import 'package:course_registration/features/manager/data/import_file.dart';
 import 'package:course_registration/features/manager/data/manager_models.dart';
-import 'package:course_registration/features/manager/data/manager_repository.dart';
 import 'package:course_registration/features/manager/presentation/accounts_screen.dart';
-import 'package:course_registration/features/manager/providers/manager_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'admin_prerequisites_test.dart' show FakeAdminRepository;
-
-const mobile = Size(400, 800);
-const desktop = Size(1400, 900);
-
-Map<String, dynamic> userJson({
-  required String id,
-  required String code,
-  required String name,
-  String role = 'student',
-  String? status = 'active',
-  int? programId = 1,
-  String? advisorId,
-  String? advisorName,
-  int records = 0,
-}) =>
-    {
-      'id': id,
-      'university_code': code,
-      'full_name': name,
-      'role': role,
-      'phone': null,
-      'status': role == 'student' ? status : null,
-      'program_id': role == 'student' ? programId : null,
-      'program_code': role == 'student' ? 'COMM' : null,
-      'advisor_id': advisorId,
-      'advisor_name': advisorName,
-      'admission_semester': role == 'student' ? 1 : null,
-      'record_count': records,
-    };
-
-class FakeManagerRepository implements ManagerRepository {
-  FakeManagerRepository({this.result = 'ok', this.report});
-
-  /// كود النتيجة اللي بترجعه عمليات الكتابة.
-  String result;
-  ImportReport? report;
-  final calls = <String>[];
-
-  final users = [
-    userJson(id: 'adv-1', code: '90001', name: 'مرشد تجريبي', role: 'advisor'),
-    userJson(id: 'stu-1', code: '20260001', name: 'طالب تجريبي 1', records: 5),
-    userJson(id: 'stu-2', code: '20260002', name: 'طالب تجريبي 2'),
-  ];
-
-  @override
-  Future<List<ManagedUser>> fetchUsers() async =>
-      [for (final u in users) ManagedUser.fromJson(u)];
-
-  @override
-  Future<List<ProgramOption>> fetchPrograms() async => [
-        ProgramOption.fromJson(const {
-          'id': 1,
-          'code': 'COMM',
-          'name_ar': 'هندسة الاتصالات',
-          'total_credits': 171,
-        }),
-      ];
-
-  @override
-  Future<AccountResult> createUser({
-    required String code,
-    required String name,
-    required UserRole role,
-    int? programId,
-    String? advisorId,
-    String? phone,
-    String? password,
-  }) async {
-    calls.add('create($code, $name, ${role.dbValue}, $programId, $advisorId, $phone, $password)');
-    if (result != 'ok') return AccountResult(result: result);
-    users.add(userJson(id: 'new-1', code: code, name: name, role: role.dbValue));
-    return const AccountResult(result: 'ok', id: 'new-1', password: 'Zx9mK2pQ7w');
-  }
-
-  @override
-  Future<String> updateUser(
-    String userId, {
-    String? name,
-    String? phone,
-    int? programId,
-    String? advisorId,
-    bool clearAdvisor = false,
-    String? status,
-  }) async {
-    calls.add('update($userId, $name, $phone, $programId, $advisorId, $clearAdvisor, $status)');
-    return result;
-  }
-
-  @override
-  Future<AccountResult> resetPassword(String userId, {String? password}) async {
-    calls.add('reset($userId)');
-    return result == 'ok'
-        ? const AccountResult(result: 'ok', password: 'Rs3tPw0rd9')
-        : AccountResult(result: result);
-  }
-
-  @override
-  Future<ImportReport> importUsers(
-    List<Map<String, String>> rows, {
-    required bool dryRun,
-  }) async {
-    calls.add('import(${rows.length}, dryRun: $dryRun)');
-    return report ??
-        ImportReport(
-          result: 'ok',
-          applied: !dryRun,
-          dryRun: dryRun,
-          total: rows.length,
-          failed: 0,
-          rows: [
-            for (final (i, r) in rows.indexed)
-              ImportRowResult(
-                row: i + 1,
-                code: r['code']!,
-                name: r['name']!,
-                result: 'ok',
-                password: dryRun ? null : 'Pw${i}abcdefgh',
-              ),
-          ],
-        );
-  }
-}
-
-class FakeFileGateway implements FileGateway {
-  FakeFileGateway({this.picked});
-
-  PickedTextFile? picked;
-  final saved = <String, String>{};
-
-  @override
-  Future<PickedTextFile?> pickTextFile({required List<String> extensions}) async =>
-      picked;
-
-  @override
-  Future<bool> saveTextFile({
-    required String fileName,
-    required String content,
-    String mimeType = 'text/csv',
-  }) async {
-    saved[fileName] = content;
-    return true;
-  }
-}
-
-final _session = Session(
-  accessToken: 'test',
-  tokenType: 'bearer',
-  user: const User(
-    id: 'mgr-1',
-    appMetadata: {},
-    userMetadata: {},
-    aud: 'authenticated',
-    createdAt: '2026-01-01T00:00:00Z',
-  ),
-);
-
-Future<({FakeManagerRepository repo, FakeFileGateway files})> pumpManagerApp(
-  WidgetTester tester, {
-  required Size size,
-  UserRole role = UserRole.systemManager,
-  String result = 'ok',
-  ImportReport? report,
-  PickedTextFile? picked,
-}) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-
-  final repo = FakeManagerRepository(result: result, report: report);
-  final files = FakeFileGateway(picked: picked);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      sessionProvider.overrideWithValue(_session),
-      userRoleProvider.overrideWith((ref) => role),
-      managerRepositoryProvider.overrideWithValue(repo),
-      adminRepositoryProvider.overrideWithValue(FakeAdminRepository()),
-      fileGatewayProvider.overrideWithValue(files),
-    ],
-    child: const App(),
-  ));
-  await tester.pumpAndSettle();
-  return (repo: repo, files: files);
-}
-
-Finder inDialog(Finder f) =>
-    find.descendant(of: find.byType(AlertDialog), matching: f);
+import 'support/manager_harness.dart';
 
 void main() {
   group('csv', () {
@@ -300,7 +107,8 @@ void main() {
 
       expect(find.byType(AccountsScreen), findsOneWidget);
       expect(find.text('الحسابات'), findsWidgets);
-      expect(find.text('المتطلبات'), findsOneWidget);
+      expect(find.text('اللوائح'), findsOneWidget);
+      expect(find.text('المواد'), findsOneWidget);
       expect(find.text('الدرجات'), findsOneWidget);
       // الطلاب أول فلتر
       expect(find.text('20260001'), findsOneWidget);

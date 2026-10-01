@@ -68,25 +68,40 @@ class ManagedUser {
   }
 }
 
+/// برنامج دراسي (صف من `programs`).
 class ProgramOption {
   const ProgramOption({
     required this.id,
     required this.code,
     required this.nameAr,
     required this.totalCredits,
+    this.nameEn = '',
+    this.regulationId,
+    this.maxMainTerms = 20,
+    this.minCreditsPerTerm,
   });
 
   factory ProgramOption.fromJson(Map<String, dynamic> json) => ProgramOption(
         id: json['id'] as int,
         code: json['code'] as String,
         nameAr: json['name_ar'] as String,
+        nameEn: json['name_en'] as String? ?? '',
         totalCredits: json['total_credits'] as int,
+        regulationId: json['regulation_id'] as int?,
+        maxMainTerms: json['max_main_terms'] as int? ?? 20,
+        minCreditsPerTerm: json['min_credits_per_term'] as int?,
       );
 
   final int id;
   final String code;
   final String nameAr;
+  final String nameEn;
   final int totalCredits;
+  final int? regulationId;
+  final int maxMainTerms;
+
+  /// null = اللائحة لسه مش محددة الحد الأدنى.
+  final int? minCreditsPerTerm;
 }
 
 /// نتيجة إنشاء حساب أو إعادة تعيين كلمة سر: الكود + كلمة السر (بتظهر مرة واحدة).

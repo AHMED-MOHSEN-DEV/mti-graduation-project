@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/layout/list_detail_layout.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/course_heading.dart';
+import '../../auth/data/user_role.dart';
+import '../../auth/providers/auth_providers.dart';
+import '../../manager/presentation/widgets/course_form_dialog.dart';
 import '../data/prerequisite_models.dart';
 import '../providers/admin_providers.dart';
 import 'widgets/course_prerequisites_view.dart';
@@ -84,14 +87,34 @@ class _CoursesPane extends ConsumerWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: TextField(
-            onChanged: ref.read(adminCourseSearchProvider.notifier).set,
-            textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-              hintText: 'ابحث بكود المادة أو اسمها',
-              prefixIcon: Icon(Icons.search),
-              isDense: true,
-            ),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  onChanged: ref.read(adminCourseSearchProvider.notifier).set,
+                  textInputAction: TextInputAction.search,
+                  decoration: const InputDecoration(
+                    hintText: 'ابحث بكود المادة أو اسمها',
+                    prefixIcon: Icon(Icons.search),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              // مسئول النظام بس هو اللي يضيف مواد للكتالوج
+              if (ref.watch(userRoleProvider).value == UserRole.systemManager) ...[
+                const SizedBox(width: 8),
+                IconButton.filledTonal(
+                  tooltip: 'مادة جديدة',
+                  icon: const Icon(Icons.add),
+                  onPressed: () => showCourseFormDialog(
+                    context,
+                    onSaved: (id) => ref
+                        .read(selectedAdminCourseIdProvider.notifier)
+                        .set(id),
+                  ),
+                ),
+              ],
+            ],
           ),
         ),
         Expanded(

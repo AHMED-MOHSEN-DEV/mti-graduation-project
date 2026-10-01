@@ -8,6 +8,7 @@ import '../../features/admin/presentation/admin_students_screen.dart';
 import '../../features/admin/presentation/student_grades_screen.dart';
 import '../../features/courses/presentation/study_plan_screen.dart';
 import '../../features/manager/presentation/accounts_screen.dart';
+import '../../features/manager/presentation/regulations_screen.dart';
 import '../../features/auth/data/user_role.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/role_home_placeholder.dart';
@@ -32,6 +33,7 @@ abstract final class AppRoutes {
   /// شاشات مسئول النظام بس.
   static const adminManage = '/admin/manage';
   static const manageAccounts = '/admin/manage/accounts';
+  static const manageRegulations = '/admin/manage/regulations';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -180,6 +182,22 @@ RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
           GoRoute(
             path: AppRoutes.manageAccounts,
             builder: (context, state) => const AccountsScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.manageRegulations,
+            builder: (context, state) => const RegulationsScreen(),
+            routes: [
+              // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
+              GoRoute(
+                path: 'programs/:programId',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (context, state) => ProgramPlanScreen(
+                  programId: int.tryParse(state.pathParameters['programId']!),
+                ),
+              ),
+            ],
           ),
         ]),
       ],

@@ -17,14 +17,6 @@ class ManagerRepository {
     ];
   }
 
-  Future<List<ProgramOption>> fetchPrograms() async {
-    final rows = await _client
-        .from('programs')
-        .select('id, code, name_ar, total_credits')
-        .order('code');
-    return [for (final row in rows) ProgramOption.fromJson(row)];
-  }
-
   Future<AccountResult> createUser({
     required String code,
     required String name,
