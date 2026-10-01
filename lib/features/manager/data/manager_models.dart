@@ -1,0 +1,167 @@
+import '../../auth/data/user_role.dart';
+
+/// الحالات الدراسية للطالب، زي ما هي في `students.status`.
+const studentStatuses = {
+  'active': 'منتظم',
+  'postponed': 'مؤجل',
+  'withdrawn': 'منسحب',
+  'dismissed': 'مفصول',
+  'graduated': 'خريج',
+};
+
+/// صف من `sm_list_users()`.
+class ManagedUser {
+  const ManagedUser({
+    required this.id,
+    required this.universityCode,
+    required this.fullName,
+    required this.role,
+    required this.recordCount,
+    this.phone,
+    this.status,
+    this.programId,
+    this.programCode,
+    this.advisorId,
+    this.advisorName,
+    this.admissionSemester,
+  });
+
+  factory ManagedUser.fromJson(Map<String, dynamic> json) => ManagedUser(
+        id: json['id'] as String,
+        universityCode: json['university_code'] as String,
+        fullName: json['full_name'] as String,
+        role: UserRole.tryParse(json['role']) ?? UserRole.instructor,
+        phone: json['phone'] as String?,
+        status: json['status'] as String?,
+        programId: json['program_id'] as int?,
+        programCode: json['program_code'] as String?,
+        advisorId: json['advisor_id'] as String?,
+        advisorName: json['advisor_name'] as String?,
+        admissionSemester: json['admission_semester'] as int?,
+        recordCount: (json['record_count'] as num?)?.toInt() ?? 0,
+      );
+
+  final String id;
+  final String universityCode;
+  final String fullName;
+  final UserRole role;
+  final String? phone;
+
+  /// للطلاب بس.
+  final String? status;
+  final int? programId;
+  final String? programCode;
+  final String? advisorId;
+  final String? advisorName;
+  final int? admissionSemester;
+
+  /// عدد درجات وتسجيلات الطالب؛ لو أكبر من صفر مينفعش يتغير برنامجه.
+  final int recordCount;
+
+  bool get isStudent => role == UserRole.student;
+
+  bool matches(String query) {
+    final q = query.trim().toLowerCase();
+    return q.isEmpty ||
+        universityCode.toLowerCase().contains(q) ||
+        fullName.toLowerCase().contains(q);
+  }
+}
+
+class ProgramOption {
+  const ProgramOption({
+    required this.id,
+    required this.code,
+    required this.nameAr,
+    required this.totalCredits,
+  });
+
+  factory ProgramOption.fromJson(Map<String, dynamic> json) => ProgramOption(
+        id: json['id'] as int,
+        code: json['code'] as String,
+        nameAr: json['name_ar'] as String,
+        totalCredits: json['total_credits'] as int,
+      );
+
+  final int id;
+  final String code;
+  final String nameAr;
+  final int totalCredits;
+}
+
+/// نتيجة إنشاء حساب أو إعادة تعيين كلمة سر: الكود + كلمة السر (بتظهر مرة واحدة).
+class AccountResult {
+  const AccountResult({required this.result, this.id, this.password});
+
+  /// `ok` أو كود الرفض.
+  final String result;
+  final String? id;
+  final String? password;
+
+  bool get ok => result == 'ok';
+}
+
+class ImportRowResult {
+  const ImportRowResult({
+    required this.row,
+    required this.code,
+    required this.name,
+    required this.result,
+    this.password,
+  });
+
+  factory ImportRowResult.fromJson(Map<String, dynamic> json) =>
+      ImportRowResult(
+        row: json['row'] as int,
+        code: json['code'] as String? ?? '',
+        name: json['name'] as String? ?? '',
+        result: json['result'] as String,
+        password: json['password'] as String?,
+      );
+
+  /// رقم الصف في الملف (من 1، من غير الـ header).
+  final int row;
+  final String code;
+  final String name;
+  final String result;
+  final String? password;
+
+  bool get ok => result == 'ok';
+}
+
+/// نتيجة `sm_import_users`.
+class ImportReport {
+  const ImportReport({
+    required this.result,
+    required this.applied,
+    required this.dryRun,
+    required this.total,
+    required this.failed,
+    required this.rows,
+  });
+
+  factory ImportReport.fromJson(Map<String, dynamic> json) => ImportReport(
+        result: json['result'] as String,
+        applied: json['applied'] as bool? ?? false,
+        dryRun: json['dry_run'] as bool? ?? false,
+        total: json['total'] as int? ?? 0,
+        failed: json['failed'] as int? ?? 0,
+        rows: [
+          for (final r in json['rows'] as List? ?? const [])
+            ImportRowResult.fromJson(Map<String, dynamic>.from(r as Map)),
+        ],
+      );
+
+  /// `ok` أو كود رفض عام (`not_allowed` / `empty` / `too_many`).
+  final String result;
+
+  /// الصفوف اتضافت فعلًا.
+  final bool applied;
+  final bool dryRun;
+  final int total;
+  final int failed;
+  final List<ImportRowResult> rows;
+
+  bool get allValid => result == 'ok' && failed == 0;
+  Iterable<ImportRowResult> get errors => rows.where((r) => !r.ok);
+}

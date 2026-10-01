@@ -1,0 +1,328 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/errors/rejection_messages.dart';
+import '../../../../core/theme/status_style.dart';
+import '../../../auth/data/user_role.dart';
+import '../../data/import_file.dart';
+import '../../data/manager_models.dart';
+import '../../providers/manager_providers.dart';
+import '../../../registration/presentation/widgets/action_feedback.dart';
+import 'credentials_dialog.dart';
+
+/// إضافة حساب جديد ([user] = null) أو تعديل حساب موجود.
+/// بيرجّع [AccountResult] لو اتضاف حساب (عشان الشاشة تعرض كلمة السر)، أو true لو اتعدّل.
+Future<Object?> showUserFormDialog(BuildContext context, {ManagedUser? user}) =>
+    showDialog<Object>(
+      context: context,
+      builder: (context) => UserFormDialog(user: user),
+    );
+
+class UserFormDialog extends ConsumerStatefulWidget {
+  const UserFormDialog({super.key, this.user});
+
+  final ManagedUser? user;
+
+  @override
+  ConsumerState<UserFormDialog> createState() => _UserFormDialogState();
+}
+
+class _UserFormDialogState extends ConsumerState<UserFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final _code = TextEditingController(text: widget.user?.universityCode);
+  late final _name = TextEditingController(text: widget.user?.fullName);
+  late final _phone = TextEditingController(text: widget.user?.phone);
+  final _password = TextEditingController();
+
+  late UserRole _role = widget.user?.role ?? UserRole.student;
+  late int? _programId = widget.user?.programId;
+  late String? _advisorId = widget.user?.advisorId;
+  late String _status = widget.user?.status ?? 'active';
+  bool _busy = false;
+  String? _error;
+
+  bool get _editing => widget.user != null;
+  bool get _isStudent => _role == UserRole.student;
+
+  @override
+  void dispose() {
+    _code.dispose();
+    _name.dispose();
+    _phone.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_busy || !_formKey.currentState!.validate()) return;
+    final navigator = Navigator.of(context);
+    final programs = ref.read(programsProvider).value ?? const <ProgramOption>[];
+    final programId = _programId ?? (programs.length == 1 ? programs.first.id : null);
+    final actions = ref.read(accountActionsProvider);
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      if (_editing) {
+        final user = widget.user!;
+        final code = await actions.update(
+          user.id,
+          name: _name.text.trim(),
+          phone: _phone.text.trim(),
+          programId: user.isStudent && programId != user.programId ? programId : null,
+          advisorId: user.isStudent ? _advisorId : null,
+          clearAdvisor: user.isStudent && _advisorId == null && user.advisorId != null,
+          status: user.isStudent && _status != user.status ? _status : null,
+        );
+        if (code == 'ok') {
+          navigator.pop(true);
+          return;
+        }
+        setState(() => _error = rejectionMessage(code));
+      } else {
+        final result = await actions.create(
+          code: _code.text.trim(),
+          name: _name.text.trim(),
+          role: _role,
+          programId: _isStudent ? programId : null,
+          advisorId: _isStudent ? _advisorId : null,
+          phone: _phone.text.trim(),
+          password: _password.text,
+        );
+        if (result.ok) {
+          navigator.pop(result);
+          return;
+        }
+        setState(() => _error = rejectionMessage(result.result));
+      }
+    } catch (_) {
+      setState(() => _error = 'تعذر الاتصال بالخادم، حاول مرة أخرى');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _resetPassword() async {
+    final user = widget.user!;
+    final confirmed = await confirmAction(
+      context,
+      title: 'إعادة تعيين كلمة السر',
+      message: 'سيتم إنشاء كلمة سر جديدة لـ ${user.fullName}، '
+          'ولن تعمل كلمة السر القديمة بعد ذلك.',
+      confirmLabel: 'إعادة تعيين',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) return;
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final result =
+          await ref.read(accountActionsProvider).resetPassword(user.id);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      if (result.ok) {
+        await showCredentialsDialog(
+          context,
+          title: 'كلمة سر جديدة',
+          code: user.universityCode,
+          name: user.fullName,
+          password: result.password!,
+        );
+      } else {
+        setState(() => _error = rejectionMessage(result.result));
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = 'تعذر الاتصال بالخادم، حاول مرة أخرى');
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final programs = ref.watch(programsProvider).value ?? const <ProgramOption>[];
+    final advisors = ref.watch(advisorsProvider);
+    // لو فيه برنامج واحد بس هو الافتراضي
+    final programId = _programId ?? (programs.length == 1 ? programs.first.id : null);
+    final locked = _editing && (widget.user!.recordCount > 0);
+
+    return AlertDialog(
+      title: Text(_editing ? 'تعديل حساب' : 'إضافة حساب'),
+      content: SizedBox(
+        width: 440,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (_editing)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      '${widget.user!.universityCode} · ${widget.user!.role.labelAr}',
+                      textDirection: TextDirection.ltr,
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  )
+                else ...[
+                  TextFormField(
+                    key: const Key('user-code'),
+                    controller: _code,
+                    autofocus: true,
+                    textDirection: TextDirection.ltr,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                        labelText: 'الكود الجامعي',
+                        helperText: 'هو اسم الدخول، حروف إنجليزية وأرقام'),
+                    validator: (v) =>
+                        v == null || v.trim().isEmpty ? 'الكود مطلوب' : null,
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                TextFormField(
+                  key: const Key('user-name'),
+                  controller: _name,
+                  textInputAction: TextInputAction.next,
+                  decoration: const InputDecoration(labelText: 'الاسم'),
+                  validator: (v) =>
+                      v == null || v.trim().isEmpty ? 'الاسم مطلوب' : null,
+                ),
+                const SizedBox(height: 12),
+                if (!_editing) ...[
+                  DropdownButtonFormField<UserRole>(
+                    key: const Key('user-role'),
+                    initialValue: _role,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'الدور'),
+                    onChanged: (r) => setState(() => _role = r ?? _role),
+                    items: [
+                      for (final r in [UserRole.student, ...staffRoles])
+                        DropdownMenuItem(value: r, child: Text(r.labelAr)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_isStudent) ...[
+                  DropdownButtonFormField<int>(
+                    key: const Key('user-program'),
+                    initialValue: programId,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText: 'البرنامج الدراسي',
+                      helperText: locked
+                          ? 'لا يمكن تغييره: الطالب لديه درجات أو تسجيلات'
+                          : null,
+                    ),
+                    onChanged:
+                        locked ? null : (id) => setState(() => _programId = id),
+                    validator: (v) => v == null ? 'اختر البرنامج' : null,
+                    items: [
+                      for (final p in programs)
+                        DropdownMenuItem(
+                            value: p.id, child: Text('${p.code} · ${p.nameAr}')),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String?>(
+                    key: const Key('user-advisor'),
+                    initialValue: advisors.any((a) => a.id == _advisorId) ? _advisorId : null,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'المرشد الأكاديمي'),
+                    onChanged: (id) => setState(() => _advisorId = id),
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('بدون مرشد')),
+                      for (final a in advisors)
+                        DropdownMenuItem(
+                            value: a.id,
+                            child: Text('${a.universityCode} · ${a.fullName}')),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_editing && _isStudent) ...[
+                  DropdownButtonFormField<String>(
+                    key: const Key('user-status'),
+                    initialValue: _status,
+                    isExpanded: true,
+                    decoration: const InputDecoration(labelText: 'الحالة الدراسية'),
+                    onChanged: (s) => setState(() => _status = s ?? _status),
+                    items: [
+                      for (final e in studentStatuses.entries)
+                        DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                TextFormField(
+                  key: const Key('user-phone'),
+                  controller: _phone,
+                  textDirection: TextDirection.ltr,
+                  textInputAction:
+                      _editing ? TextInputAction.done : TextInputAction.next,
+                  onFieldSubmitted: _editing ? (_) => _submit() : null,
+                  decoration: const InputDecoration(labelText: 'رقم الهاتف (اختياري)'),
+                ),
+                if (!_editing) ...[
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('user-password'),
+                    controller: _password,
+                    textDirection: TextDirection.ltr,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
+                    decoration: const InputDecoration(
+                      labelText: 'كلمة السر (اختياري)',
+                      helperText: 'لو سيبتها فاضية بتتولّد كلمة سر عشوائية',
+                    ),
+                  ),
+                ],
+                if (_editing) ...[
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: _busy ? null : _resetPassword,
+                      icon: const Icon(Icons.lock_reset),
+                      label: const Text('إعادة تعيين كلمة السر'),
+                    ),
+                  ),
+                ],
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text(
+                      _error!,
+                      key: const Key('user-form-error'),
+                      style: theme.textTheme.bodyMedium
+                          ?.copyWith(color: UiStatus.rejected.color(context)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: _busy
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2.5))
+              : Text(_editing ? 'حفظ' : 'إضافة'),
+        ),
+      ],
+    );
+  }
+}

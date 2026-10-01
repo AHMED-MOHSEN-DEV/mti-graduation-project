@@ -1,0 +1,92 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../auth/data/user_role.dart';
+import 'manager_models.dart';
+
+/// كل الكتابة بتمشي من خلال `sm_*` functions؛ الصلاحية والتحقق في الداتابيز.
+class ManagerRepository {
+  ManagerRepository(this._client);
+
+  final SupabaseClient _client;
+
+  Future<List<ManagedUser>> fetchUsers() async {
+    final rows = await _client.rpc('sm_list_users') as List;
+    return [
+      for (final row in rows)
+        ManagedUser.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  Future<List<ProgramOption>> fetchPrograms() async {
+    final rows = await _client
+        .from('programs')
+        .select('id, code, name_ar, total_credits')
+        .order('code');
+    return [for (final row in rows) ProgramOption.fromJson(row)];
+  }
+
+  Future<AccountResult> createUser({
+    required String code,
+    required String name,
+    required UserRole role,
+    int? programId,
+    String? advisorId,
+    String? phone,
+    String? password,
+  }) async {
+    final rows = await _client.rpc('sm_create_user', params: {
+      'p_code': code,
+      'p_name': name,
+      'p_role': role.dbValue,
+      'p_program': programId,
+      'p_advisor': advisorId,
+      'p_phone': phone,
+      'p_password': password,
+    }) as List;
+    return _account(rows);
+  }
+
+  Future<String> updateUser(
+    String userId, {
+    String? name,
+    String? phone,
+    int? programId,
+    String? advisorId,
+    bool clearAdvisor = false,
+    String? status,
+  }) async =>
+      await _client.rpc('sm_update_user', params: {
+        'p_user': userId,
+        'p_name': name,
+        'p_phone': phone,
+        'p_program': programId,
+        'p_advisor': advisorId,
+        'p_clear_advisor': clearAdvisor,
+        'p_status': status,
+      }) as String;
+
+  Future<AccountResult> resetPassword(String userId, {String? password}) async {
+    final rows = await _client.rpc('sm_reset_password',
+        params: {'p_user': userId, 'p_password': password}) as List;
+    return _account(rows);
+  }
+
+  /// استيراد جماعي. لو [dryRun] بيجرّب من غير ما يضيف حاجة.
+  Future<ImportReport> importUsers(
+    List<Map<String, String>> rows, {
+    required bool dryRun,
+  }) async {
+    final json = await _client.rpc('sm_import_users',
+        params: {'p_rows': rows, 'p_dry_run': dryRun});
+    return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
+  AccountResult _account(List rows) {
+    final row = Map<String, dynamic>.from(rows.first as Map);
+    return AccountResult(
+      result: row['result'] as String,
+      id: row['created_id'] as String?,
+      password: row['initial_password'] as String?,
+    );
+  }
+}

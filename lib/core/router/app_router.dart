@@ -7,6 +7,7 @@ import '../../features/admin/presentation/admin_shell.dart';
 import '../../features/admin/presentation/admin_students_screen.dart';
 import '../../features/admin/presentation/student_grades_screen.dart';
 import '../../features/courses/presentation/study_plan_screen.dart';
+import '../../features/manager/presentation/accounts_screen.dart';
 import '../../features/auth/data/user_role.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/role_home_placeholder.dart';
@@ -27,6 +28,10 @@ abstract final class AppRoutes {
   static const studentPlan = '/student/plan';
   static const adminHome = '/admin';
   static const adminStudents = '/admin/students';
+
+  /// شاشات مسئول النظام بس.
+  static const adminManage = '/admin/manage';
+  static const manageAccounts = '/admin/manage/accounts';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -55,9 +60,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (userRole == null) return goTo(AppRoutes.login);
 
       // كل دور محصور في الـ routes بتاعته
-      return location.startsWith(userRole.homePath)
-          ? null
-          : userRole.homePath;
+      if (!location.startsWith(userRole.homePath)) return userRole.landingPath;
+      // شاشات مسئول النظام (الأدمن بيشاركه نفس الـ shell من غيرها)
+      if (location.startsWith(AppRoutes.adminManage) &&
+          userRole != UserRole.systemManager) {
+        return userRole.homePath;
+      }
+      return null;
     },
     routes: [
       GoRoute(
@@ -71,7 +80,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       _studentRoutes(),
       _adminRoutes(),
       for (final role in UserRole.values)
-        if (role != UserRole.student && role != UserRole.admin)
+        if (role != UserRole.student &&
+            role != UserRole.admin &&
+            role != UserRole.systemManager)
           GoRoute(
             path: role.homePath,
             builder: (context, state) => RoleHomePlaceholder(role: role),
@@ -128,7 +139,9 @@ RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
       ],
     );
 
-/// شاشات الأدمن: المتطلبات السابقة ودرجات الطلاب.
+/// شاشات الأدمن: المتطلبات السابقة ودرجات الطلاب،
+/// ومعاهم شاشات مسئول النظام (الحسابات، ...) تحت `/admin/manage`.
+/// ترتيب الـ branches هنا هو اللي بيعتمد عليه `AdminShell`.
 RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           AdminShell(navigationShell: navigationShell),
@@ -161,6 +174,12 @@ RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
                 ),
               ),
             ],
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.manageAccounts,
+            builder: (context, state) => const AccountsScreen(),
           ),
         ]),
       ],
