@@ -12,7 +12,7 @@ class StudentShell extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const _titles = ['الرئيسية', 'المواد المتاحة', 'السلة'];
+  static const _titles = ['الرئيسية', 'المواد المتاحة', 'السلة', 'الخطة الدراسية'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,6 +41,11 @@ class StudentShell extends ConsumerWidget {
           selectedIcon: Icons.shopping_cart,
           label: 'السلة',
           badge: cartCount,
+        ),
+        const AdaptiveDestination(
+          icon: Icons.account_tree_outlined,
+          selectedIcon: Icons.account_tree,
+          label: 'خطتي',
         ),
       ],
       actions: [

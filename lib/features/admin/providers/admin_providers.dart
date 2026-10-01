@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_provider.dart';
+import '../../../core/utils/formatters.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../courses/data/plan_course.dart';
 import '../../courses/providers/courses_providers.dart';
 import '../data/admin_repository.dart';
+import '../data/grade_models.dart';
 import '../data/prerequisite_models.dart';
 
 final adminRepositoryProvider = Provider<AdminRepository>(
@@ -34,31 +37,97 @@ final selectedAdminCourseIdProvider =
     NotifierProvider<ValueController<int?>, int?>(() => ValueController(null));
 
 class CourseGroup {
-  const CourseGroup(this.phase, this.courses);
+  const CourseGroup(this.slot, this.phase, this.courses);
+
+  final PlanSlot slot;
 
   /// null = مواد مش في خطة أي برنامج.
   final String? phase;
   final List<CoursePrerequisites> courses;
+
+  String get label => planGroupLabel(slot.year, slot.term, slot.phase);
 }
 
-/// بيبحث ويجمّع حسب المرحلة، بترتيب الخطة الدراسية.
+/// بيبحث ويجمّع حسب السنة والترم في الخطة الدراسية.
 List<CourseGroup> groupCourses(
   List<CoursePrerequisites> courses, {
   String query = '',
 }) {
-  final byPhase = <String?, List<CoursePrerequisites>>{};
+  final bySlot = <PlanSlot, List<CoursePrerequisites>>{};
   for (final c in courses) {
-    if (c.matches(query)) byPhase.putIfAbsent(c.phase, () => []).add(c);
+    if (c.matches(query)) {
+      bySlot
+          .putIfAbsent(planSlot(c.planYear, c.planTerm, c.phase), () => [])
+          .add(c);
+    }
   }
-  int index(String? phase) {
-    final i = phase == null ? -1 : phaseOrder.indexOf(phase);
-    return i < 0 ? phaseOrder.length : i;
+  final slots = bySlot.keys.toList()..sort(comparePlanSlots);
+  return [
+    for (final slot in slots)
+      CourseGroup(slot, bySlot[slot]!.first.phase, bySlot[slot]!),
+  ];
+}
+
+// ---------- الطلاب والدرجات ----------
+
+final adminStudentsProvider = FutureProvider<List<AdminStudent>>((ref) {
+  ref.watch(sessionProvider.select((s) => s?.user.id));
+  return ref.watch(adminRepositoryProvider).fetchStudents();
+});
+
+final adminStudentPlanProvider =
+    FutureProvider.autoDispose.family<List<PlanCourse>, String>(
+  (ref, studentId) =>
+      ref.watch(adminRepositoryProvider).fetchStudentPlan(studentId),
+);
+
+final semestersProvider = FutureProvider<List<SemesterOption>>(
+  (ref) => ref.watch(adminRepositoryProvider).fetchSemesters(),
+);
+
+final allGradesProvider = FutureProvider<List<String>>(
+  (ref) => ref.watch(adminRepositoryProvider).fetchAllGrades(),
+);
+
+/// عمليات الدرجات. كل عملية بترجع كود النتيجة من الداتابيز،
+/// وبعدها بتعمل refresh لخطة الطالب وملخصه.
+class GradeActions {
+  GradeActions(this._ref);
+
+  final Ref _ref;
+
+  AdminRepository get _repo => _ref.read(adminRepositoryProvider);
+
+  Future<String> setGrade(
+          String studentId, int courseId, int semesterId, String grade) =>
+      _run(studentId, _repo.setGrade(studentId, courseId, semesterId, grade));
+
+  Future<String> deleteGrade(String studentId, int courseId, int semesterId) =>
+      _run(studentId, _repo.deleteGrade(studentId, courseId, semesterId));
+
+  Future<String> _run(String studentId, Future<String> action) async {
+    try {
+      return await action;
+    } finally {
+      await refresh(studentId);
+    }
   }
 
-  final phases = byPhase.keys.toList()
-    ..sort((a, b) => index(a).compareTo(index(b)));
-  return [for (final p in phases) CourseGroup(p, byPhase[p]!)];
+  Future<void> refresh(String studentId) async {
+    _ref.invalidate(adminStudentsProvider);
+    _ref.invalidate(adminStudentPlanProvider(studentId));
+    try {
+      await Future.wait<Object>([
+        _ref.read(adminStudentsProvider.future),
+        _ref.read(adminStudentPlanProvider(studentId).future),
+      ]).timeout(const Duration(seconds: 8));
+    } catch (_) {
+      // الشاشة نفسها بتعرض حالة الخطأ وزرار إعادة المحاولة
+    }
+  }
 }
+
+final gradeActionsProvider = Provider<GradeActions>((ref) => GradeActions(ref));
 
 /// عمليات المتطلبات. كل عملية بترجع كود النتيجة من الداتابيز،
 /// وبعدها بتعمل refresh للخريطة.

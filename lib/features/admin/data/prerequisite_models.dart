@@ -33,10 +33,14 @@ class CoursePrerequisites {
     required this.requirement,
     required this.prerequisites,
     required this.unlocks,
+    this.planYear,
+    this.planTerm,
   });
 
   factory CoursePrerequisites.fromJson(Map<String, dynamic> json) =>
       CoursePrerequisites(
+        planYear: json['plan_year'] as int?,
+        planTerm: json['plan_term'] as int?,
         courseId: json['course_id'] as int,
         code: json['code'] as String,
         title: json['title'] as String,
@@ -55,6 +59,10 @@ class CoursePrerequisites {
   /// null لو المادة مش في خطة أي برنامج.
   final String? phase;
   final String? requirement;
+
+  /// السنة (0 = إعدادي) والترم (1 / 2) في الخطة، أو null.
+  final int? planYear;
+  final int? planTerm;
   final List<LinkedCourse> prerequisites;
   final List<LinkedCourse> unlocks;
 

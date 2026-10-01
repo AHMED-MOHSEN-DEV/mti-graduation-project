@@ -1,4 +1,5 @@
 import 'package:course_registration/features/courses/data/offered_section.dart';
+import 'package:course_registration/features/courses/data/plan_course.dart';
 import 'package:course_registration/features/registration/data/registration.dart';
 
 /// صف زي اللي بيرجع من `my_offered_sections()` بالظبط.
@@ -66,6 +67,76 @@ final sampleSections = [
       id: 7, code: 'ELTE 201', title: 'Electric Circuits (I)', phase: 'basic',
       myStatus: 'enrolled', eligibility: 'already_registered'),
 ].map(OfferedSection.fromJson).toList();
+
+/// صف زي اللي بيرجع من `my_study_plan()` / `admin_student_plan()` بالظبط.
+Map<String, dynamic> planJson({
+  required int id,
+  required String code,
+  required String title,
+  int? year,
+  int? term,
+  String phase = 'preparatory',
+  String requirement = 'compulsory',
+  String status = 'remaining',
+  String? grade,
+  bool prereqsMet = true,
+  bool offered = false,
+  List<Map<String, dynamic>> prerequisites = const [],
+  List<Map<String, dynamic>> attempts = const [],
+}) =>
+    {
+      'course_id': id,
+      'code': code,
+      'title': title,
+      'credits': 3,
+      'kind': 'regular',
+      'phase': phase,
+      'requirement': requirement,
+      'elective_group': null,
+      'plan_year': year,
+      'plan_term': term,
+      'grade': grade,
+      'status': status,
+      'prereqs_met': prereqsMet,
+      'offered': offered,
+      'prerequisites': prerequisites,
+      'attempts': attempts,
+    };
+
+/// مادة لكل حالة، موزعة على سنتين + مادة من غير ترم.
+final samplePlan = [
+  planJson(
+      id: 1, code: 'MATH 101', title: 'Mathematics (I)', year: 0, term: 1,
+      status: 'passed', grade: 'B+',
+      attempts: [
+        {'semester_id': 11, 'academic_year': '2025/2026', 'term': 'fall', 'grade': 'F'},
+        {'semester_id': 12, 'academic_year': '2025/2026', 'term': 'spring', 'grade': 'B+'},
+      ]),
+  planJson(
+      id: 2, code: 'PHY 107', title: 'Physics (I)', year: 0, term: 1,
+      status: 'failed', grade: 'F'),
+  planJson(
+      id: 3, code: 'MATH 102', title: 'Mathematics (II)', year: 0, term: 2,
+      offered: true,
+      prerequisites: [
+        {'code': 'MATH 101', 'title': 'Mathematics (I)', 'min_grade': 'D', 'passed': true},
+      ]),
+  planJson(
+      id: 4, code: 'PHY 108', title: 'Physics (II)', year: 0, term: 2,
+      status: 'registered'),
+  planJson(
+      id: 5, code: 'ELTE 201', title: 'Mathematics (III)', year: 1, term: 1,
+      phase: 'basic', prereqsMet: false,
+      prerequisites: [
+        {'code': 'MATH 102', 'title': 'Mathematics (II)', 'min_grade': 'D', 'passed': false},
+      ]),
+  planJson(
+      id: 6, code: 'ELTE 202', title: 'Mathematics (IV)', year: 1, term: 2,
+      phase: 'basic'),
+  planJson(
+      id: 7, code: 'STR 1', title: 'Summer Training (I)',
+      requirement: 'compulsory'),
+].map(PlanCourse.fromJson).toList();
 
 Map<String, dynamic> registrationJson({
   String? status = 'draft',

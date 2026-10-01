@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/list_detail_layout.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../registration/providers/registration_providers.dart';
 import '../data/offered_section.dart';
@@ -140,7 +139,7 @@ class _GroupHeader extends StatelessWidget {
       padding: const EdgeInsets.only(top: 12, bottom: 8),
       child: Row(
         children: [
-          Text(phaseLabel(group.phase), style: theme.textTheme.titleSmall),
+          Text(group.label, style: theme.textTheme.titleSmall),
           const SizedBox(width: 8),
           Text(
             '${group.sections.length}',

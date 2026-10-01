@@ -78,9 +78,13 @@ class OfferedSection {
     this.electiveGroup,
     this.myStatus,
     this.eligibility,
+    this.planYear,
+    this.planTerm,
   });
 
   factory OfferedSection.fromJson(Map<String, dynamic> json) => OfferedSection(
+        planYear: json['plan_year'] as int?,
+        planTerm: json['plan_term'] as int?,
         sectionId: json['section_id'] as int,
         courseId: json['course_id'] as int,
         code: json['code'] as String,
@@ -113,6 +117,10 @@ class OfferedSection {
   final String phase;
   final String requirement;
   final String? electiveGroup;
+
+  /// مكان المادة في الخطة: السنة (0 = إعدادي) والترم (1 / 2)، أو null.
+  final int? planYear;
+  final int? planTerm;
   final int sectionNo;
   final int capacity;
   final int enrolledCount;

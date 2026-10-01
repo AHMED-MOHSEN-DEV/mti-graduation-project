@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../courses/data/plan_course.dart';
+import 'grade_models.dart';
 import 'prerequisite_models.dart';
 
 class AdminRepository {
@@ -37,7 +39,60 @@ class AdminRepository {
     return [for (final row in rows) row['letter'] as String];
   }
 
+  /// كل الطلاب ومع كل واحد ملخصه الأكاديمي.
+  Future<List<AdminStudent>> fetchStudents() async {
+    final rows = await _client.rpc('admin_list_students') as List;
+    return [
+      for (final row in rows)
+        AdminStudent.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  /// خطة طالب معين: كل مواد برنامجه ومع كل مادة درجاته فيها.
+  Future<List<PlanCourse>> fetchStudentPlan(String studentId) async {
+    final rows = await _client.rpc('admin_student_plan',
+        params: {'p_student': studentId}) as List;
+    return [
+      for (final row in rows)
+        PlanCourse.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  /// الفصول الدراسية، من الأحدث للأقدم.
+  Future<List<SemesterOption>> fetchSemesters() async {
+    final rows = await _client
+        .from('semesters')
+        .select('id, academic_year, term, is_current')
+        .order('starts_on', ascending: false);
+    return [for (final row in rows) SemesterOption.fromJson(row)];
+  }
+
+  /// كل التقديرات في جدول التقديرات، من الأعلى للأقل.
+  Future<List<String>> fetchAllGrades() async {
+    final rows = await _client
+        .from('grade_scale')
+        .select('letter')
+        .order('points', ascending: false, nullsFirst: false);
+    return [for (final row in rows) row['letter'] as String];
+  }
+
   // ---------- الكتابة: من خلال الـ RPC بس، وكل واحدة بترجع كود النتيجة ----------
+
+  Future<String> setGrade(
+          String studentId, int courseId, int semesterId, String grade) =>
+      _call('admin_set_grade', {
+        'p_student': studentId,
+        'p_course': courseId,
+        'p_semester': semesterId,
+        'p_grade': grade,
+      });
+
+  Future<String> deleteGrade(String studentId, int courseId, int semesterId) =>
+      _call('admin_delete_grade', {
+        'p_student': studentId,
+        'p_course': courseId,
+        'p_semester': semesterId,
+      });
 
   Future<String> addPrerequisite(
           int courseId, int prerequisiteId, String minGrade) =>

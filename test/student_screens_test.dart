@@ -1,6 +1,7 @@
 import 'package:course_registration/app.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
+import 'package:course_registration/features/courses/data/offered_section.dart';
 import 'package:course_registration/features/courses/presentation/widgets/section_card.dart';
 import 'package:course_registration/features/courses/presentation/widgets/section_details_view.dart';
 import 'package:course_registration/features/courses/providers/courses_providers.dart';
@@ -86,6 +87,7 @@ Future<FakeRegistrationRepository> pumpStudentApp(
       userRoleProvider.overrideWith((ref) => UserRole.student),
       currentUserNameProvider.overrideWith((ref) => 'طالب تجريبي 1'),
       offeredSectionsProvider.overrideWith((ref) => sampleSections),
+      myStudyPlanProvider.overrideWith((ref) => samplePlan),
       registrationProvider
           .overrideWith((ref) => registration ?? sampleRegistration()),
       academicSummaryProvider.overrideWith((ref) => sampleSummary),
@@ -151,6 +153,31 @@ void main() {
                 of: find.text('إرسال للمرشد'),
                 matching: find.bySubtype<FilledButton>()));
         expect(button.onPressed, isNull);
+      });
+
+      testWidgets('plan shows years, terms and the status of each course',
+          (tester) async {
+        await pumpStudentApp(tester, size: size);
+        await openTab(tester, 'خطتي');
+
+        expect(find.text('36 من 171'), findsOneWidget);
+        expect(find.text('الإعدادي'), findsOneWidget);
+        expect(find.text('الترم الأول'), findsWidgets);
+        expect(find.text('الترم الثاني'), findsWidgets);
+        expect(find.text('ناجح · B+'), findsOneWidget);
+        expect(find.text('راسب · F'), findsOneWidget);
+        expect(find.text('متاحة للتسجيل'), findsOneWidget);
+        expect(find.text('مسجلة هذا الترم'), findsOneWidget);
+
+        // على الموبايل سنة واحدة في المرة، وعلى الأكبر كل السنين جنب بعض
+        if (size == mobile) {
+          expect(find.text('ELTE 201'), findsNothing);
+          await tester.tap(find.text('أولى تخصص'));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('ELTE 201'), findsOneWidget);
+        expect(find.text('مقفولة'), findsOneWidget);
+        expect(find.text('مواد أخرى'), findsOneWidget);
       });
 
       testWidgets('empty cart shows the empty state', (tester) async {
@@ -246,6 +273,44 @@ void main() {
         find.descendant(
             of: find.byType(SectionDetailsView), matching: find.text('تحسين')),
         findsOneWidget);
+  });
+
+  testWidgets('plan: tapping a course shows prerequisites and attempts',
+      (tester) async {
+    await pumpStudentApp(tester, size: desktop);
+    await openTab(tester, 'خطتي');
+
+    await tester.tap(find.text('MATH 101'));
+    await tester.pumpAndSettle();
+    final dialog = find.byType(AlertDialog);
+    expect(find.descendant(of: dialog, matching: find.text('محاولاتك')),
+        findsOneWidget);
+    expect(
+        find.descendant(
+            of: dialog, matching: find.text('فصل الخريف 2025/2026')),
+        findsOneWidget);
+    expect(find.descendant(of: dialog, matching: find.text('F')),
+        findsOneWidget);
+  });
+
+  testWidgets('courses are grouped by plan year and term', (tester) async {
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final groups = groupSections([
+      OfferedSection.fromJson(sectionJson(id: 1, code: 'MATH 102', title: 'M2')
+        ..addAll({'plan_year': 0, 'plan_term': 2})),
+      OfferedSection.fromJson(sectionJson(id: 2, code: 'MATH 101', title: 'M1')
+        ..addAll({'plan_year': 0, 'plan_term': 1})),
+      OfferedSection.fromJson(
+          sectionJson(id: 3, code: 'STR 1', title: 'Training')),
+    ]);
+    expect(groups.map((g) => g.label), [
+      'الإعدادي · الترم الأول',
+      'الإعدادي · الترم الثاني',
+      'المرحلة الإعدادية',
+    ]);
   });
 
   testWidgets('submit asks for confirmation then calls submit_request',

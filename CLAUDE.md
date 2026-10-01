@@ -64,6 +64,23 @@
 | `admin_add_prerequisite(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `same_course` / `already_exists` / `not_found` / `invalid_grade` / `cycle_detected` |
 | `admin_update_prerequisite_grade(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `invalid_grade` / `not_found` |
 | `admin_remove_prerequisite(p_course, p_prerequisite)` | أدمن | `ok` / `not_allowed` / `not_found` |
+| `my_study_plan()` | طالب | صف لكل مادة في برنامجه ومعاها حالته فيها (تحت) |
+| `admin_student_plan(p_student)` | أدمن / منسق / مرشد الطالب | نفس الصفوف لطالب معين، أو exception `not_allowed` |
+| `admin_list_students()` | أدمن / منسق | `id, university_code, full_name, program, status, gpa, earned_credits, total_credits, level` |
+| `admin_set_grade(p_student, p_course, p_semester, p_grade)` | أدمن | `ok` / `not_allowed` / `student_not_found` / `not_in_study_plan` / `semester_not_found` / `invalid_grade` |
+| `admin_delete_grade(p_student, p_course, p_semester)` | أدمن | `ok` / `not_allowed` / `not_found` |
+
+### الخطة الدراسية والدرجات
+- `program_courses.plan_year` (0 = إعدادي، 1..4 = Phase A..D) و `plan_term` (1 / 2) من استمارة الإرشاد.
+  المواد اللي مش في الاستمارة (التدريب الصيفي، CHM 112، LNG 117، ELTE 221/317/318/319) قيمتهم `null`.
+  `my_offered_sections()` و `admin_prerequisite_map()` بيرجعوا `plan_year` و `plan_term` كمان.
+- صف الخطة: `course_id, code, title, credits, kind, phase, requirement, elective_group, plan_year, plan_term,
+  grade, status, prereqs_met, offered, prerequisites, attempts`
+  - `status`: `passed` / `registered` / `failed` / `remaining`
+  - `prerequisites`: `[{code, title, min_grade, passed}]`، و `attempts`: `[{semester_id, academic_year, term, grade}]`
+- الأدمن هو اللي بيدخل الدرجات (تقدير حرفي من `grade_scale`) على فصل معين. الدرجة بتتسجل في `course_attempts`،
+  والمعدل والساعات والمتطلبات بيتحسبوا منها تلقائيًا. فيه فصول سابقة (2022/2023 → 2025/2026) لدرجات السنين اللي فاتت.
+- جدول الخطة في الواجهة widget واحد: `core/widgets/study_plan_grid.dart` (عمود لكل سنة، وتحته الترم الأول ثم التاني).
 
 المتطلب الدائري ممنوع جوه الداتابيز (trigger)، حتى لو حد عدّل الجدول مباشرة.
 `prerequisites` في الخريطة: `[{course_id, code, title, min_grade}]`، و `unlocks`: `[{course_id, code, title}]`.
@@ -124,7 +141,7 @@ lib/
 │   ├── coordination/# coordinator final approval
 │   └── admin/       # web dashboard
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 09 (كلها متطبقة)، وأي تعديل جديد يبقى 10 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 11 (كلها متطبقة)، وأي تعديل جديد يبقى 12 وهكذا
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
 

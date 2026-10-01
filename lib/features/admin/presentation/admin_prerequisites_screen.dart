@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/layout/adaptive_scaffold.dart';
 import '../../../core/layout/list_detail_layout.dart';
-import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/course_heading.dart';
-import '../../auth/providers/auth_providers.dart';
 import '../data/prerequisite_models.dart';
 import '../providers/admin_providers.dart';
 import 'widgets/course_prerequisites_view.dart';
@@ -18,33 +15,23 @@ class AdminPrerequisitesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AdaptiveScaffold(
-      title: 'المتطلبات السابقة',
-      actions: [
-        IconButton(
-          tooltip: 'تسجيل الخروج',
-          icon: const Icon(Icons.logout),
-          onPressed: () => ref.read(authRepositoryProvider).signOut(),
-        ),
-      ],
-      body: AsyncValueView<List<CoursePrerequisites>>(
-        value: ref.watch(prerequisiteMapProvider),
-        onRetry: () => ref.invalidate(prerequisiteMapProvider),
-        loading: const SkeletonList(itemHeight: 64),
-        data: (courses) {
-          if (courses.isEmpty) {
-            return const EmptyView(
-              icon: Icons.account_tree_outlined,
-              title: 'لا توجد مواد',
-              message: 'لم تُضف مواد إلى النظام بعد',
-            );
-          }
-          return ListDetailLayout(
-            list: _CoursesPane(courses),
-            detail: _DetailPane(courses),
+    return AsyncValueView<List<CoursePrerequisites>>(
+      value: ref.watch(prerequisiteMapProvider),
+      onRetry: () => ref.invalidate(prerequisiteMapProvider),
+      loading: const SkeletonList(itemHeight: 64),
+      data: (courses) {
+        if (courses.isEmpty) {
+          return const EmptyView(
+            icon: Icons.account_tree_outlined,
+            title: 'لا توجد مواد',
+            message: 'لم تُضف مواد إلى النظام بعد',
           );
-        },
-      ),
+        }
+        return ListDetailLayout(
+          list: _CoursesPane(courses),
+          detail: _DetailPane(courses),
+        );
+      },
     );
   }
 }
@@ -134,12 +121,8 @@ class _CoursesPane extends ConsumerWidget {
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                           child: Row(
                             children: [
-                              Text(
-                                group.phase == null
-                                    ? 'خارج الخطة الدراسية'
-                                    : phaseLabel(group.phase!),
-                                style: theme.textTheme.titleSmall,
-                              ),
+                              Text(group.label,
+                                  style: theme.textTheme.titleSmall),
                               const SizedBox(width: 8),
                               Text(
                                 '${group.courses.length}',

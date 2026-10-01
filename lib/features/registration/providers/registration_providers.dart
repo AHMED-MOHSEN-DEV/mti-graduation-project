@@ -52,7 +52,8 @@ class RegistrationActions {
     _ref.invalidate(offeredSectionsProvider);
     _ref.invalidate(registrationProvider);
     _ref.invalidate(academicSummaryProvider);
-    // نستنى البيانات الجديدة عشان الشاشة تتحدث قبل ما الـ snackbar يظهر
+    _ref.invalidate(myStudyPlanProvider);
+    //نستنى البيانات الجديدة عشان الشاشة تتحدث قبل ما الـ snackbar يظهر
     try {
       await Future.wait<Object>([
         _ref.read(offeredSectionsProvider.future),

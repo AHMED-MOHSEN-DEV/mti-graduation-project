@@ -3,6 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/admin/presentation/admin_prerequisites_screen.dart';
+import '../../features/admin/presentation/admin_shell.dart';
+import '../../features/admin/presentation/admin_students_screen.dart';
+import '../../features/admin/presentation/student_grades_screen.dart';
+import '../../features/courses/presentation/study_plan_screen.dart';
 import '../../features/auth/data/user_role.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/role_home_placeholder.dart';
@@ -20,7 +24,9 @@ abstract final class AppRoutes {
   static const studentHome = '/student';
   static const studentCourses = '/student/courses';
   static const studentCart = '/student/cart';
+  static const studentPlan = '/student/plan';
   static const adminHome = '/admin';
+  static const adminStudents = '/admin/students';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -63,19 +69,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LoginScreen(),
       ),
       _studentRoutes(),
-      GoRoute(
-        path: AppRoutes.adminHome,
-        builder: (context, state) => const AdminPrerequisitesScreen(),
-        routes: [
-          // صفحة كاملة (للموبايل والتابلت)
-          GoRoute(
-            path: 'course/:courseId',
-            builder: (context, state) => CoursePrerequisitesScreen(
-              courseId: int.tryParse(state.pathParameters['courseId']!),
-            ),
-          ),
-        ],
-      ),
+      _adminRoutes(),
       for (final role in UserRole.values)
         if (role != UserRole.student && role != UserRole.admin)
           GoRoute(
@@ -123,6 +117,50 @@ RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
           GoRoute(
             path: AppRoutes.studentCart,
             builder: (context, state) => const CartScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.studentPlan,
+            builder: (context, state) => const StudyPlanScreen(),
+          ),
+        ]),
+      ],
+    );
+
+/// شاشات الأدمن: المتطلبات السابقة ودرجات الطلاب.
+RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AdminShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.adminHome,
+            builder: (context, state) => const AdminPrerequisitesScreen(),
+            routes: [
+              // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
+              GoRoute(
+                path: 'course/:courseId',
+                parentNavigatorKey: _rootNavigatorKey,
+                builder: (context, state) => CoursePrerequisitesScreen(
+                  courseId: int.tryParse(state.pathParameters['courseId']!),
+                ),
+              ),
+            ],
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.adminStudents,
+            builder: (context, state) => const AdminStudentsScreen(),
+            routes: [
+              GoRoute(
+                path: ':studentId',
+                builder: (context, state) => StudentGradesScreen(
+                  studentId: state.pathParameters['studentId']!,
+                ),
+              ),
+            ],
           ),
         ]),
       ],

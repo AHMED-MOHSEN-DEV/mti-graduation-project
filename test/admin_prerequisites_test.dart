@@ -1,7 +1,9 @@
 import 'package:course_registration/app.dart';
 import 'package:course_registration/core/errors/rejection_messages.dart';
 import 'package:course_registration/features/admin/data/admin_repository.dart';
+import 'package:course_registration/features/admin/data/grade_models.dart';
 import 'package:course_registration/features/admin/data/prerequisite_models.dart';
+import 'package:course_registration/features/courses/data/plan_course.dart';
 import 'package:course_registration/features/admin/presentation/widgets/course_prerequisites_view.dart';
 import 'package:course_registration/features/admin/providers/admin_providers.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
@@ -10,6 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'support/fixtures.dart';
 
 const mobile = Size(400, 800);
 const tablet = Size(800, 1000);
@@ -86,6 +90,58 @@ class FakeAdminRepository implements AdminRepository {
 
   @override
   Future<List<String>> fetchPassingGrades() async => ['A', 'B', 'C', 'D'];
+
+  @override
+  Future<List<AdminStudent>> fetchStudents() async => sampleStudents;
+
+  @override
+  Future<List<PlanCourse>> fetchStudentPlan(String studentId) async =>
+      samplePlan;
+
+  @override
+  Future<List<SemesterOption>> fetchSemesters() async => sampleSemesters;
+
+  @override
+  Future<List<String>> fetchAllGrades() async => ['A', 'B', 'C', 'D', 'F', 'W'];
+
+  @override
+  Future<String> setGrade(String s, int c, int sem, String g) async {
+    calls.add('set_grade($s, $c, $sem, $g)');
+    return result;
+  }
+
+  @override
+  Future<String> deleteGrade(String s, int c, int sem) async {
+    calls.add('delete_grade($s, $c, $sem)');
+    return result;
+  }
+}
+
+/// صفوف زي اللي بترجع من `admin_list_students()` بالظبط.
+final sampleStudents = [
+  {
+    'id': 'stu-1', 'university_code': '20260001', 'full_name': 'طالب تجريبي 1',
+    'program': 'هندسة الاتصالات', 'status': 'active', 'gpa': 3.25,
+    'earned_credits': 36, 'total_credits': 171, 'level': 'Sophomore',
+  },
+  {
+    'id': 'stu-2', 'university_code': '20260002', 'full_name': 'طالب تجريبي 2',
+    'program': 'هندسة الاتصالات', 'status': 'active', 'gpa': null,
+    'earned_credits': 0, 'total_credits': 171, 'level': 'Freshman',
+  },
+].map(AdminStudent.fromJson).toList();
+
+final sampleSemesters = [
+  {'id': 1, 'academic_year': '2026/2027', 'term': 'fall', 'is_current': true},
+  {'id': 12, 'academic_year': '2025/2026', 'term': 'spring', 'is_current': false},
+  {'id': 11, 'academic_year': '2025/2026', 'term': 'fall', 'is_current': false},
+].map(SemesterOption.fromJson).toList();
+
+Future<void> openStudentGrades(WidgetTester tester) async {
+  await tester.tap(find.text('الدرجات').last);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('طالب تجريبي 1'));
+  await tester.pumpAndSettle();
 }
 
 final _session = Session(
@@ -249,6 +305,115 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.calls, ['update(2, 1, C)']);
+  });
+
+  test('courses are grouped by plan year and term', () {
+    final groups = groupCourses([
+      for (final (i, slot) in [(1, 2), (0, 1), (1, 1)].indexed)
+        CoursePrerequisites.fromJson({
+          'course_id': i, 'code': 'C $i', 'title': 'T', 'credits': 3,
+          'phase': 'basic', 'requirement': 'compulsory',
+          'prerequisites': [], 'unlocks': [],
+          'plan_year': slot.$1, 'plan_term': slot.$2,
+        }),
+    ]);
+    expect(groups.map((g) => g.label), [
+      'الإعدادي · الترم الأول',
+      'أولى تخصص · الترم الأول',
+      'أولى تخصص · الترم الثاني',
+    ]);
+  });
+
+  for (final (name, size) in [
+    ('mobile', mobile),
+    ('tablet', tablet),
+    ('desktop', desktop),
+  ]) {
+    testWidgets('$name: grades tab lists students and opens the plan table',
+        (tester) async {
+      await pumpAdminApp(tester, size: size);
+      await tester.tap(find.text('الدرجات').last);
+      await tester.pumpAndSettle();
+
+      expect(find.text('20260001'), findsOneWidget);
+      expect(find.text('3.25'), findsOneWidget);
+      expect(find.textContaining('36 من 171'), findsOneWidget);
+
+      await tester.tap(find.text('طالب تجريبي 1'));
+      await tester.pumpAndSettle();
+      expect(find.text('الإعدادي'), findsOneWidget);
+      expect(find.text('الترم الثاني'), findsWidgets);
+      expect(find.text('ناجح · B+'), findsOneWidget);
+      expect(find.text('راسب · F'), findsOneWidget);
+    });
+  }
+
+  testWidgets('grades: saving a grade calls admin_set_grade', (tester) async {
+    final repo = await pumpAdminApp(tester, size: desktop);
+    await openStudentGrades(tester);
+
+    await tester.tap(find.text('MATH 102'));
+    await tester.pumpAndSettle();
+    final dialog = find.byType(AlertDialog);
+    // لازم يختار تقدير الأول
+    expect(
+        tester
+            .widget<FilledButton>(find.descendant(
+                of: dialog, matching: find.bySubtype<FilledButton>()))
+            .onPressed,
+        isNull);
+    // الافتراضي آخر فصل خلص مش الحالي
+    expect(
+        find.descendant(
+            of: dialog, matching: find.text('فصل الربيع 2025/2026')),
+        findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('grade-letter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, ['set_grade(stu-1, 3, 12, A)']);
+    expect(find.textContaining('تم رصد A في MATH 102'), findsOneWidget);
+  });
+
+  testWidgets('grades: deleting an attempt asks for confirmation',
+      (tester) async {
+    final repo = await pumpAdminApp(tester, size: mobile);
+    await openStudentGrades(tester);
+
+    await tester.tap(find.text('MATH 101'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('حذف الدرجة').first);
+    await tester.pumpAndSettle();
+    expect(repo.calls, isEmpty);
+
+    await tester.tap(find.text('حذف'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['delete_grade(stu-1, 1, 11)']);
+  });
+
+  testWidgets('grades: a rejection from the database is shown in Arabic',
+      (tester) async {
+    await pumpAdminApp(tester, size: desktop, actionResult: 'invalid_grade');
+    await openStudentGrades(tester);
+
+    await tester.tap(find.text('MATH 102'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('grade-letter')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+
+    expect(
+        find.descendant(
+            of: find.byType(SnackBar),
+            matching: find.textContaining('تقدير نجاح')),
+        findsOneWidget);
   });
 
   testWidgets('remove asks for confirmation first', (tester) async {

@@ -23,6 +23,32 @@ String phaseLabel(String phase) => switch (phase) {
       _ => phase,
     };
 
+/// السنة في الخطة الدراسية: 0 = إعدادي، 1..4 = سنين التخصص، null = مادة من غير ترم محدد.
+String planYearLabel(int? year) => switch (year) {
+      0 => 'الإعدادي',
+      1 => 'أولى تخصص',
+      2 => 'ثانية تخصص',
+      3 => 'ثالثة تخصص',
+      4 => 'رابعة تخصص',
+      _ => 'مواد أخرى',
+    };
+
+String planTermLabel(int? term) => switch (term) {
+      1 => 'الترم الأول',
+      2 => 'الترم الثاني',
+      _ => 'بدون ترم محدد',
+    };
+
+/// عنوان مجموعة مواد في القوائم: السنة والترم، أو المرحلة لو المادة ملهاش ترم.
+String planGroupLabel(int? year, int? term, String? phase) {
+  if (year != null) return '${planYearLabel(year)} · ${planTermLabel(term)}';
+  return phase == null ? 'خارج الخطة الدراسية' : phaseLabel(phase);
+}
+
+/// مثال: "فصل الخريف 2025/2026"
+String semesterLabel(String academicYear, String term) =>
+    '${termLabel(term)} $academicYear';
+
 /// المستوى الدراسي زي ما بيرجع من `student_level`.
 String levelLabel(String level) => switch (level) {
       'Freshman' => 'المستوى الأول',
