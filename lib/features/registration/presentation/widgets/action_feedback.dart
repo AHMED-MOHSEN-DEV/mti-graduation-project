@@ -6,10 +6,12 @@ import '../../../../core/theme/status_style.dart';
 /// بينفذ عملية تسجيل ويعرض نتيجتها في snackbar:
 /// أخضر لو نجحت، وأحمر برسالة الرفض بالعربي لو اترفضت.
 /// بيرجّع true لو العملية نجحت.
+/// الـ [messages] بتغيّر رسالة كود معين في السياق ده.
 Future<bool> runRegistrationAction(
   BuildContext context, {
   required Future<String> Function() action,
   required String successMessage,
+  Map<String, String> messages = const {},
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final success = UiStatus.available.color(context);
@@ -26,7 +28,7 @@ Future<bool> runRegistrationAction(
   final ok = successCodes.contains(code);
   final message = switch (code) {
     'ok' => successMessage,
-    _ => rejectionMessage(code),
+    _ => messages[code] ?? rejectionMessage(code),
   };
   _show(messenger, message, ok ? success : failure);
   return ok;

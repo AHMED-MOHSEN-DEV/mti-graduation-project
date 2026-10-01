@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/admin/presentation/admin_prerequisites_screen.dart';
 import '../../features/auth/data/user_role.dart';
 import '../../features/auth/presentation/login_screen.dart';
 import '../../features/auth/presentation/role_home_placeholder.dart';
@@ -19,6 +20,7 @@ abstract final class AppRoutes {
   static const studentHome = '/student';
   static const studentCourses = '/student/courses';
   static const studentCart = '/student/cart';
+  static const adminHome = '/admin';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -61,8 +63,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LoginScreen(),
       ),
       _studentRoutes(),
+      GoRoute(
+        path: AppRoutes.adminHome,
+        builder: (context, state) => const AdminPrerequisitesScreen(),
+        routes: [
+          // صفحة كاملة (للموبايل والتابلت)
+          GoRoute(
+            path: 'course/:courseId',
+            builder: (context, state) => CoursePrerequisitesScreen(
+              courseId: int.tryParse(state.pathParameters['courseId']!),
+            ),
+          ),
+        ],
+      ),
       for (final role in UserRole.values)
-        if (role != UserRole.student)
+        if (role != UserRole.student && role != UserRole.admin)
           GoRoute(
             path: role.homePath,
             builder: (context, state) => RoleHomePlaceholder(role: role),
