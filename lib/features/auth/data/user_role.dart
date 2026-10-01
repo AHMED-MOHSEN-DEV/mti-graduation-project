@@ -3,7 +3,7 @@ enum UserRole {
   student('student', 'الطالب', '/student'),
   advisor('advisor', 'المرشد الأكاديمي', '/advisor'),
   coordinator('coordinator', 'منسق البرنامج', '/coordinator'),
-  admin('admin', 'مدير النظام', '/admin'),
+  admin('admin', 'مدير النظام', '/admin', landing: '/admin/overview'),
   instructor('instructor', 'عضو هيئة التدريس', '/instructor'),
 
   /// بيشوف شاشات الأدمن كلها، وزيادة: الحسابات واللوائح ونقل البيانات.

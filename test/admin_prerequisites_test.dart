@@ -8,12 +8,15 @@ import 'package:course_registration/features/admin/presentation/widgets/course_p
 import 'package:course_registration/features/admin/providers/admin_providers.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
+import 'package:course_registration/features/coordination/providers/coordination_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'support/coordination_harness.dart' show FakeCoordinationRepository;
 import 'support/fixtures.dart';
+import 'support/nav.dart';
 
 const mobile = Size(400, 800);
 const tablet = Size(800, 1000);
@@ -138,8 +141,7 @@ final sampleSemesters = [
 ].map(SemesterOption.fromJson).toList();
 
 Future<void> openStudentGrades(WidgetTester tester) async {
-  await tester.tap(find.text('الدرجات').last);
-  await tester.pumpAndSettle();
+  await openNavTab(tester, 'الدرجات');
   await tester.tap(find.text('طالب تجريبي 1'));
   await tester.pumpAndSettle();
 }
@@ -171,10 +173,13 @@ Future<FakeAdminRepository> pumpAdminApp(
       sessionProvider.overrideWithValue(_session),
       userRoleProvider.overrideWith((ref) => UserRole.admin),
       adminRepositoryProvider.overrideWithValue(repo),
+      coordinationRepositoryProvider.overrideWithValue(FakeCoordinationRepository()),
     ],
     child: const App(),
   ));
   await tester.pumpAndSettle();
+  // الأدمن بيدخل على النظرة العامة، فنروح لتبويب المتطلبات
+  await openNavTab(tester, 'المتطلبات');
   return repo;
 }
 
@@ -332,7 +337,7 @@ void main() {
     testWidgets('$name: grades tab lists students and opens the plan table',
         (tester) async {
       await pumpAdminApp(tester, size: size);
-      await tester.tap(find.text('الدرجات').last);
+      await openNavTab(tester, 'الدرجات');
       await tester.pumpAndSettle();
 
       expect(find.text('20260001'), findsOneWidget);

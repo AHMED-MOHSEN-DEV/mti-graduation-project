@@ -1,8 +1,12 @@
 import 'package:course_registration/app.dart';
 import 'package:course_registration/core/files/file_gateway.dart';
+import 'package:course_registration/features/admin/data/operations_repository.dart';
+import 'package:course_registration/features/admin/data/semester_models.dart';
 import 'package:course_registration/features/admin/providers/admin_providers.dart';
+import 'package:course_registration/features/admin/providers/operations_providers.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
+import 'package:course_registration/features/coordination/providers/coordination_providers.dart';
 import 'package:course_registration/features/manager/data/catalog_models.dart';
 import 'package:course_registration/features/manager/data/catalog_repository.dart';
 import 'package:course_registration/features/manager/data/manager_models.dart';
@@ -15,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../admin_prerequisites_test.dart' show FakeAdminRepository;
+import 'coordination_harness.dart' show FakeCoordinationRepository;
 
 const mobile = Size(400, 800);
 const desktop = Size(1400, 900);
@@ -507,10 +512,115 @@ class FakeCatalogRepository implements CatalogRepository {
   }
 }
 
+Map<String, dynamic> semesterJson({
+  int id = 1,
+  String year = '2026/2027',
+  String term = 'fall',
+  bool current = true,
+  String starts = '2026-10-10',
+}) =>
+    {
+      'id': id,
+      'academic_year': year,
+      'term': term,
+      'starts_on': starts,
+      'ends_on': '2027-02-13',
+      'registration_opens': '2026-09-19',
+      'late_registration_end': '2026-10-10',
+      'add_deadline': '2026-10-16',
+      'drop_deadline': '2026-10-23',
+      'withdraw_deadline': '2026-12-18',
+      'is_current': current,
+    };
+
+class FakeOperationsRepository implements OperationsRepository {
+  FakeOperationsRepository({this.result = 'ok', this.meetingsResult = 'ok'});
+
+  /// كود نتيجة الحفظ والحذف، وكود نتيجة تعديل المواعيد لوحده.
+  String result;
+  String meetingsResult;
+  final calls = <String>[];
+
+  final semesters = [
+    semesterJson(),
+    semesterJson(id: 12, year: '2025/2026', term: 'spring', current: false, starts: '2026-02-15'),
+  ];
+
+  @override
+  Future<List<SemesterRow>> fetchSemesters() async =>
+      [for (final s in semesters) SemesterRow.fromJson(s)];
+
+  @override
+  Future<List<InstructorOption>> fetchInstructors() async => [
+        InstructorOption.fromJson(const {
+          'id': 'ins-1',
+          'university_code': '90005',
+          'full_name': 'د. أحمد',
+        }),
+      ];
+
+  SaveResult _saved(String call, int id) {
+    calls.add(call);
+    return result == 'ok' ? SaveResult(result: 'ok', id: id) : SaveResult(result: result);
+  }
+
+  @override
+  Future<SaveResult> saveSemester({
+    int? id,
+    required String academicYear,
+    required String term,
+    required DateTime startsOn,
+    required DateTime endsOn,
+    required DateTime registrationOpens,
+    required DateTime lateRegistrationEnd,
+    required DateTime addDeadline,
+    required DateTime dropDeadline,
+    required DateTime withdrawDeadline,
+    required bool isCurrent,
+  }) async =>
+      _saved(
+          'save_semester($id, $academicYear, $term, ${isoDate(startsOn)}, ${isoDate(registrationOpens)}, '
+          '${isoDate(addDeadline)}, ${isoDate(dropDeadline)}, ${isoDate(withdrawDeadline)}, ${isoDate(endsOn)}, $isCurrent)',
+          id ?? 50);
+
+  @override
+  Future<String> deleteSemester(int id) async {
+    calls.add('delete_semester($id)');
+    return result;
+  }
+
+  @override
+  Future<SaveResult> saveSection({
+    int? id,
+    required int semesterId,
+    required int courseId,
+    required int sectionNo,
+    required int capacity,
+    String? instructorId,
+  }) async =>
+      _saved('save_section($id, $semesterId, $courseId, $sectionNo, $capacity, $instructorId)', id ?? 77);
+
+  @override
+  Future<String> deleteSection(int id) async {
+    calls.add('delete_section($id)');
+    return result;
+  }
+
+  @override
+  Future<String> setSectionMeetings(int sectionId, List<MeetingInput> meetings) async {
+    calls.add('meetings($sectionId, ${[
+      for (final m in meetings) '${m.day} ${m.start}-${m.end} ${m.kind} ${m.room}',
+    ].join(' | ')})');
+    return meetingsResult;
+  }
+}
+
 typedef ManagerEnv = ({
   FakeManagerRepository repo,
   FakeCatalogRepository catalog,
   FakeFileGateway files,
+  FakeCoordinationRepository coordination,
+  FakeOperationsRepository operations,
 });
 
 Future<ManagerEnv> pumpManagerApp(
@@ -528,6 +638,8 @@ Future<ManagerEnv> pumpManagerApp(
   final repo = FakeManagerRepository(result: result, report: report);
   final catalog = FakeCatalogRepository(result: result);
   final files = FakeFileGateway(picked: picked);
+  final coordination = FakeCoordinationRepository();
+  final operations = FakeOperationsRepository();
   await tester.pumpWidget(ProviderScope(
     overrides: [
       sessionProvider.overrideWithValue(_session),
@@ -535,12 +647,14 @@ Future<ManagerEnv> pumpManagerApp(
       managerRepositoryProvider.overrideWithValue(repo),
       catalogRepositoryProvider.overrideWithValue(catalog),
       adminRepositoryProvider.overrideWithValue(FakeAdminRepository()),
+      coordinationRepositoryProvider.overrideWithValue(coordination),
+      operationsRepositoryProvider.overrideWithValue(operations),
       fileGatewayProvider.overrideWithValue(files),
     ],
     child: const App(),
   ));
   await tester.pumpAndSettle();
-  return (repo: repo, catalog: catalog, files: files);
+  return (repo: repo, catalog: catalog, files: files, coordination: coordination, operations: operations);
 }
 
 Finder inDialog(Finder f) =>

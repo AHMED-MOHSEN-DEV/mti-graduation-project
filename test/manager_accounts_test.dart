@@ -86,7 +86,7 @@ void main() {
     expect(UserRole.tryParse('system_manager'), UserRole.systemManager);
     expect(UserRole.systemManager.homePath, UserRole.admin.homePath);
     expect(UserRole.systemManager.landingPath, '/admin/manage/accounts');
-    expect(UserRole.admin.landingPath, '/admin');
+    expect(UserRole.admin.landingPath, '/admin/overview');
   });
 
   test('every code returned by the account functions has a message', () {
@@ -107,9 +107,14 @@ void main() {
 
       expect(find.byType(AccountsScreen), findsOneWidget);
       expect(find.text('الحسابات'), findsWidgets);
-      expect(find.text('اللوائح'), findsOneWidget);
-      expect(find.text('المواد'), findsOneWidget);
-      expect(find.text('الدرجات'), findsOneWidget);
+      // التبويبات الكتير: كلها في الـ rail على الديسكتوب، وعلى الموبايل بعضها في "المزيد"
+      if (size == desktop) {
+        for (final tab in ['اللوائح', 'المواد', 'الدرجات', 'البيانات']) {
+          expect(find.text(tab), findsOneWidget, reason: tab);
+        }
+      } else {
+        expect(find.text('المزيد'), findsOneWidget);
+      }
       // الطلاب أول فلتر
       expect(find.text('20260001'), findsOneWidget);
       expect(find.text('90001'), findsNothing);

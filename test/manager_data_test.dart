@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/manager_harness.dart';
+import 'support/nav.dart';
 
 Future<ManagerEnv> openData(
   WidgetTester tester, {
@@ -17,8 +18,7 @@ Future<ManagerEnv> openData(
   PickedTextFile? picked,
 }) async {
   final env = await pumpManagerApp(tester, size: size, picked: picked);
-  await tester.tap(find.text('البيانات'));
-  await tester.pumpAndSettle();
+  await openNavTab(tester, 'البيانات');
   return env;
 }
 
@@ -328,7 +328,7 @@ void main() {
     await pickAndCheck(tester);
 
     expect(find.byKey(const Key('import-invalid')), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(inDialog(find.text('2')), findsOneWidget);
     expect(find.text('إحدى القيم المُدخلة غير صالحة'), findsOneWidget);
     expect(find.text('B 2 · Two'), findsOneWidget);
   });

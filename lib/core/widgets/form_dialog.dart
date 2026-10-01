@@ -205,3 +205,64 @@ class IntField extends StatelessWidget {
         },
       );
 }
+
+/// حقل تاريخ بصيغة 2026-10-10 (بيتكتب أو بيتختار من التقويم).
+class DateField extends StatelessWidget {
+  const DateField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.onChanged,
+  });
+
+  final TextEditingController controller;
+  final String label;
+
+  /// بتتنادى لما التاريخ يتغير من التقويم.
+  final VoidCallback? onChanged;
+
+  static final _pattern = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+
+  /// التاريخ (من غير وقت)، أو null لو فاضي أو مش صالح.
+  static DateTime? parse(TextEditingController c) {
+    final text = c.text.trim();
+    if (!_pattern.hasMatch(text)) return null;
+    final date = DateTime.tryParse(text);
+    return date == null ? null : DateTime(date.year, date.month, date.day);
+  }
+
+  static String format(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) => TextFormField(
+        controller: controller,
+        keyboardType: TextInputType.datetime,
+        textDirection: TextDirection.ltr,
+        textInputAction: TextInputAction.next,
+        onChanged: (_) => onChanged?.call(),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: 'yyyy-mm-dd',
+          isDense: true,
+          suffixIcon: IconButton(
+            tooltip: 'اختيار من التقويم',
+            icon: const Icon(Icons.calendar_today_outlined, size: 18),
+            onPressed: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: parse(controller) ?? DateTime.now(),
+                firstDate: DateTime(2000),
+                lastDate: DateTime(2100),
+              );
+              if (picked != null) {
+                controller.text = format(picked);
+                onChanged?.call();
+              }
+            },
+          ),
+        ),
+        validator: (v) =>
+            parse(controller) == null ? 'التاريخ بصيغة 2026-10-10' : null,
+      );
+}

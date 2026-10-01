@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/utils/formatters.dart';
+import '../../coordination/presentation/widgets/staff_sections_view.dart';
+import '../data/semester_models.dart';
+import '../providers/operations_providers.dart';
+import 'widgets/section_form_dialog.dart';
+
+/// إدارة الشعب: اختيار الفصل، وإضافة شعبة، وتعديل سعتها ومدرسها ومواعيدها بالضغط عليها.
+class SectionsAdminScreen extends ConsumerWidget {
+  const SectionsAdminScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final semesters = ref.watch(semesterRowsProvider).value ?? const <SemesterRow>[];
+    final chosen = ref.watch(sectionsSemesterProvider);
+    final current = semesters.where((s) => s.isCurrent).firstOrNull;
+    final selected = semesters.where((s) => s.id == (chosen ?? current?.id)).firstOrNull;
+
+    return StaffSectionsView(
+      semesterId: selected?.id,
+      onTap: selected == null
+          ? null
+          : (s) => showSectionFormDialog(context, semesterId: selected.id, section: s),
+      header: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(
+              width: 260,
+              child: DropdownButtonFormField<int>(
+                key: const Key('sections-semester'),
+                initialValue: selected?.id,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'الفصل الدراسي', isDense: true),
+                onChanged: (id) => ref.read(sectionsSemesterProvider.notifier).set(id),
+                items: [
+                  for (final s in semesters)
+                    DropdownMenuItem(
+                      value: s.id,
+                      child: Text(
+                          '${termLabel(s.term)} ${s.academicYear}${s.isCurrent ? ' (الحالي)' : ''}'),
+                    ),
+                ],
+              ),
+            ),
+            FilledButton.icon(
+              key: const Key('new-section'),
+              style: AppTheme.primaryAction(context),
+              onPressed: selected == null
+                  ? null
+                  : () => showSectionFormDialog(context, semesterId: selected.id),
+              icon: const Icon(Icons.add),
+              label: const Text('شعبة جديدة'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

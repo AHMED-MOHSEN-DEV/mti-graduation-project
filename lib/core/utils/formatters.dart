@@ -98,7 +98,8 @@ String formatDate(DateTime date) =>
 /// عدد الأيام من النهارده لحد [date] (سالب لو عدّى).
 int daysUntil(DateTime date, {DateTime? now}) {
   final today = now ?? DateTime.now();
-  return DateTime(date.year, date.month, date.day)
-      .difference(DateTime(today.year, today.month, today.day))
+  // UTC عشان الفرق بين يومين ميتأثرش بتغيير التوقيت الصيفي (يوم 23 ساعة)
+  return DateTime.utc(date.year, date.month, date.day)
+      .difference(DateTime.utc(today.year, today.month, today.day))
       .inDays;
 }

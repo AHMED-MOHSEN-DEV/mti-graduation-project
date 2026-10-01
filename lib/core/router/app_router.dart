@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/admin/presentation/admin_prerequisites_screen.dart';
+import '../../features/admin/presentation/sections_admin_screen.dart';
+import '../../features/admin/presentation/semesters_screen.dart';
 import '../../features/advising/presentation/advisor_shell.dart';
 import '../../features/coordination/presentation/approvals_screen.dart';
 import '../../features/coordination/presentation/coordinator_shell.dart';
@@ -41,6 +43,7 @@ abstract final class AppRoutes {
   static const advisorHome = '/advisor';
   static const advisorStudents = '/advisor/students';
   static const adminHome = '/admin';
+  static const adminOverview = '/admin/overview';
   static const adminStudents = '/admin/students';
 
   /// شاشات مسئول النظام بس.
@@ -312,6 +315,41 @@ RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
           GoRoute(
             path: AppRoutes.manageData,
             builder: (context, state) => const DataScreen(),
+          ),
+        ]),
+        // العمليات اليومية للأدمن (نفس شاشات المنسق + الفصول والشعب)
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.adminOverview,
+            builder: (context, state) => const OverviewScreen(
+              basePath: AppRoutes.adminHome,
+              studentsPath: AppRoutes.adminStudents,
+            ),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/admin/requests',
+            builder: (context, state) =>
+                const ApprovalsScreen(basePath: AppRoutes.adminHome),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/admin/semesters',
+            builder: (context, state) => const SemestersScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/admin/sections',
+            builder: (context, state) => const SectionsAdminScreen(),
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: '/admin/warnings',
+            builder: (context, state) => const WarningsScreen(),
           ),
         ]),
       ],

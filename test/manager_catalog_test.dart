@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/manager_harness.dart';
+import 'support/nav.dart';
 
 Future<ManagerEnv> openRegulations(
   WidgetTester tester, {
@@ -13,8 +14,7 @@ Future<ManagerEnv> openRegulations(
   String result = 'ok',
 }) async {
   final env = await pumpManagerApp(tester, size: size, result: result);
-  await tester.tap(find.text('اللوائح'));
-  await tester.pumpAndSettle();
+  await openNavTab(tester, 'اللوائح');
   return env;
 }
 
@@ -285,8 +285,7 @@ void main() {
   testWidgets('manager can add and edit courses from the courses tab',
       (tester) async {
     final env = await pumpManagerApp(tester, size: desktop);
-    await tester.tap(find.text('المواد'));
-    await tester.pumpAndSettle();
+    await openNavTab(tester, 'المواد');
 
     await tester.tap(find.byTooltip('مادة جديدة'));
     await tester.pumpAndSettle();
@@ -314,6 +313,7 @@ void main() {
     await pumpManagerApp(tester, size: desktop, role: UserRole.admin);
 
     expect(find.text('اللوائح'), findsNothing);
+    await openNavTab(tester, 'المتطلبات');
     expect(find.byTooltip('مادة جديدة'), findsNothing);
     await tester.tap(find.text('MATH 102').first);
     await tester.pumpAndSettle();
