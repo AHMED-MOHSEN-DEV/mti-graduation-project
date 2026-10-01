@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_provider.dart';
+import '../../admin/providers/admin_providers.dart';
 import '../../auth/data/user_role.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../courses/providers/courses_providers.dart';
 import '../data/manager_models.dart';
 import '../data/manager_repository.dart';
+import 'catalog_providers.dart';
 
 final managerRepositoryProvider = Provider<ManagerRepository>(
   (ref) => ManagerRepository(ref.watch(supabaseClientProvider)),
@@ -125,3 +127,50 @@ class AccountActions {
 
 final accountActionsProvider =
     Provider<AccountActions>((ref) => AccountActions(ref));
+
+/// نقل البيانات: تصدير نسخة، واستيراد نسخة أو ملف CSV. الاستيراد بيغيّر
+/// حاجات كتير (حسابات، مواد، خطط، درجات)، فبعده بنحدّث كل الشاشات المرتبطة.
+class DataActions {
+  DataActions(this._ref);
+
+  final Ref _ref;
+
+  ManagerRepository get _repo => _ref.read(managerRepositoryProvider);
+
+  Future<Map<String, dynamic>> export(List<String> sections) =>
+      _repo.exportData(sections);
+
+  Future<ImportReport> importRows(
+    String kind,
+    List<Map<String, String>> rows, {
+    required bool dryRun,
+  }) async {
+    final report = await _repo.importRows(kind, rows, dryRun: dryRun);
+    if (report.applied) _refreshAll();
+    return report;
+  }
+
+  Future<ImportReport> importPackage(
+    Map<String, dynamic> payload, {
+    required bool dryRun,
+  }) async {
+    final report = await _repo.importPackage(payload, dryRun: dryRun);
+    if (report.applied) _refreshAll();
+    return report;
+  }
+
+  void _refreshAll() {
+    _ref.invalidate(managedUsersProvider);
+    _ref.invalidate(regulationsProvider);
+    _ref.invalidate(programsProvider);
+    _ref.invalidate(catalogCoursesProvider);
+    _ref.invalidate(programPlanProvider);
+    _ref.invalidate(programGroupsProvider);
+    _ref.invalidate(prerequisiteMapProvider);
+    _ref.invalidate(adminStudentsProvider);
+    _ref.invalidate(adminStudentPlanProvider);
+    _ref.invalidate(semestersProvider);
+  }
+}
+
+final dataActionsProvider = Provider<DataActions>((ref) => DataActions(ref));

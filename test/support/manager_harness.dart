@@ -45,6 +45,26 @@ Map<String, dynamic> userJson({
       'record_count': records,
     };
 
+/// نسخة صغيرة بنفس شكل اللي بترجعه `sm_export_data`.
+final samplePackage = <String, List<Map<String, dynamic>>>{
+  'courses': [
+    {'code': 'MATH 101', 'title': 'Mathematics (I)', 'credits': 3, 'lecture': 2, 'exercise': 2, 'lab': 0, 'kind': 'regular', 'counts_in_gpa': true},
+    {'code': 'STR 1', 'title': 'Summer, "Training"', 'credits': 5, 'lecture': 0, 'exercise': 0, 'lab': 60, 'kind': 'training', 'counts_in_gpa': false},
+  ],
+  'plan': [
+    {'program': 'COMM', 'course': 'MATH 101', 'year': 0, 'term': 1, 'phase': 'preparatory', 'requirement': 'compulsory', 'group': null},
+  ],
+  'prerequisites': [
+    {'course': 'MATH 102', 'prerequisite': 'MATH 101', 'min_grade': 'D'},
+  ],
+  'users': [
+    {'code': '20260001', 'name': 'طالب تجريبي 1', 'role': 'student', 'program': 'COMM', 'advisor': '90001', 'phone': null, 'status': 'active', 'admission_year': '2026/2027', 'admission_term': 'fall'},
+  ],
+  'grades': [
+    {'student': '20260001', 'course': 'MATH 101', 'year': '2025/2026', 'term': 'fall', 'grade': 'B+', 'percent': null},
+  ],
+};
+
 class FakeManagerRepository implements ManagerRepository {
   FakeManagerRepository({this.result = 'ok', this.report});
 
@@ -101,6 +121,75 @@ class FakeManagerRepository implements ManagerRepository {
         : AccountResult(result: result);
   }
 
+  /// نتيجة ثابتة للاستيراد (بدل النتيجة الافتراضية "كله سليم").
+  ImportReport? rowsReport;
+  ImportReport? packageReport;
+
+  @override
+  Future<Map<String, dynamic>> exportData(List<String> sections) async {
+    calls.add('export(${sections.join('+')})');
+    const catalog = [
+      'regulations', 'programs', 'elective_groups', 'courses', 'plan',
+      'prerequisites', 'semesters',
+    ];
+    final keys = {
+      for (final s in sections) ...(s == 'catalog' ? catalog : [s]),
+    };
+    return {
+      'format': 'mti-registration-export',
+      'version': 1,
+      for (final k in keys) k: samplePackage[k] ?? const [],
+    };
+  }
+
+  @override
+  Future<ImportReport> importRows(
+    String kind,
+    List<Map<String, String>> rows, {
+    required bool dryRun,
+  }) async {
+    calls.add('import_rows($kind, ${rows.length}, dryRun: $dryRun)');
+    return rowsReport ?? _okReport(rows.length, dryRun);
+  }
+
+  @override
+  Future<ImportReport> importPackage(
+    Map<String, dynamic> payload, {
+    required bool dryRun,
+  }) async {
+    calls.add('import_package(dryRun: $dryRun)');
+    return packageReport ??
+        ImportReport(
+          result: 'ok',
+          applied: !dryRun,
+          dryRun: dryRun,
+          total: 3,
+          failed: 0,
+          sections: const {
+            'courses': SectionCount(total: 2, failed: 0),
+            'users': SectionCount(total: 1, failed: 0),
+          },
+          rows: [
+            if (!dryRun)
+              const ImportRowResult(
+                  row: 1,
+                  code: 'users · 20270001',
+                  name: 'أحمد',
+                  result: 'ok',
+                  password: 'NewPass1234'),
+          ],
+        );
+  }
+
+  ImportReport _okReport(int total, bool dryRun) => ImportReport(
+        result: 'ok',
+        applied: !dryRun,
+        dryRun: dryRun,
+        total: total,
+        failed: 0,
+        rows: const [],
+      );
+
   @override
   Future<ImportReport> importUsers(
     List<Map<String, String>> rows, {
@@ -143,10 +232,14 @@ class FakeFileGateway implements FileGateway {
     required String fileName,
     required String content,
     String mimeType = 'text/csv',
+    bool bom = true,
   }) async {
     saved[fileName] = content;
+    savedWithBom[fileName] = bom;
     return true;
   }
+
+  final savedWithBom = <String, bool>{};
 }
 
 final _session = Session(

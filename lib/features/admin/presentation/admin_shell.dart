@@ -55,6 +55,16 @@ const _regulations = _AdminTab(
   ),
 );
 
+const _data = _AdminTab(
+  4,
+  'نقل البيانات',
+  AdaptiveDestination(
+    icon: Icons.swap_horiz_outlined,
+    selectedIcon: Icons.swap_horiz,
+    label: 'البيانات',
+  ),
+);
+
 /// نفس شاشة المتطلبات، لكن مسئول النظام بيضيف ويعدّل المواد منها كمان.
 const _courses = _AdminTab(
   0,
@@ -68,7 +78,7 @@ const _courses = _AdminTab(
 
 /// الأدمن بيشوف المتطلبات والدرجات، ومسئول النظام بيشوف كل ده وزيادة.
 const _adminTabs = [_prerequisites, _grades];
-const _managerTabs = [_accounts, _regulations, _courses, _grades];
+const _managerTabs = [_accounts, _regulations, _courses, _grades, _data];
 
 /// الإطار الثابت لشاشات الأدمن ومسئول النظام: الـ navigation + العنوان + تسجيل الخروج.
 class AdminShell extends ConsumerWidget {

@@ -16,10 +16,12 @@ abstract class FileGateway {
   Future<PickedTextFile?> pickTextFile({required List<String> extensions});
 
   /// بترجع true لو الملف اتحفظ، و false لو المستخدم لغى.
+  /// [bom]: علامة UTF-8 اللي بتخلي Excel يفتح العربي صح؛ مناسبة لـ CSV ومش لـ JSON.
   Future<bool> saveTextFile({
     required String fileName,
     required String content,
     String mimeType = 'text/csv',
+    bool bom = true,
   });
 }
 
@@ -42,9 +44,9 @@ class FilePickerGateway implements FileGateway {
     required String fileName,
     required String content,
     String mimeType = 'text/csv',
+    bool bom = true,
   }) async {
-    // الـ BOM بيخلي Excel يفتح الملف العربي بترميز UTF-8 صح
-    final bytes = utf8.encode('\u{FEFF}$content');
+    final bytes = utf8.encode(bom ? '\u{FEFF}$content' : content);
     final saved = await FilePicker.saveFile(
       fileName: fileName,
       bytes: bytes,

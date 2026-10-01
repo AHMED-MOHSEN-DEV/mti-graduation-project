@@ -251,7 +251,7 @@ void main() {
     await tester.tap(find.text('اختيار ملف'));
     await tester.pumpAndSettle();
     expect(find.text('students.csv'), findsOneWidget);
-    expect(find.text('2 صف'), findsOneWidget);
+    expect(find.text('2 حساب'), findsOneWidget);
 
     await tester.tap(find.text('فحص الملف'));
     await tester.pumpAndSettle();
@@ -318,7 +318,8 @@ void main() {
     await tester.tap(find.text('اختيار ملف'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('code (الكود) و name (الاسم)'), findsWidgets);
+    expect(tester.widget<Text>(find.byKey(const Key('import-file-error'))).data,
+        contains('code و name'));
     expect(find.text('فحص الملف'), findsNothing);
   });
 

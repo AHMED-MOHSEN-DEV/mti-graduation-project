@@ -73,6 +73,33 @@ class ManagerRepository {
     return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
   }
 
+  /// استيراد ملف CSV من نوع واحد (مواد، خطة، متطلبات، درجات...) بنفس أسلوب الفحص ثم التطبيق.
+  Future<ImportReport> importRows(
+    String kind,
+    List<Map<String, String>> rows, {
+    required bool dryRun,
+  }) async {
+    final json = await _client.rpc('sm_import_rows',
+        params: {'p_kind': kind, 'p_rows': rows, 'p_dry_run': dryRun});
+    return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
+  /// استيراد نسخة كاملة اتصدّرت من `exportData`.
+  Future<ImportReport> importPackage(
+    Map<String, dynamic> payload, {
+    required bool dryRun,
+  }) async {
+    final json = await _client.rpc('sm_import_package',
+        params: {'p_payload': payload, 'p_dry_run': dryRun});
+    return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
+  /// نسخة JSON من الأقسام المطلوبة: `catalog` / `users` / `grades`.
+  Future<Map<String, dynamic>> exportData(List<String> sections) async {
+    final json = await _client.rpc('sm_export_data', params: {'p_sections': sections});
+    return Map<String, dynamic>.from(json as Map);
+  }
+
   AccountResult _account(List rows) {
     final row = Map<String, dynamic>.from(rows.first as Map);
     return AccountResult(

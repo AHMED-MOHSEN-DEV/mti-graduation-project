@@ -8,7 +8,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../data/manager_models.dart';
 import '../providers/manager_providers.dart';
 import 'widgets/credentials_dialog.dart';
-import 'widgets/import_users_dialog.dart';
+import 'widgets/import_dialog.dart';
 import 'widgets/user_form_dialog.dart';
 
 /// الحسابات: إضافة وتعديل الطلاب والموظفين، واستيراد جماعي من ملف.
@@ -69,7 +69,7 @@ class _Body extends ConsumerWidget {
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-                onPressed: () => showImportUsersDialog(context),
+                onPressed: () => showImportDialog(context, usersImportJob),
                 icon: const Icon(Icons.upload_file),
                 label: const Text('استيراد من ملف'),
               ),

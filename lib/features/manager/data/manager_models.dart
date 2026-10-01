@@ -144,7 +144,15 @@ class ImportRowResult {
   bool get ok => result == 'ok';
 }
 
-/// نتيجة `sm_import_users`.
+/// عدد صفوف قسم من النسخة الكاملة وكام واحد فشل.
+class SectionCount {
+  const SectionCount({required this.total, required this.failed});
+
+  final int total;
+  final int failed;
+}
+
+/// نتيجة `sm_import_users` و `sm_import_rows` و `sm_import_package`.
 class ImportReport {
   const ImportReport({
     required this.result,
@@ -153,6 +161,7 @@ class ImportReport {
     required this.total,
     required this.failed,
     required this.rows,
+    this.sections = const {},
   });
 
   factory ImportReport.fromJson(Map<String, dynamic> json) => ImportReport(
@@ -165,7 +174,17 @@ class ImportReport {
           for (final r in json['rows'] as List? ?? const [])
             ImportRowResult.fromJson(Map<String, dynamic>.from(r as Map)),
         ],
+        sections: {
+          for (final e in (json['sections'] as Map? ?? const {}).entries)
+            e.key as String: SectionCount(
+              total: (e.value as Map)['total'] as int? ?? 0,
+              failed: (e.value as Map)['failed'] as int? ?? 0,
+            ),
+        },
       );
+
+  /// للنسخة الكاملة بس: أرقام كل قسم (لوائح، مواد، حسابات...).
+  final Map<String, SectionCount> sections;
 
   /// `ok` أو كود رفض عام (`not_allowed` / `empty` / `too_many`).
   final String result;

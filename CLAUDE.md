@@ -38,7 +38,17 @@
 - أي function جديدة في `public` لازم يتعملها `revoke execute ... from public, anon`، لأن Supabase بيدي الـ anon صلاحية تلقائيًا.
 
 ## الأدوار
-`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` · `instructor`
+`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` · `instructor` · `system_manager` (مسئول النظام)
+
+- **`system_manager`**: بيعمل كل اللي بيعمله الأدمن (`is_admin()` في الداتابيز بترجع true للاتنين)، وزيادة: إضافة الحسابات
+  (واحد أو استيراد من ملف)، تعديل اللوائح والبرامج والمواد والخطط والمجموعات الاختيارية، ونقل بيانات الجامعة (تصدير/استيراد).
+  شاشاته تحت `/admin/manage/...` والـ router بيمنعها عن غيره. الأدمن بيشاركه نفس الـ shell (المتطلبات والدرجات بس).
+- أي شيك على صلاحية الأدمن في الداتابيز يبقى `is_admin()` مش `current_user_role() = 'admin'`.
+  وشيك مسئول النظام بس يبقى `is_system_manager()`.
+- الحساب الأول لمسئول النظام على نسخة جديدة بيتعمل من SQL editor في Supabase (التطبيق مفيهوش تسجيل ذاتي):
+  `select * from _create_user('<code>', '<الاسم>', 'system_manager', null, null, null, null, '<كلمة سر>');`
+  وبعدين هو بيعمل باقي الحسابات من التطبيق. الحساب التجريبي `90004` بيتعمل من `15_dev_system_manager_account.sql`
+  (للتطوير فقط، متشغلوش على نسخة الجامعة).
 
 مسار الطلب: الطالب يضيف مواد (draft) ← `submit_request` ← `pending_advisor` ← موافقة المرشد
 ← `pending_coordinator` ← اعتماد المنسق ← `approved`. الرفض في أي مرحلة يرجّع الأماكن.
@@ -69,6 +79,30 @@
 | `admin_list_students()` | أدمن / منسق | `id, university_code, full_name, program, status, gpa, earned_credits, total_credits, level` |
 | `admin_set_grade(p_student, p_course, p_semester, p_grade)` | أدمن | `ok` / `not_allowed` / `student_not_found` / `not_in_study_plan` / `semester_not_found` / `invalid_grade` |
 | `admin_delete_grade(p_student, p_course, p_semester)` | أدمن | `ok` / `not_allowed` / `not_found` |
+
+### مسئول النظام (`sm_*`، كلها `not_allowed` لغيره)
+| Function | بترجع |
+|---|---|
+| `sm_list_users()` | كل الحسابات: `id, university_code, full_name, role, phone, status, program_id, program_code, advisor_id, advisor_name, admission_semester, record_count` |
+| `sm_create_user(p_code, p_name, p_role, p_program, p_advisor, p_phone, p_password)` | صف: `result, created_id, initial_password` (كلمة السر العشوائية بتظهر مرة واحدة). الأكواد: `ok` / `invalid_code` / `invalid_name` / `weak_password` / `program_required` / `program_not_found` / `advisor_not_found` / `code_exists` |
+| `sm_import_users(p_rows, p_dry_run)` | JSON: `{result, applied, dry_run, total, failed, rows:[{row, code, name, result, password}]}` |
+| `sm_update_user(p_user, p_name, p_phone, p_program, p_advisor, p_clear_advisor, p_status)` | `ok` / `user_not_found` / `invalid_status` / `not_a_student` / `has_records` (مينفعش يتغير برنامج طالب عنده درجات) / ... |
+| `sm_reset_password(p_user, p_password)` | صف: `result, initial_password` |
+| `sm_save_regulation` / `sm_delete_regulation` | لائحة + حدود الساعات (`max_credits_default` 18، `max_credits_high` 21، `high_gpa_threshold` 3.0، `max_credits_summer` 9) |
+| `sm_save_program` / `sm_delete_program` / `sm_duplicate_program` | برنامج تابع للائحة؛ النسخ بيعمل نسخة بخطتها ومجموعاتها |
+| `sm_save_course` / `sm_delete_course` | مادة (مشتركة بين البرامج)؛ مبتتحذفش لو عليها سكاشن أو درجات (`in_use`) |
+| `sm_save_elective_group` / `sm_delete_elective_group` | مجموعات اختيارية لبرنامج |
+| `sm_set_plan_course(p_program, p_course, p_phase, p_requirement, p_group, p_year, p_term)` / `sm_remove_plan_course` | مكان المادة في خطة البرنامج |
+| `sm_export_data(p_sections)` | JSON: `catalog` (لوائح، برامج، مجموعات، مواد، خطط، متطلبات، فصول) و `users` و `grades`، بالأكواد |
+| `sm_import_package(p_payload, p_dry_run)` | استيراد نسخة كاملة في transaction واحدة، بالأكواد (إضافة أو تحديث) |
+| `sm_import_rows(p_kind, p_rows, p_dry_run)` | استيراد CSV من نوع: `regulations` `programs` `elective_groups` `courses` `plan` `prerequisites` `semesters` `users` `grades` |
+
+- كل الاستيرادات: فحص (`p_dry_run = true`) ثم تطبيق، وأي صف فيه مشكلة = ولا حاجة بتتضاف وبيرجع رقمه وسببه.
+- كلمات السر مبتتصدّرش. الحسابات الجديدة بتتعمل بكلمة سر عشوائية بترجع مرة واحدة، والموجودة بتتسيب زي ما هي.
+- الشعب والمواعيد وطلبات التسجيل الحالية **مبتتنقلش** في النسخة الكاملة.
+- لسه ثابت في الكود ومش قابل للتعديل من لائحة لأخرى: جدول التقديرات `grade_scale`، حد الإنذار الأكاديمي (2.0)،
+  نسب المستويات (20/40/60/80%)، ومراحل الخطة الثلاثة (`preparatory` / `basic` / `specialized`).
+- إنشاء الحسابات بيتم جوه الداتابيز (`_create_user` بتكتب في `auth.users`)، من غير `service_role` في التطبيق.
 
 ### الخطة الدراسية والدرجات
 - `program_courses.plan_year` (0 = إعدادي، 1..4 = Phase A..D) و `plan_term` (1 / 2) من استمارة الإرشاد.
@@ -139,9 +173,10 @@ lib/
 │   ├── registration/# cart, request status, schedule
 │   ├── advising/    # advisor screens
 │   ├── coordination/# coordinator final approval
-│   └── admin/       # web dashboard
+│   ├── admin/       # المتطلبات السابقة + درجات الطلاب (للأدمن ومسئول النظام)
+│   └── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 11 (كلها متطبقة)، وأي تعديل جديد يبقى 12 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 17 (كلها متطبقة)، وأي تعديل جديد يبقى 18 وهكذا
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
 

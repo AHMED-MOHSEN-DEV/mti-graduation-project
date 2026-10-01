@@ -8,6 +8,7 @@ import '../../features/admin/presentation/admin_students_screen.dart';
 import '../../features/admin/presentation/student_grades_screen.dart';
 import '../../features/courses/presentation/study_plan_screen.dart';
 import '../../features/manager/presentation/accounts_screen.dart';
+import '../../features/manager/presentation/data_screen.dart';
 import '../../features/manager/presentation/regulations_screen.dart';
 import '../../features/auth/data/user_role.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -34,6 +35,7 @@ abstract final class AppRoutes {
   static const adminManage = '/admin/manage';
   static const manageAccounts = '/admin/manage/accounts';
   static const manageRegulations = '/admin/manage/regulations';
+  static const manageData = '/admin/manage/data';
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -198,6 +200,12 @@ RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
                 ),
               ),
             ],
+          ),
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+            path: AppRoutes.manageData,
+            builder: (context, state) => const DataScreen(),
           ),
         ]),
       ],
