@@ -1,0 +1,137 @@
+# نظام تسجيل المواد الإلكتروني — مشروع تخرج
+
+تطبيق Flutter لتسجيل المواد في كلية الهندسة، الجامعة الحديثة للتكنولوجيا والمعلومات (MTI)،
+مبني على لائحة الساعات المعتمدة 2007. البيانات التجريبية: برنامج هندسة الاتصالات (171 ساعة).
+
+## المنصات
+- **موبايل:** Android و iOS (بناء iOS محتاج جهاز Mac)
+- **ديسكتوب:** Windows (وممكن macOS و Linux من نفس الكود)
+- **ويب:** اختياري للأدمن
+- نفس الكود لكل المنصات، وكل الشاشات لازم تكون responsive:
+  - `< 600px` موبايل: `NavigationBar` تحت، وشاشة واحدة في المرة
+  - `600–1024px` تابلت: `NavigationRail` على الجنب
+  - `> 1024px` ديسكتوب: `NavigationRail` ممددة + تقسيم الشاشة (list/detail جنب بعض)، وأقصى عرض للمحتوى
+  - الـ breakpoints في ملف واحد في `core/`، وأي شاشة تستخدم widget موحد للـ layout بدل ما تحسب العرض بنفسها
+  - الجداول (زي الجدول الأسبوعي) تتعرض بشكل مختلف: أيام في tabs على الموبايل، وجدول كامل على الديسكتوب
+  - دعم الماوس والكيبورد على الديسكتوب (hover، Tab، Enter للإرسال)
+- **الإشعارات:** FCM للموبايل. على الديسكتوب FCM مش مدعوم، فالإشعارات بتتعرض من جدول `notifications` عن طريق Supabase Realtime
+
+## الـ Stack
+- **Frontend:** Flutter (كل الأدوار على كل المنصات؛ شاشات المنسق والأدمن متصممة للديسكتوب أساسًا)
+- **Backend:** Supabase (PostgreSQL + Auth + RLS + RPC functions)
+- **State management:** flutter_riverpod
+- **Routing:** go_router مع redirect حسب دور المستخدم
+- **الإشعارات:** جدول `notifications` في الداتابيز، والـ Push لاحقًا عن طريق FCM + Edge Function
+
+## قواعد أساسية للشغل
+- قواعد التسجيل كلها موجودة في الداتابيز (`supabase/02_functions.sql`). **متكررهاش في Dart**.
+  التطبيق بيعرض النتيجة بس ويترجم كود الرفض لرسالة مفهومة.
+- أي كتابة على التسجيل بتحصل من خلال `supabase.rpc(...)` بس. الـ RLS بيمنع الـ insert المباشر.
+- التطبيق بيستخدم `anon key` بس. ممنوع `service_role` في كود التطبيق.
+- URL والـ key بيتقروا من `dev.json` في الفولدر الرئيسي، والتشغيل بيبقى كده:
+  `flutter run --dart-define-from-file=dev.json`
+  وفي الكود: `const String.fromEnvironment('SUPABASE_URL')` و `const String.fromEnvironment('SUPABASE_ANON_KEY')`.
+  `dev.json` لازم يتضاف لـ `.gitignore`.
+- مشروع Supabase: `hgttcbiiyhzzyekfcfmz` (الجداول والـ functions والبيانات متطبقة عليه بالفعل من ملفات `supabase/`).
+- الواجهة بالعربي والإنجليزي (RTL مدعوم).
+- أي تعديل على الداتابيز يبقى ملف migration جديد في `supabase/`، مش تعديل على ملف قديم اتشغل.
+
+## الأدوار
+`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` · `instructor`
+
+مسار الطلب: الطالب يضيف مواد (draft) ← `submit_request` ← `pending_advisor` ← موافقة المرشد
+← `pending_coordinator` ← اعتماد المنسق ← `approved`. الرفض في أي مرحلة يرجّع الأماكن.
+
+## الـ RPC functions
+| Function | مين يستخدمها | بترجع |
+|---|---|---|
+| `add_course(p_section)` | طالب | `ok` أو كود رفض |
+| `remove_course(p_enrollment)` | طالب | `ok` / `dropped` / `withdrawn` / كود رفض |
+| `join_waitlist(p_section)` | طالب | `ok` / `section_not_full` / كود رفض |
+| `submit_request()` | طالب | `ok` / `no_draft_request` / `empty_request` |
+| `advisor_decide(p_request, p_approve, p_note)` | مرشد | `ok` / `not_allowed` / `wrong_status` |
+| `allow_graduation_extra(p_request)` | مرشد | `ok` / `not_allowed` |
+| `coordinator_decide(p_request, p_approve, p_note)` | منسق/أدمن | `ok` / `not_allowed` / `wrong_status` |
+| `my_eligibility(p_section)` | طالب (عرض قبل الإضافة) | `null` = مسموح، أو كود رفض |
+| `my_academic_summary()` | طالب | صف: `gpa, earned_credits, level, max_credits, registered_credits` |
+| `student_academic_summary(p_student)` | مرشد الطالب / منسق / أدمن | نفس الصف، أو exception `not_allowed` |
+| `current_user_role()` | الكل | الدور بتاع المستخدم الحالي |
+| `my_offered_sections()` | طالب | صف لكل سكشن متاح من خطته في الترم الحالي (تحت) |
+| `my_registration()` | طالب | JSON: `{semester, request, items, total_credits, max_credits}` |
+| `record_semester_warnings(p_semester)` | أدمن | عدد الإنذارات الجديدة |
+
+الـ functions اللي بتاخد `p_student` زي `student_gpa` و `check_eligibility` داخلية بس، والتطبيق ممنوع يناديها.
+ومفيش أي function تتنادي من غير تسجيل دخول.
+
+### أعمدة `my_offered_sections()`
+`section_id, course_id, code, title, credits, kind, phase, requirement, elective_group, section_no,
+capacity, enrolled_count, already_passed, my_status, on_waitlist, eligibility, meetings, prerequisites`
+- `eligibility`: `null` = يقدر يسجل. غير كده كود السبب (`already_registered` لو مسجلها بالفعل)
+- `already_passed = true` → التسجيل هيبقى تحسين، اعرض badge "تحسين"
+- `meetings`: `[{day: 0-6 (0 = الأحد), start: "09:00", end: "10:40", kind, room}]`
+- `prerequisites`: `[{code, title, passed}]`
+- `my_status`: `requested` (في السلة) / `enrolled` (معتمد) / `null`
+
+### `my_registration()`
+- `request.status`: `draft` / `pending_advisor` / `pending_coordinator` / `approved` / `rejected`، أو `request = null` لو مفيش طلب
+- `items[]`: `enrollment_id, status, is_improvement, section_id, section_no, code, title, credits, meetings`
+- `semester`: كل المواعيد (`registration_opens`, `add_deadline`, `drop_deadline`, `withdraw_deadline`, ...)
+
+بعد أي `add_course` أو `remove_course` أو `submit_request`، اعمل refresh للاتنين.
+
+## الهوية البصرية
+- Material 3، والـ `ColorScheme.fromSeed` من أزرق MTI (`#2F5DAA`)، واللون الثانوي برتقالي MTI (`#F07D1A`) للأزرار المهمة والتنبيهات
+- الخط: `IBM Plex Sans Arabic` (من `google_fonts`) للعربي والإنجليزي
+- Light و Dark mode الاتنين
+- ألوان الحالات ثابتة في كل التطبيق:
+  متاحة = أخضر · في السلة = أزرق · معتمدة = أخضر غامق · مقفولة (متطلبات) = رمادي بقفل
+  تعارض/ممتلئة = برتقالي · مرفوض = أحمر · قيد المراجعة = كهرماني
+- كل شاشة ليها loading (skeleton) و empty state و error state فيه زرار "إعادة المحاولة"
+- كود المادة دايمًا بخط monospace صغير فوق اسمها
+
+**أكواد الرفض** (محتاجة رسائل عربي في التطبيق):
+`registration_closed`, `student_not_active`, `not_in_study_plan`, `already_registered`,
+`prerequisites_not_met`, `project_not_in_summer`, `credit_limit_exceeded`, `time_conflict`,
+`section_full`, `section_not_found`, `below_min_credits`, `withdraw_deadline_passed`
+
+## قواعد اللائحة المطبقة
+- الحد الأقصى: 21 ساعة لمعدل ≥ 3.0، و 18 لأقل، و 9 في الصيف، ومادة إضافية للتخرج بموافقة المرشد
+- المتطلب السابق لازم ينجح فيه بـ D على الأقل
+- التحسين مسموح: الأعلى هو اللي يتحسب. الرسوب ثم الإعادة: تقدير الإعادة هو اللي يتحسب
+- مشروع التخرج ممنوع في الصيف
+- المقعد بيتحجز لحظة الإضافة للسلة، ويتفك لو الطلب اترفض
+- قائمة الانتظار: أول طالب مؤهل بيتسجل تلقائيًا لما مكان يفضى
+- الإنذار الأكاديمي: معدل فصلي < 2.0 في فصل رئيسي
+
+## هيكل المشروع
+```
+lib/
+├── core/            # router, theme, supabase client, l10n, error messages
+├── features/
+│   ├── auth/        # login, role redirect
+│   ├── courses/     # available courses, course details
+│   ├── registration/# cart, request status, schedule
+│   ├── advising/    # advisor screens
+│   ├── coordination/# coordinator final approval
+│   └── admin/       # web dashboard
+└── main.dart
+supabase/            # ملفات SQL بالترتيب 01 → 05 (كلها متطبقة)، وأي تعديل جديد يبقى 06 وهكذا
+```
+كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
+
+## خطة البناء
+1. إنشاء المشروع + ربط Supabase + Login + توجيه حسب الدور
+2. الطالب: المواد المتاحة + تفاصيل المادة + السلة
+3. الطالب: إرسال الطلب + حالة الطلب + الجدول الأسبوعي
+4. المرشد: الطلبات + المراجعة + الموافقة
+5. المنسق والأدمن (شاشات ديسكتوب)
+6. الإشعارات + التحسينات + التوثيق
+
+## الدخول
+Supabase Auth بالإيميل. الإيميل بيتكوّن من الكود الجامعي: `<code>@mti.edu.eg`،
+والمستخدم بيكتب الكود بس. الحسابات بيعملها الأدمن، مفيش تسجيل ذاتي.
+
+## مسائل مفتوحة (مستنية رد الكلية)
+- الحد الأدنى للساعات في الترم (`programs.min_credits_per_term` = null حاليًا)
+- متطلب دائري في اللائحة بين ELTE 307 و ELTE 313 (اتحل مؤقتًا: 307 قبل 313)
+- هل BENG 103 متطلب لـ BENG 104، وهل PHY 107 متطلب لـ PHY 108 (موجودين في الـ Chart بس)
