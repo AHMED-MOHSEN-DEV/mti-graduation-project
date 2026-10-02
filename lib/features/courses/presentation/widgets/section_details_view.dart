@@ -50,7 +50,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
     }
     await _run(
       () => ref.read(registrationActionsProvider).addCourse(_section.sectionId),
-      'تمت إضافة ${_section.code} إلى السلة',
+      'تمت إضافة ${_section.code} إلى طلب التسجيل',
     );
   }
 
@@ -63,7 +63,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
 
   Future<void> _removeFromCart(int enrollmentId) => _run(
         () => ref.read(registrationActionsProvider).removeCourse(enrollmentId),
-        'تم حذف ${_section.code} من السلة',
+        'تم حذف ${_section.code} من الطلب',
       );
 
   @override
@@ -172,8 +172,8 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         FilledButton.tonalIcon(
           onPressed: null,
           style: FilledButton.styleFrom(minimumSize: size),
-          icon: const Icon(Icons.shopping_cart_outlined),
-          label: const Text('في السلة'),
+          icon: const Icon(Icons.assignment_outlined),
+          label: const Text('مختارة'),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
@@ -185,7 +185,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
             foregroundColor: Theme.of(context).colorScheme.error,
           ),
           icon: spinner ?? const Icon(Icons.delete_outline),
-          label: const Text('حذف من السلة'),
+          label: const Text('حذف من الطلب'),
         ),
       ];
     }
@@ -195,8 +195,8 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         FilledButton.icon(
           onPressed: _busy ? null : _add,
           style: FilledButton.styleFrom(minimumSize: size),
-          icon: spinner ?? const Icon(Icons.add_shopping_cart),
-          label: const Text('أضف للسلة'),
+          icon: spinner ?? const Icon(Icons.add_task),
+          label: const Text('أضف للطلب'),
         ),
       ];
     }
@@ -226,7 +226,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         onPressed: null,
         style: FilledButton.styleFrom(minimumSize: size),
         icon: const Icon(Icons.lock_outline),
-        label: const Text('أضف للسلة'),
+        label: const Text('أضف للطلب'),
       ),
       const SizedBox(height: 8),
       _Reason(rejectionMessage(section.eligibility), section.uiStatus),

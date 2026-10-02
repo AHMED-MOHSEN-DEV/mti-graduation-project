@@ -251,8 +251,8 @@ class _RegistrationCard extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                         minimumSize: const Size(0, 48)),
                     onPressed: () => context.go('/student/cart'),
-                    icon: const Icon(Icons.shopping_cart_outlined),
-                    label: const Text('عرض السلة'),
+                    icon: const Icon(Icons.assignment_outlined),
+                    label: const Text('عرض طلب التسجيل'),
                   ),
               ],
             ),

@@ -128,7 +128,7 @@ class OfferedSection {
   /// لو true يبقى التسجيل تحسين.
   final bool alreadyPassed;
 
-  /// `requested` (في السلة) / `enrolled` (معتمد) / null
+  /// `requested` (مختارة) / `enrolled` (معتمد) / null
   final String? myStatus;
   final bool onWaitlist;
 

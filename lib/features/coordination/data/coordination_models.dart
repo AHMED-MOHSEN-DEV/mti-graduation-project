@@ -135,7 +135,7 @@ class StaffSection {
   final String? instructorName;
   final int capacity;
 
-  /// المحجوز (في السلة + المعتمد).
+  /// المحجوز (مختارة + المعتمد).
   final int enrolledCount;
 
   /// المعتمد فقط.

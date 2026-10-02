@@ -14,7 +14,7 @@ class AdaptiveDestination {
   final IconData? selectedIcon;
   final String label;
 
-  /// عدد بيظهر فوق الأيقونة (زي عدد المواد في السلة). 0 = مفيش.
+  /// عدد بيظهر فوق الأيقونة (زي عدد المواد مختارة). 0 = مفيش.
   final int badge;
 
   Widget _icon(bool selected) {

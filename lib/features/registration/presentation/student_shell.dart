@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/adaptive_scaffold.dart';
+import '../../auth/presentation/widgets/account_badge.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../providers/registration_providers.dart';
 
@@ -12,7 +13,7 @@ class StudentShell extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const _titles = ['الرئيسية', 'المواد المتاحة', 'السلة', 'الخطة الدراسية'];
+  static const _titles = ['الرئيسية', 'المواد المتاحة', 'طلب التسجيل', 'الخطة الدراسية'];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,9 +38,9 @@ class StudentShell extends ConsumerWidget {
           label: 'المواد',
         ),
         AdaptiveDestination(
-          icon: Icons.shopping_cart_outlined,
-          selectedIcon: Icons.shopping_cart,
-          label: 'السلة',
+          icon: Icons.assignment_outlined,
+          selectedIcon: Icons.assignment,
+          label: 'طلبي',
           badge: cartCount,
         ),
         const AdaptiveDestination(
@@ -49,6 +50,7 @@ class StudentShell extends ConsumerWidget {
         ),
       ],
       actions: [
+        const AccountBadge(),
         IconButton(
           tooltip: 'تسجيل الخروج',
           icon: const Icon(Icons.logout),

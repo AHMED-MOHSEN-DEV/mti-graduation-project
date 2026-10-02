@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 enum UiStatus {
   available('متاحة', Icons.check_circle_outline, Color(0xFF2E7D32),
       Color(0xFF81C784)),
-  inCart('في السلة', Icons.shopping_cart_outlined, Color(0xFF1565C0),
+  inCart('مختارة', Icons.assignment_outlined, Color(0xFF1565C0),
       Color(0xFF90CAF9)),
   approved('معتمدة', Icons.verified_outlined, Color(0xFF1B5E20),
       Color(0xFF66BB6A)),

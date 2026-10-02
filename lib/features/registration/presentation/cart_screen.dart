@@ -14,7 +14,7 @@ import '../data/registration.dart';
 import '../providers/registration_providers.dart';
 import 'widgets/action_feedback.dart';
 
-/// السلة: مواد الطلب + الساعات + الإرسال للمرشد.
+/// طلب التسجيل: مواد الطلب + الساعات + الإرسال للمرشد.
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
 
@@ -38,21 +38,21 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   Future<void> _remove(Registration registration, CartItem item) async {
     final confirmed = await confirmAction(
       context,
-      title: item.isEnrolled ? 'حذف مادة معتمدة' : 'حذف من السلة',
+      title: item.isEnrolled ? 'حذف مادة معتمدة' : 'حذف من الطلب',
       message: item.isEnrolled
           ? '${item.title} مادة معتمدة في تسجيلك. حذفها الآن سيُسجَّل كحذف أو '
               'كانسحاب حسب المواعيد الأكاديمية، ولا يمكن التراجع عنه.'
           : registration.isSubmitted
               ? 'سيتم حذف ${item.title}، وسيعود طلبك إلى مسودة '
                   'وتحتاج إلى إرساله للمرشد مرة أخرى.'
-              : 'سيتم حذف ${item.title} من السلة وإتاحة مكانها لطالب آخر.',
+              : 'سيتم حذف ${item.title} من الطلب وإتاحة مكانها لطالب آخر.',
       confirmLabel: 'حذف',
       destructive: true,
     );
     if (!confirmed) return;
     await _run(
       () => ref.read(registrationActionsProvider).removeCourse(item.enrollmentId),
-      'تم حذف ${item.code} من السلة',
+      'تم حذف ${item.code} من الطلب',
     );
   }
 
@@ -95,8 +95,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             Padding(padding: const EdgeInsets.all(16), child: banner),
           Expanded(
             child: EmptyView(
-              icon: Icons.shopping_cart_outlined,
-              title: 'السلة فارغة',
+              icon: Icons.assignment_outlined,
+              title: 'لم تختر مواد بعد',
               message: 'أضف المواد التي تريد تسجيلها من قائمة المواد المتاحة',
               action: FilledButton.icon(
                 onPressed: () => context.go('/student/courses'),

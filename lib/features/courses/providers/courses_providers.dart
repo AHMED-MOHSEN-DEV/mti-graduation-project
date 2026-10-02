@@ -25,7 +25,7 @@ final myStudyPlanProvider = FutureProvider<List<PlanCourse>>((ref) {
 enum CourseFilter {
   all('الكل'),
   available('متاحة'),
-  inCart('في السلة'),
+  inCart('مختارة'),
   locked('مقفولة');
 
   const CourseFilter(this.label);

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/adaptive_scaffold.dart';
+import '../../auth/presentation/widgets/account_badge.dart';
 import '../../auth/providers/auth_providers.dart';
 
 /// الإطار الثابت لشاشات عضو هيئة التدريس: الشعب والجدول.
@@ -35,6 +36,7 @@ class InstructorShell extends ConsumerWidget {
         ),
       ],
       actions: [
+        const AccountBadge(),
         IconButton(
           tooltip: 'تسجيل الخروج',
           icon: const Icon(Icons.logout),

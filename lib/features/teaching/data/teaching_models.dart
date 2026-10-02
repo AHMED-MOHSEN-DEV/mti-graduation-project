@@ -42,7 +42,7 @@ class TeachingSection {
   final int sectionNo;
   final int capacity;
 
-  /// المحجوز (السلة + المعتمد)، والمعتمد بس هو اللي بيظهر في كشف الطلاب.
+  /// المحجوز (المختار + المعتمد)، والمعتمد بس هو اللي بيظهر في كشف الطلاب.
   final int enrolledCount;
   final int confirmedCount;
   final String semesterLabel;

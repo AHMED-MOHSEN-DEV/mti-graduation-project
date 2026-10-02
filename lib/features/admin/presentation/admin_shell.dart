@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/adaptive_scaffold.dart';
 import '../../auth/data/user_role.dart';
+import '../../auth/presentation/widgets/account_badge.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../coordination/providers/coordination_providers.dart';
 
@@ -168,6 +169,7 @@ class AdminShell extends ConsumerWidget {
               : t.destination,
       ],
       actions: [
+        const AccountBadge(),
         IconButton(
           tooltip: 'تسجيل الخروج',
           icon: const Icon(Icons.logout),

@@ -141,7 +141,7 @@ void main() {
             size: size,
             registration: sampleRegistration(
                 status: 'pending_advisor', advisorNote: 'راجع عدد الساعات'));
-        await openTab(tester, 'السلة');
+        await openTab(tester, 'طلبي');
 
         expect(find.text('PHY 107'), findsOneWidget);
         expect(find.text('6 من 18'), findsOneWidget);
@@ -184,9 +184,9 @@ void main() {
         await pumpStudentApp(tester,
             size: size,
             registration: sampleRegistration(status: null, withItems: false));
-        await openTab(tester, 'السلة');
+        await openTab(tester, 'طلبي');
 
-        expect(find.text('السلة فارغة'), findsOneWidget);
+        expect(find.text('لم تختر مواد بعد'), findsOneWidget);
         expect(find.text('تصفح المواد'), findsOneWidget);
       });
     });
@@ -204,7 +204,7 @@ void main() {
     // القائمة لسه ظاهرة والتفاصيل جنبها
     expect(find.byType(SectionCard), findsWidgets);
     expect(find.byType(SectionDetailsView), findsOneWidget);
-    expect(find.text('أضف للسلة'), findsOneWidget);
+    expect(find.text('أضف للطلب'), findsOneWidget);
   });
 
   testWidgets('mobile: tapping a card opens the details page', (tester) async {
@@ -216,7 +216,7 @@ void main() {
 
     expect(find.text('تفاصيل المادة'), findsOneWidget);
     expect(find.byType(SectionCard), findsNothing);
-    expect(find.text('أضف للسلة'), findsOneWidget);
+    expect(find.text('أضف للطلب'), findsOneWidget);
   });
 
   testWidgets('add to cart calls add_course and shows the Arabic rejection',
@@ -227,7 +227,7 @@ void main() {
     await tester.tap(find.text('MATH 101'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('أضف للسلة'));
+    await tester.tap(find.text('أضف للطلب'));
     await tester.pumpAndSettle();
 
     expect(repo.calls, ['add_course(1)']);
@@ -316,7 +316,7 @@ void main() {
   testWidgets('submit asks for confirmation then calls submit_request',
       (tester) async {
     final repo = await pumpStudentApp(tester, size: mobile);
-    await openTab(tester, 'السلة');
+    await openTab(tester, 'طلبي');
 
     await tester.scrollUntilVisible(find.text('إرسال للمرشد'), 200,
         scrollable: find.byType(Scrollable).last);
@@ -332,7 +332,7 @@ void main() {
 
   testWidgets('removing a cart item asks for confirmation', (tester) async {
     final repo = await pumpStudentApp(tester, size: mobile);
-    await openTab(tester, 'السلة');
+    await openTab(tester, 'طلبي');
 
     await tester.tap(find.byTooltip('حذف المادة').first);
     await tester.pumpAndSettle();
