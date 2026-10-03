@@ -37,6 +37,7 @@ class AccountBadge extends ConsumerWidget {
     if (role == null) return const SizedBox.shrink();
 
     final name = ref.watch(currentUserNameProvider).value;
+    final scope = ref.watch(accountScopeProvider).value;
     final theme = Theme.of(context);
     // الدور بلونه الغامق في النهاري، والفاتح في الليلي عشان يتقري
     final color = theme.brightness == Brightness.dark
@@ -45,7 +46,12 @@ class AccountBadge extends ConsumerWidget {
     final wide = !context.isMobile;
 
     return Tooltip(
-      message: [role.labelAr, if (name != null && name.isNotEmpty) name].join(' · '),
+      message: [
+        role.labelAr,
+        if (name != null && name.isNotEmpty) name,
+        // الطالب برنامجه، والمنسق نطاقه؛ الأدمن ومسئول النظام عندهم الكل فمش بنكرره
+        if (scope != null && !scope.all && scope.programs.isNotEmpty) scope.summary,
+      ].join(' · '),
       child: Container(
         key: const Key('account-badge'),
         margin: const EdgeInsetsDirectional.only(end: 4),

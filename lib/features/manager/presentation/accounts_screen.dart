@@ -5,7 +5,9 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/status_style.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../auth/data/user_role.dart';
 import '../data/manager_models.dart';
+import '../providers/catalog_providers.dart';
 import '../providers/manager_providers.dart';
 import 'widgets/credentials_dialog.dart';
 import 'widgets/import_dialog.dart';
@@ -35,6 +37,10 @@ class _Body extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final query = ref.watch(accountSearchProvider);
     final filter = ref.watch(accountFilterProvider);
+    final programCodes = {
+      for (final p in ref.watch(programsProvider).value ?? const <ProgramOption>[])
+        p.id: p.code,
+    };
     final shown = [
       for (final u in users)
         if (filter.accepts(u) && u.matches(query)) u,
@@ -124,6 +130,7 @@ class _Body extends ConsumerWidget {
                     separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, i) => _UserTile(
                       shown[i],
+                      programCodes: programCodes,
                       onTap: () => _edit(context, ref, shown[i]),
                     ),
                   ),
@@ -165,9 +172,10 @@ class _Body extends ConsumerWidget {
 }
 
 class _UserTile extends StatelessWidget {
-  const _UserTile(this.user, {required this.onTap});
+  const _UserTile(this.user, {required this.onTap, this.programCodes = const {}});
 
   final ManagedUser user;
+  final Map<int, String> programCodes;
   final VoidCallback onTap;
 
   @override
@@ -196,7 +204,14 @@ class _UserTile extends StatelessWidget {
       ),
       subtitle: Text([
         user.role.labelAr,
-        if (user.programCode != null) user.programCode!,
+        if (user.programCode != null)
+          user.regulationCode == null
+              ? user.programCode!
+              : '${user.programCode} (${user.regulationCode})',
+        if (user.role == UserRole.coordinator)
+          user.staffProgramIds.isEmpty
+              ? 'كل البرامج'
+              : user.staffProgramIds.map((id) => programCodes[id] ?? '$id').join(' + '),
         if (user.advisorName != null) 'المرشد: ${user.advisorName}',
         if (user.phone != null) user.phone!,
       ].join(' · ')),

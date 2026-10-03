@@ -10,6 +10,7 @@ import 'package:course_registration/features/registration/data/registration_repo
 import 'package:course_registration/features/registration/providers/registration_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -75,6 +76,7 @@ Future<FakeRegistrationRepository> pumpStudentApp(
   required Size size,
   Registration? registration,
   String actionResult = 'ok',
+  List<Override> extraOverrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -92,6 +94,7 @@ Future<FakeRegistrationRepository> pumpStudentApp(
           .overrideWith((ref) => registration ?? sampleRegistration()),
       academicSummaryProvider.overrideWith((ref) => sampleSummary),
       registrationRepositoryProvider.overrideWithValue(repo),
+      ...extraOverrides,
     ],
     child: const App(),
   ));

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/errors/rejection_messages.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../auth/data/user_role.dart';
+import '../../data/catalog_models.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
 import '../../providers/catalog_providers.dart';
@@ -39,11 +40,13 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
   late int? _programId = widget.user?.programId;
   late String? _advisorId = widget.user?.advisorId;
   late String _status = widget.user?.status ?? 'active';
+  late final Set<int> _coordPrograms = {...?widget.user?.staffProgramIds};
   bool _busy = false;
   String? _error;
 
   bool get _editing => widget.user != null;
   bool get _isStudent => _role == UserRole.student;
+  bool get _isCoordinator => _role == UserRole.coordinator;
 
   @override
   void dispose() {
@@ -53,6 +56,12 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     _password.dispose();
     super.dispose();
   }
+
+  List<int> get _sortedPrograms => _coordPrograms.toList()..sort();
+
+  bool get _programsChanged =>
+      !(widget.user!.staffProgramIds.toSet().difference(_coordPrograms).isEmpty &&
+          _coordPrograms.difference(widget.user!.staffProgramIds.toSet()).isEmpty);
 
   Future<void> _submit() async {
     if (_busy || !_formKey.currentState!.validate()) return;
@@ -77,6 +86,14 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
           clearAdvisor: user.isStudent && _advisorId == null && user.advisorId != null,
           status: user.isStudent && _status != user.status ? _status : null,
         );
+        if (code == 'ok' && _isCoordinator && _programsChanged) {
+          final assigned = await actions.setStaffPrograms(user.id, _sortedPrograms);
+          if (assigned != 'ok') {
+            setState(() => _error = rejectionMessage(assigned));
+            _busy = false;
+            return;
+          }
+        }
         if (code == 'ok') {
           navigator.pop(true);
           return;
@@ -93,6 +110,13 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
           password: _password.text,
         );
         if (result.ok) {
+          if (_isCoordinator && _coordPrograms.isNotEmpty && result.id != null) {
+            try {
+              await actions.setStaffPrograms(result.id!, _sortedPrograms);
+            } catch (_) {
+              // الحساب اتعمل؛ المسئول يقدر يعدّل البرامج من قايمة الحسابات
+            }
+          }
           navigator.pop(result);
           return;
         }
@@ -147,6 +171,16 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     final theme = Theme.of(context);
     final programs = ref.watch(programsProvider).value ?? const <ProgramOption>[];
     final advisors = ref.watch(advisorsProvider);
+    final regulations = ref.watch(regulationsProvider).value ?? const <Regulation>[];
+    String programLabel(ProgramOption p) {
+      final reg = regulations.where((r) => r.id == p.regulationId).firstOrNull;
+      // كود اللائحة بيظهر بس لما يبقى فيه أكتر من لائحة
+      final suffix = reg != null && regulations.length > 1
+          ? ' (${reg.code}${reg.isPublished ? '' : ' · مسودة'})'
+          : '';
+      return '${p.code} · ${p.nameAr}$suffix';
+    }
+
     // لو فيه برنامج واحد بس هو الافتراضي
     final programId = _programId ?? (programs.length == 1 ? programs.first.id : null);
     final locked = _editing && (widget.user!.recordCount > 0);
@@ -226,8 +260,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     validator: (v) => v == null ? 'اختر البرنامج' : null,
                     items: [
                       for (final p in programs)
-                        DropdownMenuItem(
-                            value: p.id, child: Text('${p.code} · ${p.nameAr}')),
+                        DropdownMenuItem(value: p.id, child: Text(programLabel(p))),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -243,6 +276,31 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                         DropdownMenuItem(
                             value: a.id,
                             child: Text('${a.universityCode} · ${a.fullName}')),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                if (_isCoordinator) ...[
+                  Text('البرامج التي ينسقها', style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    'لو متحددش أي برنامج بيشوف كل البرامج.',
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final p in programs)
+                        FilterChip(
+                          key: Key('coord-program-${p.id}'),
+                          label: Text(programLabel(p)),
+                          selected: _coordPrograms.contains(p.id),
+                          onSelected: (on) => setState(() =>
+                              on ? _coordPrograms.add(p.id) : _coordPrograms.remove(p.id)),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),

@@ -109,7 +109,10 @@
 | `sm_import_users(p_rows, p_dry_run)` | JSON: `{result, applied, dry_run, total, failed, rows:[{row, code, name, result, password}]}` |
 | `sm_update_user(p_user, p_name, p_phone, p_program, p_advisor, p_clear_advisor, p_status)` | `ok` / `user_not_found` / `invalid_status` / `not_a_student` / `has_records` (مينفعش يتغير برنامج طالب عنده درجات) / ... |
 | `sm_reset_password(p_user, p_password)` | صف: `result, initial_password` |
-| `sm_save_regulation` / `sm_delete_regulation` | لائحة + حدود الساعات (`max_credits_default` 18، `max_credits_high` 21، `high_gpa_threshold` 3.0، `max_credits_summer` 9) |
+| `sm_save_regulation(..., p_max_low, p_low_threshold, p_max_summer_low)` / `sm_delete_regulation` | لائحة + حدود الساعات (`max_credits_default` 18، `max_credits_high` 21، `high_gpa_threshold` 3.0، `max_credits_summer` 9). اختياري (لائحة 2022): `max_credits_low` 14 لمعدل أقل من `low_gpa_threshold` (2.0)، و`max_credits_summer_low` 8 صيفًا لمعدل أقل من الحد العالي؛ فاضيين = الحدود العادية. اللائحة الجديدة بتبدأ **مسودة** |
+| `sm_set_regulation_published(p_id, p_published)` | `ok` / `not_found` / `empty_plan` (النشر محتاج برنامج له خطة). اللائحة غير المنشورة: طلابها مبيشوفوش خطة ولا مواد متاحة، والإضافة بترفض `regulation_not_published` |
+| `sm_create_regulation_package(p_regulation, p_program, p_rows, p_dry_run)` | معالج اللائحة: لائحة + برنامج + ورقة الخطة (مواد، مجموعات اختيارية، مكان كل مادة، متطلبات) في transaction واحدة. نفس شكل `sm_import_rows` + `plan_credits`/`program_credits`. أكواد زيادة: `course_differs` (كود موجود باسم أو ساعات مختلفة) و`credits_mismatch` (مجموع الخطة ≠ ساعات البرنامج) |
+| `sm_set_staff_programs(p_user, p_programs)` | برامج المنسق (فاضية = كل البرامج): `ok` / `not_a_coordinator` / `program_not_found` / `user_not_found` |
 | `sm_save_program` / `sm_delete_program` / `sm_duplicate_program` | برنامج تابع للائحة؛ النسخ بيعمل نسخة بخطتها ومجموعاتها |
 | `sm_save_course` / `sm_delete_course` | مادة (مشتركة بين البرامج)؛ مبتتحذفش لو عليها سكاشن أو درجات (`in_use`) |
 | `sm_save_elective_group` / `sm_delete_elective_group` | مجموعات اختيارية لبرنامج |
@@ -121,6 +124,15 @@
 - كل الاستيرادات: فحص (`p_dry_run = true`) ثم تطبيق، وأي صف فيه مشكلة = ولا حاجة بتتضاف وبيرجع رقمه وسببه.
 - كلمات السر مبتتصدّرش. الحسابات الجديدة بتتعمل بكلمة سر عشوائية بترجع مرة واحدة، والموجودة بتتسيب زي ما هي.
 - الشعب والمواعيد وطلبات التسجيل الحالية **مبتتنقلش** في النسخة الكاملة.
+- **اللوائح المتعددة:** كل برنامج تابع للائحة (2007: `COMM` 171 ساعة، 2022: `COMM22` 160 ساعة بمواد وأكواد مختلفة).
+  مسئول النظام بيضيف لائحة كاملة من شاشة اللوائح بزرار "لائحة جديدة بخطتها" (ملف CSV بصيغة `templates/regulation_2022_plan.csv`،
+  فحص ثم إنشاء)، واللائحة بتبقى مسودة لحد ما ينشرها. المادة المشتركة بين لائحتين بنفس الكود لازم تتطابق في الاسم والساعات.
+  مادة ليها `min_earned_credits` (مشروع التخرج 1 = 115 ساعة) بترفض بـ `min_credits_not_met` لو الطالب منجزش العدد ده.
+- **نطاق الأدوار:** الطالب تابع لبرنامجه ولائحته، المرشد لطلابه، المدرس لشعبه، والمنسق للبرامج اللي مسئول النظام يعيّنها له
+  (`staff_programs`؛ من غير تعيين بيشوف الكل). الأدمن ومسئول النظام بيشوفوا كل شيء. `my_scope()` بترجع البرامج واللوائح لأي حساب،
+  و`my_regulation()` لبرنامج الطالب وهل لائحته منشورة. دوال المنسق (`coordinator_requests` و`staff_*` و`admin_list_students`
+  و`coordinator_decide`) بتفلتر بـ `staff_sees_program` / `staff_sees_course` الداخليتين.
+- حدود الساعات لكل لائحة: 2007 → 21/18/9. 2022 → 21 لمعدل ≥ 3.0، و18 لـ 2.0–3.0، و14 لأقل من 2.0، وصيفًا 9 أو 8 لمعدل أقل من 3.0.
 - لسه ثابت في الكود ومش قابل للتعديل من لائحة لأخرى: جدول التقديرات `grade_scale`، حد الإنذار الأكاديمي (2.0)،
   نسب المستويات (20/40/60/80%)، ومراحل الخطة الثلاثة (`preparatory` / `basic` / `specialized`).
 - إنشاء الحسابات بيتم جوه الداتابيز (`_create_user` بتكتب في `auth.users`)، من غير `service_role` في التطبيق.
@@ -198,7 +210,8 @@ lib/
 │   ├── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 20 (كلها متطبقة)، وأي تعديل جديد يبقى 21 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 23 (كلها متطبقة)، وأي تعديل جديد يبقى 24 وهكذا
+  templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
 
@@ -218,3 +231,6 @@ Supabase Auth بالإيميل. الإيميل بيتكوّن من الكود ا
 - الحد الأدنى للساعات في الترم (`programs.min_credits_per_term` = null حاليًا)
 - متطلب دائري في اللائحة بين ELTE 307 و ELTE 313 (اتحل مؤقتًا: 307 قبل 313)
 - هل BENG 103 متطلب لـ BENG 104، وهل PHY 107 متطلب لـ PHY 108 (موجودين في الـ Chart بس)
+- لائحة 2022 (مصدرها PDF اللائحة والـ Prerequisite Chart): مجموع الخطة 160 ساعة (136 إجباري + 24 اختياري)، والمتطلبات اتقرت من أسهم الـ chart
+  فلازم تتراجع. قايمة المواد الاختيارية (UR / Major / FR) مش موجودة في الملف، فالمجموعات `UR_ELEC` (6) و`MAJ_ELEC` (15) و`FR_ELEC` (3) فاضية
+  لحد ما مسئول النظام يضيف موادها. كودين في الـ chart مكتوبين `TRN X11` و`HUM X41` بالشكل ده (محتاجين كود حقيقي من الكلية).

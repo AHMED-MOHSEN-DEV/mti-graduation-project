@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/status_badge.dart';
+import '../../auth/presentation/widgets/scope_banner.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../data/registration.dart';
 import '../providers/registration_providers.dart';
@@ -28,7 +29,9 @@ class StudentHomeScreen extends ConsumerWidget {
             name == null || name.isEmpty ? 'مرحبًا بك' : 'مرحبًا، $name',
             style: theme.textTheme.headlineSmall,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 4),
+          const StudentProgramNotice(),
+          const SizedBox(height: 12),
           AsyncValueView<AcademicSummary>(
             value: ref.watch(academicSummaryProvider),
             onRetry: () => ref.invalidate(academicSummaryProvider),

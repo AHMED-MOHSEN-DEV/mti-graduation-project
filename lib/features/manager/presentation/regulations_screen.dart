@@ -4,11 +4,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/list_detail_layout.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/status_style.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../registration/presentation/widgets/action_feedback.dart';
 import '../data/catalog_models.dart';
 import '../data/manager_models.dart';
 import '../providers/catalog_providers.dart';
+import 'widgets/new_regulation_wizard.dart';
 import 'widgets/program_dialogs.dart';
 import 'widgets/program_plan_view.dart';
 import 'widgets/regulation_form_dialog.dart';
@@ -52,14 +55,33 @@ class _RegulationsPane extends ConsumerWidget {
       key: const Key('regulations-list'),
       padding: const EdgeInsets.all(16),
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: FilledButton.icon(
-            style: AppTheme.primaryAction(context),
-            onPressed: () => showRegulationFormDialog(context),
-            icon: const Icon(Icons.add),
-            label: const Text('لائحة جديدة'),
-          ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              key: const Key('new-regulation-wizard'),
+              style: AppTheme.primaryAction(context),
+              onPressed: () async {
+                final created = await showNewRegulationWizard(context);
+                if (created && context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(const SnackBar(
+                      content: Text('تم إنشاء اللائحة كمسودة. انشرها لتظهر لطلابها.'),
+                    ));
+                }
+              },
+              icon: const Icon(Icons.auto_awesome_motion_outlined),
+              label: const Text('لائحة جديدة بخطتها'),
+            ),
+            OutlinedButton.icon(
+              key: const Key('new-regulation-empty'),
+              onPressed: () => showRegulationFormDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('لائحة فاضية'),
+            ),
+          ],
         ),
         const SizedBox(height: 12),
         if (regulations.isEmpty)
@@ -90,6 +112,28 @@ class _RegulationCard extends ConsumerWidget {
   final Regulation regulation;
   final List<ProgramOption> programs;
 
+  Future<void> _togglePublished(BuildContext context, WidgetRef ref) async {
+    final publish = !regulation.isPublished;
+    final confirmed = await confirmAction(
+      context,
+      title: publish ? 'نشر اللائحة' : 'إخفاء اللائحة',
+      message: publish
+          ? 'طلاب برامج ${regulation.nameAr} هيشوفوا خطتهم والمواد المتاحة ويقدروا يسجلوا.'
+          : 'طلاب برامج ${regulation.nameAr} مش هيشوفوا خطتهم ولا مواد متاحة، ولا يقدروا يسجلوا '
+              'لحد ما تنشرها تاني. تسجيلاتهم الحالية مش بتتأثر.',
+      confirmLabel: publish ? 'نشر' : 'إخفاء',
+      destructive: !publish,
+    );
+    if (!confirmed || !context.mounted) return;
+    await runRegistrationAction(
+      context,
+      action: () => ref
+          .read(catalogActionsProvider)
+          .setRegulationPublished(regulation.id, publish),
+      successMessage: publish ? 'تم نشر اللائحة للطلاب' : 'تم إخفاء اللائحة عن الطلاب',
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -118,6 +162,27 @@ class _RegulationCard extends ConsumerWidget {
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () =>
                     showRegulationFormDialog(context, regulation: regulation),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _PublishChip(published: regulation.isPublished),
+                  TextButton.icon(
+                    key: Key('publish-${regulation.id}'),
+                    onPressed: () => _togglePublished(context, ref),
+                    icon: Icon(regulation.isPublished
+                        ? Icons.visibility_off_outlined
+                        : Icons.publish_outlined),
+                    label: Text(regulation.isPublished
+                        ? 'إخفاء عن الطلاب'
+                        : 'نشر للطلاب'),
+                  ),
+                ],
               ),
             ),
             for (final p in programs)
@@ -157,6 +222,25 @@ class _RegulationCard extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// حالة النشر: منشورة (أخضر) أو مسودة (كهرماني، مش ظاهرة للطلاب).
+class _PublishChip extends StatelessWidget {
+  const _PublishChip({required this.published});
+
+  final bool published;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = published ? UiStatus.available : UiStatus.pending;
+    return Chip(
+      key: Key(published ? 'chip-published' : 'chip-draft'),
+      visualDensity: VisualDensity.compact,
+      avatar: Icon(published ? Icons.visibility_outlined : Icons.edit_note,
+          size: 18, color: status.color(context)),
+      label: Text(published ? 'منشورة للطلاب' : 'مسودة (مخفية عن الطلاب)'),
     );
   }
 }

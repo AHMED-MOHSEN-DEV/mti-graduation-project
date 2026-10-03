@@ -4,6 +4,7 @@ import 'package:course_registration/features/admin/data/operations_repository.da
 import 'package:course_registration/features/admin/data/semester_models.dart';
 import 'package:course_registration/features/admin/providers/admin_providers.dart';
 import 'package:course_registration/features/admin/providers/operations_providers.dart';
+import 'package:course_registration/features/auth/data/account_scope.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
 import 'package:course_registration/features/coordination/providers/coordination_providers.dart';
@@ -34,6 +35,8 @@ Map<String, dynamic> userJson({
   String? advisorId,
   String? advisorName,
   int records = 0,
+  String? regulationCode,
+  List<int> staffPrograms = const [],
 }) =>
     {
       'id': id,
@@ -48,6 +51,8 @@ Map<String, dynamic> userJson({
       'advisor_name': advisorName,
       'admission_semester': role == 'student' ? 1 : null,
       'record_count': records,
+      'regulation_code': regulationCode,
+      'staff_program_ids': staffPrograms,
     };
 
 /// نسخة صغيرة بنفس شكل اللي بترجعه `sm_export_data`.
@@ -115,6 +120,12 @@ class FakeManagerRepository implements ManagerRepository {
     String? status,
   }) async {
     calls.add('update($userId, $name, $phone, $programId, $advisorId, $clearAdvisor, $status)');
+    return result;
+  }
+
+  @override
+  Future<String> setStaffPrograms(String userId, List<int> programIds) async {
+    calls.add('staff_programs($userId, ${programIds.join('+')})');
     return result;
   }
 
@@ -264,6 +275,7 @@ Map<String, dynamic> regulationJson({
   int id = 1,
   String code = 'R2007',
   String nameAr = 'لائحة 2007',
+  bool published = true,
 }) =>
     {
       'id': id,
@@ -275,6 +287,7 @@ Map<String, dynamic> regulationJson({
       'max_credits_high': 21,
       'high_gpa_threshold': 3.0,
       'max_credits_summer': 9,
+      'is_published': published,
     };
 
 Map<String, dynamic> programJson({
@@ -402,8 +415,53 @@ class FakeCatalogRepository implements CatalogRepository {
     required int maxHigh,
     required double threshold,
     required int maxSummer,
+    int? maxLow,
+    double lowThreshold = 2.0,
+    int? maxSummerLow,
   }) async =>
-      _saved('save_regulation($id, $code, $nameAr, $year, $maxDefault, $maxHigh, $threshold, $maxSummer)');
+      _saved('save_regulation($id, $code, $nameAr, $year, $maxDefault, $maxHigh, $threshold, $maxSummer'
+          '${maxLow != null || maxSummerLow != null ? ', low=$maxLow@$lowThreshold, summerLow=$maxSummerLow' : ''})');
+
+  @override
+  Future<String> setRegulationPublished(int id, bool published) async {
+    calls.add('publish($id, $published)');
+    if (result == 'ok') {
+      for (final r in regulations) {
+        if (r['id'] == id) r['is_published'] = published;
+      }
+    }
+    return result;
+  }
+
+  /// ردود معالج اللائحة بالترتيب (الفحص ثم الإنشاء). لو فاضية بيرجّع "سليم".
+  final packageReports = <ImportReport>[];
+  final packageCalls = <Map<String, dynamic>>[];
+
+  @override
+  Future<ImportReport> createRegulationPackage({
+    required Map<String, dynamic> regulation,
+    required Map<String, dynamic> program,
+    required List<Map<String, String>> rows,
+    required bool dryRun,
+  }) async {
+    packageCalls.add({
+      'regulation': regulation,
+      'program': program,
+      'rows': rows,
+      'dryRun': dryRun,
+    });
+    if (packageReports.isNotEmpty) return packageReports.removeAt(0);
+    return ImportReport(
+      result: 'ok',
+      applied: !dryRun,
+      dryRun: dryRun,
+      total: rows.length,
+      failed: 0,
+      rows: const [],
+      planCredits: program['total_credits'] as int?,
+      programCredits: program['total_credits'] as int?,
+    );
+  }
 
   @override
   Future<String> deleteRegulation(int id) async {
@@ -630,12 +688,15 @@ Future<ManagerEnv> pumpManagerApp(
   String result = 'ok',
   ImportReport? report,
   PickedTextFile? picked,
+  List<Map<String, dynamic>> extraUsers = const [],
+  AccountScope? scope,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
   final repo = FakeManagerRepository(result: result, report: report);
+  repo.users.addAll(extraUsers);
   final catalog = FakeCatalogRepository(result: result);
   final files = FakeFileGateway(picked: picked);
   final coordination = FakeCoordinationRepository();
@@ -650,6 +711,7 @@ Future<ManagerEnv> pumpManagerApp(
       coordinationRepositoryProvider.overrideWithValue(coordination),
       operationsRepositoryProvider.overrideWithValue(operations),
       fileGatewayProvider.overrideWithValue(files),
+      if (scope != null) accountScopeProvider.overrideWith((ref) => scope),
     ],
     child: const App(),
   ));

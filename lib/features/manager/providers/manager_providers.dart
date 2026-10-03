@@ -93,6 +93,9 @@ class AccountActions {
         status: status,
       ));
 
+  Future<String> setStaffPrograms(String userId, List<int> programIds) =>
+      _run(_repo.setStaffPrograms(userId, programIds));
+
   Future<AccountResult> resetPassword(String userId, {String? password}) =>
       _run(_repo.resetPassword(userId, password: password));
 

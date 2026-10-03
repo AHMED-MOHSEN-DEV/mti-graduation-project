@@ -24,6 +24,8 @@ class ManagedUser {
     this.advisorId,
     this.advisorName,
     this.admissionSemester,
+    this.regulationCode,
+    this.staffProgramIds = const [],
   });
 
   factory ManagedUser.fromJson(Map<String, dynamic> json) => ManagedUser(
@@ -39,6 +41,10 @@ class ManagedUser {
         advisorName: json['advisor_name'] as String?,
         admissionSemester: json['admission_semester'] as int?,
         recordCount: (json['record_count'] as num?)?.toInt() ?? 0,
+        regulationCode: json['regulation_code'] as String?,
+        staffProgramIds: [
+          for (final id in json['staff_program_ids'] as List? ?? const []) (id as num).toInt(),
+        ],
       );
 
   final String id;
@@ -54,6 +60,12 @@ class ManagedUser {
   final String? advisorId;
   final String? advisorName;
   final int? admissionSemester;
+
+  /// كود لائحة برنامج الطالب.
+  final String? regulationCode;
+
+  /// للمنسق: البرامج اللي بينسقها. فاضية = كل البرامج.
+  final List<int> staffProgramIds;
 
   /// عدد درجات وتسجيلات الطالب؛ لو أكبر من صفر مينفعش يتغير برنامجه.
   final int recordCount;
@@ -162,6 +174,8 @@ class ImportReport {
     required this.failed,
     required this.rows,
     this.sections = const {},
+    this.planCredits,
+    this.programCredits,
   });
 
   factory ImportReport.fromJson(Map<String, dynamic> json) => ImportReport(
@@ -181,7 +195,13 @@ class ImportReport {
               failed: (e.value as Map)['failed'] as int? ?? 0,
             ),
         },
+        planCredits: json['plan_credits'] as int?,
+        programCredits: json['program_credits'] as int?,
       );
+
+  /// لمعالج اللائحة بس: مجموع ساعات الخطة (إجباري + الحد الأدنى للمجموعات) وساعات البرنامج.
+  final int? planCredits;
+  final int? programCredits;
 
   /// للنسخة الكاملة بس: أرقام كل قسم (لوائح، مواد، حسابات...).
   final Map<String, SectionCount> sections;

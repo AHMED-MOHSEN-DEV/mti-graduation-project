@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/supabase/supabase_provider.dart';
+import '../data/account_scope.dart';
 import '../data/auth_repository.dart';
 import '../data/user_role.dart';
 
@@ -25,6 +26,13 @@ final userRoleProvider = FutureProvider<UserRole?>((ref) async {
   final userId = ref.watch(sessionProvider.select((s) => s?.user.id));
   if (userId == null) return null;
   return ref.watch(authRepositoryProvider).fetchRole();
+});
+
+/// البرامج واللوائح اللي الحساب الحالي بيشتغل عليها. لو فشل التحميل الشاشات بتكمل من غيرها.
+final accountScopeProvider = FutureProvider<AccountScope>((ref) async {
+  final userId = ref.watch(sessionProvider.select((s) => s?.user.id));
+  if (userId == null) return const AccountScope(all: false, programs: []);
+  return ref.watch(authRepositoryProvider).fetchScope();
 });
 
 /// اسم المستخدم الحالي، للترحيب.

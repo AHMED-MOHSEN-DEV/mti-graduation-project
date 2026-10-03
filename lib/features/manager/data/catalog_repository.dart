@@ -54,6 +54,9 @@ class CatalogRepository {
     required int maxHigh,
     required double threshold,
     required int maxSummer,
+    int? maxLow,
+    double lowThreshold = 2.0,
+    int? maxSummerLow,
   }) =>
       _save('sm_save_regulation', {
         'p_id': id,
@@ -65,10 +68,33 @@ class CatalogRepository {
         'p_max_high': maxHigh,
         'p_threshold': threshold,
         'p_max_summer': maxSummer,
+        'p_max_low': maxLow,
+        'p_low_threshold': lowThreshold,
+        'p_max_summer_low': maxSummerLow,
       });
 
   Future<String> deleteRegulation(int id) =>
       _call('sm_delete_regulation', {'p_id': id});
+
+  /// نشر اللائحة (بتظهر لطلابها) أو إخفاؤها.
+  Future<String> setRegulationPublished(int id, bool published) => _call(
+      'sm_set_regulation_published', {'p_id': id, 'p_published': published});
+
+  /// لائحة + برنامج + ورقة الخطة في خطوة واحدة. [dryRun] بيفحص من غير ما يضيف حاجة.
+  Future<ImportReport> createRegulationPackage({
+    required Map<String, dynamic> regulation,
+    required Map<String, dynamic> program,
+    required List<Map<String, String>> rows,
+    required bool dryRun,
+  }) async {
+    final json = await _client.rpc('sm_create_regulation_package', params: {
+      'p_regulation': regulation,
+      'p_program': program,
+      'p_rows': rows,
+      'p_dry_run': dryRun,
+    });
+    return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
 
   Future<SaveResult> saveProgram({
     int? id,

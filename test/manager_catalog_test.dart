@@ -1,7 +1,10 @@
 import 'package:course_registration/core/errors/rejection_messages.dart';
+import 'package:course_registration/core/files/file_gateway.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/manager/data/catalog_models.dart';
+import 'package:course_registration/features/manager/data/import_file.dart';
 import 'package:course_registration/features/manager/data/manager_models.dart';
+import 'package:course_registration/features/manager/presentation/widgets/new_regulation_wizard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -197,7 +200,7 @@ void main() {
       (tester) async {
     final env = await openRegulations(tester);
 
-    await tester.tap(find.text('لائحة جديدة'));
+    await tester.tap(find.text('لائحة فاضية'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('reg-code')), 'R2');
     await tester.enterText(find.byKey(const Key('reg-name-ar')), 'لائحة جديدة 2030');
@@ -318,5 +321,184 @@ void main() {
     await tester.tap(find.text('MATH 102').first);
     await tester.pumpAndSettle();
     expect(find.text('تعديل المادة'), findsNothing);
+  });
+
+  test('regulation limits parse the optional 2022 limits and publication', () {
+    final json = regulationJson(published: false)
+      ..['max_credits_low'] = 14
+      ..['low_gpa_threshold'] = 2.0
+      ..['max_credits_summer_low'] = 8;
+    final regulation = Regulation.fromJson(json);
+    expect(regulation.isPublished, isFalse);
+    expect(regulation.limitsLabel, contains('14 لمعدل أقل من 2.00'));
+    expect(regulation.limitsLabel, contains('8 لمعدل أقل من 3.00'));
+    // صف قديم من غير الأعمدة الجديدة: منشورة وبالحدود العادية بس
+    final old = Regulation.fromJson(regulationJson()..remove('is_published'));
+    expect(old.isPublished, isTrue);
+    expect(old.maxCreditsLow, isNull);
+  });
+
+  testWidgets('a regulation can be hidden from students and published again',
+      (tester) async {
+    final env = await openRegulations(tester);
+    expect(find.byKey(const Key('chip-published')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('publish-1')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مش هيشوفوا خطتهم'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'إخفاء'));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls, ['publish(1, false)']);
+    expect(find.byKey(const Key('chip-draft')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('publish-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'نشر'));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls.last, 'publish(1, true)');
+    expect(find.byKey(const Key('chip-published')), findsOneWidget);
+  });
+
+  testWidgets('publishing is refused for a regulation without a plan',
+      (tester) async {
+    await openRegulations(tester, result: 'empty_plan');
+    await tester.tap(find.byKey(const Key('publish-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'إخفاء'));
+    await tester.pumpAndSettle();
+    expect(find.text(rejectionMessage('empty_plan')), findsOneWidget);
+  });
+
+  group('new regulation wizard', () {
+    const sheet = 'type,code,title,credits,year,term,prerequisites\n'
+        'group,UR_EL,Electives,2,3,,\n'
+        'course,ZZ 1,First,3,0,1,\n'
+        'course,ZZ 2,Second,3,0,2,ZZ 1:C\n';
+
+    Future<ManagerEnv> openWizard(WidgetTester tester,
+        {String content = sheet}) async {
+      final env = await pumpManagerApp(tester,
+          size: desktop,
+          picked: PickedTextFile(name: 'plan.csv', content: content));
+      await openNavTab(tester, 'اللوائح');
+      await tester.tap(find.byKey(const Key('new-regulation-wizard')));
+      await tester.pumpAndSettle();
+      return env;
+    }
+
+    Future<void> fillForm(WidgetTester tester) async {
+      await tester.enterText(find.byKey(const Key('wiz-reg-code')), 'R2022');
+      await tester.enterText(find.byKey(const Key('wiz-reg-name')), 'لائحة 2022');
+      await tester.enterText(find.byKey(const Key('wiz-prog-code')), 'COMM22');
+      await tester.enterText(find.byKey(const Key('wiz-prog-name-ar')), 'اتصالات 2022');
+      await tester.enterText(find.byKey(const Key('wiz-prog-name-en')), 'Comm 2022');
+      await tester.enterText(find.byKey(const Key('wiz-credits')), '8');
+    }
+
+    Future<void> tapVisible(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('checks first, then creates the regulation, program and plan',
+        (tester) async {
+      final env = await openWizard(tester);
+      await fillForm(tester);
+      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      expect(find.text('3 صف'), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const Key('wiz-check')));
+      expect(env.catalog.packageCalls, hasLength(1));
+      expect(env.catalog.packageCalls.single['dryRun'], isTrue);
+      expect(find.byKey(const Key('wiz-valid')), findsOneWidget);
+      expect(find.textContaining('مجموع الساعات 8 من 8'), findsOneWidget);
+
+      await tapVisible(tester, find.byKey(const Key('wiz-create')));
+      expect(env.catalog.packageCalls, hasLength(2));
+      final call = env.catalog.packageCalls.last;
+      expect(call['dryRun'], isFalse);
+      expect((call['regulation'] as Map)['code'], 'R2022');
+      expect((call['regulation'] as Map)['max_credits_default'], 18);
+      expect((call['regulation'] as Map)['max_credits_low'], isNull);
+      expect((call['program'] as Map)['code'], 'COMM22');
+      expect((call['program'] as Map)['total_credits'], 8);
+      final rows = call['rows'] as List<Map<String, String>>;
+      expect(rows.map((r) => r['code']), ['UR_EL', 'ZZ 1', 'ZZ 2']);
+      expect(rows.last['prerequisites'], 'ZZ 1:C');
+      expect(find.byType(NewRegulationWizard), findsNothing);
+      expect(find.textContaining('تم إنشاء اللائحة كمسودة'), findsOneWidget);
+    });
+
+    testWidgets('a bad sheet shows the problems and cannot be created',
+        (tester) async {
+      final env = await openWizard(tester);
+      env.catalog.packageReports.add(const ImportReport(
+        result: 'ok',
+        applied: false,
+        dryRun: true,
+        total: 3,
+        failed: 2,
+        planCredits: 6,
+        programCredits: 8,
+        rows: [
+          ImportRowResult(row: 2, code: 'ZZ 1', name: 'First', result: 'course_differs'),
+          ImportRowResult(row: 0, code: 'COMM22', name: '6 / 8', result: 'credits_mismatch'),
+        ],
+      ));
+      await fillForm(tester);
+      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      await tapVisible(tester, find.byKey(const Key('wiz-check')));
+
+      expect(find.byKey(const Key('wiz-invalid')), findsOneWidget);
+      expect(find.text(rejectionMessage('course_differs')), findsOneWidget);
+      expect(find.text(rejectionMessage('credits_mismatch')), findsOneWidget);
+      expect(find.byKey(const Key('wiz-create')), findsNothing);
+      expect(env.catalog.packageCalls, hasLength(1));
+    });
+
+    testWidgets('editing a field after the check asks for a new check',
+        (tester) async {
+      await openWizard(tester);
+      await fillForm(tester);
+      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      await tapVisible(tester, find.byKey(const Key('wiz-check')));
+      expect(find.byKey(const Key('wiz-create')), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('wiz-credits')), '9');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('wiz-create')), findsNothing);
+      expect(find.byKey(const Key('wiz-check')), findsOneWidget);
+    });
+
+    testWidgets('missing fields or file stop the check before the server',
+        (tester) async {
+      final env = await openWizard(tester);
+      await tapVisible(tester, find.byKey(const Key('wiz-check')));
+      expect(find.text('مطلوب'), findsWidgets);
+      expect(env.catalog.packageCalls, isEmpty);
+
+      await fillForm(tester);
+      await tapVisible(tester, find.byKey(const Key('wiz-check')));
+      expect(find.text('اختر ملف ورقة الخطة أولًا'), findsOneWidget);
+      expect(env.catalog.packageCalls, isEmpty);
+    });
+
+    testWidgets('a sheet missing required columns is rejected on pick',
+        (tester) async {
+      await openWizard(tester, content: 'code,title\nZZ 1,First\n');
+      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      expect(find.byKey(const Key('wiz-file-error')), findsOneWidget);
+      expect(find.textContaining('credits'), findsWidgets);
+    });
+
+    testWidgets('the template can be downloaded and parses back', (tester) async {
+      final env = await openWizard(tester);
+      await tapVisible(tester, find.text('تنزيل نموذج'));
+      final saved = env.files.saved['regulation-plan-template.csv'];
+      expect(saved, isNotNull);
+      expect(parseCsvWithSpec(planSheetSpec, saved!).ok, isTrue);
+    });
   });
 }

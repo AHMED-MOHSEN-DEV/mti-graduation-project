@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/status_style.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
+import '../../auth/presentation/widgets/scope_banner.dart';
 import '../data/coordination_models.dart';
 import '../providers/coordination_providers.dart';
 
@@ -29,6 +30,7 @@ class OverviewScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            const ScopeBanner(),
             _SemesterHeader(overview),
             const SizedBox(height: 16),
             _Section(

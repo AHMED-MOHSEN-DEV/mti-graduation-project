@@ -294,6 +294,61 @@ const gradesSpec = ImportSpec(
   valueMaps: {'term': _termValues},
 );
 
+/// ورقة خطة لائحة كاملة (معالج اللائحة الجديدة): مواد ومجموعات اختيارية ومكان كل مادة ومتطلباتها.
+const planSheetSpec = ImportSpec(
+  kind: 'plan_sheet',
+  title: 'ورقة خطة اللائحة',
+  unit: 'صف',
+  help: 'ملف CSV فيه صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. '
+      'year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. '
+      'kind (regular / project / training / zero_credit). '
+      'prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. '
+      'min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). '
+      'المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، '
+      'والمادة تنتمي لمجموعة بعمود group.',
+  templateFile: 'regulation-plan-template.csv',
+  template: [
+    [
+      'type', 'code', 'title', 'credits', 'lecture', 'exercise', 'lab', 'kind',
+      'year', 'term', 'group', 'prerequisites', 'min_earned_credits',
+    ],
+    ['group', 'HUM_EL', 'Humanities Electives', '4', '', '', '', '', '3', '', '', '', ''],
+    ['course', 'MATH 101', 'Mathematics I', '3', '2', '2', '0', 'regular', '0', '1', '', '', ''],
+    ['course', 'MATH 102', 'Mathematics II', '3', '2', '2', '0', 'regular', '0', '2', '', 'MATH 101', ''],
+    ['course', 'GP 401', 'Graduation Project', '3', '', '', '', 'project', '4', '1', '', '', '115'],
+  ],
+  aliases: {
+    'type': 'type',
+    'النوع': 'type',
+    'code': 'code',
+    'الكود': 'code',
+    'title': 'title',
+    'name': 'title',
+    'الاسم': 'title',
+    'credits': 'credits',
+    'الساعات': 'credits',
+    'lecture': 'lecture',
+    'exercise': 'exercise',
+    'lab': 'lab',
+    'kind': 'kind',
+    'year': 'year',
+    'السنة': 'year',
+    'term': 'term',
+    'الترم': 'term',
+    'group': 'group',
+    'المجموعة': 'group',
+    'prerequisites': 'prerequisites',
+    'المتطلبات': 'prerequisites',
+    'min_earned_credits': 'min_earned_credits',
+    'الساعات المنجزة': 'min_earned_credits',
+  },
+  required: ['code', 'title', 'credits'],
+  valueMaps: {
+    'type': {'مجموعة': 'group', 'مادة': 'course'},
+    'kind': _kindValues,
+  },
+);
+
 ParsedImport parseUsersCsv(String text) => parseCsvWithSpec(usersSpec, text);
 
 /// نموذج الملف اللي المسئول بينزّله ويملاه.

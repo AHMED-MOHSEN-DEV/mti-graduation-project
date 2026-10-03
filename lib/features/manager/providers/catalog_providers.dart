@@ -60,6 +60,9 @@ class CatalogActions {
     required int maxHigh,
     required double threshold,
     required int maxSummer,
+    int? maxLow,
+    double lowThreshold = 2.0,
+    int? maxSummerLow,
   }) =>
       _run(_repo.saveRegulation(
         id: id,
@@ -71,9 +74,27 @@ class CatalogActions {
         maxHigh: maxHigh,
         threshold: threshold,
         maxSummer: maxSummer,
+        maxLow: maxLow,
+        lowThreshold: lowThreshold,
+        maxSummerLow: maxSummerLow,
       ));
 
   Future<String> deleteRegulation(int id) => _run(_repo.deleteRegulation(id));
+
+  Future<String> setRegulationPublished(int id, bool published) =>
+      _run(_repo.setRegulationPublished(id, published));
+
+  Future<ImportReport> createRegulationPackage({
+    required Map<String, dynamic> regulation,
+    required Map<String, dynamic> program,
+    required List<Map<String, String>> rows,
+    required bool dryRun,
+  }) async {
+    final report = await _repo.createRegulationPackage(
+        regulation: regulation, program: program, rows: rows, dryRun: dryRun);
+    if (report.applied) await refresh();
+    return report;
+  }
 
   Future<SaveResult> saveProgram({
     int? id,

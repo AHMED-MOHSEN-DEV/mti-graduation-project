@@ -10,6 +10,10 @@ class Regulation {
     required this.maxCreditsSummer,
     this.nameEn,
     this.effectiveYear,
+    this.isPublished = true,
+    this.maxCreditsLow,
+    this.lowGpaThreshold = 2.0,
+    this.maxCreditsSummerLow,
   });
 
   factory Regulation.fromJson(Map<String, dynamic> json) => Regulation(
@@ -22,6 +26,10 @@ class Regulation {
         maxCreditsHigh: json['max_credits_high'] as int,
         highGpaThreshold: (json['high_gpa_threshold'] as num).toDouble(),
         maxCreditsSummer: json['max_credits_summer'] as int,
+        isPublished: json['is_published'] as bool? ?? true,
+        maxCreditsLow: json['max_credits_low'] as int?,
+        lowGpaThreshold: (json['low_gpa_threshold'] as num?)?.toDouble() ?? 2.0,
+        maxCreditsSummerLow: json['max_credits_summer_low'] as int?,
       );
 
   final int id;
@@ -36,8 +44,26 @@ class Regulation {
   final double highGpaThreshold;
   final int maxCreditsSummer;
 
-  String get limitsLabel =>
-      'الحد الأقصى $maxCreditsDefault ساعة، و$maxCreditsHigh لمعدل ${highGpaThreshold.toStringAsFixed(2)} فأكثر، و$maxCreditsSummer صيفًا';
+  /// منشورة = بتظهر لطلابها. اللائحة الجديدة بتبدأ مسودة لحد ما مسئول النظام ينشرها.
+  final bool isPublished;
+
+  /// حدود اختيارية: لمعدل أقل من [lowGpaThreshold]، وفي الصيف لمعدل أقل من [highGpaThreshold].
+  /// فاضية = بتتطبق الحدود العادية.
+  final int? maxCreditsLow;
+  final double lowGpaThreshold;
+  final int? maxCreditsSummerLow;
+
+  String get limitsLabel {
+    final parts = [
+      'الحد الأقصى $maxCreditsDefault ساعة',
+      '$maxCreditsHigh لمعدل ${highGpaThreshold.toStringAsFixed(2)} فأكثر',
+      if (maxCreditsLow != null)
+        '$maxCreditsLow لمعدل أقل من ${lowGpaThreshold.toStringAsFixed(2)}',
+      '$maxCreditsSummer صيفًا'
+          '${maxCreditsSummerLow != null ? ' ($maxCreditsSummerLow لمعدل أقل من ${highGpaThreshold.toStringAsFixed(2)})' : ''}',
+    ];
+    return parts.join('، و');
+  }
 }
 
 class CourseInfo {

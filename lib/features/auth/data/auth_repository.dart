@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'account_scope.dart';
 import 'user_role.dart';
 
 /// الحساب موجود في Auth بس ملوش صف في `profiles`.
@@ -46,6 +47,12 @@ class AuthRepository {
         .eq('id', userId)
         .maybeSingle();
     return row?['full_name'] as String?;
+  }
+
+  /// البرامج واللوائح اللي الحساب الحالي بيشتغل عليها.
+  Future<AccountScope> fetchScope() async {
+    final json = await _client.rpc('my_scope');
+    return AccountScope.fromJson(Map<String, dynamic>.from(json as Map));
   }
 
   /// الدور بتاع المستخدم الحالي، أو null لو ملوش profile.

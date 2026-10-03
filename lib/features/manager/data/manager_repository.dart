@@ -57,6 +57,11 @@ class ManagerRepository {
         'p_status': status,
       }) as String;
 
+  /// البرامج اللي بينسقها المنسق. قايمة فاضية = كل البرامج.
+  Future<String> setStaffPrograms(String userId, List<int> programIds) async =>
+      await _client.rpc('sm_set_staff_programs',
+          params: {'p_user': userId, 'p_programs': programIds}) as String;
+
   Future<AccountResult> resetPassword(String userId, {String? password}) async {
     final rows = await _client.rpc('sm_reset_password',
         params: {'p_user': userId, 'p_password': password}) as List;
