@@ -109,6 +109,10 @@ class ProgramOption {
   final String code;
   final String nameAr;
   final String nameEn;
+
+  /// الاسم بلغة التطبيق الحالية (الإنجليزي لو متسجل، وإلا العربي).
+  String get displayName =>
+      currentLocale.languageCode == 'en' && nameEn.isNotEmpty ? nameEn : nameAr;
   final int totalCredits;
   final int? regulationId;
   final int maxMainTerms;

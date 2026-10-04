@@ -11,7 +11,7 @@ final teachingRepositoryProvider = Provider<TeachingRepository>(
 );
 
 final teachingSectionsProvider = FutureProvider<List<TeachingSection>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(teachingRepositoryProvider).fetchSections();
 });
 

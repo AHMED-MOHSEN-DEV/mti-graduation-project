@@ -158,7 +158,7 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
         ),
         if (!_editing && _course == null)
           Padding(
-            padding: const EdgeInsets.only(top: 4, right: 12),
+            padding: const EdgeInsetsDirectional.only(top: 4, end: 12),
             child: FormField<bool>(
               validator: (_) => _course == null ? context.l10n.chooseACourse : null,
               builder: (state) => state.hasError

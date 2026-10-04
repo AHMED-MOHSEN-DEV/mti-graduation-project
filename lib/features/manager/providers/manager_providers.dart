@@ -15,7 +15,7 @@ final managerRepositoryProvider = Provider<ManagerRepository>(
 );
 
 final managedUsersProvider = FutureProvider<List<ManagedUser>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(managerRepositoryProvider).fetchUsers();
 });
 

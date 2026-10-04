@@ -15,12 +15,12 @@ final advisingRepositoryProvider = Provider<AdvisingRepository>(
 );
 
 final advisorRequestsProvider = FutureProvider<List<ReviewRequest>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(advisingRepositoryProvider).fetchRequests();
 });
 
 final advisedStudentsProvider = FutureProvider<List<AdvisedStudent>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(advisingRepositoryProvider).fetchStudents();
 });
 

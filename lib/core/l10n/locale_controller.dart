@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../supabase/supabase_provider.dart';
 import 'l10n.dart';
 
 /// لغة التطبيق (العربية أو الإنجليزية). الاختيار بيتحفظ على الجهاز ويرجع في المرة الجاية.
@@ -13,6 +14,7 @@ class LocaleController extends Notifier<Locale> {
   @override
   Locale build() {
     currentLocale = const Locale('ar');
+    _sendLanguageToServer(const Locale('ar'));
     _restore();
     return const Locale('ar');
   }
@@ -24,6 +26,7 @@ class LocaleController extends Notifier<Locale> {
       final saved = supported.where((l) => l.languageCode == code).firstOrNull;
       if (saved != null && saved != state) {
         currentLocale = saved;
+        _sendLanguageToServer(saved);
         state = saved;
       }
     } catch (_) {
@@ -31,9 +34,20 @@ class LocaleController extends Notifier<Locale> {
     }
   }
 
+  /// الداتابيز بترجع أسماء البرامج واللوائح بلغة المستخدم حسب `Accept-Language`.
+  void _sendLanguageToServer(Locale locale) {
+    try {
+      final client = ref.read(supabaseClientProvider);
+      client.headers = {...client.headers, 'Accept-Language': locale.languageCode};
+    } catch (_) {
+      // من غير اتصال (أو في الاختبارات) مفيش حاجة تتبعت
+    }
+  }
+
   Future<void> select(Locale locale) async {
     if (!supported.contains(locale)) return;
     currentLocale = locale;
+    _sendLanguageToServer(locale);
     state = locale;
     try {
       final prefs = await SharedPreferences.getInstance();

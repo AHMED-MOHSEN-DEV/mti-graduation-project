@@ -119,8 +119,8 @@ class _RegulationCard extends ConsumerWidget {
       context,
       title: publish ? context.l10n.publishTheRegulation : context.l10n.hideTheRegulation,
       message: publish
-          ? context.l10n.studentsOfProgramsWillSee(regulation.nameAr)
-          : context.l10n.studentsOfProgramsWontSee(regulation.nameAr),
+          ? context.l10n.studentsOfProgramsWillSee(regulation.displayName)
+          : context.l10n.studentsOfProgramsWontSee(regulation.displayName),
       confirmLabel: publish ? context.l10n.publish : context.l10n.hide,
       destructive: !publish,
     );
@@ -149,7 +149,7 @@ class _RegulationCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              title: Text(regulation.nameAr, style: theme.textTheme.titleMedium),
+              title: Text(regulation.displayName, style: theme.textTheme.titleMedium),
               subtitle: Text(
                 [
                   regulation.code,
@@ -191,7 +191,7 @@ class _RegulationCard extends ConsumerWidget {
                 selected: p.id == selectedId,
                 selectedTileColor: theme.colorScheme.secondaryContainer,
                 leading: const Icon(Icons.school_outlined),
-                title: Text(p.nameAr),
+                title: Text(p.displayName),
                 subtitle: Text('${p.code} · ${creditsLabel(p.totalCredits)}'),
                 onTap: () => sideBySide
                     ? ref.read(selectedProgramIdProvider.notifier).set(p.id)

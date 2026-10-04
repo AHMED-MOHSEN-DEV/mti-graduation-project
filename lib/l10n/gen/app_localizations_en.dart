@@ -2114,10 +2114,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleStudent => 'Student';
 
   @override
-  String get roleAdvisor => 'Academic advisor';
+  String get roleAdvisor => 'Advisor';
 
   @override
-  String get roleCoordinator => 'Program coordinator';
+  String get roleCoordinator => 'Coordinator';
 
   @override
   String get roleAdmin => 'Administrator';

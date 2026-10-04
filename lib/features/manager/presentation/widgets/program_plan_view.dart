@@ -109,11 +109,11 @@ class _Header extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-          Text(program.nameAr, style: theme.textTheme.titleLarge),
+          Text(program.displayName, style: theme.textTheme.titleLarge),
           const SizedBox(height: 4),
           Text(
             [
-              if (regulation != null) regulation!.nameAr,
+              if (regulation != null) regulation!.displayName,
               context.l10n.graduation(creditsLabel(program.totalCredits)),
               context.l10n.compulsoryInThePlan(compulsory),
               context.l10n.electivesAvailable(elective),

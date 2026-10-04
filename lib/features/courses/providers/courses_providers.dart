@@ -14,12 +14,12 @@ final coursesRepositoryProvider = Provider<CoursesRepository>(
 
 final offeredSectionsProvider = FutureProvider<List<OfferedSection>>((ref) {
   // بيانات الطالب متفضلش لمستخدم تاني بعد تسجيل الخروج
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(coursesRepositoryProvider).fetchOfferedSections();
 });
 
 final myStudyPlanProvider = FutureProvider<List<PlanCourse>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(coursesRepositoryProvider).fetchMyStudyPlan();
 });
 

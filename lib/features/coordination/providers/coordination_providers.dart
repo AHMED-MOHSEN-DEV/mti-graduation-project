@@ -16,19 +16,19 @@ final coordinationRepositoryProvider = Provider<CoordinationRepository>(
 );
 
 final staffOverviewProvider = FutureProvider<StaffOverview>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(coordinationRepositoryProvider).fetchOverview();
 });
 
 final coordinatorRequestsProvider = FutureProvider<List<ReviewRequest>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(coordinationRepositoryProvider).fetchRequests();
 });
 
 /// شعب فصل ([semesterId] = null → الحالي).
 final staffSectionsProvider =
     FutureProvider.family<List<StaffSection>, int?>((ref, semesterId) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref
       .watch(coordinationRepositoryProvider)
       .fetchSections(semesterId: semesterId);
@@ -36,14 +36,14 @@ final staffSectionsProvider =
 
 final staffWarningsProvider =
     FutureProvider.family<List<StaffWarning>, int?>((ref, semesterId) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref
       .watch(coordinationRepositoryProvider)
       .fetchWarnings(semesterId: semesterId);
 });
 
 final staffStudentsProvider = FutureProvider<List<AdminStudent>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(coordinationRepositoryProvider).fetchStudents();
 });
 

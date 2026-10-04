@@ -11,12 +11,12 @@ final registrationRepositoryProvider = Provider<RegistrationRepository>(
 );
 
 final registrationProvider = FutureProvider<Registration>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(registrationRepositoryProvider).fetchRegistration();
 });
 
 final academicSummaryProvider = FutureProvider<AcademicSummary>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(registrationRepositoryProvider).fetchAcademicSummary();
 });
 

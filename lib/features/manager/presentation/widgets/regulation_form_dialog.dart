@@ -89,7 +89,7 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           ? () => ref.read(catalogActionsProvider).deleteRegulation(widget.regulation!.id)
           : null,
       deleteTitle: context.l10n.deleteRegulation,
-      deleteMessage: context.l10n.theRegulationWillBeDeleted(widget.regulation?.nameAr ?? ''),
+      deleteMessage: context.l10n.theRegulationWillBeDeleted(widget.regulation?.displayName ?? ''),
       children: [
         TextFormField(
           key: const Key('reg-code'),

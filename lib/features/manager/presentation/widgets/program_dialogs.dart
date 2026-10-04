@@ -90,7 +90,7 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
           ? () => ref.read(catalogActionsProvider).deleteProgram(widget.program!.id)
           : null,
       deleteTitle: context.l10n.deleteProgram,
-      deleteMessage: context.l10n.theProgramAndItsStudy(widget.program?.nameAr ?? ''),
+      deleteMessage: context.l10n.theProgramAndItsStudy(widget.program?.displayName ?? ''),
       children: [
         DropdownButtonFormField<int>(
           key: const Key('program-regulation'),
@@ -101,7 +101,7 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
           validator: (v) => v == null ? context.l10n.chooseTheRegulation : null,
           items: [
             for (final r in regulations)
-              DropdownMenuItem(value: r.id, child: Text('${r.code} · ${r.nameAr}')),
+              DropdownMenuItem(value: r.id, child: Text('${r.code} · ${r.displayName}')),
           ],
         ),
         const SizedBox(height: 12),
@@ -228,7 +228,7 @@ class _DuplicateProgramDialogState extends ConsumerState<DuplicateProgramDialog>
           validator: (v) => v == null ? context.l10n.chooseTheRegulation : null,
           items: [
             for (final r in regulations)
-              DropdownMenuItem(value: r.id, child: Text('${r.code} · ${r.nameAr}')),
+              DropdownMenuItem(value: r.id, child: Text('${r.code} · ${r.displayName}')),
           ],
         ),
         const SizedBox(height: 12),

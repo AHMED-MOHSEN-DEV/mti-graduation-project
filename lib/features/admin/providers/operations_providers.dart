@@ -14,12 +14,12 @@ final operationsRepositoryProvider = Provider<OperationsRepository>(
 );
 
 final semesterRowsProvider = FutureProvider<List<SemesterRow>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(operationsRepositoryProvider).fetchSemesters();
 });
 
 final instructorsProvider = FutureProvider<List<InstructorOption>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(operationsRepositoryProvider).fetchInstructors();
 });
 

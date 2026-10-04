@@ -33,7 +33,14 @@
   وفي الكود: `const String.fromEnvironment('SUPABASE_URL')` و `const String.fromEnvironment('SUPABASE_ANON_KEY')`.
   `dev.json` لازم يتضاف لـ `.gitignore`.
 - مشروع Supabase: `hgttcbiiyhzzyekfcfmz` (الجداول والـ functions والبيانات متطبقة عليه بالفعل من ملفات `supabase/`).
-- الواجهة بالعربي والإنجليزي (RTL مدعوم).
+- **اللغة:** الواجهة بالعربي والإنجليزي (RTL و LTR). كل نص ظاهر للمستخدم في `lib/l10n/app_ar.arb` (القالب) و`app_en.arb`،
+  والكود بيتولّد بـ `flutter gen-l10n` (المخرج في `lib/l10n/gen/` ومتضاف للـ git). في الـ widgets: `context.l10n.key`. في أي كود من غير
+  `BuildContext` (حالات، أدوار، تواريخ، رسائل الرفض): `tr.key` من `core/l10n/l10n.dart`، وبيتبع اللغة الحالية. **ممنوع نص عربي أو إنجليزي
+  مكتوب في الكود**: أضف المفتاح للملفين (الاتنين لازم يتطابقوا في المفاتيح والـ placeholders، والاختبار `localization_test.dart` بيتأكد).
+  الرسالة اللي فيها أكتر من placeholder لازم تتسجل في ARB بـ `@key` و`placeholders` بترتيب ظهورها، لأن gen-l10n بيرتبهم أبجديًا غير كده.
+  العربية هي الافتراضية، والاختيار بيتحفظ على الجهاز (`LocaleController`)، وزرار اللغة في شريط كل الأدوار وتغيير اللغة بيعيد بناء الشاشات.
+  أسماء البرامج واللوائح بتيجي من الداتابيز بلغة المستخدم: التطبيق بيبعت `Accept-Language` والدالة `loc_name(ar, en)` بتختار، والإشعارات
+  بتتخزن بالنسختين (`title`/`body` و`title_en`/`body_en`) والمستلم هو اللي بيحدد اللغة وقت العرض.
 - أي تعديل على الداتابيز يبقى ملف migration جديد في `supabase/`، مش تعديل على ملف قديم اتشغل.
 - أي function جديدة في `public` لازم يتعملها `revoke execute ... from public, anon`، لأن Supabase بيدي الـ anon صلاحية تلقائيًا.
 
@@ -203,7 +210,7 @@ capacity, enrolled_count, already_passed, my_status, on_waitlist, eligibility, m
 ## هيكل المشروع
 ```
 lib/
-├── core/            # router, theme, supabase client, l10n, error messages
+├── core/            # router, theme, supabase client, l10n (اللغة والترجمة), error messages
 ├── features/
 │   ├── auth/        # login, role redirect
 │   ├── courses/     # available courses, course details
@@ -214,8 +221,9 @@ lib/
 │   ├── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
 │   ├── notifications/ # جرس الإشعارات في كل الشاشات: القايمة، تعليم كمقروء، تحديث لحظي (Realtime)
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
+├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 25 (كلها متطبقة)، وأي تعديل جديد يبقى 26 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 26 (كلها متطبقة)، وأي تعديل جديد يبقى 27 وهكذا
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).

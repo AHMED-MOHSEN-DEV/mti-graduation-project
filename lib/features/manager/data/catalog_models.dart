@@ -38,6 +38,10 @@ class Regulation {
   final String code;
   final String nameAr;
   final String? nameEn;
+
+  /// الاسم بلغة التطبيق الحالية (الإنجليزي لو متسجل، وإلا العربي).
+  String get displayName =>
+      currentLocale.languageCode == 'en' && (nameEn ?? '').isNotEmpty ? nameEn! : nameAr;
   final int? effectiveYear;
 
   /// الحد الأقصى العادي، وللمعدل العالي، وفي الصيف.

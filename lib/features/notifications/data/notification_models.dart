@@ -9,6 +9,8 @@ class AppNotification {
     required this.body,
     required this.createdAt,
     this.readAt,
+    this.titleEn,
+    this.bodyEn,
   });
 
   factory AppNotification.fromJson(Map<String, dynamic> json) => AppNotification(
@@ -16,6 +18,8 @@ class AppNotification {
         title: json['title'] as String,
         body: json['body'] as String,
         createdAt: DateTime.parse(json['created_at'] as String).toLocal(),
+        titleEn: json['title_en'] as String?,
+        bodyEn: json['body_en'] as String?,
         readAt: json['read_at'] == null
             ? null
             : DateTime.parse(json['read_at'] as String).toLocal(),
@@ -26,6 +30,16 @@ class AppNotification {
   final String body;
   final DateTime createdAt;
   final DateTime? readAt;
+
+  /// النسخة الإنجليزية من النص (الداتابيز بتخزن النسختين لأن المستلم هو اللي بيحدد اللغة).
+  final String? titleEn;
+  final String? bodyEn;
+
+  bool get _english => currentLocale.languageCode == 'en';
+
+  /// العنوان والنص بلغة التطبيق الحالية، والعربي لو مفيش إنجليزي.
+  String get displayTitle => _english && (titleEn ?? '').isNotEmpty ? titleEn! : title;
+  String get displayBody => _english && (bodyEn ?? '').isNotEmpty ? bodyEn! : body;
 
   bool get isRead => readAt != null;
 }

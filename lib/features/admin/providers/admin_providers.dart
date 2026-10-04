@@ -15,7 +15,7 @@ final adminRepositoryProvider = Provider<AdminRepository>(
 
 final prerequisiteMapProvider =
     FutureProvider<List<CoursePrerequisites>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(adminRepositoryProvider).fetchPrerequisiteMap();
 });
 
@@ -71,7 +71,7 @@ List<CourseGroup> groupCourses(
 // ---------- الطلاب والدرجات ----------
 
 final adminStudentsProvider = FutureProvider<List<AdminStudent>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(adminRepositoryProvider).fetchStudents();
 });
 

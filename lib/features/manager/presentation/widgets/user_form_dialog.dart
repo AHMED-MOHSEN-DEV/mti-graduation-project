@@ -178,7 +178,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
       final suffix = reg != null && regulations.length > 1
           ? ' (${reg.code}${reg.isPublished ? '' : ' · ${context.l10n.draft}'})'
           : '';
-      return '${p.code} · ${p.nameAr}$suffix';
+      return '${p.code} · ${p.displayName}$suffix';
     }
 
     // لو فيه برنامج واحد بس هو الافتراضي

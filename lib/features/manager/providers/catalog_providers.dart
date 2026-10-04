@@ -13,17 +13,17 @@ final catalogRepositoryProvider = Provider<CatalogRepository>(
 );
 
 final regulationsProvider = FutureProvider<List<Regulation>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(catalogRepositoryProvider).fetchRegulations();
 });
 
 final programsProvider = FutureProvider<List<ProgramOption>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(catalogRepositoryProvider).fetchPrograms();
 });
 
 final catalogCoursesProvider = FutureProvider<List<CourseInfo>>((ref) {
-  ref.watch(sessionProvider.select((s) => s?.user.id));
+  ref.watch(dataScopeProvider);
   return ref.watch(catalogRepositoryProvider).fetchCourses();
 });
 

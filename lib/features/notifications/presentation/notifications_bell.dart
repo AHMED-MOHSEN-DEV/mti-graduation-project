@@ -126,7 +126,7 @@ class _NotificationTile extends ConsumerWidget {
         color: item.isRead ? muted : UiStatus.inCart.color(context),
       ),
       title: Text(
-        item.title,
+        item.displayTitle,
         style: TextStyle(fontWeight: item.isRead ? FontWeight.normal : FontWeight.w700),
       ),
       subtitle: Padding(
@@ -134,7 +134,7 @@ class _NotificationTile extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(item.body),
+            Text(item.displayBody),
             const SizedBox(height: 4),
             Text(relativeTimeLabel(item.createdAt),
                 style: theme.textTheme.bodySmall?.copyWith(color: muted)),
