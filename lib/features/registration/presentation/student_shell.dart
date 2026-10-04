@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/adaptive_scaffold.dart';
 import '../../auth/presentation/widgets/account_badge.dart';
+import '../../notifications/presentation/notifications_bell.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../providers/registration_providers.dart';
 
@@ -50,6 +51,7 @@ class StudentShell extends ConsumerWidget {
         ),
       ],
       actions: [
+        const NotificationsBell(),
         const AccountBadge(),
         IconButton(
           tooltip: 'تسجيل الخروج',

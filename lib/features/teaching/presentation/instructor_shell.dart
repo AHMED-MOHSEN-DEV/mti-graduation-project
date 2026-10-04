@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/adaptive_scaffold.dart';
 import '../../auth/presentation/widgets/account_badge.dart';
+import '../../notifications/presentation/notifications_bell.dart';
 import '../../auth/providers/auth_providers.dart';
 
 /// الإطار الثابت لشاشات عضو هيئة التدريس: الشعب والجدول.
@@ -36,6 +37,7 @@ class InstructorShell extends ConsumerWidget {
         ),
       ],
       actions: [
+        const NotificationsBell(),
         const AccountBadge(),
         IconButton(
           tooltip: 'تسجيل الخروج',

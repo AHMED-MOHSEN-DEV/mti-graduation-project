@@ -255,7 +255,8 @@ void main() {
       expect(find.text('الكل (4)'), findsOneWidget);
       expect(find.text('21 من 18 ساعة'), findsOneWidget);
       expect(find.text('فوق الحد'), findsOneWidget);
-      expect(find.byType(Badge), findsOneWidget);
+      // بادج الاعتماد على الـ navigation (جرس الإشعارات له بادج تاني بمفتاحه)
+      expect(find.byWidgetPredicate((w) => w is Badge && w.key == null), findsOneWidget);
     });
   }
 
