@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/auth_repository.dart';
 import '../providers/auth_providers.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/widgets/language_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -41,7 +42,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _error = null;
     });
     try {
-      await ref.read(authRepositoryProvider).signIn(
+      await ref
+          .read(authRepositoryProvider)
+          .signIn(
             code: _codeController.text,
             password: _passwordController.text,
           );
@@ -51,9 +54,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     } on AuthRetryableFetchException {
       _setError(l10n.couldntReachTheServerCheck);
     } on AuthException catch (e) {
-      _setError(e.code == 'invalid_credentials' || e.statusCode == '400'
-          ? l10n.theUniversityCodeOrPassword
-          : l10n.couldntSignInPleaseTry);
+      _setError(
+        e.code == 'invalid_credentials' || e.statusCode == '400'
+            ? l10n.theUniversityCodeOrPassword
+            : l10n.couldntSignInPleaseTry,
+      );
     } catch (_) {
       _setError(l10n.couldntReachTheServerCheck);
     } finally {
@@ -71,116 +76,139 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Form(
-                    key: _formKey,
-                    child: AutofillGroup(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Icon(Icons.school,
-                              size: 56, color: theme.colorScheme.primary),
-                          const SizedBox(height: 12),
-                          Text(
-                            context.l10n.courseRegistrationSystem,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineSmall,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            context.l10n.facultyOfEngineeringModernUniversity,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                          TextFormField(
-                            controller: _codeController,
-                            enabled: !_loading,
-                            autofocus: true,
-                            textDirection: TextDirection.ltr,
-                            textInputAction: TextInputAction.next,
-                            autofillHints: const [AutofillHints.username],
-                            decoration: InputDecoration(
-                              labelText: context.l10n.universityCode,
-                              prefixIcon: Icon(Icons.badge_outlined),
-                            ),
-                            validator: (v) {
-                              final code = v?.trim() ?? '';
-                              if (code.isEmpty) return context.l10n.enterTheUniversityCode;
-                              if (!_codePattern.hasMatch(code)) {
-                                return context.l10n.enterTheCodeOnlyWithout;
-                              }
-                              return null;
-                            },
-                            onFieldSubmitted: (_) =>
-                                _passwordFocus.requestFocus(),
-                          ),
-                          const SizedBox(height: 16),
-                          TextFormField(
-                            controller: _passwordController,
-                            focusNode: _passwordFocus,
-                            enabled: !_loading,
-                            obscureText: _obscurePassword,
-                            textInputAction: TextInputAction.done,
-                            autofillHints: const [AutofillHints.password],
-                            decoration: InputDecoration(
-                              labelText: context.l10n.password,
-                              prefixIcon: const Icon(Icons.lock_outline),
-                              suffixIcon: IconButton(
-                                tooltip: _obscurePassword
-                                    ? context.l10n.showPassword
-                                    : context.l10n.hidePassword,
-                                icon: Icon(_obscurePassword
-                                    ? Icons.visibility_outlined
-                                    : Icons.visibility_off_outlined),
-                                onPressed: () => setState(
-                                    () => _obscurePassword = !_obscurePassword),
+        child: Stack(
+          children: [
+            const PositionedDirectional(
+              top: 4,
+              end: 4,
+              child: LanguageButton(),
+            ),
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Form(
+                        key: _formKey,
+                        child: AutofillGroup(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Icon(
+                                Icons.school,
+                                size: 56,
+                                color: theme.colorScheme.primary,
                               ),
-                            ),
-                            validator: (v) => (v ?? '').isEmpty
-                                ? context.l10n.enterThePassword
-                                : null,
-                            onFieldSubmitted: (_) => _submit(),
+                              const SizedBox(height: 12),
+                              Text(
+                                context.l10n.courseRegistrationSystem,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineSmall,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                context
+                                    .l10n
+                                    .facultyOfEngineeringModernUniversity,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              TextFormField(
+                                controller: _codeController,
+                                enabled: !_loading,
+                                autofocus: true,
+                                textDirection: TextDirection.ltr,
+                                textInputAction: TextInputAction.next,
+                                autofillHints: const [AutofillHints.username],
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.universityCode,
+                                  prefixIcon: Icon(Icons.badge_outlined),
+                                ),
+                                validator: (v) {
+                                  final code = v?.trim() ?? '';
+                                  if (code.isEmpty) {
+                                    return context.l10n.enterTheUniversityCode;
+                                  }
+                                  if (!_codePattern.hasMatch(code)) {
+                                    return context.l10n.enterTheCodeOnlyWithout;
+                                  }
+                                  return null;
+                                },
+                                onFieldSubmitted: (_) =>
+                                    _passwordFocus.requestFocus(),
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _passwordController,
+                                focusNode: _passwordFocus,
+                                enabled: !_loading,
+                                obscureText: _obscurePassword,
+                                textInputAction: TextInputAction.done,
+                                autofillHints: const [AutofillHints.password],
+                                decoration: InputDecoration(
+                                  labelText: context.l10n.password,
+                                  prefixIcon: const Icon(Icons.lock_outline),
+                                  suffixIcon: IconButton(
+                                    tooltip: _obscurePassword
+                                        ? context.l10n.showPassword
+                                        : context.l10n.hidePassword,
+                                    icon: Icon(
+                                      _obscurePassword
+                                          ? Icons.visibility_outlined
+                                          : Icons.visibility_off_outlined,
+                                    ),
+                                    onPressed: () => setState(
+                                      () =>
+                                          _obscurePassword = !_obscurePassword,
+                                    ),
+                                  ),
+                                ),
+                                validator: (v) => (v ?? '').isEmpty
+                                    ? context.l10n.enterThePassword
+                                    : null,
+                                onFieldSubmitted: (_) => _submit(),
+                              ),
+                              if (_error != null) ...[
+                                const SizedBox(height: 16),
+                                Text(
+                                  _error!,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: theme.colorScheme.error,
+                                  ),
+                                ),
+                              ],
+                              const SizedBox(height: 24),
+                              FilledButton(
+                                onPressed: _loading ? null : _submit,
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size.fromHeight(48),
+                                ),
+                                child: _loading
+                                    ? const SizedBox.square(
+                                        dimension: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                        ),
+                                      )
+                                    : Text(context.l10n.signIn),
+                              ),
+                            ],
                           ),
-                          if (_error != null) ...[
-                            const SizedBox(height: 16),
-                            Text(
-                              _error!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: theme.colorScheme.error),
-                            ),
-                          ],
-                          const SizedBox(height: 24),
-                          FilledButton(
-                            onPressed: _loading ? null : _submit,
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(48),
-                            ),
-                            child: _loading
-                                ? const SizedBox.square(
-                                    dimension: 22,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2.5),
-                                  )
-                                : Text(context.l10n.signIn),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

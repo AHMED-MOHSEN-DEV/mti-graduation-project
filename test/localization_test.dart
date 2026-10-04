@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:course_registration/core/files/file_gateway.dart';
+import 'package:course_registration/app.dart';
 import 'package:course_registration/core/l10n/l10n.dart';
+import 'package:course_registration/features/auth/providers/auth_providers.dart';
 import 'package:course_registration/features/courses/presentation/widgets/section_card.dart';
 import 'package:course_registration/core/l10n/locale_controller.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
@@ -282,6 +284,45 @@ void main() {
       final controller = container.read(localeProvider.notifier);
       controller.select(const Locale('fr'));
       expect(container.read(localeProvider), const Locale('ar'));
+    });
+  });
+
+  group('login screen', () {
+    Future<void> pumpLogin(WidgetTester tester) async {
+      tester.view.physicalSize = _mobile;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [sessionProvider.overrideWithValue(null)],
+        child: const App(),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('has a language button that switches the form', (tester) async {
+      await pumpLogin(tester);
+      expect(find.text('تسجيل الدخول'), findsWidgets);
+      expect(find.byKey(const Key('language-button')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('language-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('language-en')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in'), findsWidgets);
+      expect(find.text('University code'), findsWidgets);
+      expect(find.text('Password'), findsWidgets);
+      expect(_arabicOnScreen(tester), isEmpty);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('validation messages follow the language', (tester) async {
+      SharedPreferences.setMockInitialValues({'app_locale': 'en'});
+      await pumpLogin(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+      await tester.pumpAndSettle();
+      expect(find.text('Enter the university code'), findsOneWidget);
+      expect(find.text('Enter the password'), findsOneWidget);
     });
   });
 
