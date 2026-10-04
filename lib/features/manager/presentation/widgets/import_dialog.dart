@@ -10,6 +10,7 @@ import '../../../../core/widgets/course_heading.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
 import '../../providers/manager_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// نتيجة قراءة الملف: اللي هيتبعت للداتابيز وعدده، أو سبب إن الملف مش صالح.
 class JobInput {
@@ -72,7 +73,7 @@ ImportJob csvImportJob(ImportSpec spec) => ImportJob(
     );
 
 /// الحسابات: الصف الموجود كوده بيتعتبر غلط (عشان مفيش تكرار بالغلط).
-final usersImportJob = ImportJob(
+ImportJob get usersImportJob => ImportJob(
   title: usersSpec.title,
   help: usersSpec.help,
   unit: usersSpec.unit,
@@ -96,13 +97,10 @@ const _packageSections = [
 ];
 
 /// النسخة الكاملة (JSON) اللي اتصدّرت من تطبيق تاني أو من نفس التطبيق.
-final packageImportJob = ImportJob(
-  title: 'استيراد نسخة كاملة',
-  help: 'ملف JSON اتصدّر من "نسخة كاملة". بيتضاف أو يتحدّث كل شيء بالأكواد، '
-      'فينفع تستورد نفس النسخة أكتر من مرة من غير تكرار. الحسابات الموجودة بتتسيب زي ما هي، '
-      'والحسابات الجديدة بتاخد كلمات سر عشوائية بتظهر مرة واحدة. '
-      'لو أي صف فيه مشكلة ولا حاجة بتتضاف.',
-  unit: 'صف',
+ImportJob get packageImportJob => ImportJob(
+  title: tr.importAFullCopy,
+  help: tr.aJsonFileExportedFrom,
+  unit: tr.row,
   extensions: const ['json'],
   credentialsFile: 'credentials.csv',
   parse: (text) {
@@ -110,12 +108,12 @@ final packageImportJob = ImportJob(
     try {
       decoded = jsonDecode(text);
     } catch (_) {
-      return const JobInput.error('الملف مش JSON صالح');
+      return JobInput.error(tr.theFileIsNotValid);
     }
     if (decoded is! Map<String, dynamic> ||
         decoded['format'] != 'mti-registration-export' ||
         decoded['version'] != 1) {
-      return const JobInput.error('ده مش ملف نسخة كاملة من النظام');
+      return JobInput.error(tr.thisIsNotAFull);
     }
     final Map<String, dynamic> package = decoded;
     var count = 0;
@@ -124,7 +122,7 @@ final packageImportJob = ImportJob(
       if (rows is List) count += rows.length;
     }
     return count == 0
-        ? const JobInput.error('الملف لا يحتوي على أي بيانات')
+        ? JobInput.error(tr.theFileContainsNoData)
         : JobInput.ok(package, count);
   },
   run: (ref, payload, {required dryRun}) => ref
@@ -132,17 +130,17 @@ final packageImportJob = ImportJob(
       .importPackage(payload as Map<String, dynamic>, dryRun: dryRun),
 );
 
-const sectionLabels = {
-  'regulations': 'اللوائح',
-  'programs': 'البرامج',
-  'elective_groups': 'المجموعات الاختيارية',
-  'courses': 'المواد',
-  'plan': 'مواد الخطط',
-  'prerequisites': 'المتطلبات السابقة',
-  'semesters': 'الفصول الدراسية',
-  'users': 'الحسابات',
-  'grades': 'الدرجات',
-};
+Map<String, String> get sectionLabels => {
+  'regulations': tr.regulations,
+  'programs': tr.programs,
+  'elective_groups': tr.electiveGroups,
+  'courses': tr.courses,
+  'plan': tr.planCourses,
+  'prerequisites': tr.prerequisites2,
+  'semesters': tr.academicSemesters,
+  'users': tr.accounts,
+  'grades': tr.grades,
+    };
 
 /// اختيار ملف ← فحص ← استيراد. الفحص والاستيراد في الداتابيز في transaction واحدة،
 /// فلو فيه صف غلط ولا حاجة بتتضاف. لو اتولّدت كلمات سر بتتعرض مرة واحدة ويتحفظ ملفها.
@@ -187,7 +185,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         _notice = null;
       });
     } catch (_) {
-      setState(() => _error = 'تعذر فتح الملف');
+      setState(() => _error = context.l10n.couldntOpenTheFile);
     }
   }
 
@@ -197,9 +195,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             fileName: _job.templateFile!,
             content: _job.template!,
           );
-      if (saved && mounted) setState(() => _notice = 'تم حفظ النموذج');
+      if (saved && mounted) setState(() => _notice = context.l10n.theTemplateWasSaved);
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر حفظ الملف');
+      if (mounted) setState(() => _error = context.l10n.couldntSaveTheFile);
     }
   }
 
@@ -218,7 +216,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         setState(() => _report = report);
       }
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر الاتصال بالخادم، حاول مرة أخرى');
+      if (mounted) setState(() => _error = context.l10n.couldntReachTheServerPlease);
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -242,9 +240,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             fileName: _job.credentialsFile,
             content: credentialsCsv(rows),
           );
-      if (saved && mounted) setState(() => _notice = 'تم حفظ بيانات الدخول');
+      if (saved && mounted) setState(() => _notice = context.l10n.theSignInDetailsWere);
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر حفظ الملف');
+      if (mounted) setState(() => _error = context.l10n.couldntSaveTheFile);
     }
   }
 
@@ -275,13 +273,13 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     FilledButton.tonalIcon(
                       onPressed: _busy ? null : _pick,
                       icon: const Icon(Icons.upload_file),
-                      label: Text(_fileName == null ? 'اختيار ملف' : 'تغيير الملف'),
+                      label: Text(_fileName == null ? context.l10n.chooseAFile : context.l10n.changeTheFile),
                     ),
                     if (_job.template != null)
                       OutlinedButton.icon(
                         onPressed: _busy ? null : _downloadTemplate,
                         icon: const Icon(Icons.download),
-                        label: const Text('تنزيل نموذج'),
+                        label: Text(context.l10n.downloadATemplate),
                       ),
                   ],
                 ),
@@ -330,25 +328,25 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: Text(_applied ? 'إغلاق' : 'إلغاء'),
+          child: Text(_applied ? context.l10n.close : context.l10n.cancel),
         ),
         if (!_applied && input != null && input.ok) ...[
           if (report == null || !report.allValid)
             FilledButton(
               onPressed: _busy ? null : () => _run(dryRun: true),
-              child: const Text('فحص الملف'),
+              child: Text(context.l10n.checkTheFile),
             )
           else
             FilledButton(
               onPressed: _busy ? null : () => _run(dryRun: false),
-              child: Text('استيراد ${report.total} ${_job.unit}'),
+              child: Text(context.l10n.import3(report.total, _job.unit)),
             ),
         ],
         if (_applied && _withPasswords.isNotEmpty)
           FilledButton.icon(
             onPressed: _saveCredentials,
             icon: const Icon(Icons.save_alt),
-            label: const Text('حفظ بيانات الدخول'),
+            label: Text(context.l10n.saveSignInDetails),
           ),
       ],
     );
@@ -362,15 +360,14 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       const SizedBox(height: 12),
       if (report.allValid)
         Text(
-          'الملف سليم: ${report.total} ${_job.unit} جاهز للاستيراد.',
+          context.l10n.theFileIsValidReady(report.total, _job.unit),
           key: const Key('import-valid'),
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: UiStatus.available.color(context)),
         )
       else
         Text(
-          '${report.failed} صف فيه مشاكل من ${report.total}. صحّح الملف واختاره تاني، '
-          'ولا حاجة اتضافت.',
+          context.l10n.ofRowsHaveProblemsFix(report.failed, report.total),
           key: const Key('import-invalid'),
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: UiStatus.rejected.color(context)),
@@ -415,7 +412,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
           for (final e in report.sections.entries)
             Text(
               '${sectionLabels[e.key] ?? e.key}: ${e.value.total}'
-              '${e.value.failed > 0 ? ' (${e.value.failed} فيها مشاكل)' : ''}',
+              '${e.value.failed > 0 ? context.l10n.sectionProblemsSuffix(e.value.failed) : ''}',
               style: theme.textTheme.bodySmall,
             ),
         ],
@@ -429,7 +426,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
 
     return [
       Text(
-        'تم استيراد ${report.total} ${_job.unit}.',
+        context.l10n.imported(report.total, _job.unit),
         key: const Key('import-applied'),
         style: theme.textTheme.titleMedium
             ?.copyWith(color: UiStatus.available.color(context)),
@@ -438,7 +435,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       if (passwords.isNotEmpty) ...[
         const SizedBox(height: 4),
         Text(
-          'كلمات السر بتظهر هنا مرة واحدة فقط. احفظ ملف بيانات الدخول قبل الإغلاق.',
+          context.l10n.passwordsAreShownHereOnly,
           style: theme.textTheme.bodySmall
               ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),

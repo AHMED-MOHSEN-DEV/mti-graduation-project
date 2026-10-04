@@ -1,13 +1,14 @@
 import '../../auth/data/user_role.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// الحالات الدراسية للطالب، زي ما هي في `students.status`.
-const studentStatuses = {
-  'active': 'منتظم',
-  'postponed': 'مؤجل',
-  'withdrawn': 'منسحب',
-  'dismissed': 'مفصول',
-  'graduated': 'خريج',
-};
+Map<String, String> get studentStatuses => {
+  'active': tr.active2,
+  'postponed': tr.postponed,
+  'withdrawn': tr.withdrawn,
+  'dismissed': tr.dismissed,
+  'graduated': tr.graduate,
+    };
 
 /// صف من `sm_list_users()`.
 class ManagedUser {

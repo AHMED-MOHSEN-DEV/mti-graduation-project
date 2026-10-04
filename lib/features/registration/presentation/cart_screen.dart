@@ -13,6 +13,7 @@ import '../../courses/presentation/widgets/meetings_list.dart';
 import '../data/registration.dart';
 import '../providers/registration_providers.dart';
 import 'widgets/action_feedback.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// طلب التسجيل: مواد الطلب + الساعات + الإرسال للمرشد.
 class CartScreen extends ConsumerStatefulWidget {
@@ -36,38 +37,37 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   }
 
   Future<void> _remove(Registration registration, CartItem item) async {
+    final l10n = context.l10n;
     final confirmed = await confirmAction(
       context,
-      title: item.isEnrolled ? 'حذف مادة معتمدة' : 'حذف من الطلب',
+      title: item.isEnrolled ? context.l10n.deleteAnApprovedCourse : context.l10n.removeFromTheRequest,
       message: item.isEnrolled
-          ? '${item.title} مادة معتمدة في تسجيلك. حذفها الآن سيُسجَّل كحذف أو '
-              'كانسحاب حسب المواعيد الأكاديمية، ولا يمكن التراجع عنه.'
+          ? context.l10n.isAnApprovedCourseIn(item.title)
           : registration.isSubmitted
-              ? 'سيتم حذف ${item.title}، وسيعود طلبك إلى مسودة '
-                  'وتحتاج إلى إرساله للمرشد مرة أخرى.'
-              : 'سيتم حذف ${item.title} من الطلب وإتاحة مكانها لطالب آخر.',
-      confirmLabel: 'حذف',
+              ? context.l10n.willBeDeletedAndYour(item.title)
+              : context.l10n.willBeRemovedFromThe2(item.title),
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed) return;
     await _run(
       () => ref.read(registrationActionsProvider).removeCourse(item.enrollmentId),
-      'تم حذف ${item.code} من الطلب',
+      l10n.wasRemovedFromTheRequest(item.code),
     );
   }
 
   Future<void> _submit(Registration registration) async {
+    final l10n = context.l10n;
     final confirmed = await confirmAction(
       context,
-      title: 'إرسال الطلب للمرشد',
-      message: 'سيتم إرسال ${registration.items.length} مواد '
-          '(${registration.totalCredits} ساعة) إلى المرشد الأكاديمي للمراجعة.',
-      confirmLabel: 'إرسال',
+      title: context.l10n.sendTheRequestToThe,
+      message: context.l10n.coursesCreditsWillBeSent(registration.items.length, registration.totalCredits),
+      confirmLabel: context.l10n.send,
     );
     if (!confirmed) return;
     await _run(
       () => ref.read(registrationActionsProvider).submitRequest(),
-      'تم إرسال الطلب إلى المرشد الأكاديمي',
+      l10n.theRequestWasSentTo,
     );
   }
 
@@ -96,12 +96,12 @@ class _CartScreenState extends ConsumerState<CartScreen> {
           Expanded(
             child: EmptyView(
               icon: Icons.assignment_outlined,
-              title: 'لم تختر مواد بعد',
-              message: 'أضف المواد التي تريد تسجيلها من قائمة المواد المتاحة',
+              title: context.l10n.youHaventChosenCoursesYet,
+              message: context.l10n.addTheCoursesYouWant,
               action: FilledButton.icon(
                 onPressed: () => context.go('/student/courses'),
                 icon: const Icon(Icons.menu_book_outlined),
-                label: const Text('تصفح المواد'),
+                label: Text(context.l10n.browseCourses),
               ),
             ),
           ),
@@ -177,14 +177,14 @@ class _RequestBanner extends StatelessWidget {
 
   static String _description(RequestStatus status) => switch (status) {
         RequestStatus.draft =>
-          'طلبك لم يُرسل بعد. راجع المواد ثم أرسله للمرشد الأكاديمي.',
+          tr.yourRequestHasntBeenSent,
         RequestStatus.pendingAdvisor =>
-          'تم إرسال طلبك، وهو الآن عند المرشد الأكاديمي للمراجعة.',
+          tr.yourRequestWasSentAnd,
         RequestStatus.pendingCoordinator =>
-          'وافق المرشد الأكاديمي على طلبك، وهو في انتظار اعتماد منسق البرنامج.',
-        RequestStatus.approved => 'تم اعتماد تسجيلك لهذا الفصل.',
+          tr.theAcademicAdvisorApprovedYour,
+        RequestStatus.approved => tr.yourRegistrationForThisSemester,
         RequestStatus.rejected =>
-          'تم رفض طلبك. يمكنك تعديل المواد وإرسال طلب جديد.',
+          tr.yourRequestWasRejectedYou,
       };
 
   @override
@@ -217,9 +217,9 @@ class _RequestBanner extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(_description(request.status)),
                 if (request.advisorNote != null)
-                  _Note('ملاحظة المرشد', request.advisorNote!),
+                  _Note(context.l10n.advisorsNote, request.advisorNote!),
                 if (request.coordinatorNote != null)
-                  _Note('ملاحظة المنسق', request.coordinatorNote!),
+                  _Note(context.l10n.coordinatorsNote, request.coordinatorNote!),
               ],
             ),
           ),
@@ -288,9 +288,9 @@ class _CartItemCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         StatusBadge(item.uiStatus),
-                        if (item.isImprovement) const TagBadge('تحسين'),
+                        if (item.isImprovement) TagBadge(context.l10n.improvement),
                         Text(creditsLabel(item.credits), style: meta),
-                        Text('مجموعة ${item.sectionNo}', style: meta),
+                        Text(context.l10n.section3(item.sectionNo), style: meta),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -300,7 +300,7 @@ class _CartItemCard extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'حذف المادة',
+              tooltip: context.l10n.deleteTheCourse,
               color: scheme.error,
               icon: const Icon(Icons.delete_outline),
               onPressed: onRemove,
@@ -343,11 +343,11 @@ class _Summary extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('إجمالي الساعات',
+                  child: Text(context.l10n.totalCredits,
                       style: theme.textTheme.titleSmall),
                 ),
                 Text(
-                  max == null ? '$total' : '$total من $max',
+                  max == null ? '$total' : context.l10n.of4(total, max),
                   style: theme.textTheme.titleMedium
                       ?.copyWith(fontWeight: FontWeight.w600),
                 ),
@@ -365,10 +365,10 @@ class _Summary extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 6),
-            Text('عدد المواد: ${registration.items.length}', style: muted),
+            Text(context.l10n.numberOfCourses(registration.items.length), style: muted),
             if (registration.request?.graduationExtraAllowed ?? false) ...[
               const SizedBox(height: 4),
-              Text('مسموح لك بمادة إضافية للتخرج بموافقة المرشد', style: muted),
+              Text(context.l10n.youreAllowedOneExtraCourse, style: muted),
             ],
             const SizedBox(height: 16),
             FilledButton.icon(
@@ -380,14 +380,14 @@ class _Summary extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2.5),
                     )
                   : const Icon(Icons.send),
-              label: const Text('إرسال للمرشد'),
+              label: Text(context.l10n.sendToTheAdvisor),
             ),
             if (!registration.canSubmit) ...[
               const SizedBox(height: 6),
               Text(
                 registration.request?.status == RequestStatus.approved
-                    ? 'تسجيلك معتمد'
-                    : 'تم إرسال الطلب بالفعل',
+                    ? context.l10n.yourRegistrationIsApproved
+                    : context.l10n.theRequestHasAlreadyBeen,
                 textAlign: TextAlign.center,
                 style: muted,
               ),

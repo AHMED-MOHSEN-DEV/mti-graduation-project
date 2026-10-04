@@ -6,6 +6,7 @@ import '../../../core/widgets/async_views.dart';
 import '../data/offered_section.dart';
 import '../providers/courses_providers.dart';
 import 'widgets/section_details_view.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// تفاصيل المادة كصفحة كاملة (الموبايل والتابلت).
 class SectionDetailsScreen extends ConsumerWidget {
@@ -16,7 +17,7 @@ class SectionDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تفاصيل المادة')),
+      appBar: AppBar(title: Text(context.l10n.courseDetails)),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -31,9 +32,9 @@ class SectionDetailsScreen extends ConsumerWidget {
                     .where((s) => s.sectionId == sectionId)
                     .firstOrNull;
                 if (section == null) {
-                  return const EmptyView(
+                  return EmptyView(
                     icon: Icons.search_off,
-                    title: 'هذه المادة غير متاحة',
+                    title: context.l10n.thisCourseIsntAvailable,
                   );
                 }
                 return SectionDetailsView(section: section);

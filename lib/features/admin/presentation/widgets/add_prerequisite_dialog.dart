@@ -6,6 +6,7 @@ import '../../../../core/widgets/async_views.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../data/prerequisite_models.dart';
 import '../../providers/admin_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 typedef NewPrerequisite = ({PrerequisiteCandidate course, String minGrade});
 
@@ -44,7 +45,7 @@ class _AddPrerequisiteDialogState
     final grade = _grade ?? grades.lastOrNull;
 
     return AlertDialog(
-      title: Text('إضافة متطلب سابق لـ ${widget.course.code}'),
+      title: Text(context.l10n.addAPrerequisiteFor(widget.course.code)),
       contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
       content: SizedBox(
         width: 480,
@@ -59,8 +60,8 @@ class _AddPrerequisiteDialogState
                     child: TextField(
                       autofocus: true,
                       onChanged: (value) => setState(() => _query = value),
-                      decoration: const InputDecoration(
-                        hintText: 'ابحث بكود المادة أو اسمها',
+                      decoration: InputDecoration(
+                        hintText: context.l10n.searchByCourseCodeOr,
                         prefixIcon: Icon(Icons.search),
                         isDense: true,
                       ),
@@ -70,7 +71,7 @@ class _AddPrerequisiteDialogState
                   DropdownButton<String>(
                     key: const Key('new-prerequisite-grade'),
                     value: grade,
-                    hint: const Text('التقدير'),
+                    hint: Text(context.l10n.grade),
                     onChanged: (value) => setState(() => _grade = value),
                     items: [
                       for (final g in grades)
@@ -86,7 +87,7 @@ class _AddPrerequisiteDialogState
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
-                  'التقدير هو أقل تقدير مطلوب في المتطلب',
+                  context.l10n.theGradeIsTheMinimum,
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -105,8 +106,8 @@ class _AddPrerequisiteDialogState
                       if (c.reason != 'same_course' && c.matches(_query)) c,
                   ];
                   if (shown.isEmpty) {
-                    return const EmptyView(
-                        icon: Icons.search_off, title: 'لا توجد نتائج');
+                    return EmptyView(
+                        icon: Icons.search_off, title: context.l10n.noResults);
                   }
                   return ListView.builder(
                     itemCount: shown.length,
@@ -136,7 +137,7 @@ class _AddPrerequisiteDialogState
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
       ],
     );
@@ -144,7 +145,7 @@ class _AddPrerequisiteDialogState
 }
 
 String _reasonLabel(String? reason) => switch (reason) {
-      'already_exists' => 'متطلب سابق بالفعل',
-      'cycle_detected' => 'تعتمد على هذه المادة (حلقة دائرية)',
+      'already_exists' => tr.alreadyAPrerequisite,
+      'cycle_detected' => tr.dependsOnThisCourseCircular,
       _ => rejectionMessage(reason),
     };

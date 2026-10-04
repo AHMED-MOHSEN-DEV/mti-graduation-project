@@ -12,6 +12,7 @@ import '../providers/manager_providers.dart';
 import 'widgets/credentials_dialog.dart';
 import 'widgets/import_dialog.dart';
 import 'widgets/user_form_dialog.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// الحسابات: إضافة وتعديل الطلاب والموظفين، واستيراد جماعي من ملف.
 class AccountsScreen extends ConsumerWidget {
@@ -60,8 +61,8 @@ class _Body extends ConsumerWidget {
                 child: TextField(
                   onChanged: ref.read(accountSearchProvider.notifier).set,
                   textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'ابحث بالكود الجامعي أو الاسم',
+                  decoration: InputDecoration(
+                    hintText: context.l10n.searchByUniversityCodeOr,
                     prefixIcon: Icon(Icons.search),
                     isDense: true,
                   ),
@@ -71,13 +72,13 @@ class _Body extends ConsumerWidget {
                 style: AppTheme.primaryAction(context),
                 onPressed: () => _addAccount(context, ref),
                 icon: const Icon(Icons.person_add_alt),
-                label: const Text('إضافة حساب'),
+                label: Text(context.l10n.addAnAccount),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: () => showImportDialog(context, usersImportJob),
                 icon: const Icon(Icons.upload_file),
-                label: const Text('استيراد من ملف'),
+                label: Text(context.l10n.importFromAFile),
               ),
             ],
           ),
@@ -114,10 +115,10 @@ class _Body extends ConsumerWidget {
                           icon: users.isEmpty
                               ? Icons.group_add_outlined
                               : Icons.search_off,
-                          title: users.isEmpty ? 'لا توجد حسابات' : 'لا توجد نتائج',
+                          title: users.isEmpty ? context.l10n.noAccounts : context.l10n.noResults,
                           message: users.isEmpty
-                              ? 'أضف حسابًا أو استورد ملفًا'
-                              : 'جرّب كلمة بحث أخرى أو غيّر الفلتر',
+                              ? context.l10n.addAnAccountOrImport
+                              : context.l10n.tryADifferentSearchOr,
                         ),
                       ),
                     ),
@@ -150,7 +151,7 @@ class _Body extends ConsumerWidget {
           .firstOrNull;
       await showCredentialsDialog(
         context,
-        title: 'تم إنشاء الحساب',
+        title: context.l10n.accountCreated,
         code: created?.universityCode ?? '',
         name: created?.fullName,
         password: result.password!,
@@ -164,7 +165,7 @@ class _Body extends ConsumerWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-          content: Text('تم حفظ بيانات ${user.fullName}'),
+          content: Text(context.l10n.sDetailsWereSaved(user.fullName)),
           backgroundColor: UiStatus.available.color(context),
         ));
     }
@@ -210,9 +211,9 @@ class _UserTile extends StatelessWidget {
               : '${user.programCode} (${user.regulationCode})',
         if (user.role == UserRole.coordinator)
           user.staffProgramIds.isEmpty
-              ? 'كل البرامج'
+              ? context.l10n.allPrograms
               : user.staffProgramIds.map((id) => programCodes[id] ?? '$id').join(' + '),
-        if (user.advisorName != null) 'المرشد: ${user.advisorName}',
+        if (user.advisorName != null) context.l10n.advisor(user.advisorName!),
         if (user.phone != null) user.phone!,
       ].join(' · ')),
       trailing: user.isStudent && status != null && status != 'active'

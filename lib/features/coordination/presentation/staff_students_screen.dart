@@ -11,6 +11,7 @@ import '../../courses/data/plan_course.dart';
 import '../../courses/presentation/widgets/plan_course_tile.dart';
 import '../../courses/presentation/widgets/plan_summary.dart';
 import '../providers/coordination_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// كل الطلاب بمعدلهم وساعاتهم. الضغط على طالب بيفتح خطته الدراسية.
 /// [basePath] هو مسار الدور (`/coordinator`).
@@ -27,10 +28,10 @@ class StaffStudentsScreen extends ConsumerWidget {
       loading: const SkeletonList(itemHeight: 72),
       data: (students) {
         if (students.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.groups_outlined,
-            title: 'لا يوجد طلاب',
-            message: 'لم تُضف حسابات طلاب بعد',
+            title: context.l10n.noStudents,
+            message: context.l10n.noStudentAccountsHaveBeen2,
           );
         }
         final query = ref.watch(staffStudentSearchProvider);
@@ -47,8 +48,8 @@ class StaffStudentsScreen extends ConsumerWidget {
               child: TextField(
                 onChanged: ref.read(staffStudentSearchProvider.notifier).set,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'ابحث بالكود الجامعي أو الاسم',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchByUniversityCodeOr,
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -60,9 +61,9 @@ class StaffStudentsScreen extends ConsumerWidget {
                 child: shown.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        children: const [
+                        children: [
                           SizedBox(height: 80),
-                          EmptyView(icon: Icons.search_off, title: 'لا توجد نتائج'),
+                          EmptyView(icon: Icons.search_off, title: context.l10n.noResults),
                         ],
                       )
                     : ListView.separated(
@@ -94,13 +95,13 @@ class StaffStudentsScreen extends ConsumerWidget {
                             subtitle: Text([
                               s.program,
                               levelLabel(s.level),
-                              '${s.earnedCredits} من ${s.totalCredits} ساعة',
+                              context.l10n.ofCredits(s.earnedCredits, s.totalCredits),
                             ].join(' · ')),
                             trailing: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text('المعدل',
+                                Text(context.l10n.gpa,
                                     style: Theme.of(context)
                                         .textTheme
                                         .labelSmall
@@ -137,7 +138,7 @@ class StaffStudentPlanScreen extends ConsumerWidget {
         .firstOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: Text(student?.fullName ?? 'خطة الطالب')),
+      appBar: AppBar(title: Text(student?.fullName ?? context.l10n.studentPlan)),
       body: SafeArea(
         child: AsyncValueView<List<PlanCourse>>(
           value: ref.watch(provider),
@@ -145,9 +146,9 @@ class StaffStudentPlanScreen extends ConsumerWidget {
           loading: const SkeletonList(itemHeight: 72),
           data: (courses) {
             if (courses.isEmpty) {
-              return const EmptyView(
+              return EmptyView(
                 icon: Icons.account_tree_outlined,
-                title: 'لا توجد خطة دراسية لهذا الطالب',
+                title: context.l10n.thisStudentHasNoStudy,
               );
             }
             return StudyPlanGrid<PlanCourse>(

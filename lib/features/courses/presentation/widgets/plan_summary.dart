@@ -5,6 +5,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../data/plan_course.dart';
 import 'plan_course_tile.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// ملخص التقدم فوق جدول الخطة: الساعات المجتازة والمتبقية والمعدل.
 /// الأرقام جاية من الداتابيز (الملخص الأكاديمي)، وهنا عرض بس.
@@ -39,18 +40,18 @@ class PlanSummary extends StatelessWidget {
             runSpacing: 10,
             children: [
               _Stat(
-                'الساعات المجتازة',
-                total == null ? '$earnedCredits' : '$earnedCredits من $total',
+                context.l10n.creditsEarned,
+                total == null ? '$earnedCredits' : context.l10n.of3(earnedCredits, total),
               ),
               if (total != null)
-                _Stat('الساعات المتبقية',
+                _Stat(context.l10n.creditsRemaining,
                     '${(total - earnedCredits).clamp(0, total)}'),
-              _Stat('المعدل التراكمي', gpa?.toStringAsFixed(2) ?? '—'),
-              _Stat('مواد ناجحة', '${progress.passedCourses}'),
+              _Stat(context.l10n.cumulativeGpa, gpa?.toStringAsFixed(2) ?? '—'),
+              _Stat(context.l10n.coursesPassed, '${progress.passedCourses}'),
               if (progress.registeredCourses > 0)
-                _Stat('مواد مسجلة حاليًا', '${progress.registeredCourses}'),
+                _Stat(context.l10n.coursesRegisteredNow, '${progress.registeredCourses}'),
               if (progress.failedCourses > 0)
-                _Stat('مواد راسبة', '${progress.failedCourses}',
+                _Stat(context.l10n.coursesFailed, '${progress.failedCourses}',
                     color: UiStatus.rejected.color(context)),
             ],
           ),
@@ -112,7 +113,7 @@ class PlanPrerequisitesList extends StatelessWidget {
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
     if (course.prerequisites.isEmpty) {
-      return Text('لا توجد متطلبات سابقة', style: muted);
+      return Text(context.l10n.noPrerequisites2, style: muted);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,11 +128,11 @@ class PlanPrerequisitesList extends StatelessWidget {
                   size: 20,
                   color: (p.passed ? UiStatus.available : UiStatus.rejected)
                       .color(context),
-                  semanticLabel: p.passed ? 'تم اجتيازها' : 'لم تُجتز',
+                  semanticLabel: p.passed ? context.l10n.passed2 : context.l10n.notPassed,
                 ),
                 const SizedBox(width: 10),
                 Expanded(child: CourseHeading(code: p.code, title: p.title)),
-                Text('${p.minGrade} على الأقل',
+                Text(context.l10n.orHigher(p.minGrade),
                     style: theme.textTheme.labelSmall),
               ],
             ),
@@ -163,7 +164,7 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
                     [
                       planStatusLabel(course),
                       creditsLabel(course.credits),
-                      course.isElective ? 'اختيارية' : 'إجبارية',
+                      course.isElective ? context.l10n.elective : context.l10n.compulsory,
                       planGroupLabel(
                           course.planYear, course.planTerm, course.phase),
                     ].join(' · '),
@@ -173,15 +174,15 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
                       course.prereqsMet &&
                       !course.offered) ...[
                     const SizedBox(height: 6),
-                    Text('غير مطروحة في الترم الحالي', style: muted),
+                    Text(context.l10n.notOfferedThisTerm, style: muted),
                   ],
                   const SizedBox(height: 16),
-                  Text('المتطلبات السابقة', style: theme.textTheme.titleSmall),
+                  Text(context.l10n.prerequisites2, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 8),
                   PlanPrerequisitesList(course),
                   if (course.attempts.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text('محاولاتك', style: theme.textTheme.titleSmall),
+                    Text(context.l10n.yourAttempts, style: theme.textTheme.titleSmall),
                     const SizedBox(height: 8),
                     for (final a in course.attempts)
                       Padding(
@@ -189,7 +190,7 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
                         child: Row(
                           children: [
                             Expanded(child: Text(a.semester)),
-                            Text(a.grade ?? 'لم تُرصد',
+                            Text(a.grade ?? context.l10n.notRecorded,
                                 style: theme.textTheme.titleSmall),
                           ],
                         ),
@@ -202,7 +203,7 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('إغلاق'),
+              child: Text(context.l10n.close),
             ),
           ],
         );

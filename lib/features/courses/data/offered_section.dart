@@ -1,5 +1,6 @@
 import '../../../core/theme/status_style.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// ميعاد واحد لسكشن: `{day, start, end, kind, room}`.
 class Meeting {
@@ -156,8 +157,8 @@ class OfferedSection {
 
   /// نص الـ badge: للحالات البرتقالي بنوضح هي ممتلئة ولا تعارض.
   String get statusLabel => switch (eligibility) {
-        'section_full' when !isMine => 'ممتلئة',
-        'time_conflict' when !isMine => 'تعارض',
+        'section_full' when !isMine => tr.full,
+        'time_conflict' when !isMine => tr.conflict,
         _ => uiStatus.label,
       };
 

@@ -8,6 +8,7 @@ import '../../../../core/widgets/form_dialog.dart';
 import '../../data/catalog_models.dart';
 import '../../providers/catalog_providers.dart';
 import 'course_form_dialog.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// تعديل مكان مادة في خطة البرنامج، أو إزالتها منها. بيرجّع true لو حصل تغيير.
 Future<bool> showEditPlanCourseDialog(BuildContext context,
@@ -63,7 +64,7 @@ class _PickCourseDialogState extends ConsumerState<_PickCourseDialog> {
     final provider = catalogCoursesProvider;
 
     return AlertDialog(
-      title: const Text('إضافة مادة للخطة'),
+      title: Text(context.l10n.addACourseToThe),
       contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
       content: SizedBox(
         width: 460,
@@ -75,8 +76,8 @@ class _PickCourseDialogState extends ConsumerState<_PickCourseDialog> {
               child: TextField(
                 autofocus: true,
                 onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  hintText: 'ابحث بكود المادة أو اسمها',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchByCourseCodeOr,
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -95,10 +96,10 @@ class _PickCourseDialogState extends ConsumerState<_PickCourseDialog> {
                       if (!widget.inPlan.contains(c.id) && c.matches(_query)) c,
                   ];
                   if (shown.isEmpty) {
-                    return const EmptyView(
+                    return EmptyView(
                         icon: Icons.search_off,
-                        title: 'لا توجد مواد',
-                        message: 'كل المواد المطابقة موجودة في الخطة، أو أنشئ مادة جديدة');
+                        title: context.l10n.noCourses,
+                        message: context.l10n.allMatchingCoursesAreAlready);
                   }
                   return ListView.builder(
                     itemCount: shown.length,
@@ -123,11 +124,11 @@ class _PickCourseDialogState extends ConsumerState<_PickCourseDialog> {
         TextButton.icon(
           onPressed: _createCourse,
           icon: const Icon(Icons.add),
-          label: const Text('مادة جديدة'),
+          label: Text(context.l10n.newCourse),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
       ],
     );
@@ -179,7 +180,7 @@ class _PlacementDialogState extends ConsumerState<_PlacementDialog> {
         const <ElectiveGroup>[];
 
     return FormDialogFrame(
-      title: _editing ? 'مكان المادة في الخطة' : 'إضافة ${widget.course.code}',
+      title: _editing ? context.l10n.coursePlacementInThePlan : context.l10n.add2(widget.course.code),
       formKey: _formKey,
       onSubmit: _save,
       onDelete: _editing
@@ -187,15 +188,14 @@ class _PlacementDialogState extends ConsumerState<_PlacementDialog> {
               .read(catalogActionsProvider)
               .removePlanCourse(widget.programId, widget.course.id)
           : null,
-      deleteTitle: 'إزالة من الخطة',
-      deleteMessage: 'ستُزال ${widget.course.code} من خطة البرنامج فقط، '
-          'والمادة نفسها تفضل موجودة في الكتالوج.',
+      deleteTitle: context.l10n.removeFromThePlan,
+      deleteMessage: context.l10n.willBeRemovedFromThe(widget.course.code),
       extraActions: [
         if (_editing)
           TextButton.icon(
             onPressed: () => showCourseFormDialog(context, course: widget.course),
             icon: const Icon(Icons.edit_outlined),
-            label: const Text('بيانات المادة'),
+            label: Text(context.l10n.courseDetails2),
           ),
       ],
       children: [
@@ -211,10 +211,10 @@ class _PlacementDialogState extends ConsumerState<_PlacementDialog> {
           key: const Key('plan-year'),
           initialValue: _year,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'السنة'),
+          decoration: InputDecoration(labelText: context.l10n.year),
           onChanged: (y) => setState(() => _year = y),
           items: [
-            const DropdownMenuItem(value: null, child: Text('بدون ترم محدد')),
+            DropdownMenuItem(value: null, child: Text(context.l10n.noSpecificTerm)),
             for (var y = 0; y <= 4; y++)
               DropdownMenuItem(value: y, child: Text(planYearLabel(y))),
           ],
@@ -225,7 +225,7 @@ class _PlacementDialogState extends ConsumerState<_PlacementDialog> {
             key: const Key('plan-term'),
             initialValue: _term ?? 1,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'الترم'),
+            decoration: InputDecoration(labelText: context.l10n.term),
             onChanged: (t) => setState(() => _term = t),
             items: [
               for (final t in const [1, 2])
@@ -238,7 +238,7 @@ class _PlacementDialogState extends ConsumerState<_PlacementDialog> {
           key: const Key('plan-phase'),
           initialValue: _phase,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'المرحلة'),
+          decoration: InputDecoration(labelText: context.l10n.phase),
           onChanged: (p) => setState(() => _phase = p ?? _phase),
           items: [
             for (final p in const ['preparatory', 'basic', 'specialized'])
@@ -250,11 +250,11 @@ class _PlacementDialogState extends ConsumerState<_PlacementDialog> {
           key: const Key('plan-requirement'),
           initialValue: _requirement,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'النوع'),
+          decoration: InputDecoration(labelText: context.l10n.type),
           onChanged: (r) => setState(() => _requirement = r ?? _requirement),
-          items: const [
-            DropdownMenuItem(value: 'compulsory', child: Text('إجبارية')),
-            DropdownMenuItem(value: 'elective', child: Text('اختيارية')),
+          items: [
+            DropdownMenuItem(value: 'compulsory', child: Text(context.l10n.compulsory)),
+            DropdownMenuItem(value: 'elective', child: Text(context.l10n.elective)),
           ],
         ),
         if (_requirement == 'elective') ...[
@@ -264,13 +264,13 @@ class _PlacementDialogState extends ConsumerState<_PlacementDialog> {
             initialValue: groups.any((g) => g.id == _groupId) ? _groupId : null,
             isExpanded: true,
             decoration: InputDecoration(
-              labelText: 'المجموعة الاختيارية',
+              labelText: context.l10n.electiveGroup,
               helperText: groups.isEmpty
-                  ? 'لا توجد مجموعات، أنشئ مجموعة من زرار "المجموعات الاختيارية"'
+                  ? context.l10n.thereAreNoGroupsCreate
                   : null,
             ),
             onChanged: (g) => setState(() => _groupId = g),
-            validator: (v) => v == null ? 'اختر المجموعة' : null,
+            validator: (v) => v == null ? context.l10n.chooseTheGroup : null,
             items: [
               for (final g in groups)
                 DropdownMenuItem(value: g.id, child: Text('${g.code} · ${g.name}')),

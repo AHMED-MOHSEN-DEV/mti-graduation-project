@@ -214,7 +214,7 @@ void main() {
       'not_allowed', 'same_course', 'already_exists', 'not_found',
       'invalid_grade', 'cycle_detected',
     ]) {
-      expect(rejectionMessagesAr[code], isNotNull, reason: code);
+      expect(rejectionMessages[code], isNotNull, reason: code);
     }
   });
 

@@ -5,12 +5,13 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../data/semester_models.dart';
 import '../../providers/operations_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// رسائل خاصة بالفصول (نفس الكود ممكن يتفسر غير كده في شاشات تانية).
-const _messages = {
+Map<String, String> get _messages => {
   ...catalogMessages,
-  'in_use': 'لا يمكن حذف فصل عليه شعب أو طلبات تسجيل أو درجات',
-};
+  'in_use': tr.aSemesterWithSectionsRegistration,
+    };
 
 /// إضافة فصل دراسي ([semester] = null) أو تعديله. بيرجّع true لو اتحفظ أو اتحذف.
 Future<bool> showSemesterFormDialog(BuildContext context, {SemesterRow? semester}) async =>
@@ -91,16 +92,15 @@ class _SemesterFormDialogState extends ConsumerState<SemesterFormDialog> {
     final theme = Theme.of(context);
 
     return FormDialogFrame(
-      title: _editing ? 'تعديل فصل دراسي' : 'فصل دراسي جديد',
+      title: _editing ? context.l10n.editSemester : context.l10n.newSemester2,
       formKey: _formKey,
       messages: _messages,
       onSubmit: _save,
       onDelete: _editing
           ? () => ref.read(operationsActionsProvider).deleteSemester(widget.semester!.id)
           : null,
-      deleteTitle: 'حذف فصل',
-      deleteMessage: 'سيتم حذف فصل ${widget.semester == null ? '' : '${termLabel(widget.semester!.term)} ${widget.semester!.academicYear}'}. '
-          'لا يمكن حذف فصل عليه شعب أو طلبات أو درجات.',
+      deleteTitle: context.l10n.deleteSemester,
+      deleteMessage: context.l10n.semesterWillBeDeletedA(widget.semester == null ? '' : '${termLabel(widget.semester!.term)} ${widget.semester!.academicYear}'),
       width: 480,
       children: [
         Row(
@@ -113,9 +113,9 @@ class _SemesterFormDialogState extends ConsumerState<SemesterFormDialog> {
                 autofocus: true,
                 textDirection: TextDirection.ltr,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                    labelText: 'السنة الدراسية', hintText: '2026/2027', isDense: true),
-                validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+                decoration: InputDecoration(
+                    labelText: context.l10n.academicYear, hintText: '2026/2027', isDense: true),
+                validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
               ),
             ),
             const SizedBox(width: 8),
@@ -124,7 +124,7 @@ class _SemesterFormDialogState extends ConsumerState<SemesterFormDialog> {
                 key: const Key('semester-term'),
                 initialValue: _term,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'الترم', isDense: true),
+                decoration: InputDecoration(labelText: context.l10n.term, isDense: true),
                 onChanged: (t) => setState(() => _term = t ?? _term),
                 items: [
                   for (final t in const ['fall', 'spring', 'summer'])
@@ -135,36 +135,36 @@ class _SemesterFormDialogState extends ConsumerState<SemesterFormDialog> {
           ],
         ),
         const SizedBox(height: 12),
-        DateField(key: const Key('semester-starts'), controller: _starts, label: 'بداية الدراسة'),
+        DateField(key: const Key('semester-starts'), controller: _starts, label: context.l10n.classesStart2),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             key: const Key('suggest-dates'),
             onPressed: _suggest,
             icon: const Icon(Icons.auto_fix_high, size: 18),
-            label: const Text('املا باقي المواعيد من بداية الدراسة'),
+            label: Text(context.l10n.fillInTheOtherDates),
           ),
         ),
-        Text('المواعيد بتتعدل بعد التعبئة. الداتابيز بتتأكد إنها مرتبة صح.',
+        Text(context.l10n.theDatesCanBeEdited,
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         const SizedBox(height: 8),
-        DateField(key: const Key('semester-opens'), controller: _opens, label: 'فتح التسجيل'),
+        DateField(key: const Key('semester-opens'), controller: _opens, label: context.l10n.registrationOpens2),
         const SizedBox(height: 10),
-        DateField(key: const Key('semester-late'), controller: _late, label: 'نهاية التسجيل المتأخر'),
+        DateField(key: const Key('semester-late'), controller: _late, label: context.l10n.lateRegistrationEnds),
         const SizedBox(height: 10),
-        DateField(key: const Key('semester-add'), controller: _add, label: 'آخر موعد للإضافة'),
+        DateField(key: const Key('semester-add'), controller: _add, label: context.l10n.addDeadline2),
         const SizedBox(height: 10),
-        DateField(key: const Key('semester-drop'), controller: _drop, label: 'آخر موعد للحذف'),
+        DateField(key: const Key('semester-drop'), controller: _drop, label: context.l10n.dropDeadline2),
         const SizedBox(height: 10),
-        DateField(key: const Key('semester-withdraw'), controller: _withdraw, label: 'آخر موعد للانسحاب'),
+        DateField(key: const Key('semester-withdraw'), controller: _withdraw, label: context.l10n.withdrawDeadline2),
         const SizedBox(height: 10),
-        DateField(key: const Key('semester-ends'), controller: _ends, label: 'نهاية الفصل'),
+        DateField(key: const Key('semester-ends'), controller: _ends, label: context.l10n.semesterEnds2),
         SwitchListTile(
           key: const Key('semester-current'),
           contentPadding: EdgeInsets.zero,
-          title: const Text('الفصل الحالي'),
-          subtitle: const Text('فصل واحد بس هو الحالي، والتسجيل بيشتغل عليه'),
+          title: Text(context.l10n.currentSemester),
+          subtitle: Text(context.l10n.onlyOneSemesterIsCurrent),
           value: _isCurrent,
           onChanged: (v) => setState(() => _isCurrent = v),
         ),

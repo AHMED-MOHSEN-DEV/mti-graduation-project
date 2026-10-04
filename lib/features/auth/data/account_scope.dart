@@ -1,3 +1,5 @@
+import '../../../core/l10n/l10n.dart';
+
 /// برنامج واحد في نطاق الحساب، ولائحته وهل هي منشورة للطلاب.
 class ScopeProgram {
   const ScopeProgram({
@@ -49,8 +51,8 @@ class AccountScope {
 
   /// وصف مختصر للنطاق: "كل البرامج" أو أكواد البرامج بلوائحها.
   String get summary => all
-      ? 'كل البرامج واللوائح'
+      ? tr.allProgramsAndRegulations
       : programs.isEmpty
-          ? 'لا توجد برامج'
+          ? tr.noPrograms
           : programs.map((p) => p.label).join(' + ');
 }

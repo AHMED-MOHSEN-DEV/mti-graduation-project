@@ -6,6 +6,7 @@ import '../../../../core/widgets/async_views.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../data/catalog_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// اختيار مادة من الكتالوج بالبحث. بيرجّع المادة أو null لو اتلغى.
 Future<CourseInfo?> showCoursePickerDialog(BuildContext context) =>
@@ -27,7 +28,7 @@ class _CoursePickerDialogState extends ConsumerState<_CoursePickerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('اختيار مادة'),
+      title: Text(context.l10n.chooseACourse2),
       contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
       content: SizedBox(
         width: 460,
@@ -40,8 +41,8 @@ class _CoursePickerDialogState extends ConsumerState<_CoursePickerDialog> {
                 key: const Key('course-picker-search'),
                 autofocus: true,
                 onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  hintText: 'ابحث بكود المادة أو اسمها',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchByCourseCodeOr,
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -60,7 +61,7 @@ class _CoursePickerDialogState extends ConsumerState<_CoursePickerDialog> {
                       if (c.matches(_query)) c,
                   ];
                   if (shown.isEmpty) {
-                    return const EmptyView(icon: Icons.search_off, title: 'لا توجد مواد');
+                    return EmptyView(icon: Icons.search_off, title: context.l10n.noCourses);
                   }
                   return ListView.builder(
                     itemCount: shown.length,
@@ -81,7 +82,7 @@ class _CoursePickerDialogState extends ConsumerState<_CoursePickerDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
       ],
     );

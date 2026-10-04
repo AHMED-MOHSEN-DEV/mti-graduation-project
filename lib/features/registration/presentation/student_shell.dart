@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/layout/adaptive_scaffold.dart';
 import '../../auth/presentation/widgets/account_badge.dart';
 import '../../notifications/presentation/notifications_bell.dart';
+import '../../../core/widgets/language_button.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../providers/registration_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// الإطار الثابت لشاشات الطالب: الـ navigation + العنوان + تسجيل الخروج.
 class StudentShell extends ConsumerWidget {
@@ -14,7 +16,7 @@ class StudentShell extends ConsumerWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  static const _titles = ['الرئيسية', 'المواد المتاحة', 'طلب التسجيل', 'الخطة الدراسية'];
+  static List<String> get _titles => [tr.home, tr.availableCourses, tr.registrationRequest, tr.studyPlan];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -28,33 +30,34 @@ class StudentShell extends ConsumerWidget {
         initialLocation: index == navigationShell.currentIndex,
       ),
       destinations: [
-        const AdaptiveDestination(
+        AdaptiveDestination(
           icon: Icons.home_outlined,
           selectedIcon: Icons.home,
-          label: 'الرئيسية',
+          label: context.l10n.home,
         ),
-        const AdaptiveDestination(
+        AdaptiveDestination(
           icon: Icons.menu_book_outlined,
           selectedIcon: Icons.menu_book,
-          label: 'المواد',
+          label: context.l10n.courses,
         ),
         AdaptiveDestination(
           icon: Icons.assignment_outlined,
           selectedIcon: Icons.assignment,
-          label: 'طلبي',
+          label: context.l10n.myRequest,
           badge: cartCount,
         ),
-        const AdaptiveDestination(
+        AdaptiveDestination(
           icon: Icons.account_tree_outlined,
           selectedIcon: Icons.account_tree,
-          label: 'خطتي',
+          label: context.l10n.myPlan,
         ),
       ],
       actions: [
+        const LanguageButton(),
         const NotificationsBell(),
         const AccountBadge(),
         IconButton(
-          tooltip: 'تسجيل الخروج',
+          tooltip: context.l10n.signOut,
           icon: const Icon(Icons.logout),
           onPressed: () => ref.read(authRepositoryProvider).signOut(),
         ),

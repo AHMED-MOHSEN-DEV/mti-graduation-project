@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/auth_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// بتظهر وإحنا بنجيب دور المستخدم، أو لو الاتصال فشل.
 class SplashScreen extends ConsumerWidget {
@@ -21,19 +22,19 @@ class SplashScreen extends ConsumerWidget {
                   children: [
                     const Icon(Icons.cloud_off, size: 48),
                     const SizedBox(height: 12),
-                    const Text(
-                      'تعذر الاتصال بالخادم',
+                    Text(
+                      context.l10n.couldntReachTheServer,
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: () => ref.invalidate(userRoleProvider),
-                      child: const Text('إعادة المحاولة'),
+                      child: Text(context.l10n.tryAgain),
                     ),
                     TextButton(
                       onPressed: () =>
                           ref.read(authRepositoryProvider).signOut(),
-                      child: const Text('تسجيل الخروج'),
+                      child: Text(context.l10n.signOut),
                     ),
                   ],
                 ),

@@ -9,6 +9,7 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../../courses/presentation/widgets/meetings_list.dart';
 import '../../data/coordination_models.dart';
 import '../../providers/coordination_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// شعب فصل بسعتها وعدد المسجلين وقوائم الانتظار، مع بحث وفلاتر.
 /// المنسق بيقراها بس، والأدمن بيستخدمها مع [onTap] و [header] لتعديل الشعب.
@@ -51,8 +52,8 @@ class StaffSectionsView extends ConsumerWidget {
               child: TextField(
                 onChanged: ref.read(sectionSearchProvider.notifier).set,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'ابحث بكود المادة أو اسمها أو المدرس',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchByCourseCodeName,
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -91,11 +92,11 @@ class StaffSectionsView extends ConsumerWidget {
                                   ? Icons.view_list_outlined
                                   : Icons.search_off,
                               title: sections.isEmpty
-                                  ? 'لا توجد شعب مطروحة'
-                                  : 'لا توجد نتائج',
+                                  ? context.l10n.noSectionsOffered
+                                  : context.l10n.noResults,
                               message: sections.isEmpty
-                                  ? 'لم تُطرح شعب في هذا الفصل بعد'
-                                  : 'جرّب كلمة بحث أخرى أو غيّر الفلتر',
+                                  ? context.l10n.noSectionsHaveBeenOffered
+                                  : context.l10n.tryADifferentSearchOr,
                             ),
                           ),
                         ),
@@ -146,7 +147,7 @@ class SectionCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: CourseHeading(code: s.code, title: s.title)),
-                  Text('شعبة ${s.sectionNo}', style: muted),
+                  Text(context.l10n.section2(s.sectionNo), style: muted),
                 ],
               ),
               const SizedBox(height: 8),
@@ -167,7 +168,7 @@ class SectionCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Text('${s.enrolledCount} من ${s.capacity}',
+                  Text(context.l10n.of2(s.enrolledCount, s.capacity),
                       key: Key('capacity-${s.sectionId}'),
                       style: theme.textTheme.titleSmall),
                 ],
@@ -179,18 +180,18 @@ class SectionCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   if (s.isFull)
-                    const StatusBadge(UiStatus.warning, label: 'ممتلئة')
+                    StatusBadge(UiStatus.warning, label: context.l10n.full)
                   else if (s.isNearlyFull)
-                    const StatusBadge(UiStatus.pending, label: 'قريبة من الامتلاء'),
+                    StatusBadge(UiStatus.pending, label: context.l10n.nearlyFull),
                   if (s.waitlistCount > 0)
                     StatusBadge(UiStatus.warning,
-                        label: 'انتظار: ${s.waitlistCount}', showIcon: false),
+                        label: context.l10n.waitlist2(s.waitlistCount), showIcon: false),
                   if (s.instructorId == null)
-                    const StatusBadge(UiStatus.locked, label: 'بدون مدرس', showIcon: false)
+                    StatusBadge(UiStatus.locked, label: context.l10n.noInstructor, showIcon: false)
                   else
                     Text(s.instructorName ?? '', style: muted),
                   Text(creditsLabel(s.credits), style: muted),
-                  Text('معتمد: ${s.confirmedCount}', style: muted),
+                  Text(context.l10n.approved4(s.confirmedCount), style: muted),
                 ],
               ),
               if (s.meetings.isNotEmpty) ...[

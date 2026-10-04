@@ -14,6 +14,7 @@ import '../../courses/presentation/widgets/plan_summary.dart';
 import '../../registration/data/registration.dart';
 import '../data/advising_models.dart';
 import '../providers/advising_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// طلاب المرشد: ملخص كل طالب، والضغط عليه بيفتح خطته الدراسية.
 class StudentsScreen extends ConsumerWidget {
@@ -27,10 +28,10 @@ class StudentsScreen extends ConsumerWidget {
       loading: const SkeletonList(itemHeight: 72),
       data: (students) {
         if (students.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.groups_outlined,
-            title: 'لا يوجد طلاب',
-            message: 'لم يُعيَّن لك طلاب بعد',
+            title: context.l10n.noStudents,
+            message: context.l10n.noStudentsHaveBeenAssigned,
           );
         }
         final query = ref.watch(studentSearchProvider);
@@ -45,8 +46,8 @@ class StudentsScreen extends ConsumerWidget {
               child: TextField(
                 onChanged: ref.read(studentSearchProvider.notifier).set,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'ابحث بالكود الجامعي أو الاسم',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchByUniversityCodeOr,
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -58,9 +59,9 @@ class StudentsScreen extends ConsumerWidget {
                 child: shown.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        children: const [
+                        children: [
                           SizedBox(height: 80),
-                          EmptyView(icon: Icons.search_off, title: 'لا توجد نتائج'),
+                          EmptyView(icon: Icons.search_off, title: context.l10n.noResults),
                         ],
                       )
                     : ListView.separated(
@@ -119,8 +120,8 @@ class _StudentTile extends StatelessWidget {
             Text(
               [
                 levelLabel(student.level),
-                'المعدل ${student.gpa?.toStringAsFixed(2) ?? '—'}',
-                '${student.earnedCredits} من ${student.programCredits} ساعة',
+                context.l10n.gpa2(student.gpa?.toStringAsFixed(2) ?? '—'),
+                context.l10n.ofCredits3(student.earnedCredits, student.programCredits),
               ].join(' · '),
             ),
             // مسودة الطالب لسه ماتبعتتش للمرشد، فمنعرضهاش
@@ -128,9 +129,9 @@ class _StudentTile extends StatelessWidget {
               StatusBadge(request.uiStatus, label: advisorStatusLabel(request)),
             if (student.warningsCount > 0)
               StatusBadge(UiStatus.warning,
-                  label: 'إنذار أكاديمي × ${student.warningsCount}'),
+                  label: context.l10n.academicWarning(student.warningsCount)),
             if (student.status != 'active')
-              const StatusBadge(UiStatus.locked, label: 'غير منتظم', showIcon: false),
+              StatusBadge(UiStatus.locked, label: context.l10n.notActive, showIcon: false),
           ],
         ),
       ),
@@ -155,7 +156,7 @@ class StudentDetailScreen extends ConsumerWidget {
         .firstOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: Text(student?.fullName ?? 'خطة الطالب')),
+      appBar: AppBar(title: Text(student?.fullName ?? context.l10n.studentPlan)),
       body: SafeArea(
         child: AsyncValueView<List<PlanCourse>>(
           value: ref.watch(provider),
@@ -163,9 +164,9 @@ class StudentDetailScreen extends ConsumerWidget {
           loading: const SkeletonList(itemHeight: 72),
           data: (courses) {
             if (courses.isEmpty) {
-              return const EmptyView(
+              return EmptyView(
                 icon: Icons.account_tree_outlined,
-                title: 'لا توجد خطة دراسية لهذا الطالب',
+                title: context.l10n.thisStudentHasNoStudy,
               );
             }
             return StudyPlanGrid<PlanCourse>(

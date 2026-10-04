@@ -1,4 +1,5 @@
 import '../../../core/files/csv.dart';
+import '../../../core/l10n/l10n.dart';
 import '../../auth/data/user_role.dart';
 
 /// وصف ملف CSV لنوع بيانات: أسماء الأعمدة (إنجليزي وعربي)، المطلوب منها،
@@ -7,9 +8,6 @@ import '../../auth/data/user_role.dart';
 class ImportSpec {
   const ImportSpec({
     required this.kind,
-    required this.title,
-    required this.unit,
-    required this.help,
     required this.templateFile,
     required this.template,
     required this.aliases,
@@ -19,11 +17,36 @@ class ImportSpec {
 
   /// نوع `sm_import_rows`.
   final String kind;
-  final String title;
+  /// العنوان والوحدة ("حساب" / "مادة" / "صف"...) والشرح بلغة التطبيق الحالية.
+  String get title => switch (kind) {
+        'users' => tr.importUsersTitle,
+        'courses' => tr.importCoursesTitle,
+        'plan' => tr.importPlanTitle,
+        'prerequisites' => tr.importPrerequisitesTitle,
+        'grades' => tr.importGradesTitle,
+        'plan_sheet' => tr.importPlanSheetTitle,
+        _ => kind,
+      };
 
-  /// "حساب" / "مادة" / "صف"... بيظهر جنب الأرقام.
-  final String unit;
-  final String help;
+  String get unit => switch (kind) {
+        'users' => tr.importUsersUnit,
+        'courses' => tr.importCoursesUnit,
+        'plan' => tr.importPlanUnit,
+        'prerequisites' => tr.importPrerequisitesUnit,
+        'grades' => tr.importGradesUnit,
+        'plan_sheet' => tr.importPlanSheetUnit,
+        _ => kind,
+      };
+
+  String get help => switch (kind) {
+        'users' => tr.importUsersHelp,
+        'courses' => tr.importCoursesHelp,
+        'plan' => tr.importPlanHelp,
+        'prerequisites' => tr.importPrerequisitesHelp,
+        'grades' => tr.importGradesHelp,
+        'plan_sheet' => tr.importPlanSheetHelp,
+        _ => kind,
+      };
   final String templateFile;
   final List<List<String>> template;
 
@@ -49,7 +72,7 @@ class ParsedImport {
 
 ParsedImport parseCsvWithSpec(ImportSpec spec, String text) {
   final table = parseCsv(text);
-  if (table.isEmpty) return const ParsedImport(error: 'الملف فارغ');
+  if (table.isEmpty) return ParsedImport(error: tr.csvEmpty);
 
   final header = [
     for (final h in table.first) spec.aliases[h.trim().toLowerCase()] ?? '',
@@ -60,7 +83,7 @@ ParsedImport parseCsvWithSpec(ImportSpec spec, String text) {
   ];
   if (missing.isNotEmpty) {
     return ParsedImport(
-        error: 'الملف ناقص أعمدة مطلوبة: ${missing.join(' و ')}');
+        error: tr.csvMissingColumns(missing.join(tr.csvListJoin)));
   }
 
   final rows = <Map<String, String>>[];
@@ -76,7 +99,7 @@ ParsedImport parseCsvWithSpec(ImportSpec spec, String text) {
     rows.add(row);
   }
   if (rows.isEmpty) {
-    return const ParsedImport(error: 'الملف لا يحتوي على أي صفوف بعد الـ header');
+    return ParsedImport(error: tr.csvNoRows);
   }
   return ParsedImport(rows: rows);
 }
@@ -125,12 +148,6 @@ const _boolValues = {'نعم': 'true', 'لا': 'false'};
 
 const usersSpec = ImportSpec(
   kind: 'users',
-  title: 'استيراد حسابات من ملف',
-  unit: 'حساب',
-  help: 'ملف CSV (يمكن حفظه من Excel) أول صف فيه أسماء الأعمدة: '
-      'code (الكود) و name (الاسم) مطلوبين، و program (كود البرنامج) '
-      'و advisor (كود المرشد) و phone و role و password اختيارية. '
-      'الطالب لازم يكون له program. لو سيبت password بتتولّد لكل حساب كلمة سر عشوائية.',
   templateFile: 'users-template.csv',
   template: [
     ['code', 'name', 'program', 'advisor', 'phone'],
@@ -162,12 +179,6 @@ const usersSpec = ImportSpec(
 
 const coursesSpec = ImportSpec(
   kind: 'courses',
-  title: 'استيراد مواد من ملف',
-  unit: 'مادة',
-  help: 'أعمدة مطلوبة: code (الكود) و title (الاسم) و credits (الساعات). '
-      'اختيارية: lecture و exercise و lab (ساعات المحاضرة والتمارين والمعمل) '
-      'و kind (regular / project / training / zero_credit) و counts_in_gpa (true / false). '
-      'المادة الموجودة بنفس الكود بتتحدّث بياناتها.',
   templateFile: 'courses-template.csv',
   template: [
     ['code', 'title', 'credits', 'lecture', 'exercise', 'lab', 'kind', 'counts_in_gpa'],
@@ -200,13 +211,6 @@ const coursesSpec = ImportSpec(
 
 const planSpec = ImportSpec(
   kind: 'plan',
-  title: 'استيراد خطة برنامج من ملف',
-  unit: 'مادة',
-  help: 'أعمدة مطلوبة: program (كود البرنامج) و course (كود المادة، لازم تكون موجودة). '
-      'اختيارية: year (0 = إعدادي، 1 إلى 4 = سنين التخصص) و term (1 أو 2)، لازم يتحددوا مع بعض. '
-      'phase (preparatory / basic / specialized) و requirement (compulsory / elective) '
-      'و group (كود المجموعة الاختيارية، لازم تكون موجودة). '
-      'لو phase فاضي بيتحدد من السنة، و requirement بيبقى elective لو فيه group.',
   templateFile: 'plan-template.csv',
   template: [
     ['program', 'course', 'year', 'term', 'phase', 'requirement', 'group'],
@@ -235,11 +239,6 @@ const planSpec = ImportSpec(
 
 const prerequisitesSpec = ImportSpec(
   kind: 'prerequisites',
-  title: 'استيراد متطلبات سابقة من ملف',
-  unit: 'متطلب',
-  help: 'أعمدة مطلوبة: course (المادة) و prerequisite (المتطلب السابق ليها). '
-      'اختياري: min_grade (أقل تقدير للنجاح في المتطلب، الافتراضي D). '
-      'الداتابيز بترفض أي متطلب دائري.',
   templateFile: 'prerequisites-template.csv',
   template: [
     ['course', 'prerequisite', 'min_grade'],
@@ -260,13 +259,6 @@ const prerequisitesSpec = ImportSpec(
 
 const gradesSpec = ImportSpec(
   kind: 'grades',
-  title: 'استيراد درجات الطلاب من ملف',
-  unit: 'درجة',
-  help: 'أعمدة مطلوبة: student (الكود الجامعي) و course (كود المادة) '
-      'و year (السنة الدراسية مثل 2024/2025) و term (fall / spring / summer) '
-      'و grade (التقدير مثل A أو B+ أو F). اختياري: percent. '
-      'المادة لازم تكون في خطة برنامج الطالب، والفصل بيتعمل لو مش موجود. '
-      'المعدل والساعات بيتحسبوا تلقائيًا من الدرجات.',
   templateFile: 'grades-template.csv',
   template: [
     ['student', 'course', 'year', 'term', 'grade', 'percent'],
@@ -297,15 +289,6 @@ const gradesSpec = ImportSpec(
 /// ورقة خطة لائحة كاملة (معالج اللائحة الجديدة): مواد ومجموعات اختيارية ومكان كل مادة ومتطلباتها.
 const planSheetSpec = ImportSpec(
   kind: 'plan_sheet',
-  title: 'ورقة خطة اللائحة',
-  unit: 'صف',
-  help: 'ملف CSV فيه صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. '
-      'year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. '
-      'kind (regular / project / training / zero_credit). '
-      'prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. '
-      'min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). '
-      'المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، '
-      'والمادة تنتمي لمجموعة بعمود group.',
   templateFile: 'regulation-plan-template.csv',
   template: [
     [

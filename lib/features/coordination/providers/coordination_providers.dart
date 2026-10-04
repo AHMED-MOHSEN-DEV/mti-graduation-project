@@ -9,6 +9,7 @@ import '../../registration/data/registration.dart';
 import '../../registration/data/review_request.dart';
 import '../data/coordination_models.dart';
 import '../data/coordination_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 final coordinationRepositoryProvider = Provider<CoordinationRepository>(
   (ref) => CoordinationRepository(ref.watch(supabaseClientProvider)),
@@ -53,13 +54,16 @@ final staffStudentPlanProvider =
 );
 
 enum ApprovalFilter {
-  pending('بانتظار اعتمادي'),
-  decided('تم القرار فيها'),
-  all('الكل');
+  pending,
+  decided,
+  all;
 
-  const ApprovalFilter(this.label);
-
-  final String label;
+  /// الاسم بلغة التطبيق الحالية.
+  String get label => switch (this) {
+        pending => tr.waitingForMyApproval,
+        decided => tr.decided,
+        all => tr.all,
+      };
 
   bool accepts(ReviewRequest r) => switch (this) {
         pending => r.status == RequestStatus.pendingCoordinator,
@@ -69,15 +73,20 @@ enum ApprovalFilter {
 }
 
 enum SectionFilter {
-  all('الكل'),
-  full('ممتلئة'),
-  nearlyFull('قريبة من الامتلاء'),
-  waitlist('عليها انتظار'),
-  noInstructor('بدون مدرس');
+  all,
+  full,
+  nearlyFull,
+  waitlist,
+  noInstructor;
 
-  const SectionFilter(this.label);
-
-  final String label;
+  /// الاسم بلغة التطبيق الحالية.
+  String get label => switch (this) {
+        all => tr.all,
+        full => tr.full,
+        nearlyFull => tr.nearlyFull,
+        waitlist => tr.withAWaitlist,
+        noInstructor => tr.noInstructor,
+      };
 
   bool accepts(StaffSection s) => switch (this) {
         all => true,
@@ -169,9 +178,9 @@ final coordinationActionsProvider =
 
 /// نص حالة الطلب من وجهة نظر المنسق.
 String coordinatorStatusLabel(RequestStatus status) => switch (status) {
-      RequestStatus.pendingAdvisor => 'عند المرشد',
-      RequestStatus.pendingCoordinator => 'بانتظار اعتمادك',
-      RequestStatus.approved => 'معتمد',
-      RequestStatus.rejected => 'مرفوض',
-      RequestStatus.draft => 'مسودة',
+      RequestStatus.pendingAdvisor => tr.withTheAdvisor,
+      RequestStatus.pendingCoordinator => tr.waitingForYourApproval,
+      RequestStatus.approved => tr.approved2,
+      RequestStatus.rejected => tr.rejected,
+      RequestStatus.draft => tr.draft,
     };

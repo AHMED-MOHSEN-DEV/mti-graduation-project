@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/l10n/l10n.dart';
 
 /// مستطيل بينبض، بيتحط مكان المحتوى وهو بيحمّل.
 class Skeleton extends StatefulWidget {
@@ -119,12 +120,12 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return EmptyView(
       icon: Icons.cloud_off,
-      title: message ?? 'تعذر تحميل البيانات',
-      message: 'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى',
+      title: message ?? context.l10n.couldntLoadTheData,
+      message: context.l10n.checkYourInternetConnectionAnd,
       action: FilledButton.icon(
         onPressed: onRetry,
         icon: const Icon(Icons.refresh),
-        label: const Text('إعادة المحاولة'),
+        label: Text(context.l10n.tryAgain),
       ),
     );
   }

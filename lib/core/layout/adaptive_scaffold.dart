@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'breakpoints.dart';
+import '../../core/l10n/l10n.dart';
 
 class AdaptiveDestination {
   const AdaptiveDestination({
@@ -79,6 +80,22 @@ class AdaptiveScaffold extends StatelessWidget {
         ),
       );
 
+  /// على الموبايل أزرار الشريط العلوي أضيق شوية عشان تكفي (لغة + إشعارات + حساب + خروج).
+  static List<Widget>? _compact(List<Widget>? actions) => actions == null
+      ? null
+      : [
+          IconButtonTheme(
+            data: IconButtonThemeData(
+              style: IconButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                minimumSize: const Size(40, 40),
+                padding: const EdgeInsets.all(8),
+              ),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+          ),
+        ];
+
   @override
   Widget build(BuildContext context) {
     final size = context.screenSize;
@@ -92,7 +109,7 @@ class AdaptiveScaffold extends StatelessWidget {
       final moreIndex = inBar.length;
 
       return Scaffold(
-        appBar: AppBar(title: Text(title), actions: actions),
+        appBar: AppBar(title: Text(title), actions: _compact(actions)),
         body: SafeArea(child: content),
         floatingActionButton: floatingActionButton,
         bottomNavigationBar: _hasNavigation
@@ -118,7 +135,7 @@ class AdaptiveScaffold extends StatelessWidget {
                             .any((d) => d.badge > 0),
                         child: const Icon(Icons.more_horiz),
                       ),
-                      label: 'المزيد',
+                      label: context.l10n.more,
                     ),
                 ],
               )

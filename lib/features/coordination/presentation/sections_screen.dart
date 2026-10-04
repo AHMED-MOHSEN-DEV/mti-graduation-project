@@ -5,6 +5,7 @@ import '../../../core/widgets/course_heading.dart';
 import '../../courses/presentation/widgets/meetings_list.dart';
 import '../data/coordination_models.dart';
 import 'widgets/staff_sections_view.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// الشعب والسعة للمنسق: قراءة بس، والضغط على شعبة بيعرض تفاصيلها.
 class SectionsScreen extends StatelessWidget {
@@ -32,14 +33,14 @@ Future<void> showSectionDetails(BuildContext context, StaffSection section) {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('شعبة ${section.sectionNo} · ${creditsLabel(section.credits)}', style: muted),
+              Text(context.l10n.section(section.sectionNo, creditsLabel(section.credits)), style: muted),
               const SizedBox(height: 12),
-              _Row('المدرس', section.instructorName ?? 'لم يُعيَّن بعد'),
-              _Row('السعة', '${section.capacity}'),
-              _Row('المحجوز', '${section.enrolledCount} (منهم ${section.confirmedCount} معتمد)'),
-              _Row('قائمة الانتظار', '${section.waitlistCount}'),
+              _Row(context.l10n.instructor, section.instructorName ?? context.l10n.notAssignedYet),
+              _Row(context.l10n.capacity, '${section.capacity}'),
+              _Row(context.l10n.reserved, context.l10n.approved3(section.enrolledCount, section.confirmedCount)),
+              _Row(context.l10n.waitlist, '${section.waitlistCount}'),
               const SizedBox(height: 12),
-              Text('المواعيد', style: theme.textTheme.titleSmall),
+              Text(context.l10n.meetings, style: theme.textTheme.titleSmall),
               const SizedBox(height: 6),
               MeetingsList(section.meetings),
             ],
@@ -49,7 +50,7 @@ Future<void> showSectionDetails(BuildContext context, StaffSection section) {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إغلاق'),
+          child: Text(context.l10n.close),
         ),
       ],
     ),

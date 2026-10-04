@@ -8,6 +8,7 @@ import '../data/plan_course.dart';
 import '../providers/courses_providers.dart';
 import 'widgets/plan_course_tile.dart';
 import 'widgets/plan_summary.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// خطة الطالب: كل مواد البرنامج في جدول (سنة ← ترم)، ومع كل مادة حالته فيها،
 /// عشان يعرف خلص إيه وفاضله إيه.
@@ -24,10 +25,10 @@ class StudyPlanScreen extends ConsumerWidget {
       loading: const SkeletonList(itemHeight: 72),
       data: (courses) {
         if (courses.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.account_tree_outlined,
-            title: 'لا توجد خطة دراسية',
-            message: 'لم تُحدد مواد برنامجك بعد',
+            title: context.l10n.noStudyPlan,
+            message: context.l10n.yourProgramsCoursesHaventBeen,
           );
         }
         return RefreshIndicator(

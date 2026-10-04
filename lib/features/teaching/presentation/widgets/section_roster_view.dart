@@ -11,12 +11,13 @@ import '../../../courses/presentation/widgets/meetings_list.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
 import '../../data/teaching_models.dart';
 import '../../providers/teaching_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// معانى أكواد الرفض في رصد الدرجات (نفس الكود ممكن يتفسر غير كده في شاشات تانية).
-const _messages = {
-  'not_found': 'الطالب غير مسجل في هذه الشعبة',
-  'invalid_grade': 'هذا التقدير غير متاح للرصد',
-};
+Map<String, String> get _messages => {
+  'not_found': tr.theStudentIsntRegisteredIn,
+  'invalid_grade': tr.thisGradeCantBeRecorded,
+    };
 
 /// كشف طلاب شعبة ورصد درجاتهم. كل تقدير بيتحفظ لحظة اختياره ويوصل للطالب كإشعار.
 /// بيتعرض جنب القائمة على الديسكتوب، وكصفحة على الموبايل.
@@ -43,8 +44,8 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
           .read(teachingActionsProvider)
           .setGrade(widget.section.sectionId, student.studentId, grade),
       successMessage: grade == null
-          ? 'تم مسح درجة ${student.universityCode}'
-          : 'تم رصد $grade لـ ${student.universityCode}',
+          ? context.l10n.theGradeOfWasCleared(student.universityCode)
+          : context.l10n.recordedFor(grade, student.universityCode),
     );
     if (mounted) setState(() => _saving.remove(student.studentId));
   }
@@ -75,7 +76,7 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
             const SizedBox(height: 4),
             Text(
               [
-                'شعبة ${section.sectionNo}',
+                context.l10n.section2(section.sectionNo),
                 creditsLabel(section.credits),
                 section.semesterLabel,
               ].join(' · '),
@@ -88,11 +89,11 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
             Row(
               children: [
                 Expanded(
-                  child: Text('الطلاب المسجلون (${students.length})',
+                  child: Text(context.l10n.registeredStudents(students.length),
                       style: theme.textTheme.titleSmall),
                 ),
                 Text(
-                  students.isEmpty ? '' : 'رُصدت $graded من ${students.length}',
+                  students.isEmpty ? '' : context.l10n.ofRecorded(graded, students.length),
                   key: const Key('graded-count'),
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -112,8 +113,8 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
               const SizedBox(height: 12),
               TextField(
                 onChanged: ref.read(rosterSearchProvider.notifier).set,
-                decoration: const InputDecoration(
-                  hintText: 'ابحث بالكود الجامعي أو الاسم',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchByUniversityCodeOr,
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -121,18 +122,18 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
             ],
             const SizedBox(height: 8),
             if (students.isEmpty)
-              const SizedBox(
+              SizedBox(
                 height: 240,
                 child: EmptyView(
                   icon: Icons.group_off_outlined,
-                  title: 'لا يوجد طلاب مسجلون',
-                  message: 'الطلاب بيظهروا هنا بعد اعتماد تسجيلهم في الشعبة',
+                  title: context.l10n.noRegisteredStudents,
+                  message: context.l10n.studentsAppearHereAfterTheir,
                 ),
               )
             else if (shown.isEmpty)
-              const SizedBox(
+              SizedBox(
                 height: 200,
-                child: EmptyView(icon: Icons.search_off, title: 'لا توجد نتائج'),
+                child: EmptyView(icon: Icons.search_off, title: context.l10n.noResults),
               )
             else
               for (final s in shown)
@@ -191,11 +192,11 @@ class _StudentRow extends StatelessWidget {
                   ),
                   Text(student.fullName, style: theme.textTheme.titleSmall),
                   if (student.isImprovement)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 4),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: TagBadge('تحسين'),
+                        child: TagBadge(context.l10n.improvement),
                       ),
                     ),
                 ],
@@ -212,11 +213,11 @@ class _StudentRow extends StatelessWidget {
               DropdownButton<String?>(
                 key: Key('grade-${student.universityCode}'),
                 value: grade,
-                hint: const Text('لم تُرصد'),
+                hint: Text(context.l10n.notRecorded),
                 underline: const SizedBox.shrink(),
                 onChanged: onGrade,
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('بدون درجة')),
+                  DropdownMenuItem(value: null, child: Text(context.l10n.noGrade)),
                   for (final g in options) DropdownMenuItem(value: g, child: Text(g)),
                 ],
               ),

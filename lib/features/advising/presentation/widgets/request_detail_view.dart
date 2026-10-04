@@ -8,6 +8,7 @@ import '../../../../core/theme/status_style.dart';
 import '../../../registration/presentation/widgets/review_request_parts.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
 import '../../providers/advising_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// طلب تسجيل لطالب: بياناته ومواده والساعات، وقرار المرشد (موافقة / رفض بملاحظة).
 /// بيتعرض جنب القائمة على الديسكتوب، وكصفحة على الموبايل.
@@ -45,12 +46,12 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
   }
 
   Future<void> _approve() async {
+    final l10n = context.l10n;
     final confirmed = await confirmAction(
       context,
-      title: 'الموافقة على الطلب',
-      message: 'سيتم تحويل طلب ${_request.fullName} '
-          '(${_request.totalCredits} ساعة) إلى منسق البرنامج للاعتماد النهائي.',
-      confirmLabel: 'موافقة',
+      title: context.l10n.approveTheRequest,
+      message: context.l10n.sRequestCreditsWillBe(_request.fullName, _request.totalCredits),
+      confirmLabel: context.l10n.approve,
     );
     if (!confirmed) return;
     final note = _note.text.trim();
@@ -58,45 +59,45 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
       () => ref
           .read(advisingActionsProvider)
           .approve(_request.requestId, note: note.isEmpty ? null : note),
-      'تمت الموافقة وتحويل الطلب إلى منسق البرنامج',
+      l10n.approvedAndSentToThe,
     );
   }
 
   Future<void> _reject() async {
+    final l10n = context.l10n;
     final note = _note.text.trim();
     if (note.isEmpty) {
       // السبب بيوصل للطالب، فمطلوب عشان يعرف يعدّل طلبه
-      setState(() => _noteError = 'اكتب سبب الرفض ليصل للطالب');
+      setState(() => _noteError = context.l10n.writeTheReasonForRejection);
       return;
     }
     setState(() => _noteError = null);
     final confirmed = await confirmAction(
       context,
-      title: 'رفض الطلب',
-      message: 'سيتم رفض طلب ${_request.fullName} وإرجاع الأماكن المحجوزة، '
-          'وسيصل السبب للطالب ليعدّل طلبه.',
-      confirmLabel: 'رفض',
+      title: context.l10n.rejectTheRequest,
+      message: context.l10n.sRequestWillBeRejected(_request.fullName),
+      confirmLabel: context.l10n.reject,
       destructive: true,
     );
     if (!confirmed) return;
     await _run(
       () => ref.read(advisingActionsProvider).reject(_request.requestId, note: note),
-      'تم رفض الطلب وإرجاع الأماكن',
+      l10n.theRequestWasRejectedAnd,
     );
   }
 
   Future<void> _allowExtra() async {
+    final l10n = context.l10n;
     final confirmed = await confirmAction(
       context,
-      title: 'مادة إضافية للتخرج',
-      message: 'سيُسمح لـ ${_request.fullName} بمادة إضافية فوق الحد الأقصى للساعات '
-          'إذا كانت تؤدي للتخرج. لا يمكن التراجع عن هذا السماح.',
-      confirmLabel: 'سماح',
+      title: context.l10n.extraCourseForGraduation,
+      message: context.l10n.willBeAllowedOneExtra(_request.fullName),
+      confirmLabel: context.l10n.allow,
     );
     if (!confirmed) return;
     await _run(
       () => ref.read(advisingActionsProvider).allowGraduationExtra(_request.requestId),
-      'تم السماح بمادة إضافية للتخرج',
+      l10n.anExtraCourseForGraduation,
     );
   }
 
@@ -114,10 +115,10 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
         const SizedBox(height: 16),
         RequestCreditsCard(request),
         const SizedBox(height: 16),
-        Text('المواد المطلوبة', style: theme.textTheme.titleSmall),
+        Text(context.l10n.requestedCourses, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         if (request.items.isEmpty)
-          Text('لا توجد مواد في هذا الطلب',
+          Text(context.l10n.thereAreNoCoursesIn,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant))
         else
@@ -129,7 +130,7 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
             key: const Key('open-student'),
             onPressed: () => context.push('/advisor/student/${request.studentId}'),
             icon: const Icon(Icons.account_tree_outlined),
-            label: const Text('عرض الخطة الدراسية للطالب'),
+            label: Text(context.l10n.viewTheStudentsStudyPlan),
           ),
         ),
         const SizedBox(height: 8),
@@ -148,7 +149,7 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('قرار المرشد', style: theme.textTheme.titleSmall),
+            Text(context.l10n.advisorsDecision, style: theme.textTheme.titleSmall),
             const SizedBox(height: 12),
             TextField(
               key: const Key('advisor-note'),
@@ -159,8 +160,8 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
                 if (_noteError != null) setState(() => _noteError = null);
               },
               decoration: InputDecoration(
-                labelText: 'ملاحظة للطالب',
-                helperText: 'اختيارية عند الموافقة، ومطلوبة عند الرفض',
+                labelText: context.l10n.noteToTheStudent,
+                helperText: context.l10n.optionalWhenApprovingRequiredWhen,
                 errorText: _noteError,
               ),
             ),
@@ -173,8 +174,8 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
                     Icon(Icons.school_outlined,
                         size: 18, color: UiStatus.approved.color(context)),
                     const SizedBox(width: 8),
-                    const Expanded(
-                        child: Text('سمحت بمادة إضافية للتخرج لهذا الطالب')),
+                    Expanded(
+                        child: Text(context.l10n.iAllowedAnExtraCourse)),
                   ],
                 ),
               )
@@ -185,7 +186,7 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
                   key: const Key('allow-extra'),
                   onPressed: _busy ? null : _allowExtra,
                   icon: const Icon(Icons.add_circle_outline),
-                  label: const Text('السماح بمادة إضافية للتخرج'),
+                  label: Text(context.l10n.allowAnExtraCourseFor),
                 ),
               ),
             Row(
@@ -200,7 +201,7 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2.5))
                         : const Icon(Icons.check),
-                    label: const Text('موافقة'),
+                    label: Text(context.l10n.approve),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -213,7 +214,7 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
                     ),
                     onPressed: _busy ? null : _reject,
                     icon: const Icon(Icons.close),
-                    label: const Text('رفض'),
+                    label: Text(context.l10n.reject),
                   ),
                 ),
               ],
@@ -228,8 +229,8 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
     final request = _request;
     final theme = Theme.of(context);
     final notes = [
-      if (request.advisorNote != null) ('ملاحظتك', request.advisorNote!),
-      if (request.coordinatorNote != null) ('ملاحظة المنسق', request.coordinatorNote!),
+      if (request.advisorNote != null) (context.l10n.yourNote, request.advisorNote!),
+      if (request.coordinatorNote != null) (context.l10n.coordinatorsNote, request.coordinatorNote!),
     ];
     if (notes.isEmpty) return const SizedBox.shrink();
 

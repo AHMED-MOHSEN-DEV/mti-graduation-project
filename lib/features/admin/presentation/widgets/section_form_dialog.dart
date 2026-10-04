@@ -9,11 +9,12 @@ import '../../../manager/data/catalog_models.dart';
 import '../../../manager/presentation/widgets/course_picker_dialog.dart';
 import '../../data/semester_models.dart';
 import '../../providers/operations_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
-const _messages = {
+Map<String, String> get _messages => {
   ...catalogMessages,
-  'has_enrollments': 'لا يمكن حذف شعبة فيها طلاب مسجلين أو درجات',
-};
+  'has_enrollments': tr.aSectionWithRegisteredStudents,
+    };
 
 /// إضافة شعبة ([section] = null) أو تعديل شعبة موجودة، ومواعيدها ومدرسها.
 /// بيرجّع true لو اتحفظت أو اتحذفت.
@@ -123,25 +124,24 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
         : (code: _course!.code, title: _course!.title);
 
     return FormDialogFrame(
-      title: widget.section == null ? 'شعبة جديدة' : 'تعديل شعبة',
+      title: widget.section == null ? context.l10n.newSection : context.l10n.editSection,
       formKey: _formKey,
       messages: _messages,
       onSubmit: _save,
       onDelete: widget.section == null
           ? null
           : () => ref.read(operationsActionsProvider).deleteSection(widget.section!.sectionId),
-      deleteTitle: 'حذف شعبة',
-      deleteMessage: 'سيتم حذف شعبة ${widget.section?.sectionNo} من ${widget.section?.code} '
-          'ومواعيدها وقائمة انتظارها. لا يمكن حذف شعبة فيها طلاب أو درجات.',
+      deleteTitle: context.l10n.deleteSection,
+      deleteMessage: context.l10n.sectionOfWillBeDeleted(widget.section?.sectionNo ?? 0, widget.section?.code ?? ''),
       width: 520,
       children: [
         InputDecorator(
-          decoration: const InputDecoration(labelText: 'المادة'),
+          decoration: InputDecoration(labelText: context.l10n.course),
           child: Row(
             children: [
               Expanded(
                 child: courseTitle == null
-                    ? Text('لم تُختر مادة بعد',
+                    ? Text(context.l10n.noCourseSelectedYet,
                         style: theme.textTheme.bodyMedium
                             ?.copyWith(color: theme.colorScheme.onSurfaceVariant))
                     : CourseHeading(code: courseTitle.code, title: courseTitle.title),
@@ -151,7 +151,7 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
                 TextButton(
                   key: const Key('pick-course'),
                   onPressed: _pickCourse,
-                  child: Text(_course == null ? 'اختيار' : 'تغيير'),
+                  child: Text(_course == null ? context.l10n.choose : context.l10n.change),
                 ),
             ],
           ),
@@ -160,7 +160,7 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
           Padding(
             padding: const EdgeInsets.only(top: 4, right: 12),
             child: FormField<bool>(
-              validator: (_) => _course == null ? 'اختر المادة' : null,
+              validator: (_) => _course == null ? context.l10n.chooseACourse : null,
               builder: (state) => state.hasError
                   ? Text(state.errorText!,
                       style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error))
@@ -173,12 +173,12 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
           children: [
             Expanded(
               child: IntField(
-                  key: const Key('section-no'), controller: _sectionNo, label: 'رقم الشعبة'),
+                  key: const Key('section-no'), controller: _sectionNo, label: context.l10n.sectionNumber),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: IntField(
-                  key: const Key('section-capacity'), controller: _capacity, label: 'السعة'),
+                  key: const Key('section-capacity'), controller: _capacity, label: context.l10n.capacity),
             ),
           ],
         ),
@@ -187,10 +187,10 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
           key: const Key('section-instructor'),
           initialValue: instructors.any((i) => i.id == _instructorId) ? _instructorId : null,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'المدرس'),
+          decoration: InputDecoration(labelText: context.l10n.instructor),
           onChanged: (id) => setState(() => _instructorId = id),
           items: [
-            const DropdownMenuItem(value: null, child: Text('بدون مدرس')),
+            DropdownMenuItem(value: null, child: Text(context.l10n.noInstructor)),
             for (final i in instructors)
               DropdownMenuItem(value: i.id, child: Text('${i.universityCode} · ${i.fullName}')),
           ],
@@ -198,17 +198,17 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: Text('المواعيد', style: theme.textTheme.titleSmall)),
+            Expanded(child: Text(context.l10n.meetings, style: theme.textTheme.titleSmall)),
             TextButton.icon(
               key: const Key('add-meeting'),
               onPressed: () => setState(() => _meetings.add(_MeetingRow())),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('إضافة ميعاد'),
+              label: Text(context.l10n.addAMeeting),
             ),
           ],
         ),
         if (_meetings.isEmpty)
-          Text('لم تُضف مواعيد. الشعبة من غير مواعيد مبتتعارضش مع أي مادة.',
+          Text(context.l10n.noMeetingsAddedASection,
               style: theme.textTheme.bodySmall
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         for (final (i, m) in _meetings.indexed)
@@ -261,7 +261,7 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-day-$index'),
                       initialValue: row.day,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'اليوم', isDense: true),
+                      decoration: InputDecoration(labelText: context.l10n.day, isDense: true),
                       onChanged: (d) {
                         row.day = d ?? row.day;
                         onChanged();
@@ -278,7 +278,7 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-kind-$index'),
                       initialValue: row.kind,
                       isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'النوع', isDense: true),
+                      decoration: InputDecoration(labelText: context.l10n.type, isDense: true),
                       onChanged: (k) {
                         row.kind = k ?? row.kind;
                         onChanged();
@@ -291,7 +291,7 @@ class _MeetingEditor extends StatelessWidget {
                   ),
                   IconButton(
                     key: Key('meeting-remove-$index'),
-                    tooltip: 'حذف الميعاد',
+                    tooltip: context.l10n.deleteMeeting,
                     icon: const Icon(Icons.delete_outline),
                     onPressed: onRemove,
                   ),
@@ -306,8 +306,8 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-start-$index'),
                       controller: row.start,
                       textDirection: TextDirection.ltr,
-                      decoration: const InputDecoration(
-                          labelText: 'من', hintText: '09:00', isDense: true),
+                      decoration: InputDecoration(
+                          labelText: context.l10n.from, hintText: '09:00', isDense: true),
                       validator: _time,
                     ),
                   ),
@@ -317,8 +317,8 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-end-$index'),
                       controller: row.end,
                       textDirection: TextDirection.ltr,
-                      decoration: const InputDecoration(
-                          labelText: 'إلى', hintText: '10:40', isDense: true),
+                      decoration: InputDecoration(
+                          labelText: context.l10n.to, hintText: '10:40', isDense: true),
                       validator: _time,
                     ),
                   ),
@@ -328,7 +328,7 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-room-$index'),
                       controller: row.room,
                       textDirection: TextDirection.ltr,
-                      decoration: const InputDecoration(labelText: 'القاعة', isDense: true),
+                      decoration: InputDecoration(labelText: context.l10n.room, isDense: true),
                     ),
                   ),
                 ],

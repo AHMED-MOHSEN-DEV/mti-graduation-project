@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// بيعرض كود الدخول وكلمة السر المتولدة. كلمة السر بتتخزن مشفرة، فبتظهر هنا مرة واحدة بس.
 Future<void> showCredentialsDialog(
@@ -28,13 +29,12 @@ Future<void> showCredentialsDialog(
                   Text(name, style: theme.textTheme.titleMedium),
                   const SizedBox(height: 12),
                 ],
-                _CopyRow(label: 'الكود الجامعي', value: code),
+                _CopyRow(label: context.l10n.universityCode, value: code),
                 const SizedBox(height: 8),
-                _CopyRow(label: 'كلمة السر', value: password),
+                _CopyRow(label: context.l10n.password2, value: password),
                 const SizedBox(height: 16),
                 Text(
-                  'كلمة السر بتظهر مرة واحدة فقط ولا يمكن استرجاعها لاحقًا. '
-                  'انسخها أو اكتبها قبل الإغلاق، ولو ضاعت اعمل إعادة تعيين.',
+                  context.l10n.thePasswordIsShownOnly,
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -45,7 +45,7 @@ Future<void> showCredentialsDialog(
             FilledButton(
               autofocus: true,
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('تم'),
+              child: Text(context.l10n.done),
             ),
           ],
         );
@@ -90,15 +90,16 @@ class _CopyRow extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'نسخ',
+            tooltip: context.l10n.copy,
             icon: const Icon(Icons.copy, size: 18),
             onPressed: () async {
+              final l10n = context.l10n;
               final messenger = ScaffoldMessenger.of(context);
               await Clipboard.setData(ClipboardData(text: value));
               messenger
                 ..hideCurrentSnackBar()
-                ..showSnackBar(const SnackBar(
-                    content: Text('تم النسخ'), duration: Duration(seconds: 1)));
+                ..showSnackBar(SnackBar(
+                    content: Text(l10n.copied), duration: Duration(seconds: 1)));
             },
           ),
         ],

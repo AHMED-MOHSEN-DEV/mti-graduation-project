@@ -11,6 +11,7 @@ import '../../../manager/providers/catalog_providers.dart';
 import '../../data/prerequisite_models.dart';
 import '../../providers/admin_providers.dart';
 import 'add_prerequisite_dialog.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// متطلبات مادة واحدة: إضافة، تعديل التقدير المطلوب، حذف.
 /// بتتعرض كصفحة على الموبايل، وجنب القائمة على الديسكتوب.
@@ -29,9 +30,9 @@ class _CoursePrerequisitesViewState
   bool _busy = false;
 
   // `not_found` هنا معناها إن المتطلب اتحذف من مكان تاني
-  static const _messages = {
-    'not_found': 'هذا المتطلب لم يعد موجودًا، تم تحديث القائمة',
-  };
+  Map<String, String> get _messages => {
+    'not_found': context.l10n.thisPrerequisiteNoLongerExists,
+      };
 
   CoursePrerequisites get _course => widget.course;
 
@@ -60,7 +61,7 @@ class _CoursePrerequisitesViewState
       () => ref
           .read(prerequisiteActionsProvider)
           .add(_course.courseId, picked.course.courseId, picked.minGrade),
-      'تمت إضافة ${picked.course.code} كمتطلب سابق لـ ${_course.code}',
+      context.l10n.wasAddedAsAPrerequisite(picked.course.code, _course.code),
     );
   }
 
@@ -68,15 +69,15 @@ class _CoursePrerequisitesViewState
         () => ref
             .read(prerequisiteActionsProvider)
             .updateGrade(_course.courseId, p.courseId, grade),
-        'أصبح التقدير المطلوب في ${p.code} هو $grade',
+        context.l10n.theRequiredGradeInIs(p.code, grade),
       );
 
   Future<void> _remove(LinkedCourse p) async {
     final confirmed = await confirmAction(
       context,
-      title: 'حذف متطلب سابق',
-      message: 'لن يكون النجاح في ${p.code} شرطًا لتسجيل ${_course.code}.',
-      confirmLabel: 'حذف',
+      title: context.l10n.deletePrerequisite,
+      message: context.l10n.passingWillNoLongerBe(p.code, _course.code),
+      confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -84,7 +85,7 @@ class _CoursePrerequisitesViewState
       () => ref
           .read(prerequisiteActionsProvider)
           .remove(_course.courseId, p.courseId),
-      'تم حذف ${p.code} من متطلبات ${_course.code}',
+      context.l10n.wasRemovedFromThePrerequisites(p.code, _course.code),
     );
   }
 
@@ -111,7 +112,7 @@ class _CoursePrerequisitesViewState
               TextButton.icon(
                 onPressed: _busy ? null : _editCourse,
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('تعديل المادة'),
+                label: Text(context.l10n.editCourse),
               ),
           ],
         ),
@@ -121,7 +122,7 @@ class _CoursePrerequisitesViewState
             creditsLabel(course.credits),
             if (course.phase != null) phaseLabel(course.phase!),
             if (course.requirement != null)
-              course.requirement == 'elective' ? 'اختيارية' : 'إجبارية',
+              course.requirement == 'elective' ? context.l10n.elective : context.l10n.compulsory,
           ].join(' · '),
           style: muted,
         ),
@@ -130,7 +131,7 @@ class _CoursePrerequisitesViewState
           children: [
             Expanded(
               child:
-                  Text('المتطلبات السابقة', style: theme.textTheme.titleSmall),
+                  Text(context.l10n.prerequisites2, style: theme.textTheme.titleSmall),
             ),
             FilledButton.tonalIcon(
               onPressed: _busy ? null : _add,
@@ -139,13 +140,13 @@ class _CoursePrerequisitesViewState
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2.5))
                   : const Icon(Icons.add),
-              label: const Text('إضافة متطلب'),
+              label: Text(context.l10n.addPrerequisite),
             ),
           ],
         ),
         const SizedBox(height: 8),
         if (course.prerequisites.isEmpty)
-          Text('لا توجد متطلبات سابقة', style: muted)
+          Text(context.l10n.noPrerequisites2, style: muted)
         else
           for (final p in course.prerequisites)
             Padding(
@@ -155,7 +156,7 @@ class _CoursePrerequisitesViewState
                   Expanded(child: CourseHeading(code: p.code, title: p.title)),
                   const SizedBox(width: 8),
                   Tooltip(
-                    message: 'أقل تقدير مطلوب',
+                    message: context.l10n.minimumRequiredGrade,
                     child: DropdownButton<String>(
                       key: Key('grade-${p.courseId}'),
                       value: p.minGrade,
@@ -174,7 +175,7 @@ class _CoursePrerequisitesViewState
                     ),
                   ),
                   IconButton(
-                    tooltip: 'حذف المتطلب',
+                    tooltip: context.l10n.deletePrerequisite2,
                     color: theme.colorScheme.error,
                     icon: const Icon(Icons.delete_outline),
                     onPressed: _busy ? null : () => _remove(p),
@@ -183,10 +184,10 @@ class _CoursePrerequisitesViewState
               ),
             ),
         const SizedBox(height: 20),
-        Text('مواد تعتمد على هذه المادة', style: theme.textTheme.titleSmall),
+        Text(context.l10n.coursesThatDependOnThis, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         if (course.unlocks.isEmpty)
-          Text('لا توجد مواد تعتمد عليها', style: muted)
+          Text(context.l10n.noCoursesDependOnIt, style: muted)
         else
           for (final u in course.unlocks)
             Padding(

@@ -15,6 +15,7 @@ import 'widgets/new_regulation_wizard.dart';
 import 'widgets/program_dialogs.dart';
 import 'widgets/program_plan_view.dart';
 import 'widgets/regulation_form_dialog.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// اللوائح: كل لائحة وبرامجها، والضغط على برنامج بيفتح خطته للتعديل.
 class RegulationsScreen extends ConsumerWidget {
@@ -67,30 +68,30 @@ class _RegulationsPane extends ConsumerWidget {
                 if (created && context.mounted) {
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
-                    ..showSnackBar(const SnackBar(
-                      content: Text('تم إنشاء اللائحة كمسودة. انشرها لتظهر لطلابها.'),
+                    ..showSnackBar(SnackBar(
+                      content: Text(context.l10n.theRegulationWasCreatedAs),
                     ));
                 }
               },
               icon: const Icon(Icons.auto_awesome_motion_outlined),
-              label: const Text('لائحة جديدة بخطتها'),
+              label: Text(context.l10n.newRegulationWithAPlan),
             ),
             OutlinedButton.icon(
               key: const Key('new-regulation-empty'),
               onPressed: () => showRegulationFormDialog(context),
               icon: const Icon(Icons.add),
-              label: const Text('لائحة فاضية'),
+              label: Text(context.l10n.emptyRegulation),
             ),
           ],
         ),
         const SizedBox(height: 12),
         if (regulations.isEmpty)
-          const SizedBox(
+          SizedBox(
             height: 320,
             child: EmptyView(
               icon: Icons.gavel_outlined,
-              title: 'لا توجد لوائح',
-              message: 'أنشئ لائحة ثم أضف لها برامجها',
+              title: context.l10n.noRegulations,
+              message: context.l10n.createARegulationThenAdd,
             ),
           ),
         for (final r in regulations)
@@ -116,12 +117,11 @@ class _RegulationCard extends ConsumerWidget {
     final publish = !regulation.isPublished;
     final confirmed = await confirmAction(
       context,
-      title: publish ? 'نشر اللائحة' : 'إخفاء اللائحة',
+      title: publish ? context.l10n.publishTheRegulation : context.l10n.hideTheRegulation,
       message: publish
-          ? 'طلاب برامج ${regulation.nameAr} هيشوفوا خطتهم والمواد المتاحة ويقدروا يسجلوا.'
-          : 'طلاب برامج ${regulation.nameAr} مش هيشوفوا خطتهم ولا مواد متاحة، ولا يقدروا يسجلوا '
-              'لحد ما تنشرها تاني. تسجيلاتهم الحالية مش بتتأثر.',
-      confirmLabel: publish ? 'نشر' : 'إخفاء',
+          ? context.l10n.studentsOfProgramsWillSee(regulation.nameAr)
+          : context.l10n.studentsOfProgramsWontSee(regulation.nameAr),
+      confirmLabel: publish ? context.l10n.publish : context.l10n.hide,
       destructive: !publish,
     );
     if (!confirmed || !context.mounted) return;
@@ -130,7 +130,7 @@ class _RegulationCard extends ConsumerWidget {
       action: () => ref
           .read(catalogActionsProvider)
           .setRegulationPublished(regulation.id, publish),
-      successMessage: publish ? 'تم نشر اللائحة للطلاب' : 'تم إخفاء اللائحة عن الطلاب',
+      successMessage: publish ? context.l10n.theRegulationWasPublishedTo : context.l10n.theRegulationWasHiddenFrom,
     );
   }
 
@@ -158,7 +158,7 @@ class _RegulationCard extends ConsumerWidget {
                 ].join(' · '),
               ),
               trailing: IconButton(
-                tooltip: 'تعديل اللائحة',
+                tooltip: context.l10n.editTheRegulation,
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () =>
                     showRegulationFormDialog(context, regulation: regulation),
@@ -179,8 +179,8 @@ class _RegulationCard extends ConsumerWidget {
                         ? Icons.visibility_off_outlined
                         : Icons.publish_outlined),
                     label: Text(regulation.isPublished
-                        ? 'إخفاء عن الطلاب'
-                        : 'نشر للطلاب'),
+                        ? context.l10n.hideFromStudents
+                        : context.l10n.publishToStudents),
                   ),
                 ],
               ),
@@ -200,7 +200,7 @@ class _RegulationCard extends ConsumerWidget {
             if (programs.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Text('لا توجد برامج في هذه اللائحة',
+                child: Text(context.l10n.thereAreNoProgramsIn,
                     style: theme.textTheme.bodySmall?.copyWith(color: muted)),
               ),
             Align(
@@ -215,7 +215,7 @@ class _RegulationCard extends ConsumerWidget {
                         ref.read(selectedProgramIdProvider.notifier).set(id),
                   ),
                   icon: const Icon(Icons.add),
-                  label: const Text('برنامج جديد'),
+                  label: Text(context.l10n.newProgram),
                 ),
               ),
             ),
@@ -240,7 +240,7 @@ class _PublishChip extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       avatar: Icon(published ? Icons.visibility_outlined : Icons.edit_note,
           size: 18, color: status.color(context)),
-      label: Text(published ? 'منشورة للطلاب' : 'مسودة (مخفية عن الطلاب)'),
+      label: Text(published ? context.l10n.publishedToStudents : context.l10n.draftHiddenFromStudents),
     );
   }
 }
@@ -252,9 +252,9 @@ class _DetailPane extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final id = ref.watch(selectedProgramIdProvider);
     if (id == null) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.touch_app_outlined,
-        title: 'اختر برنامجًا لتعديل خطته',
+        title: context.l10n.selectAProgramToEdit,
       );
     }
     return ProgramPlanView(
@@ -274,10 +274,10 @@ class ProgramPlanScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('خطة البرنامج')),
+      appBar: AppBar(title: Text(context.l10n.programPlan)),
       body: SafeArea(
         child: programId == null
-            ? const EmptyView(icon: Icons.search_off, title: 'هذا البرنامج غير موجود')
+            ? EmptyView(icon: Icons.search_off, title: context.l10n.thisProgramDoesntExist)
             : ProgramPlanView(
                 programId: programId!,
                 onDeleted: () => context.pop(),

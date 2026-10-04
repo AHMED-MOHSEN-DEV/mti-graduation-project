@@ -7,6 +7,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
 import '../data/grade_models.dart';
 import '../providers/admin_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// قائمة الطلاب. الضغط على طالب بيفتح جدول درجاته.
 class AdminStudentsScreen extends ConsumerStatefulWidget {
@@ -31,10 +32,10 @@ class _AdminStudentsScreenState extends ConsumerState<AdminStudentsScreen> {
       loading: const SkeletonList(itemHeight: 64),
       data: (students) {
         if (students.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.school_outlined,
-            title: 'لا يوجد طلاب',
-            message: 'لم تُضف حسابات طلاب إلى النظام بعد',
+            title: context.l10n.noStudents,
+            message: context.l10n.noStudentAccountsHaveBeen,
           );
         }
         final shown = [
@@ -48,8 +49,8 @@ class _AdminStudentsScreenState extends ConsumerState<AdminStudentsScreen> {
               child: TextField(
                 onChanged: (value) => setState(() => _query = value),
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'ابحث بالكود الجامعي أو الاسم',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchByUniversityCodeOr,
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -60,10 +61,10 @@ class _AdminStudentsScreenState extends ConsumerState<AdminStudentsScreen> {
                 onRefresh: () => ref.refresh(adminStudentsProvider.future),
                 child: shown.isEmpty
                     ? ListView(
-                        children: const [
+                        children: [
                           SizedBox(height: 80),
                           EmptyView(
-                              icon: Icons.search_off, title: 'لا توجد نتائج'),
+                              icon: Icons.search_off, title: context.l10n.noResults),
                         ],
                       )
                     : ListView.separated(
@@ -94,14 +95,14 @@ class _AdminStudentsScreenState extends ConsumerState<AdminStudentsScreen> {
                               [
                                 s.program,
                                 levelLabel(s.level),
-                                '${s.earnedCredits} من ${s.totalCredits} ساعة',
+                                context.l10n.ofCredits(s.earnedCredits, s.totalCredits),
                               ].join(' · '),
                             ),
                             trailing: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text('المعدل',
+                                Text(context.l10n.gpa,
                                     style: theme.textTheme.labelSmall
                                         ?.copyWith(color: muted)),
                                 Text(s.gpa?.toStringAsFixed(2) ?? '—',

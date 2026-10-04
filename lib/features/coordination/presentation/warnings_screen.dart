@@ -10,6 +10,7 @@ import '../../auth/providers/auth_providers.dart';
 import '../../registration/presentation/widgets/action_feedback.dart';
 import '../data/coordination_models.dart';
 import '../providers/coordination_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// الإنذارات الأكاديمية (معدل فصلي أقل من 2.0 في فصل رئيسي). الأدمن بس هو اللي يسجّلها بعد رصد الدرجات.
 class WarningsScreen extends ConsumerStatefulWidget {
@@ -23,15 +24,15 @@ class _WarningsScreenState extends ConsumerState<WarningsScreen> {
   bool _busy = false;
 
   Future<void> _record(int semesterId, String label) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final ok = UiStatus.available.color(context);
     final bad = Theme.of(context).colorScheme.error;
     final confirmed = await confirmAction(
       context,
-      title: 'تسجيل إنذارات $label',
-      message: 'سيتم تسجيل إنذار أكاديمي لكل طالب معدله الفصلي أقل من 2.0 في هذا الفصل. '
-          'نفّذ هذا بعد رصد كل الدرجات. الإنذار المسجل قبل كده مش بيتكرر.',
-      confirmLabel: 'تسجيل',
+      title: context.l10n.recordWarningsFor(label),
+      message: context.l10n.anAcademicWarningWillBe,
+      confirmLabel: context.l10n.record,
     );
     if (!confirmed || !mounted) return;
     setState(() => _busy = true);
@@ -41,15 +42,15 @@ class _WarningsScreenState extends ConsumerState<WarningsScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
           content: Text(count == 0
-              ? 'لا توجد إنذارات جديدة'
-              : 'تم تسجيل $count إنذار جديد'),
+              ? l10n.noNewWarnings
+              : l10n.newWarningsWereRecorded(count)),
           backgroundColor: ok,
         ));
     } catch (_) {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(SnackBar(
-            content: const Text('تعذر تسجيل الإنذارات، حاول مرة أخرى'),
+            content: Text(l10n.couldntRecordTheWarningsPlease),
             backgroundColor: bad));
     }
     if (mounted) setState(() => _busy = false);
@@ -82,7 +83,7 @@ class _WarningsScreenState extends ConsumerState<WarningsScreen> {
                         dimension: 20,
                         child: CircularProgressIndicator(strokeWidth: 2.5))
                     : const Icon(Icons.report_gmailerrorred_outlined),
-                label: const Text('تسجيل إنذارات الفصل الحالي'),
+                label: Text(context.l10n.recordWarningsForTheCurrent),
               ),
             ),
           ),
@@ -93,10 +94,10 @@ class _WarningsScreenState extends ConsumerState<WarningsScreen> {
             loading: const SkeletonList(itemHeight: 72),
             data: (items) {
               if (items.isEmpty) {
-                return const EmptyView(
+                return EmptyView(
                   icon: Icons.verified_user_outlined,
-                  title: 'لا توجد إنذارات أكاديمية',
-                  message: 'لم يُسجَّل إنذار لأي طالب حتى الآن',
+                  title: context.l10n.noAcademicWarnings,
+                  message: context.l10n.noWarningHasBeenRecorded,
                 );
               }
               return RefreshIndicator(
@@ -132,7 +133,7 @@ class _WarningsScreenState extends ConsumerState<WarningsScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text('المعدل الفصلي',
+                          Text(context.l10n.semesterGpa,
                               style: theme.textTheme.labelSmall
                                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
                           Text(w.semesterGpa.toStringAsFixed(2),

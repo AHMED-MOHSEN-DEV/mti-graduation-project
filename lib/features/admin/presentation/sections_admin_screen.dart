@@ -7,6 +7,7 @@ import '../../coordination/presentation/widgets/staff_sections_view.dart';
 import '../data/semester_models.dart';
 import '../providers/operations_providers.dart';
 import 'widgets/section_form_dialog.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// إدارة الشعب: اختيار الفصل، وإضافة شعبة، وتعديل سعتها ومدرسها ومواعيدها بالضغط عليها.
 class SectionsAdminScreen extends ConsumerWidget {
@@ -37,14 +38,14 @@ class SectionsAdminScreen extends ConsumerWidget {
                 key: const Key('sections-semester'),
                 initialValue: selected?.id,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'الفصل الدراسي', isDense: true),
+                decoration: InputDecoration(labelText: context.l10n.semester, isDense: true),
                 onChanged: (id) => ref.read(sectionsSemesterProvider.notifier).set(id),
                 items: [
                   for (final s in semesters)
                     DropdownMenuItem(
                       value: s.id,
                       child: Text(
-                          '${termLabel(s.term)} ${s.academicYear}${s.isCurrent ? ' (الحالي)' : ''}'),
+                          '${termLabel(s.term)} ${s.academicYear}${s.isCurrent ? context.l10n.current : ''}'),
                     ),
                 ],
               ),
@@ -56,7 +57,7 @@ class SectionsAdminScreen extends ConsumerWidget {
                   ? null
                   : () => showSectionFormDialog(context, semesterId: selected.id),
               icon: const Icon(Icons.add),
-              label: const Text('شعبة جديدة'),
+              label: Text(context.l10n.newSection),
             ),
           ],
         ),

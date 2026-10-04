@@ -8,6 +8,7 @@ import '../../courses/providers/courses_providers.dart';
 import '../../registration/data/registration.dart';
 import '../data/advising_models.dart';
 import '../data/advising_repository.dart';
+import '../../../core/l10n/l10n.dart';
 
 final advisingRepositoryProvider = Provider<AdvisingRepository>(
   (ref) => AdvisingRepository(ref.watch(supabaseClientProvider)),
@@ -30,13 +31,16 @@ final advisedStudentPlanProvider =
 );
 
 enum RequestFilter {
-  pending('بانتظار مراجعتي'),
-  decided('تمت مراجعتها'),
-  all('الكل');
+  pending,
+  decided,
+  all;
 
-  const RequestFilter(this.label);
-
-  final String label;
+  /// الاسم بلغة التطبيق الحالية.
+  String get label => switch (this) {
+        pending => tr.waitingForMyReview,
+        decided => tr.reviewed,
+        all => tr.all,
+      };
 
   bool accepts(ReviewRequest r) => switch (this) {
         pending => r.isPending,
@@ -109,9 +113,9 @@ final advisingActionsProvider =
 
 /// نص حالة الطلب من وجهة نظر المرشد.
 String advisorStatusLabel(RequestStatus status) => switch (status) {
-      RequestStatus.pendingAdvisor => 'بانتظار مراجعتك',
-      RequestStatus.pendingCoordinator => 'وافقت — عند المنسق',
-      RequestStatus.approved => 'معتمد',
-      RequestStatus.rejected => 'مرفوض',
-      RequestStatus.draft => 'مسودة',
+      RequestStatus.pendingAdvisor => tr.waitingForYourReview,
+      RequestStatus.pendingCoordinator => tr.approvedByAdvisorWithCoordinator,
+      RequestStatus.approved => tr.approved2,
+      RequestStatus.rejected => tr.rejected,
+      RequestStatus.draft => tr.draft,
     };

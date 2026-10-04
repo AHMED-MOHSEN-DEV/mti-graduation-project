@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/errors/rejection_messages.dart';
 import '../../../../core/theme/status_style.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// بينفذ عملية تسجيل ويعرض نتيجتها في snackbar:
 /// أخضر لو نجحت، وأحمر برسالة الرفض بالعربي لو اترفضت.
@@ -13,6 +14,7 @@ Future<bool> runRegistrationAction(
   required String successMessage,
   Map<String, String> messages = const {},
 }) async {
+  final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
   final success = UiStatus.available.color(context);
   final failure = Theme.of(context).colorScheme.error;
@@ -21,7 +23,7 @@ Future<bool> runRegistrationAction(
   try {
     code = await action();
   } catch (_) {
-    _show(messenger, 'تعذر الاتصال بالخادم، حاول مرة أخرى', failure);
+    _show(messenger, l10n.couldntReachTheServerPlease, failure);
     return false;
   }
 
@@ -56,7 +58,7 @@ Future<bool> confirmAction(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           autofocus: true,

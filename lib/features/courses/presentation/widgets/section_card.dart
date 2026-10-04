@@ -7,6 +7,7 @@ import '../../../../core/widgets/course_heading.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../data/offered_section.dart';
 import 'meetings_list.dart';
+import '../../../../core/l10n/l10n.dart';
 
 class SectionCard extends StatelessWidget {
   const SectionCard({
@@ -75,18 +76,18 @@ class SectionCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(creditsLabel(section.credits), style: meta),
-                  Text('مجموعة ${section.sectionNo}', style: meta),
+                  Text(context.l10n.section3(section.sectionNo), style: meta),
                   Text(
                     section.remainingSeats == 0
-                        ? 'لا توجد أماكن'
-                        : 'متبقي ${seatsLabel(section.remainingSeats)}',
+                        ? context.l10n.noSeatsLeft
+                        : context.l10n.left(seatsLabel(section.remainingSeats)),
                     style: meta,
                   ),
                   if (section.alreadyPassed)
-                    const TagBadge('تحسين'),
+                    TagBadge(context.l10n.improvement),
                   if (section.onWaitlist)
-                    const StatusBadge(UiStatus.warning,
-                        label: 'في قائمة الانتظار', showIcon: false),
+                    StatusBadge(UiStatus.warning,
+                        label: context.l10n.onTheWaitlist, showIcon: false),
                 ],
               ),
               const SizedBox(height: 6),

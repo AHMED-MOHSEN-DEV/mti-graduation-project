@@ -1,5 +1,6 @@
 import '../../../core/theme/status_style.dart';
 import '../../courses/data/offered_section.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// مواعيد الترم الحالي.
 class SemesterInfo {
@@ -33,15 +34,22 @@ class SemesterInfo {
 }
 
 enum RequestStatus {
-  draft('لم يُرسل بعد', UiStatus.inCart),
-  pendingAdvisor('في انتظار المرشد الأكاديمي', UiStatus.pending),
-  pendingCoordinator('في انتظار منسق البرنامج', UiStatus.pending),
-  approved('معتمد', UiStatus.approved),
-  rejected('مرفوض', UiStatus.rejected);
+  draft(UiStatus.inCart),
+  pendingAdvisor(UiStatus.pending),
+  pendingCoordinator(UiStatus.pending),
+  approved(UiStatus.approved),
+  rejected(UiStatus.rejected);
 
-  const RequestStatus(this.label, this.uiStatus);
+  const RequestStatus(this.uiStatus);
 
-  final String label;
+  /// الاسم بلغة التطبيق الحالية.
+  String get label => switch (this) {
+        draft => tr.notSentYet,
+        pendingAdvisor => tr.waitingForTheAcademicAdvisor,
+        pendingCoordinator => tr.waitingForTheProgramCoordinator,
+        approved => tr.approved2,
+        rejected => tr.rejected,
+      };
   final UiStatus uiStatus;
 
   static RequestStatus parse(String value) => switch (value) {

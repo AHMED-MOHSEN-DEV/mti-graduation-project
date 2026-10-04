@@ -1,4 +1,5 @@
 import '../../../core/utils/formatters.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// صف من `admin_list_students()`.
 class AdminStudent {
@@ -68,5 +69,5 @@ class SemesterOption {
   final bool isCurrent;
 
   String get label =>
-      semesterLabel(academicYear, term) + (isCurrent ? ' (الحالي)' : '');
+      semesterLabel(academicYear, term) + (isCurrent ? tr.current : '');
 }

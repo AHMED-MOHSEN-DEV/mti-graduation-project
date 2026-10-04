@@ -1,107 +1,87 @@
-/// ترجمة الأكواد اللي بترجعها الـ RPC functions لرسائل عربي.
+import '../l10n/l10n.dart';
+
+/// ترجمة الأكواد اللي بترجعها الـ RPC functions لرسائل بلغة التطبيق الحالية.
 /// قواعد التسجيل نفسها في الداتابيز (supabase/02_functions.sql)، والملف ده بيترجم بس.
-const Map<String, String> rejectionMessagesAr = {
-  // أكواد رفض الإضافة / الحذف
-  'registration_closed': 'التسجيل مغلق حاليًا',
-  'student_not_active': 'حالتك الدراسية لا تسمح بالتسجيل، يرجى مراجعة شئون الطلاب',
-  'not_in_study_plan': 'هذه المادة ليست ضمن الخطة الدراسية لبرنامجك',
-  'already_registered': 'هذه المادة مسجلة لديك بالفعل',
-  'prerequisites_not_met':
-      'يجب النجاح في المتطلب السابق لهذه المادة بتقدير D على الأقل',
-  'project_not_in_summer': 'لا يمكن تسجيل مشروع التخرج في الفصل الصيفي',
-  'credit_limit_exceeded': 'إضافة هذه المادة تتجاوز الحد الأقصى للساعات المسموح لك',
-  'time_conflict': 'موعد هذه المجموعة يتعارض مع مادة أخرى في جدولك',
-  'section_full': 'هذه المجموعة مكتملة، يمكنك الانضمام إلى قائمة الانتظار',
-  'section_not_found': 'هذه المجموعة غير موجودة',
-  'below_min_credits': 'لا يمكن أن يقل عدد ساعاتك عن الحد الأدنى للفصل',
-  'withdraw_deadline_passed': 'انتهى الموعد النهائي للانسحاب من المادة',
-
-  // نتايج تانية للـ functions محتاجة رسالة
-  'section_not_full': 'ما زالت هناك أماكن متاحة في هذه المجموعة، يمكنك التسجيل مباشرة',
-  'no_draft_request': 'لا يوجد طلب تسجيل مفتوح لإرساله',
-  'empty_request': 'لم تختر مواد بعد، أضف مواد أولًا',
-  'not_allowed': 'غير مسموح لك بتنفيذ هذه العملية',
-  'wrong_status': 'تغيرت حالة الطلب، يرجى تحديث الصفحة والمحاولة مرة أخرى',
-  'not_found': 'هذه المادة غير موجودة في تسجيلك',
-  'not_active': 'هذه المادة لم تعد مسجلة لديك',
-  'dropped': 'تم حذف المادة',
-  'withdrawn': 'تم الانسحاب من المادة',
-
-  // إدارة المتطلبات السابقة (الأدمن)
-  'same_course': 'لا يمكن أن تكون المادة متطلبًا لنفسها',
-  'already_exists': 'هذه المادة متطلب سابق بالفعل',
-  'invalid_grade':
-      'التقدير غير صالح؛ لازم يكون من جدول التقديرات، وللمتطلبات لازم يكون تقدير نجاح',
-  'cycle_detected': 'غير مسموح: هذا المتطلب يسبب حلقة دائرية بين المواد',
-
-  // إدارة الحسابات (مسئول النظام)
-  'invalid_code': 'الكود الجامعي لازم يكون حروف إنجليزية وأرقام فقط (من 3 إلى 30)',
-  'invalid_name': 'الاسم مطلوب',
-  'invalid_role': 'الدور غير معروف',
-  'weak_password': 'كلمة السر لازم تكون 6 أحرف على الأقل',
-  'program_required': 'اختر البرنامج الدراسي للطالب',
-  'program_not_found': 'هذا البرنامج الدراسي غير موجود',
-  'advisor_not_found': 'هذا المرشد الأكاديمي غير موجود',
-  'code_exists': 'هذا الكود مستخدم بالفعل',
-  'user_not_found': 'هذا الحساب غير موجود',
-  'invalid_status': 'الحالة الدراسية غير صالحة',
-  'not_a_student': 'هذا الحقل خاص بالطلاب فقط',
-  'has_records': 'لا يمكن تغيير برنامج طالب لديه درجات أو تسجيلات',
-  'empty': 'الملف لا يحتوي على أي صفوف',
-  'too_many': 'الملف كبير جدًا، الحد الأقصى 3000 صف في المرة',
-
-  // اللوائح والمواد والخطط (مسئول النظام)
-  'invalid_value': 'إحدى القيم المُدخلة غير صالحة',
-  'invalid_kind': 'نوع المادة غير صالح',
-  'invalid_phase': 'المرحلة غير صالحة',
-  'invalid_requirement': 'نوع المادة (إجبارية / اختيارية) غير صالح',
-  'invalid_slot': 'السنة والترم لازم يتحددوا مع بعض أو يتسابوا فاضيين',
-  'group_required': 'المادة الاختيارية لازم تكون في مجموعة اختيارية',
-  'group_not_found': 'هذه المجموعة الاختيارية ليست ضمن البرنامج',
-  'regulation_not_found': 'هذه اللائحة غير موجودة',
-  'has_programs': 'لا يمكن حذف لائحة لها برامج، احذف برامجها أو انقلها للائحة أخرى',
-  'has_students': 'لا يمكن حذف برنامج فيه طلاب',
-  'has_courses': 'لا يمكن حذف مجموعة فيها مواد، انقل موادها أولًا',
-  'has_enrollments': 'لا يمكن إزالة المادة: طلاب البرنامج مسجلينها في الفصل الحالي',
-  'in_use': 'لا يمكن حذف مادة عليها سكاشن أو درجات',
-
-  // الفصول والشعب (الأدمن)
-  'invalid_dates':
-      'ترتيب المواعيد غير صحيح: فتح التسجيل ثم بداية الدراسة ثم الإضافة ثم الحذف ثم الانسحاب ثم نهاية الفصل',
-  'semester_exists': 'هذا الفصل موجود بالفعل لنفس السنة والترم',
-  'section_exists': 'رقم الشعبة هذا موجود بالفعل لنفس المادة في هذا الفصل',
-  'capacity_below_enrolled': 'السعة أقل من عدد المسجلين حاليًا في الشعبة',
-  'instructor_not_found': 'هذا المدرس غير موجود',
-  'invalid_meeting': 'ميعاد غير صالح: تأكد من اليوم والوقت (النهاية بعد البداية) وإن المواعيد مش متداخلة',
-  'instructor_conflict': 'مواعيد الشعبة بتتعارض مع شعبة أخرى لنفس المدرس',
-  'room_conflict': 'القاعة محجوزة في نفس الوقت لشعبة أخرى',
-
-  // نقل البيانات (مسئول النظام)
-  'course_not_found': 'هذه المادة غير موجودة في الكتالوج',
-  'invalid_semester': 'السنة الدراسية أو الترم غير صالح (مثال: 2024/2025 و fall)',
-  'invalid_package': 'هذا الملف ليس نسخة كاملة صالحة من النظام',
-  'error': 'حدث خطأ غير متوقع في هذا الصف',
-
-  // نشر اللوائح ومعالج اللائحة الجديدة (مسئول النظام)
-  'regulation_not_published': 'لائحة برنامجك لم تُنشر بعد، يرجى مراجعة مسئول النظام',
-  'min_credits_not_met': 'لم تُنجز الحد الأدنى من الساعات اللازم لتسجيل هذه المادة',
-  'empty_plan': 'لا يمكن نشر لائحة بدون خطة: أضف مواد لبرنامج واحد على الأقل',
-  'course_differs':
-      'هذا الكود لمادة موجودة باسم أو ساعات مختلفة؛ استخدم كودًا جديدًا أو عدّل المادة الموجودة أولًا',
-  'credits_mismatch':
-      'مجموع ساعات الخطة (الإجباري + الحد الأدنى للمجموعات الاختيارية) لا يساوي ساعات البرنامج',
-  'not_a_coordinator': 'هذا الحساب ليس منسق برنامج',
-
-  // إدخال الدرجات (الأدمن)
-  'student_not_found': 'هذا الطالب غير موجود',
-  'semester_not_found': 'هذا الفصل الدراسي غير موجود',
-};
+Map<String, String> get rejectionMessages => {
+      'registration_closed': tr.rejectRegistrationClosed,
+      'student_not_active': tr.rejectStudentNotActive,
+      'not_in_study_plan': tr.rejectNotInStudyPlan,
+      'already_registered': tr.rejectAlreadyRegistered,
+      'prerequisites_not_met': tr.rejectPrerequisitesNotMet,
+      'project_not_in_summer': tr.rejectProjectNotInSummer,
+      'credit_limit_exceeded': tr.rejectCreditLimitExceeded,
+      'time_conflict': tr.rejectTimeConflict,
+      'section_full': tr.rejectSectionFull,
+      'section_not_found': tr.rejectSectionNotFound,
+      'below_min_credits': tr.rejectBelowMinCredits,
+      'withdraw_deadline_passed': tr.rejectWithdrawDeadlinePassed,
+      'section_not_full': tr.rejectSectionNotFull,
+      'no_draft_request': tr.rejectNoDraftRequest,
+      'empty_request': tr.rejectEmptyRequest,
+      'not_allowed': tr.rejectNotAllowed,
+      'wrong_status': tr.rejectWrongStatus,
+      'not_found': tr.rejectNotFound,
+      'not_active': tr.rejectNotActive,
+      'dropped': tr.rejectDropped,
+      'withdrawn': tr.rejectWithdrawn,
+      'same_course': tr.rejectSameCourse,
+      'already_exists': tr.rejectAlreadyExists,
+      'invalid_grade': tr.rejectInvalidGrade,
+      'cycle_detected': tr.rejectCycleDetected,
+      'invalid_code': tr.rejectInvalidCode,
+      'invalid_name': tr.rejectInvalidName,
+      'invalid_role': tr.rejectInvalidRole,
+      'weak_password': tr.rejectWeakPassword,
+      'program_required': tr.rejectProgramRequired,
+      'program_not_found': tr.rejectProgramNotFound,
+      'advisor_not_found': tr.rejectAdvisorNotFound,
+      'code_exists': tr.rejectCodeExists,
+      'user_not_found': tr.rejectUserNotFound,
+      'invalid_status': tr.rejectInvalidStatus,
+      'not_a_student': tr.rejectNotAStudent,
+      'has_records': tr.rejectHasRecords,
+      'empty': tr.rejectEmpty,
+      'too_many': tr.rejectTooMany,
+      'invalid_value': tr.rejectInvalidValue,
+      'invalid_kind': tr.rejectInvalidKind,
+      'invalid_phase': tr.rejectInvalidPhase,
+      'invalid_requirement': tr.rejectInvalidRequirement,
+      'invalid_slot': tr.rejectInvalidSlot,
+      'group_required': tr.rejectGroupRequired,
+      'group_not_found': tr.rejectGroupNotFound,
+      'regulation_not_found': tr.rejectRegulationNotFound,
+      'has_programs': tr.rejectHasPrograms,
+      'has_students': tr.rejectHasStudents,
+      'has_courses': tr.rejectHasCourses,
+      'has_enrollments': tr.rejectHasEnrollments,
+      'in_use': tr.rejectInUse,
+      'invalid_dates': tr.rejectInvalidDates,
+      'semester_exists': tr.rejectSemesterExists,
+      'section_exists': tr.rejectSectionExists,
+      'capacity_below_enrolled': tr.rejectCapacityBelowEnrolled,
+      'instructor_not_found': tr.rejectInstructorNotFound,
+      'invalid_meeting': tr.rejectInvalidMeeting,
+      'instructor_conflict': tr.rejectInstructorConflict,
+      'room_conflict': tr.rejectRoomConflict,
+      'course_not_found': tr.rejectCourseNotFound,
+      'invalid_semester': tr.rejectInvalidSemester,
+      'invalid_package': tr.rejectInvalidPackage,
+      'error': tr.rejectError,
+      'regulation_not_published': tr.rejectRegulationNotPublished,
+      'min_credits_not_met': tr.rejectMinCreditsNotMet,
+      'empty_plan': tr.rejectEmptyPlan,
+      'course_differs': tr.rejectCourseDiffers,
+      'credits_mismatch': tr.rejectCreditsMismatch,
+      'not_a_coordinator': tr.rejectNotACoordinator,
+      'student_not_found': tr.rejectStudentNotFound,
+      'semester_not_found': tr.rejectSemesterNotFound,
+    };
 
 /// الأكواد اللي معناها إن العملية نجحت.
 const successCodes = {'ok', 'dropped', 'withdrawn'};
 
-/// الرسالة العربي لكود راجع من الداتابيز، أو رسالة عامة لو الكود مش معروف.
+/// الرسالة لكود راجع من الداتابيز، أو رسالة عامة لو الكود مش معروف.
 String rejectionMessage(String? code) {
-  if (code == null || code.isEmpty) return 'حدث خطأ غير متوقع';
-  return rejectionMessagesAr[code] ?? 'حدث خطأ غير متوقع ($code)';
+  if (code == null || code.isEmpty) return tr.unexpectedError;
+  return rejectionMessages[code] ?? '${tr.unexpectedError} ($code)';
 }

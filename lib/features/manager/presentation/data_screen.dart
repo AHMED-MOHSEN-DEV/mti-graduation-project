@@ -10,6 +10,7 @@ import '../data/export_file.dart';
 import '../data/import_file.dart';
 import '../providers/manager_providers.dart';
 import 'widgets/import_dialog.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// نقل البيانات: تصدير نسخة كاملة أو ملفات CSV، واستيراد نسخة أو ملفات.
 /// الاستخدام الأساسي: تنقل بيانات الجامعة كلها لنسخة تانية من النظام، أو تدخل بيانات من Excel.
@@ -37,6 +38,7 @@ class _DataScreenState extends ConsumerState<DataScreen> {
     String mimeType = 'text/csv',
     bool bom = true,
   }) async {
+    final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
     final ok = UiStatus.available.color(context);
     final bad = Theme.of(context).colorScheme.error;
@@ -55,9 +57,9 @@ class _DataScreenState extends ConsumerState<DataScreen> {
         mimeType: mimeType,
         bom: bom,
       );
-      if (saved) show('تم حفظ $fileName', ok);
+      if (saved) show(l10n.wasSaved(fileName), ok);
     } catch (_) {
-      show('تعذر التصدير، حاول مرة أخرى', bad);
+      show(l10n.exportFailedPleaseTryAgain, bad);
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -87,10 +89,8 @@ class _DataScreenState extends ConsumerState<DataScreen> {
       children: [
         _Section(
           icon: Icons.file_download_outlined,
-          title: 'تصدير',
-          description: 'النسخة الكاملة فيها كل بيانات الجامعة: اللوائح والبرامج والمواد '
-              'والخطط والمتطلبات والفصول والحسابات والدرجات، وتنفع لنقلها لنسخة تانية '
-              'من النظام أو كنسخة احتياطية. ملفات CSV تتفتح في Excel.',
+          title: context.l10n.export,
+          description: context.l10n.theFullCopyContainsAll,
           children: [
             FilledButton.icon(
               key: const Key('export-all'),
@@ -101,7 +101,7 @@ class _DataScreenState extends ConsumerState<DataScreen> {
                       dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2.5))
                   : const Icon(Icons.inventory_2_outlined),
-              label: const Text('نسخة كاملة (JSON)'),
+              label: Text(context.l10n.fullCopyJson),
             ),
             for (final section in csvExportSections)
               OutlinedButton.icon(
@@ -116,17 +116,15 @@ class _DataScreenState extends ConsumerState<DataScreen> {
         const SizedBox(height: 16),
         _Section(
           icon: Icons.file_upload_outlined,
-          title: 'استيراد',
-          description: 'كل استيراد بيتفحص الأول من غير ما يضيف حاجة، ولو فيه صف فيه مشكلة '
-              'بتشوف رقمه وسببه وولا حاجة بتتضاف. الاستيراد بالأكواد، فنفس الملف ينفع يتستورد '
-              'أكتر من مرة من غير تكرار.',
+          title: context.l10n.import,
+          description: context.l10n.everyImportIsCheckedFirst,
           children: [
             FilledButton.icon(
               key: const Key('import-package'),
               style: AppTheme.primaryAction(context),
               onPressed: () => showImportDialog(context, packageImportJob),
               icon: const Icon(Icons.inventory_2_outlined),
-              label: const Text('استيراد نسخة كاملة'),
+              label: Text(context.l10n.importAFullCopy),
             ),
             for (final (key, spec) in [
               ('import-users', usersSpec),
@@ -143,7 +141,7 @@ class _DataScreenState extends ConsumerState<DataScreen> {
                   spec == usersSpec ? usersImportJob : csvImportJob(spec),
                 ),
                 icon: const Icon(Icons.upload_file),
-                label: Text(spec.title.replaceFirst('استيراد ', '').replaceFirst(' من ملف', '')),
+                label: Text(spec.title.replaceFirst(context.l10n.import2, '').replaceFirst(context.l10n.fromAFile, '')),
               ),
           ],
         ),
@@ -158,17 +156,15 @@ class _DataScreenState extends ConsumerState<DataScreen> {
                   children: [
                     Icon(Icons.info_outline, color: theme.colorScheme.primary),
                     const SizedBox(width: 8),
-                    Text('لازم تعرف', style: theme.textTheme.titleMedium),
+                    Text(context.l10n.goodToKnow, style: theme.textTheme.titleMedium),
                   ],
                 ),
                 const SizedBox(height: 8),
-                for (final line in const [
-                  'كلمات السر مبتتصدّرش (محفوظة مشفرة ومينفعش ترجع). الحسابات الجديدة اللي بتتعمل عند '
-                      'الاستيراد بتاخد كلمات سر عشوائية بتظهر مرة واحدة، واحفظ ملفها وزعه.',
-                  'حسابات مسئول النظام مبتتصدّرش؛ كل نسخة من النظام ليها مسئولها.',
-                  'الشعب والمواعيد وطلبات التسجيل الحالية مبتتنقلش؛ انقل البيانات بين الفصول '
-                      'أو سجّل الشعب في النسخة الجديدة.',
-                  'الدرجات المستوردة بتتحسب بها المعدلات والساعات المجتازة والمواد المفتوحة للطالب تلقائيًا.',
+                for (final line in [
+                  context.l10n.passwordsAreNeverExportedThey,
+                  context.l10n.systemManagerAccountsAreNot,
+                  context.l10n.sectionsMeetingsAndCurrentRegistration,
+                  context.l10n.importedGradesAutomaticallyDriveThe,
                 ])
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),

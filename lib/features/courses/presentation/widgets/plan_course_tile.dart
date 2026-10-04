@@ -5,6 +5,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../data/plan_course.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// لون حالة المادة في الخطة. null = متبقية ولسه مش مطروحة (محايد).
 UiStatus? planUiStatus(PlanCourse course) => switch (course.status) {
@@ -17,12 +18,12 @@ UiStatus? planUiStatus(PlanCourse course) => switch (course.status) {
     };
 
 String planStatusLabel(PlanCourse course) => switch (course.status) {
-      PlanStatus.passed => 'ناجح · ${course.grade ?? ''}',
-      PlanStatus.registered => 'مسجلة هذا الترم',
-      PlanStatus.failed => 'راسب · ${course.grade ?? ''}',
-      PlanStatus.remaining when !course.prereqsMet => 'مقفولة',
-      PlanStatus.remaining when course.offered => 'متاحة للتسجيل',
-      PlanStatus.remaining => 'متبقية',
+      PlanStatus.passed => tr.passed(course.grade ?? ''),
+      PlanStatus.registered => tr.registeredThisTerm,
+      PlanStatus.failed => tr.failed(course.grade ?? ''),
+      PlanStatus.remaining when !course.prereqsMet => tr.locked,
+      PlanStatus.remaining when course.offered => tr.availableToRegister,
+      PlanStatus.remaining => tr.remaining,
     };
 
 /// خانة مادة في جدول الخطة: الكود والاسم والساعات وحالة الطالب فيها.
@@ -72,7 +73,7 @@ class PlanCourseTile extends StatelessWidget {
                   Text(
                     [
                       creditsLabel(course.credits),
-                      if (course.isElective) 'اختيارية',
+                      if (course.isElective) context.l10n.elective,
                     ].join(' · '),
                     style: theme.textTheme.labelSmall
                         ?.copyWith(color: scheme.onSurfaceVariant),

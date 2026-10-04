@@ -10,6 +10,7 @@ import '../../courses/presentation/widgets/plan_summary.dart';
 import '../../registration/presentation/widgets/action_feedback.dart';
 import '../providers/admin_providers.dart';
 import 'widgets/grade_dialog.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// درجات طالب واحد على جدول خطته. الضغط على مادة بيفتح رصد الدرجة.
 class StudentGradesScreen extends ConsumerStatefulWidget {
@@ -26,9 +27,9 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
   bool _busy = false;
 
   // `not_found` هنا معناها إن الدرجة اتحذفت من مكان تاني
-  static const _messages = {
-    'not_found': 'هذه الدرجة لم تعد موجودة، تم تحديث الجدول',
-  };
+  Map<String, String> get _messages => {
+    'not_found': context.l10n.thisGradeNoLongerExists,
+      };
 
   Future<void> _edit(PlanCourse course) async {
     if (_busy) return;
@@ -40,10 +41,9 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
     if (grade == null) {
       final confirmed = await confirmAction(
         context,
-        title: 'حذف درجة',
-        message: 'سيتم حذف درجة ${course.code} في ${change.semester.label}، '
-            'وسيُعاد حساب معدل الطالب وساعاته.',
-        confirmLabel: 'حذف',
+        title: context.l10n.deleteGrade,
+        message: context.l10n.theGradeInWillBe(course.code, change.semester.label),
+        confirmLabel: context.l10n.delete,
         destructive: true,
       );
       if (!confirmed || !mounted) return;
@@ -59,8 +59,8 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
           : actions.setGrade(
               widget.studentId, course.courseId, change.semester.id, grade),
       successMessage: grade == null
-          ? 'تم حذف درجة ${course.code}'
-          : 'تم رصد $grade في ${course.code}',
+          ? context.l10n.deletedTheGrade(course.code)
+          : context.l10n.recordedIn(grade, course.code),
     );
     if (mounted) setState(() => _busy = false);
   }
@@ -95,7 +95,7 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                    Text(student?.fullName ?? 'درجات الطالب',
+                    Text(student?.fullName ?? context.l10n.studentGrades2,
                         style: theme.textTheme.titleMedium),
                   ],
                 ),
@@ -114,9 +114,9 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
             loading: const SkeletonList(itemHeight: 72),
             data: (courses) {
               if (courses.isEmpty) {
-                return const EmptyView(
+                return EmptyView(
                   icon: Icons.account_tree_outlined,
-                  title: 'لا توجد خطة دراسية لهذا الطالب',
+                  title: context.l10n.thisStudentHasNoStudy,
                 );
               }
               return StudyPlanGrid<PlanCourse>(

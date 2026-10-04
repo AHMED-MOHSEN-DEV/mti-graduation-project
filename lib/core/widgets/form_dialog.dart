@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../errors/rejection_messages.dart';
 import '../theme/status_style.dart';
+import '../../core/l10n/l10n.dart';
 
 /// رسائل خاصة بتغيّر ترجمة كود معين في شاشات الكتالوج.
-const catalogMessages = {
-  'not_found': 'لم يعد هذا العنصر موجودًا، حدّث الصفحة',
-};
+Map<String, String> get catalogMessages => {
+      'not_found': tr.thisItemNoLongerExists,
+    };
 
 /// إطار موحد لنوافذ الإدخال: عنوان + حقول + حفظ (وحذف اختياري بتأكيد).
 /// بيتولى حالة "جاري الحفظ" وعرض رسالة الرفض جوه النافذة نفسها عشان المستخدم يصلّح ويعيد.
@@ -20,11 +21,11 @@ class FormDialogFrame extends StatefulWidget {
     required this.formKey,
     required this.children,
     required this.onSubmit,
-    this.submitLabel = 'حفظ',
+    this.submitLabel,
     this.onDelete,
-    this.deleteTitle = 'تأكيد الحذف',
-    this.deleteMessage = 'هل أنت متأكد؟',
-    this.messages = catalogMessages,
+    this.deleteTitle,
+    this.deleteMessage,
+    this.messages,
     this.width = 460,
     this.extraActions = const [],
   });
@@ -33,11 +34,12 @@ class FormDialogFrame extends StatefulWidget {
   final GlobalKey<FormState> formKey;
   final List<Widget> children;
   final Future<String> Function() onSubmit;
-  final String submitLabel;
+  final String? submitLabel;
   final Future<String> Function()? onDelete;
-  final String deleteTitle;
-  final String deleteMessage;
-  final Map<String, String> messages;
+  final String? deleteTitle;
+  final String? deleteMessage;
+  /// رسائل خاصة بالنافذة دي؛ الباقي من [catalogMessages] ثم رسائل الرفض العامة.
+  final Map<String, String>? messages;
   final double width;
 
   /// أزرار زيادة بجانب إلغاء وحفظ (مثلًا "نسخ").
@@ -56,6 +58,7 @@ class FormDialogFrameState extends State<FormDialogFrame> {
       context.findAncestorStateOfType<FormDialogFrameState>();
 
   Future<void> _run(Future<String> Function() action) async {
+    final l10n = context.l10n;
     final navigator = Navigator.of(context);
     setState(() {
       _busy = true;
@@ -67,9 +70,9 @@ class FormDialogFrameState extends State<FormDialogFrame> {
         navigator.pop(true);
         return;
       }
-      _error = widget.messages[code] ?? rejectionMessage(code);
+      _error = widget.messages?[code] ?? catalogMessages[code] ?? rejectionMessage(code);
     } catch (_) {
-      _error = 'تعذر الاتصال بالخادم، حاول مرة أخرى';
+      _error = l10n.couldntReachTheServerPlease;
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -83,12 +86,12 @@ class FormDialogFrameState extends State<FormDialogFrame> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(widget.deleteTitle),
-        content: Text(widget.deleteMessage),
+        title: Text(widget.deleteTitle ?? context.l10n.confirmDeletion),
+        content: Text(widget.deleteMessage ?? context.l10n.areYouSure),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('إلغاء'),
+            child: Text(context.l10n.cancel),
           ),
           FilledButton(
             autofocus: true,
@@ -97,7 +100,7 @@ class FormDialogFrameState extends State<FormDialogFrame> {
               foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('حذف'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -145,12 +148,12 @@ class FormDialogFrameState extends State<FormDialogFrame> {
             onPressed: _busy ? null : _delete,
             style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
             icon: const Icon(Icons.delete_outline),
-            label: const Text('حذف'),
+            label: Text(context.l10n.delete),
           ),
         ...widget.extraActions,
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _busy ? null : submit,
@@ -158,7 +161,7 @@ class FormDialogFrameState extends State<FormDialogFrame> {
               ? const SizedBox.square(
                   dimension: 18,
                   child: CircularProgressIndicator(strokeWidth: 2.5))
-              : Text(widget.submitLabel),
+              : Text(widget.submitLabel ?? context.l10n.save),
         ),
       ],
     );
@@ -200,8 +203,8 @@ class IntField extends StatelessWidget {
         decoration: InputDecoration(labelText: label, helperText: helper),
         validator: (v) {
           final text = v?.trim() ?? '';
-          if (text.isEmpty) return required ? 'مطلوب' : null;
-          return int.tryParse(text) == null ? 'رقم صحيح فقط' : null;
+          if (text.isEmpty) return required ? context.l10n.required : null;
+          return int.tryParse(text) == null ? context.l10n.wholeNumbersOnly : null;
         },
       );
 }
@@ -246,7 +249,7 @@ class DateField extends StatelessWidget {
           hintText: 'yyyy-mm-dd',
           isDense: true,
           suffixIcon: IconButton(
-            tooltip: 'اختيار من التقويم',
+            tooltip: context.l10n.pickFromTheCalendar,
             icon: const Icon(Icons.calendar_today_outlined, size: 18),
             onPressed: () async {
               final picked = await showDatePicker(
@@ -263,6 +266,6 @@ class DateField extends StatelessWidget {
           ),
         ),
         validator: (v) =>
-            parse(controller) == null ? 'التاريخ بصيغة 2026-10-10' : null,
+            parse(controller) == null ? context.l10n.dateFormat20261010 : null,
       );
 }

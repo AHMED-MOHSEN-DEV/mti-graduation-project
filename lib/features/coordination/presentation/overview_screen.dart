@@ -8,6 +8,7 @@ import '../../../core/widgets/async_views.dart';
 import '../../auth/presentation/widgets/scope_banner.dart';
 import '../data/coordination_models.dart';
 import '../providers/coordination_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// نظرة عامة على الفصل الحالي: الطلبات في كل مرحلة، والطلاب، والشعب، والإنذارات.
 /// الكروت اللي ليها صفحة بتفتحها (`$basePath/requests` و `$basePath/sections` و `$basePath/warnings`).
@@ -34,91 +35,91 @@ class OverviewScreen extends ConsumerWidget {
             _SemesterHeader(overview),
             const SizedBox(height: 16),
             _Section(
-              title: 'طلبات التسجيل',
+              title: context.l10n.registrationRequests,
               cards: [
                 _Stat(
                   key: const Key('stat-pending-coordinator'),
                   icon: Icons.verified_outlined,
-                  label: 'بانتظار الاعتماد',
+                  label: context.l10n.waitingForApproval,
                   value: overview.pendingCoordinator,
                   color: overview.pendingCoordinator > 0 ? UiStatus.pending : null,
                   onTap: () => context.go('$basePath/requests'),
                 ),
                 _Stat(
                   icon: Icons.person_search_outlined,
-                  label: 'عند المرشدين',
+                  label: context.l10n.withAdvisors,
                   value: overview.pendingAdvisor,
                 ),
                 _Stat(
                   icon: Icons.check_circle_outline,
-                  label: 'معتمدة',
+                  label: context.l10n.approved,
                   value: overview.approved,
                   color: UiStatus.approved,
                 ),
                 _Stat(
                   icon: Icons.cancel_outlined,
-                  label: 'مرفوضة',
+                  label: context.l10n.rejected2,
                   value: overview.rejected,
                   color: overview.rejected > 0 ? UiStatus.rejected : null,
                 ),
                 _Stat(
                   icon: Icons.edit_note,
-                  label: 'مسودات لم تُرسل',
+                  label: context.l10n.unsubmittedDrafts,
                   value: overview.draft,
                 ),
               ],
             ),
             const SizedBox(height: 16),
             _Section(
-              title: 'الشعب والسعة',
+              title: context.l10n.sectionsAndCapacity,
               cards: [
                 _Stat(
                   key: const Key('stat-sections'),
                   icon: Icons.view_list_outlined,
-                  label: 'شعب مطروحة',
+                  label: context.l10n.offeredSections,
                   value: overview.sectionsTotal,
                   onTap: () => context.go('$basePath/sections'),
                 ),
                 _Stat(
                   icon: Icons.block,
-                  label: 'ممتلئة',
+                  label: context.l10n.full,
                   value: overview.sectionsFull,
                   color: overview.sectionsFull > 0 ? UiStatus.warning : null,
                   onTap: () => context.go('$basePath/sections'),
                 ),
                 _Stat(
                   icon: Icons.warning_amber_outlined,
-                  label: 'قريبة من الامتلاء',
+                  label: context.l10n.nearlyFull,
                   value: overview.sectionsNearlyFull,
                   color: overview.sectionsNearlyFull > 0 ? UiStatus.warning : null,
                 ),
                 _Stat(
                   icon: Icons.playlist_add_check,
-                  label: 'في قوائم الانتظار',
+                  label: context.l10n.onWaitlists,
                   value: overview.waitlist,
                 ),
               ],
             ),
             const SizedBox(height: 16),
             _Section(
-              title: 'الطلاب',
+              title: context.l10n.students,
               cards: [
                 _Stat(
                   key: const Key('stat-students'),
                   icon: Icons.groups_outlined,
-                  label: 'إجمالي الطلاب',
+                  label: context.l10n.totalStudents,
                   value: overview.studentsTotal,
                   onTap: studentsPath == null ? null : () => context.go(studentsPath!),
                 ),
                 _Stat(
                   icon: Icons.how_to_reg_outlined,
-                  label: 'منتظمون',
+                  label: context.l10n.active,
                   value: overview.studentsActive,
                 ),
                 _Stat(
                   key: const Key('stat-warnings'),
                   icon: Icons.report_gmailerrorred_outlined,
-                  label: 'إنذارات أكاديمية',
+                  label: context.l10n.academicWarnings2,
                   value: overview.warnings,
                   color: overview.warnings > 0 ? UiStatus.rejected : null,
                   onTap: () => context.go('$basePath/warnings'),
@@ -150,7 +151,7 @@ class _SemesterHeader extends StatelessWidget {
             children: [
               Icon(Icons.event_busy, color: UiStatus.warning.color(context)),
               const SizedBox(width: 12),
-              const Expanded(child: Text('لا يوجد فصل دراسي حالي. حدّد فصلًا من صفحة الفصول.')),
+              Expanded(child: Text(context.l10n.thereIsNoCurrentSemester)),
             ],
           ),
         ),
@@ -173,10 +174,10 @@ class _SemesterHeader extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 left! < 0
-                    ? 'انتهت فترة الإضافة في ${formatDate(deadline)}'
+                    ? context.l10n.theAddPeriodEndedOn(formatDate(deadline))
                     : left == 0
-                        ? 'اليوم آخر موعد للإضافة'
-                        : 'متبقي ${daysLabel(left)} على آخر موعد للإضافة (${formatDate(deadline)})',
+                        ? context.l10n.todayIsTheLastDay
+                        : context.l10n.leftUntilTheAddDeadline(daysLabel(left), formatDate(deadline)),
                 style: theme.textTheme.bodyMedium
                     ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
               ),

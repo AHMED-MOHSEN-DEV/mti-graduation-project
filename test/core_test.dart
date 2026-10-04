@@ -15,7 +15,7 @@ void main() {
 
     test('every rejection code in CLAUDE.md has an Arabic message', () {
       for (final code in codes) {
-        expect(rejectionMessagesAr[code], isNotNull, reason: code);
+        expect(rejectionMessages[code], isNotNull, reason: code);
       }
     });
 

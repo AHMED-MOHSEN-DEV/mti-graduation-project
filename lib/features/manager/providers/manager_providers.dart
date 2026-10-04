@@ -8,6 +8,7 @@ import '../../courses/providers/courses_providers.dart';
 import '../data/manager_models.dart';
 import '../data/manager_repository.dart';
 import 'catalog_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 final managerRepositoryProvider = Provider<ManagerRepository>(
   (ref) => ManagerRepository(ref.watch(supabaseClientProvider)),
@@ -25,13 +26,16 @@ final advisorsProvider = Provider<List<ManagedUser>>((ref) => [
     ]);
 
 enum AccountFilter {
-  students('الطلاب'),
-  staff('الموظفين'),
-  all('الكل');
+  students,
+  staff,
+  all;
 
-  const AccountFilter(this.label);
-
-  final String label;
+  /// الاسم بلغة التطبيق الحالية.
+  String get label => switch (this) {
+        students => tr.students,
+        staff => tr.staff,
+        all => tr.all,
+      };
 
   bool accepts(ManagedUser u) => switch (this) {
         students => u.isStudent,

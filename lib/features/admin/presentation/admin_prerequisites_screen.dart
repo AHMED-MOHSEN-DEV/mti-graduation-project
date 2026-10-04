@@ -11,6 +11,7 @@ import '../../manager/presentation/widgets/course_form_dialog.dart';
 import '../data/prerequisite_models.dart';
 import '../providers/admin_providers.dart';
 import 'widgets/course_prerequisites_view.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// إدارة المتطلبات السابقة: قائمة المواد + متطلبات المادة المختارة.
 class AdminPrerequisitesScreen extends ConsumerWidget {
@@ -24,10 +25,10 @@ class AdminPrerequisitesScreen extends ConsumerWidget {
       loading: const SkeletonList(itemHeight: 64),
       data: (courses) {
         if (courses.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.account_tree_outlined,
-            title: 'لا توجد مواد',
-            message: 'لم تُضف مواد إلى النظام بعد',
+            title: context.l10n.noCourses,
+            message: context.l10n.noCoursesHaveBeenAdded,
           );
         }
         return ListDetailLayout(
@@ -48,7 +49,7 @@ class CoursePrerequisitesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('متطلبات المادة')),
+      appBar: AppBar(title: Text(context.l10n.coursePrerequisites)),
       body: SafeArea(
         child: AsyncValueView<List<CoursePrerequisites>>(
           value: ref.watch(prerequisiteMapProvider),
@@ -58,8 +59,8 @@ class CoursePrerequisitesScreen extends ConsumerWidget {
             final course =
                 courses.where((c) => c.courseId == courseId).firstOrNull;
             if (course == null) {
-              return const EmptyView(
-                  icon: Icons.search_off, title: 'هذه المادة غير موجودة');
+              return EmptyView(
+                  icon: Icons.search_off, title: context.l10n.thisCourseDoesntExist);
             }
             return CoursePrerequisitesView(course: course);
           },
@@ -93,8 +94,8 @@ class _CoursesPane extends ConsumerWidget {
                 child: TextField(
                   onChanged: ref.read(adminCourseSearchProvider.notifier).set,
                   textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    hintText: 'ابحث بكود المادة أو اسمها',
+                  decoration: InputDecoration(
+                    hintText: context.l10n.searchByCourseCodeOr,
                     prefixIcon: Icon(Icons.search),
                     isDense: true,
                   ),
@@ -104,7 +105,7 @@ class _CoursesPane extends ConsumerWidget {
               if (ref.watch(userRoleProvider).value == UserRole.systemManager) ...[
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
-                  tooltip: 'مادة جديدة',
+                  tooltip: context.l10n.newCourse,
                   icon: const Icon(Icons.add),
                   onPressed: () => showCourseFormDialog(
                     context,
@@ -126,10 +127,10 @@ class _CoursesPane extends ConsumerWidget {
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: SizedBox(
                         height: constraints.maxHeight,
-                        child: const EmptyView(
+                        child: EmptyView(
                           icon: Icons.search_off,
-                          title: 'لا توجد نتائج',
-                          message: 'جرّب كلمة بحث أخرى',
+                          title: context.l10n.noResults,
+                          message: context.l10n.tryADifferentSearch,
                         ),
                       ),
                     ),
@@ -165,8 +166,8 @@ class _CoursesPane extends ConsumerWidget {
                             title: CourseHeading(code: c.code, title: c.title),
                             trailing: Text(
                               c.prerequisites.isEmpty
-                                  ? 'بدون متطلبات'
-                                  : 'المتطلبات: ${c.prerequisites.length}',
+                                  ? context.l10n.noPrerequisites
+                                  : context.l10n.prerequisites(c.prerequisites.length),
                               style: theme.textTheme.labelMedium?.copyWith(
                                   color: theme.colorScheme.onSurfaceVariant),
                             ),
@@ -198,9 +199,9 @@ class _DetailPane extends ConsumerWidget {
     final course = courses.where((c) => c.courseId == selectedId).firstOrNull;
 
     if (course == null) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.touch_app_outlined,
-        title: 'اختر مادة لإدارة متطلباتها',
+        title: context.l10n.selectACourseToManage,
       );
     }
     return CoursePrerequisitesView(

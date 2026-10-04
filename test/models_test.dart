@@ -110,7 +110,7 @@ void main() {
       'not_found', 'not_active', 'section_not_full', 'no_draft_request',
       'empty_request', 'dropped', 'withdrawn',
     ]) {
-      expect(rejectionMessagesAr[code], isNotNull, reason: code);
+      expect(rejectionMessages[code], isNotNull, reason: code);
     }
   });
 

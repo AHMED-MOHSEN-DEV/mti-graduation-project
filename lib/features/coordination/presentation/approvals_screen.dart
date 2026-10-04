@@ -11,6 +11,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../registration/data/review_request.dart';
 import '../providers/coordination_providers.dart';
 import 'widgets/approval_detail_view.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// طلبات الاعتماد النهائي: اللي مستنية قرارك أول، والتفاصيل جنب القائمة على الديسكتوب.
 /// [basePath] هو مسار الدور (`/coordinator` أو `/admin`) لفتح الطلب كصفحة على الموبايل.
@@ -58,8 +59,8 @@ class _Pane extends ConsumerWidget {
           child: TextField(
             onChanged: ref.read(approvalSearchProvider.notifier).set,
             textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-              hintText: 'ابحث بالكود الجامعي أو الاسم',
+            decoration: InputDecoration(
+              hintText: context.l10n.searchByUniversityCodeOr,
               prefixIcon: Icon(Icons.search),
               isDense: true,
             ),
@@ -121,20 +122,20 @@ class _Pane extends ConsumerWidget {
 
   Widget _empty(bool noRequestsAtAll, ApprovalFilter filter) {
     if (noRequestsAtAll) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.inbox_outlined,
-        title: 'لا توجد طلبات',
-        message: 'لم يصل لك طلب اعتماد في هذا الفصل بعد',
+        title: tr.noRequests,
+        message: tr.noApprovalRequestHasReached,
       );
     }
     return EmptyView(
       icon: filter == ApprovalFilter.pending ? Icons.task_alt : Icons.search_off,
       title: filter == ApprovalFilter.pending
-          ? 'لا توجد طلبات بانتظار اعتمادك'
-          : 'لا توجد نتائج',
+          ? tr.noRequestsAreWaitingFor2
+          : tr.noResults,
       message: filter == ApprovalFilter.pending
-          ? 'اتخذت قرارًا في كل الطلبات الواصلة إليك'
-          : 'جرّب كلمة بحث أخرى أو غيّر الفلتر',
+          ? tr.youHaveMadeADecision
+          : tr.tryADifferentSearchOr,
     );
   }
 }
@@ -184,12 +185,12 @@ class _Card extends StatelessWidget {
                   Text(
                     request.maxCredits == null
                         ? creditsLabel(request.totalCredits)
-                        : '${request.totalCredits} من ${request.maxCredits} ساعة',
+                        : context.l10n.ofCredits2(request.totalCredits, request.maxCredits ?? 0),
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                   if (request.overLimit)
-                    const StatusBadge(UiStatus.warning, label: 'فوق الحد', showIcon: false),
+                    StatusBadge(UiStatus.warning, label: context.l10n.overTheLimit, showIcon: false),
                   if (submitted != null)
                     Text(formatDate(submitted),
                         style: theme.textTheme.bodySmall
@@ -215,9 +216,9 @@ class _DetailPane extends ConsumerWidget {
     final id = ref.watch(selectedApprovalIdProvider);
     final request = requests.where((r) => r.requestId == id).firstOrNull;
     if (request == null) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.touch_app_outlined,
-        title: 'اختر طلبًا لمراجعته',
+        title: context.l10n.selectARequestToReview,
       );
     }
     return ApprovalDetailView(
@@ -235,7 +236,7 @@ class ApprovalDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('مراجعة الطلب')),
+      appBar: AppBar(title: Text(context.l10n.reviewRequest)),
       body: SafeArea(
         child: AsyncValueView<List<ReviewRequest>>(
           value: ref.watch(coordinatorRequestsProvider),
@@ -245,8 +246,8 @@ class ApprovalDetailScreen extends ConsumerWidget {
             final request =
                 requests.where((r) => r.requestId == requestId).firstOrNull;
             if (request == null) {
-              return const EmptyView(
-                  icon: Icons.search_off, title: 'هذا الطلب غير موجود');
+              return EmptyView(
+                  icon: Icons.search_off, title: context.l10n.thisRequestDoesntExist);
             }
             return ApprovalDetailView(request: request, basePath: basePath);
           },

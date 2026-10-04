@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../data/auth_repository.dart';
 import '../providers/auth_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -33,6 +34,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _submit() async {
+    final l10n = context.l10n;
     if (_loading || !_formKey.currentState!.validate()) return;
     setState(() {
       _loading = true;
@@ -45,15 +47,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           );
       // التوجيه للـ Home بيحصل تلقائيًا من الـ router
     } on NoProfileException {
-      _setError('الحساب غير مفعّل، تواصل مع الإدارة');
+      _setError(l10n.theAccountIsNotActive);
     } on AuthRetryableFetchException {
-      _setError('تعذر الاتصال بالخادم، تأكد من الإنترنت وحاول مرة أخرى');
+      _setError(l10n.couldntReachTheServerCheck);
     } on AuthException catch (e) {
       _setError(e.code == 'invalid_credentials' || e.statusCode == '400'
-          ? 'الكود الجامعي أو كلمة المرور غير صحيحة'
-          : 'تعذر تسجيل الدخول، حاول مرة أخرى');
+          ? l10n.theUniversityCodeOrPassword
+          : l10n.couldntSignInPleaseTry);
     } catch (_) {
-      _setError('تعذر الاتصال بالخادم، تأكد من الإنترنت وحاول مرة أخرى');
+      _setError(l10n.couldntReachTheServerCheck);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -87,13 +89,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               size: 56, color: theme.colorScheme.primary),
                           const SizedBox(height: 12),
                           Text(
-                            'نظام تسجيل المواد',
+                            context.l10n.courseRegistrationSystem,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.headlineSmall,
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'كلية الهندسة — الجامعة الحديثة للتكنولوجيا والمعلومات',
+                            context.l10n.facultyOfEngineeringModernUniversity,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurfaceVariant,
@@ -107,15 +109,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             textDirection: TextDirection.ltr,
                             textInputAction: TextInputAction.next,
                             autofillHints: const [AutofillHints.username],
-                            decoration: const InputDecoration(
-                              labelText: 'الكود الجامعي',
+                            decoration: InputDecoration(
+                              labelText: context.l10n.universityCode,
                               prefixIcon: Icon(Icons.badge_outlined),
                             ),
                             validator: (v) {
                               final code = v?.trim() ?? '';
-                              if (code.isEmpty) return 'اكتب الكود الجامعي';
+                              if (code.isEmpty) return context.l10n.enterTheUniversityCode;
                               if (!_codePattern.hasMatch(code)) {
-                                return 'اكتب الكود فقط بدون @mti.edu.eg';
+                                return context.l10n.enterTheCodeOnlyWithout;
                               }
                               return null;
                             },
@@ -131,12 +133,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             textInputAction: TextInputAction.done,
                             autofillHints: const [AutofillHints.password],
                             decoration: InputDecoration(
-                              labelText: 'كلمة المرور',
+                              labelText: context.l10n.password,
                               prefixIcon: const Icon(Icons.lock_outline),
                               suffixIcon: IconButton(
                                 tooltip: _obscurePassword
-                                    ? 'إظهار كلمة المرور'
-                                    : 'إخفاء كلمة المرور',
+                                    ? context.l10n.showPassword
+                                    : context.l10n.hidePassword,
                                 icon: Icon(_obscurePassword
                                     ? Icons.visibility_outlined
                                     : Icons.visibility_off_outlined),
@@ -145,7 +147,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               ),
                             ),
                             validator: (v) => (v ?? '').isEmpty
-                                ? 'اكتب كلمة المرور'
+                                ? context.l10n.enterThePassword
                                 : null,
                             onFieldSubmitted: (_) => _submit(),
                           ),
@@ -169,7 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                     child: CircularProgressIndicator(
                                         strokeWidth: 2.5),
                                   )
-                                : const Text('تسجيل الدخول'),
+                                : Text(context.l10n.signIn),
                           ),
                         ],
                       ),

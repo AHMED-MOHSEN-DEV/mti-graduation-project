@@ -10,6 +10,7 @@ import '../../../registration/presentation/widgets/action_feedback.dart';
 import '../../../registration/providers/registration_providers.dart';
 import '../../data/offered_section.dart';
 import 'meetings_list.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// تفاصيل السكشن. بتتعرض كصفحة على الموبايل، وجنب القائمة على الديسكتوب.
 class SectionDetailsView extends ConsumerStatefulWidget {
@@ -37,20 +38,20 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
   }
 
   Future<void> _add() async {
+    final l10n = context.l10n;
     final registration = ref.read(registrationProvider).value;
     if (registration?.isSubmitted ?? false) {
       final confirmed = await confirmAction(
         context,
-        title: 'تعديل طلب مُرسل',
-        message: 'إضافة مادة ستعيد طلبك إلى مسودة، '
-            'وستحتاج إلى إرساله للمرشد الأكاديمي مرة أخرى.',
-        confirmLabel: 'إضافة',
+        title: context.l10n.editASubmittedRequest,
+        message: context.l10n.addingACourseWillReturn,
+        confirmLabel: context.l10n.add,
       );
       if (!confirmed) return;
     }
     await _run(
       () => ref.read(registrationActionsProvider).addCourse(_section.sectionId),
-      'تمت إضافة ${_section.code} إلى طلب التسجيل',
+      l10n.wasAddedToTheRegistration(_section.code),
     );
   }
 
@@ -58,12 +59,12 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         () => ref
             .read(registrationActionsProvider)
             .joinWaitlist(_section.sectionId),
-        'تم انضمامك إلى قائمة الانتظار',
+        context.l10n.youJoinedTheWaitlist,
       );
 
   Future<void> _removeFromCart(int enrollmentId) => _run(
         () => ref.read(registrationActionsProvider).removeCourse(enrollmentId),
-        'تم حذف ${_section.code} من الطلب',
+        context.l10n.wasRemovedFromTheRequest(_section.code),
       );
 
   @override
@@ -83,18 +84,18 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           runSpacing: 6,
           children: [
             StatusBadge(status, label: section.statusLabel),
-            if (section.alreadyPassed) const TagBadge('تحسين'),
+            if (section.alreadyPassed) TagBadge(context.l10n.improvement),
             if (section.onWaitlist)
-              const StatusBadge(UiStatus.warning,
-                  label: 'في قائمة الانتظار', showIcon: false),
+              StatusBadge(UiStatus.warning,
+                  label: context.l10n.onTheWaitlist, showIcon: false),
           ],
         ),
         const SizedBox(height: 12),
         Text(
           [
             creditsLabel(section.credits),
-            'مجموعة ${section.sectionNo}',
-            section.requirement == 'elective' ? 'اختيارية' : 'إجبارية',
+            context.l10n.section3(section.sectionNo),
+            section.requirement == 'elective' ? context.l10n.elective : context.l10n.compulsory,
             if (section.electiveGroup != null) section.electiveGroup!,
           ].join(' · '),
           style: theme.textTheme.bodyMedium
@@ -103,22 +104,21 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         if (section.alreadyPassed) ...[
           const SizedBox(height: 8),
           Text(
-            'سبق لك النجاح في هذه المادة، وتسجيلها سيكون للتحسين '
-            '(يُحتسب التقدير الأعلى).',
+            context.l10n.youHaveAlreadyPassedThis,
             style: theme.textTheme.bodySmall
                 ?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
-        const _SectionTitle('المتطلبات السابقة'),
+        _SectionTitle(context.l10n.prerequisites2),
         if (section.prerequisites.isEmpty)
-          Text('لا توجد متطلبات سابقة',
+          Text(context.l10n.noPrerequisites2,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: scheme.onSurfaceVariant))
         else
           for (final p in section.prerequisites) _PrerequisiteRow(p),
-        const _SectionTitle('المواعيد'),
+        _SectionTitle(context.l10n.meetings),
         MeetingsList(section.meetings),
-        const _SectionTitle('الأماكن'),
+        _SectionTitle(context.l10n.seats),
         ClipRRect(
           borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
@@ -134,9 +134,8 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         const SizedBox(height: 6),
         Text(
           section.remainingSeats == 0
-              ? 'المجموعة مكتملة (${section.enrolledCount} من ${section.capacity})'
-              : 'متبقي ${seatsLabel(section.remainingSeats)} '
-                  '(${section.enrolledCount} من ${section.capacity})',
+              ? context.l10n.theSectionIsFullOf(section.enrolledCount, section.capacity)
+              : context.l10n.leftOf(seatsLabel(section.remainingSeats), section.enrolledCount, section.capacity),
           style: theme.textTheme.bodySmall
               ?.copyWith(color: scheme.onSurfaceVariant),
         ),
@@ -160,7 +159,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           onPressed: null,
           style: FilledButton.styleFrom(minimumSize: size),
           icon: const Icon(Icons.verified_outlined),
-          label: const Text('معتمدة'),
+          label: Text(context.l10n.approved),
         ),
       ];
     }
@@ -173,7 +172,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           onPressed: null,
           style: FilledButton.styleFrom(minimumSize: size),
           icon: const Icon(Icons.assignment_outlined),
-          label: const Text('مختارة'),
+          label: Text(context.l10n.selected),
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
@@ -185,7 +184,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
             foregroundColor: Theme.of(context).colorScheme.error,
           ),
           icon: spinner ?? const Icon(Icons.delete_outline),
-          label: const Text('حذف من الطلب'),
+          label: Text(context.l10n.removeFromTheRequest),
         ),
       ];
     }
@@ -196,7 +195,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           onPressed: _busy ? null : _add,
           style: FilledButton.styleFrom(minimumSize: size),
           icon: spinner ?? const Icon(Icons.add_task),
-          label: const Text('أضف للطلب'),
+          label: Text(context.l10n.addToTheRequest),
         ),
       ];
     }
@@ -208,13 +207,13 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           style: FilledButton.styleFrom(minimumSize: size),
           icon: spinner ?? const Icon(Icons.playlist_add),
           label: Text(section.onWaitlist
-              ? 'أنت في قائمة الانتظار'
-              : 'انضم لقائمة الانتظار'),
+              ? context.l10n.youAreOnTheWaitlist
+              : context.l10n.joinTheWaitlist),
         ),
         const SizedBox(height: 8),
         _Reason(
           section.onWaitlist
-              ? 'ستُضاف المادة إلى طلبك تلقائيًا عند توفر مكان'
+              ? context.l10n.theCourseWillBeAdded
               : rejectionMessage(section.eligibility),
           section.uiStatus,
         ),
@@ -226,7 +225,7 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         onPressed: null,
         style: FilledButton.styleFrom(minimumSize: size),
         icon: const Icon(Icons.lock_outline),
-        label: const Text('أضف للطلب'),
+        label: Text(context.l10n.addToTheRequest),
       ),
       const SizedBox(height: 8),
       _Reason(rejectionMessage(section.eligibility), section.uiStatus),
@@ -264,7 +263,7 @@ class _PrerequisiteRow extends StatelessWidget {
             prerequisite.passed ? Icons.check_circle : Icons.cancel,
             size: 20,
             color: status.color(context),
-            semanticLabel: prerequisite.passed ? 'تم اجتيازها' : 'لم تُجتز',
+            semanticLabel: prerequisite.passed ? context.l10n.passed2 : context.l10n.notPassed,
           ),
           const SizedBox(width: 10),
           Expanded(

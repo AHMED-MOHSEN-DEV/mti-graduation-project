@@ -11,6 +11,7 @@ import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../providers/advising_providers.dart';
 import 'widgets/request_detail_view.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// طلبات التسجيل من طلاب المرشد: بانتظار القرار أول، والتفاصيل جنب القائمة على الديسكتوب.
 class RequestsScreen extends ConsumerWidget {
@@ -54,8 +55,8 @@ class _RequestsPane extends ConsumerWidget {
           child: TextField(
             onChanged: ref.read(requestSearchProvider.notifier).set,
             textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-              hintText: 'ابحث بالكود الجامعي أو الاسم',
+            decoration: InputDecoration(
+              hintText: context.l10n.searchByUniversityCodeOr,
               prefixIcon: Icon(Icons.search),
               isDense: true,
             ),
@@ -117,10 +118,10 @@ class _RequestsPane extends ConsumerWidget {
 
   Widget _empty(bool noRequestsAtAll, RequestFilter filter) {
     if (noRequestsAtAll) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.inbox_outlined,
-        title: 'لا توجد طلبات',
-        message: 'لم يرسل أحد من طلابك طلب تسجيل في هذا الفصل بعد',
+        title: tr.noRequests,
+        message: tr.noneOfYourStudentsHas,
       );
     }
     return EmptyView(
@@ -128,11 +129,11 @@ class _RequestsPane extends ConsumerWidget {
           ? Icons.task_alt
           : Icons.search_off,
       title: filter == RequestFilter.pending
-          ? 'لا توجد طلبات بانتظار مراجعتك'
-          : 'لا توجد نتائج',
+          ? tr.noRequestsAreWaitingFor
+          : tr.noResults,
       message: filter == RequestFilter.pending
-          ? 'راجعت كل الطلبات المرسلة إليك'
-          : 'جرّب كلمة بحث أخرى أو غيّر الفلتر',
+          ? tr.youHaveReviewedAllThe
+          : tr.tryADifferentSearchOr,
     );
   }
 }
@@ -182,12 +183,12 @@ class _RequestCard extends StatelessWidget {
                   Text(
                     request.maxCredits == null
                         ? creditsLabel(request.totalCredits)
-                        : '${request.totalCredits} من ${request.maxCredits} ساعة',
+                        : context.l10n.ofCredits2(request.totalCredits, request.maxCredits ?? 0),
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
                   if (request.overLimit)
-                    const StatusBadge(UiStatus.warning, label: 'فوق الحد', showIcon: false),
+                    StatusBadge(UiStatus.warning, label: context.l10n.overTheLimit, showIcon: false),
                   if (submitted != null)
                     Text(formatDate(submitted),
                         style: theme.textTheme.bodySmall
@@ -212,9 +213,9 @@ class _DetailPane extends ConsumerWidget {
     final id = ref.watch(selectedRequestIdProvider);
     final request = requests.where((r) => r.requestId == id).firstOrNull;
     if (request == null) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.touch_app_outlined,
-        title: 'اختر طلبًا لمراجعته',
+        title: context.l10n.selectARequestToReview,
       );
     }
     // الـ key بيصفّر خانة الملاحظة لما تتنقل لطلب تاني
@@ -231,7 +232,7 @@ class RequestDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('مراجعة الطلب')),
+      appBar: AppBar(title: Text(context.l10n.reviewRequest)),
       body: SafeArea(
         child: AsyncValueView<List<ReviewRequest>>(
           value: ref.watch(advisorRequestsProvider),
@@ -241,8 +242,8 @@ class RequestDetailScreen extends ConsumerWidget {
             final request =
                 requests.where((r) => r.requestId == requestId).firstOrNull;
             if (request == null) {
-              return const EmptyView(
-                  icon: Icons.search_off, title: 'هذا الطلب غير موجود');
+              return EmptyView(
+                  icon: Icons.search_off, title: context.l10n.thisRequestDoesntExist);
             }
             return RequestDetailView(request: request);
           },

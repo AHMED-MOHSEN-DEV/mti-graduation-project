@@ -6,6 +6,7 @@ import '../../../../core/widgets/async_views.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../data/catalog_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// المجموعات الاختيارية لبرنامج: عرض وإضافة وتعديل وحذف.
 Future<void> showElectiveGroupsDialog(BuildContext context,
@@ -25,7 +26,7 @@ class ElectiveGroupsDialog extends ConsumerWidget {
     final provider = programGroupsProvider(programId);
 
     return AlertDialog(
-      title: const Text('المجموعات الاختيارية'),
+      title: Text(context.l10n.electiveGroups),
       content: SizedBox(
         width: 460,
         height: 400,
@@ -35,10 +36,10 @@ class ElectiveGroupsDialog extends ConsumerWidget {
           loading: const SkeletonList(itemHeight: 56),
           data: (groups) {
             if (groups.isEmpty) {
-              return const EmptyView(
+              return EmptyView(
                 icon: Icons.folder_open_outlined,
-                title: 'لا توجد مجموعات',
-                message: 'المواد الاختيارية لازم تتحط في مجموعة',
+                title: context.l10n.noGroups,
+                message: context.l10n.electiveCoursesMustBePlaced,
               );
             }
             return ListView.separated(
@@ -50,7 +51,7 @@ class ElectiveGroupsDialog extends ConsumerWidget {
                   contentPadding: EdgeInsets.zero,
                   title: Text(g.name),
                   subtitle: Text(
-                      '${g.code} · ${phaseLabel(g.phase)} · أقل ${creditsLabel(g.minCredits)}'),
+                      context.l10n.atLeast(g.code, phaseLabel(g.phase), creditsLabel(g.minCredits))),
                   trailing: const Icon(Icons.edit_outlined, size: 18),
                   onTap: () => showDialog<bool>(
                     context: context,
@@ -70,11 +71,11 @@ class ElectiveGroupsDialog extends ConsumerWidget {
             builder: (context) => _GroupFormDialog(programId: programId),
           ),
           icon: const Icon(Icons.add),
-          label: const Text('مجموعة جديدة'),
+          label: Text(context.l10n.newGroup),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('تم'),
+          child: Text(context.l10n.done),
         ),
       ],
     );
@@ -112,7 +113,7 @@ class _GroupFormDialogState extends ConsumerState<_GroupFormDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialogFrame(
-      title: _editing ? 'تعديل مجموعة' : 'مجموعة اختيارية جديدة',
+      title: _editing ? context.l10n.editGroup : context.l10n.newElectiveGroup,
       formKey: _formKey,
       onSubmit: () async => (await ref.read(catalogActionsProvider).saveGroup(
                 id: widget.group?.id,
@@ -126,9 +127,8 @@ class _GroupFormDialogState extends ConsumerState<_GroupFormDialog> {
       onDelete: _editing
           ? () => ref.read(catalogActionsProvider).deleteGroup(widget.group!.id)
           : null,
-      deleteTitle: 'حذف مجموعة',
-      deleteMessage: 'سيتم حذف المجموعة ${widget.group?.name}. '
-          'لا يمكن حذف مجموعة فيها مواد.',
+      deleteTitle: context.l10n.deleteGroup,
+      deleteMessage: context.l10n.theGroupWillBeDeleted(widget.group?.name ?? ''),
       children: [
         TextFormField(
           key: const Key('group-code'),
@@ -136,22 +136,22 @@ class _GroupFormDialogState extends ConsumerState<_GroupFormDialog> {
           autofocus: true,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'الكود', helperText: 'مثال: BASIC_EL'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.code, helperText: context.l10n.exampleBasicEl),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
           key: const Key('group-name'),
           controller: _name,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'الاسم'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.name),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           initialValue: _phase,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'المرحلة'),
+          decoration: InputDecoration(labelText: context.l10n.phase),
           onChanged: (p) => setState(() => _phase = p ?? _phase),
           items: [
             for (final p in const ['preparatory', 'basic', 'specialized'])
@@ -162,7 +162,7 @@ class _GroupFormDialogState extends ConsumerState<_GroupFormDialog> {
         IntField(
           key: const Key('group-min'),
           controller: _min,
-          label: 'أقل عدد ساعات مطلوب من المجموعة',
+          label: context.l10n.minimumCreditsRequiredFromThe,
           submitOnEnter: true,
         ),
       ],

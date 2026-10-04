@@ -125,7 +125,7 @@ void main() {
       'course_not_found', 'invalid_semester', 'invalid_package', 'error',
       'not_in_study_plan', 'student_not_found', 'invalid_grade', 'cycle_detected',
     ]) {
-      expect(rejectionMessagesAr[code], isNotNull, reason: code);
+      expect(rejectionMessages[code], isNotNull, reason: code);
     }
   });
 

@@ -7,6 +7,7 @@ import '../../../../core/widgets/status_badge.dart';
 import '../../../courses/presentation/widgets/meetings_list.dart';
 import '../../data/registration.dart';
 import '../../data/review_request.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// أجزاء شاشة مراجعة طلب التسجيل، مشتركة بين المرشد والمنسق:
 /// بيانات الطالب، حالة الطلب، الساعات، والمواد.
@@ -33,10 +34,10 @@ class RequestStudentHeader extends StatelessWidget {
           spacing: 24,
           runSpacing: 8,
           children: [
-            _Stat('المعدل التراكمي', request.gpa?.toStringAsFixed(2) ?? '—'),
-            _Stat('الساعات المجتازة',
-                '${request.earnedCredits} من ${request.programCredits}'),
-            _Stat('المستوى', levelLabel(request.level)),
+            _Stat(context.l10n.cumulativeGpa, request.gpa?.toStringAsFixed(2) ?? '—'),
+            _Stat(context.l10n.creditsEarned,
+                context.l10n.of6(request.earnedCredits, request.programCredits)),
+            _Stat(context.l10n.level, levelLabel(request.level)),
           ],
         ),
       ],
@@ -102,10 +103,10 @@ class RequestStatusBanner extends StatelessWidget {
                     style: theme.textTheme.titleSmall?.copyWith(color: color)),
                 Text(
                   [
-                    'فصل ${request.semesterLabel}',
-                    if (submitted != null) 'أُرسل في ${formatDate(submitted)}',
+                    context.l10n.semester2(request.semesterLabel),
+                    if (submitted != null) context.l10n.sentOn(formatDate(submitted)),
                     if (request.addDeadline != null && request.isPending)
-                      'آخر موعد للإضافة ${formatDate(request.addDeadline!)}',
+                      context.l10n.addDeadline3(formatDate(request.addDeadline!)),
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
                 ),
@@ -137,9 +138,9 @@ class RequestCreditsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('إجمالي الساعات', style: theme.textTheme.titleSmall)),
+                Expanded(child: Text(context.l10n.totalCredits, style: theme.textTheme.titleSmall)),
                 Text(
-                  max == null ? '$total' : '$total من $max',
+                  max == null ? '$total' : context.l10n.of4(total, max),
                   key: const Key('request-credits'),
                   style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
@@ -159,9 +160,9 @@ class RequestCreditsCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               [
-                '${request.items.length} مواد',
-                if (request.overLimit) 'أعلى من الحد الأقصى المسموح',
-                if (request.graduationExtraAllowed) 'مادة إضافية للتخرج مسموحة',
+                context.l10n.courses3(request.items.length),
+                if (request.overLimit) context.l10n.aboveTheMaximumAllowed,
+                if (request.graduationExtraAllowed) context.l10n.anExtraCourseForGraduation2,
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: request.overLimit
@@ -202,12 +203,12 @@ class RequestItemCard extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 if (item.status == 'rejected')
-                  const StatusBadge(UiStatus.rejected, label: 'مرفوضة')
+                  StatusBadge(UiStatus.rejected, label: context.l10n.rejected2)
                 else if (item.isEnrolled)
                   const StatusBadge(UiStatus.approved),
-                if (item.isImprovement) const TagBadge('تحسين'),
+                if (item.isImprovement) TagBadge(context.l10n.improvement),
                 Text(creditsLabel(item.credits), style: meta),
-                Text('مجموعة ${item.sectionNo}', style: meta),
+                Text(context.l10n.section3(item.sectionNo), style: meta),
               ],
             ),
             const SizedBox(height: 6),

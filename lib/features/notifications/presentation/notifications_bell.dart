@@ -6,6 +6,7 @@ import '../../../core/theme/status_style.dart';
 import '../../../core/widgets/async_views.dart';
 import '../data/notification_models.dart';
 import '../providers/notifications_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// جرس الإشعارات في شريط العنوان لكل الأدوار، وعليه عدد غير المقروء.
 class NotificationsBell extends ConsumerWidget {
@@ -17,7 +18,7 @@ class NotificationsBell extends ConsumerWidget {
 
     return IconButton(
       key: const Key('notifications-bell'),
-      tooltip: unread > 0 ? 'الإشعارات ($unread غير مقروء)' : 'الإشعارات',
+      tooltip: unread > 0 ? context.l10n.notificationsUnread(unread) : context.l10n.notifications,
       onPressed: () => showNotifications(context),
       icon: Badge(
         key: const Key('notifications-badge'),
@@ -68,14 +69,14 @@ class NotificationsPanel extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(20, 16, 12, 4),
           child: Row(
             children: [
-              Expanded(child: Text('الإشعارات', style: theme.textTheme.titleLarge)),
+              Expanded(child: Text(context.l10n.notifications, style: theme.textTheme.titleLarge)),
               TextButton.icon(
                 key: const Key('mark-all-read'),
                 onPressed: unread == 0
                     ? null
                     : () => ref.read(notificationActionsProvider).markAllRead(),
                 icon: const Icon(Icons.done_all),
-                label: const Text('تعليم الكل كمقروء'),
+                label: Text(context.l10n.markAllAsRead),
               ),
             ],
           ),
@@ -87,10 +88,10 @@ class NotificationsPanel extends ConsumerWidget {
             onRetry: () => ref.invalidate(notificationsProvider),
             loading: const SkeletonList(count: 4, itemHeight: 72),
             data: (items) => items.isEmpty
-                ? const EmptyView(
+                ? EmptyView(
                     icon: Icons.notifications_none,
-                    title: 'لا توجد إشعارات',
-                    message: 'هتظهر هنا قرارات المرشد والمنسق والدرجات الجديدة',
+                    title: context.l10n.noNotifications,
+                    message: context.l10n.advisorAndCoordinatorDecisionsAnd,
                   )
                 : ListView.separated(
                     key: const Key('notifications-list'),

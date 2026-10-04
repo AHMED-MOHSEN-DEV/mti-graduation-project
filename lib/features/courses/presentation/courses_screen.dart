@@ -9,6 +9,7 @@ import '../data/offered_section.dart';
 import '../providers/courses_providers.dart';
 import 'widgets/section_card.dart';
 import 'widgets/section_details_view.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// المواد المتاحة: بحث + فلاتر + قائمة مجمعة حسب المرحلة.
 class CoursesScreen extends ConsumerWidget {
@@ -22,10 +23,10 @@ class CoursesScreen extends ConsumerWidget {
       loading: const SkeletonList(itemHeight: 120),
       data: (sections) {
         if (sections.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.menu_book_outlined,
-            title: 'لا توجد مواد مطروحة',
-            message: 'لم تُطرح مواد من خطتك الدراسية في الفصل الحالي بعد',
+            title: context.l10n.noCoursesOffered,
+            message: context.l10n.noCoursesFromYourStudy,
           );
         }
         return ListDetailLayout(
@@ -87,10 +88,10 @@ class _SectionsPane extends ConsumerWidget {
                       physics: const AlwaysScrollableScrollPhysics(),
                       child: SizedBox(
                         height: constraints.maxHeight,
-                        child: const EmptyView(
+                        child: EmptyView(
                           icon: Icons.search_off,
-                          title: 'لا توجد نتائج',
-                          message: 'جرّب كلمة بحث أخرى أو غيّر الفلتر',
+                          title: context.l10n.noResults,
+                          message: context.l10n.tryADifferentSearchOr,
                         ),
                       ),
                     ),
@@ -183,12 +184,12 @@ class _SearchFieldState extends ConsumerState<_SearchField> {
       onChanged: _set,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        hintText: 'ابحث بكود المادة أو اسمها',
+        hintText: context.l10n.searchByCourseCodeOr,
         prefixIcon: const Icon(Icons.search),
         isDense: true,
         suffixIcon: hasText
             ? IconButton(
-                tooltip: 'مسح',
+                tooltip: context.l10n.clear,
                 icon: const Icon(Icons.close),
                 onPressed: () {
                   _controller.clear();
@@ -213,9 +214,9 @@ class _DetailPane extends ConsumerWidget {
         sections.where((s) => s.sectionId == selectedId).firstOrNull;
 
     if (section == null) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.touch_app_outlined,
-        title: 'اختر مادة لعرض تفاصيلها',
+        title: context.l10n.selectACourseToSee,
       );
     }
     return SectionDetailsView(

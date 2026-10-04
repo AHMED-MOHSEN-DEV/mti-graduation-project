@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../data/catalog_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// إضافة مادة ([course] = null) أو تعديل مادة موجودة.
 /// المادة بتتشارك بين كل البرامج اللي هي في خطتها، فالتعديل بيظهر في كلها.
@@ -72,15 +73,14 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialogFrame(
-      title: _editing ? 'تعديل مادة' : 'مادة جديدة',
+      title: _editing ? context.l10n.editCourse2 : context.l10n.newCourse,
       formKey: _formKey,
       onSubmit: _save,
       onDelete: _editing
           ? () => ref.read(catalogActionsProvider).deleteCourse(widget.course!.id)
           : null,
-      deleteTitle: 'حذف مادة',
-      deleteMessage: 'سيتم حذف ${widget.course?.code} من كل الخطط والمتطلبات. '
-          'لا يمكن حذف مادة عليها سكاشن أو درجات.',
+      deleteTitle: context.l10n.deleteCourse,
+      deleteMessage: context.l10n.willBeRemovedFromEvery(widget.course?.code ?? ''),
       children: [
         TextFormField(
           key: const Key('course-code'),
@@ -88,8 +88,8 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           autofocus: true,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'كود المادة', helperText: 'مثال: MATH 101'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.courseCode, helperText: context.l10n.exampleMath101),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
@@ -97,22 +97,22 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           controller: _title,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'اسم المادة'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.courseName),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
-        IntField(key: const Key('course-credits'), controller: _credits, label: 'الساعات المعتمدة'),
+        IntField(key: const Key('course-credits'), controller: _credits, label: context.l10n.creditHours),
         const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: IntField(controller: _lecture, label: 'محاضرة', required: false)),
+            Expanded(child: IntField(controller: _lecture, label: context.l10n.lecture, required: false)),
             const SizedBox(width: 8),
-            Expanded(child: IntField(controller: _exercise, label: 'تمارين', required: false)),
+            Expanded(child: IntField(controller: _exercise, label: context.l10n.tutorial, required: false)),
             const SizedBox(width: 8),
             Expanded(
               child: IntField(
-                  controller: _lab, label: 'معمل', required: false, submitOnEnter: true),
+                  controller: _lab, label: context.l10n.lab, required: false, submitOnEnter: true),
             ),
           ],
         ),
@@ -121,7 +121,7 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           key: const Key('course-kind'),
           initialValue: _kind,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'نوع المادة'),
+          decoration: InputDecoration(labelText: context.l10n.courseType),
           onChanged: (k) => setState(() => _kind = k ?? _kind),
           items: [
             for (final e in courseKinds.entries)
@@ -131,7 +131,7 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
         SwitchListTile(
           key: const Key('course-gpa'),
           contentPadding: EdgeInsets.zero,
-          title: const Text('تدخل في حساب المعدل'),
+          title: Text(context.l10n.countsTowardTheGpa),
           value: _countsInGpa,
           onChanged: (v) => setState(() => _countsInGpa = v),
         ),

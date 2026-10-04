@@ -6,6 +6,7 @@ import '../../../courses/data/plan_course.dart';
 import '../../../courses/presentation/widgets/plan_summary.dart';
 import '../../data/grade_models.dart';
 import '../../providers/admin_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// اللي الأدمن اختاره: رصد درجة في فصل، أو حذف درجة فصل ([grade] = null).
 typedef GradeChange = ({SemesterOption semester, String? grade});
@@ -54,11 +55,11 @@ class _GradeDialogState extends ConsumerState<_GradeDialog> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('الدرجات المرصودة', style: theme.textTheme.titleSmall),
+              Text(context.l10n.recordedGrades, style: theme.textTheme.titleSmall),
               const SizedBox(height: 4),
               if (course.attempts.isEmpty)
                 Text(
-                  'لم تُرصد درجات لهذه المادة',
+                  context.l10n.noGradesHaveBeenRecorded,
                   style: theme.textTheme.bodyMedium
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 )
@@ -67,10 +68,10 @@ class _GradeDialogState extends ConsumerState<_GradeDialog> {
                   Row(
                     children: [
                       Expanded(child: Text(a.semester)),
-                      Text(a.grade ?? 'لم تُرصد',
+                      Text(a.grade ?? context.l10n.notRecorded,
                           style: theme.textTheme.titleSmall),
                       IconButton(
-                        tooltip: 'حذف الدرجة',
+                        tooltip: context.l10n.deleteGrade2,
                         color: theme.colorScheme.error,
                         icon: const Icon(Icons.delete_outline),
                         onPressed: semesterOf(a) == null
@@ -81,14 +82,14 @@ class _GradeDialogState extends ConsumerState<_GradeDialog> {
                     ],
                   ),
               const SizedBox(height: 16),
-              Text('رصد درجة', style: theme.textTheme.titleSmall),
+              Text(context.l10n.recordAGrade, style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
               DropdownButtonFormField<int>(
                 key: const Key('grade-semester'),
                 initialValue: semester?.id,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                    labelText: 'الفصل الدراسي', isDense: true),
+                decoration: InputDecoration(
+                    labelText: context.l10n.semester, isDense: true),
                 onChanged: (id) => setState(() => _semesterId = id),
                 items: [
                   for (final s in semesters)
@@ -101,7 +102,7 @@ class _GradeDialogState extends ConsumerState<_GradeDialog> {
                 initialValue: _grade,
                 isExpanded: true,
                 decoration:
-                    const InputDecoration(labelText: 'التقدير', isDense: true),
+                    InputDecoration(labelText: context.l10n.grade, isDense: true),
                 onChanged: (g) => setState(() => _grade = g),
                 items: [
                   for (final g in grades)
@@ -109,7 +110,7 @@ class _GradeDialogState extends ConsumerState<_GradeDialog> {
                 ],
               ),
               const SizedBox(height: 16),
-              Text('المتطلبات السابقة', style: theme.textTheme.titleSmall),
+              Text(context.l10n.prerequisites2, style: theme.textTheme.titleSmall),
               const SizedBox(height: 8),
               PlanPrerequisitesList(course),
             ],
@@ -119,14 +120,14 @@ class _GradeDialogState extends ConsumerState<_GradeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: semester == null || _grade == null
               ? null
               : () => Navigator.of(context)
                   .pop((semester: semester, grade: _grade)),
-          child: const Text('حفظ'),
+          child: Text(context.l10n.save),
         ),
       ],
     );

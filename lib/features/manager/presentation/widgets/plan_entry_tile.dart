@@ -4,6 +4,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../data/catalog_models.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// خانة مادة في جدول خطة البرنامج (للتعديل): الكود والاسم والساعات ونوعها.
 class PlanEntryTile extends StatelessWidget {
@@ -39,7 +40,7 @@ class PlanEntryTile extends StatelessWidget {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (entry.isElective) TagBadge(entry.groupName ?? 'اختيارية'),
+                  if (entry.isElective) TagBadge(entry.groupName ?? context.l10n.elective),
                   Text(
                     creditsLabel(course.credits),
                     style: theme.textTheme.labelSmall

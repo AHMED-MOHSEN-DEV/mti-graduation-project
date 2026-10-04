@@ -9,6 +9,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../data/semester_models.dart';
 import '../providers/operations_providers.dart';
 import 'widgets/semester_form_dialog.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// الفصول الدراسية: مواعيد كل فصل، وتحديد الفصل الحالي اللي التسجيل بيشتغل عليه.
 class SemestersScreen extends ConsumerWidget {
@@ -31,16 +32,16 @@ class SemestersScreen extends ConsumerWidget {
                 style: AppTheme.primaryAction(context),
                 onPressed: () => showSemesterFormDialog(context),
                 icon: const Icon(Icons.add),
-                label: const Text('فصل جديد'),
+                label: Text(context.l10n.newSemester),
               ),
             ),
           ),
           Expanded(
             child: semesters.isEmpty
-                ? const EmptyView(
+                ? EmptyView(
                     icon: Icons.event_outlined,
-                    title: 'لا توجد فصول دراسية',
-                    message: 'أضف فصلًا وحدّده كفصل حالي لبدء التسجيل',
+                    title: context.l10n.noSemesters,
+                    message: context.l10n.addASemesterAndMark,
                   )
                 : RefreshIndicator(
                     onRefresh: () => ref.refresh(semesterRowsProvider.future),
@@ -94,7 +95,7 @@ class _SemesterCard extends StatelessWidget {
                         style: theme.textTheme.titleMedium),
                   ),
                   if (s.isCurrent)
-                    const StatusBadge(UiStatus.approved, label: 'الحالي'),
+                    StatusBadge(UiStatus.approved, label: context.l10n.current2),
                   const SizedBox(width: 4),
                   const Icon(Icons.edit_outlined, size: 18),
                 ],
@@ -104,12 +105,12 @@ class _SemesterCard extends StatelessWidget {
                 spacing: 16,
                 runSpacing: 4,
                 children: [
-                  Text('فتح التسجيل: ${formatDate(s.registrationOpens)}', style: muted),
-                  Text('بداية الدراسة: ${formatDate(s.startsOn)}', style: muted),
-                  Text('آخر موعد للإضافة: ${formatDate(s.addDeadline)}', style: muted),
-                  Text('آخر موعد للحذف: ${formatDate(s.dropDeadline)}', style: muted),
-                  Text('آخر موعد للانسحاب: ${formatDate(s.withdrawDeadline)}', style: muted),
-                  Text('نهاية الفصل: ${formatDate(s.endsOn)}', style: muted),
+                  Text(context.l10n.registrationOpens(formatDate(s.registrationOpens)), style: muted),
+                  Text(context.l10n.classesStart(formatDate(s.startsOn)), style: muted),
+                  Text(context.l10n.addDeadline(formatDate(s.addDeadline)), style: muted),
+                  Text(context.l10n.dropDeadline(formatDate(s.dropDeadline)), style: muted),
+                  Text(context.l10n.withdrawDeadline(formatDate(s.withdrawDeadline)), style: muted),
+                  Text(context.l10n.semesterEnds(formatDate(s.endsOn)), style: muted),
                 ],
               ),
             ],

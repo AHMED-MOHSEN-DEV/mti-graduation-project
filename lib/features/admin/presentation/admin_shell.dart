@@ -6,8 +6,10 @@ import '../../../core/layout/adaptive_scaffold.dart';
 import '../../auth/data/user_role.dart';
 import '../../auth/presentation/widgets/account_badge.dart';
 import '../../notifications/presentation/notifications_bell.dart';
+import '../../../core/widgets/language_button.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../coordination/providers/coordination_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// تبويب في شاشات الأدمن. [branch] هو ترتيبه في `_adminRoutes` في الـ router.
 class _AdminTab {
@@ -18,121 +20,121 @@ class _AdminTab {
   final AdaptiveDestination destination;
 }
 
-const _prerequisites = _AdminTab(
+_AdminTab get _prerequisites => _AdminTab(
   0,
-  'المتطلبات السابقة',
+  tr.prerequisites2,
   AdaptiveDestination(
     icon: Icons.account_tree_outlined,
     selectedIcon: Icons.account_tree,
-    label: 'المتطلبات',
+    label: tr.prereqs,
   ),
 );
 
-const _grades = _AdminTab(
+_AdminTab get _grades => _AdminTab(
   1,
-  'درجات الطلاب',
+  tr.studentGrades,
   AdaptiveDestination(
     icon: Icons.grading_outlined,
     selectedIcon: Icons.grading,
-    label: 'الدرجات',
+    label: tr.grades,
   ),
 );
 
-const _accounts = _AdminTab(
+_AdminTab get _accounts => _AdminTab(
   2,
-  'الحسابات',
+  tr.accounts,
   AdaptiveDestination(
     icon: Icons.manage_accounts_outlined,
     selectedIcon: Icons.manage_accounts,
-    label: 'الحسابات',
+    label: tr.accounts,
   ),
 );
 
-const _regulations = _AdminTab(
+_AdminTab get _regulations => _AdminTab(
   3,
-  'اللوائح والخطط',
+  tr.regulationsAndPlans,
   AdaptiveDestination(
     icon: Icons.gavel_outlined,
     selectedIcon: Icons.gavel,
-    label: 'اللوائح',
+    label: tr.regulations,
   ),
 );
 
-const _data = _AdminTab(
+_AdminTab get _data => _AdminTab(
   4,
-  'نقل البيانات',
+  tr.dataTransfer,
   AdaptiveDestination(
     icon: Icons.swap_horiz_outlined,
     selectedIcon: Icons.swap_horiz,
-    label: 'البيانات',
+    label: tr.data,
   ),
 );
 
 /// نفس شاشة المتطلبات، لكن مسئول النظام بيضيف ويعدّل المواد منها كمان.
-const _courses = _AdminTab(
+_AdminTab get _courses => _AdminTab(
   0,
-  'المواد والمتطلبات',
+  tr.coursesAndPrerequisites,
   AdaptiveDestination(
     icon: Icons.account_tree_outlined,
     selectedIcon: Icons.account_tree,
-    label: 'المواد',
+    label: tr.courses,
   ),
 );
 
-const _overview = _AdminTab(
+_AdminTab get _overview => _AdminTab(
   5,
-  'نظرة عامة',
+  tr.overview,
   AdaptiveDestination(
     icon: Icons.dashboard_outlined,
     selectedIcon: Icons.dashboard,
-    label: 'نظرة عامة',
+    label: tr.overview,
   ),
 );
 
-const _approvals = _AdminTab(
+_AdminTab get _approvals => _AdminTab(
   6,
-  'طلبات الاعتماد',
+  tr.approvalRequests,
   AdaptiveDestination(
     icon: Icons.verified_outlined,
     selectedIcon: Icons.verified,
-    label: 'الاعتماد',
+    label: tr.approvals,
   ),
 );
 
-const _semesters = _AdminTab(
+_AdminTab get _semesters => _AdminTab(
   7,
-  'الفصول الدراسية',
+  tr.academicSemesters,
   AdaptiveDestination(
     icon: Icons.event_outlined,
     selectedIcon: Icons.event,
-    label: 'الفصول',
+    label: tr.semesters,
   ),
 );
 
-const _sections = _AdminTab(
+_AdminTab get _sections => _AdminTab(
   8,
-  'الشعب',
+  tr.sections,
   AdaptiveDestination(
     icon: Icons.view_list_outlined,
     selectedIcon: Icons.view_list,
-    label: 'الشعب',
+    label: tr.sections,
   ),
 );
 
-const _warnings = _AdminTab(
+_AdminTab get _warnings => _AdminTab(
   9,
-  'الإنذارات الأكاديمية',
+  tr.academicWarnings,
   AdaptiveDestination(
     icon: Icons.report_gmailerrorred_outlined,
     selectedIcon: Icons.report_gmailerrorred,
-    label: 'الإنذارات',
+    label: tr.warnings,
   ),
 );
 
 /// الأدمن بيشوف العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات) والمتطلبات والدرجات،
 /// ومسئول النظام بيشوف كل ده وزيادة (الحسابات، اللوائح، نقل البيانات).
-const _adminTabs = [_overview, _approvals, _semesters, _sections, _warnings, _prerequisites, _grades];
-const _managerTabs = [
+List<_AdminTab> get _adminTabs => [_overview, _approvals, _semesters, _sections, _warnings, _prerequisites, _grades];
+List<_AdminTab> get _managerTabs => [
   _overview, _approvals, _semesters, _sections, _warnings,
   _accounts, _regulations, _courses, _grades, _data,
 ];
@@ -170,10 +172,11 @@ class AdminShell extends ConsumerWidget {
               : t.destination,
       ],
       actions: [
+        const LanguageButton(),
         const NotificationsBell(),
         const AccountBadge(),
         IconButton(
-          tooltip: 'تسجيل الخروج',
+          tooltip: tr.signOut,
           icon: const Icon(Icons.logout),
           onPressed: () => ref.read(authRepositoryProvider).signOut(),
         ),

@@ -1,4 +1,5 @@
 import '../../../core/files/csv.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// أقسام النسخة الكاملة اللي ممكن تتصدّر كملف CSV يتفتح في Excel ويتستورد تاني.
 /// أعمدة كل قسم هي نفس أعمدة الاستيراد بتاعه، فالملف المُصدَّر ينفع يتستورد زي ما هو.
@@ -6,7 +7,6 @@ class ExportSection {
   const ExportSection({
     required this.id,
     required this.package,
-    required this.title,
     required this.fileName,
     required this.columns,
   });
@@ -16,7 +16,16 @@ class ExportSection {
 
   /// مفتاح القسم جوه النسخة: users / grades / courses / plan / prerequisites.
   final String id;
-  final String title;
+  /// اسم القسم بلغة التطبيق الحالية.
+  String get title => switch (id) {
+        'users' => tr.studentsAndStaff,
+        'grades' => tr.studentGrades,
+        'courses' => tr.courses,
+        'plan' => tr.programPlans,
+        'prerequisites' => tr.prerequisites2,
+        _ => id,
+      };
+
   final String fileName;
   final List<String> columns;
 
@@ -36,7 +45,6 @@ class ExportSection {
 const exportUsers = ExportSection(
   id: 'users',
   package: 'users',
-  title: 'الطلاب والموظفين',
   fileName: 'users.csv',
   columns: ['code', 'name', 'role', 'program', 'advisor', 'phone', 'status',
     'admission_year', 'admission_term'],
@@ -45,7 +53,6 @@ const exportUsers = ExportSection(
 const exportGrades = ExportSection(
   id: 'grades',
   package: 'grades',
-  title: 'درجات الطلاب',
   fileName: 'grades.csv',
   columns: ['student', 'course', 'year', 'term', 'grade', 'percent'],
 );
@@ -53,7 +60,6 @@ const exportGrades = ExportSection(
 const exportCourses = ExportSection(
   id: 'courses',
   package: 'catalog',
-  title: 'المواد',
   fileName: 'courses.csv',
   columns: ['code', 'title', 'credits', 'lecture', 'exercise', 'lab', 'kind',
     'counts_in_gpa'],
@@ -62,7 +68,6 @@ const exportCourses = ExportSection(
 const exportPlan = ExportSection(
   id: 'plan',
   package: 'catalog',
-  title: 'خطط البرامج',
   fileName: 'plan.csv',
   columns: ['program', 'course', 'year', 'term', 'phase', 'requirement', 'group'],
 );
@@ -70,7 +75,6 @@ const exportPlan = ExportSection(
 const exportPrerequisites = ExportSection(
   id: 'prerequisites',
   package: 'catalog',
-  title: 'المتطلبات السابقة',
   fileName: 'prerequisites.csv',
   columns: ['course', 'prerequisite', 'min_grade'],
 );

@@ -8,6 +8,7 @@ import '../../../../core/widgets/form_dialog.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// معالج لائحة جديدة: اللائحة وحدودها + البرنامج + ورقة الخطة (CSV) في خطوة واحدة.
 /// بيفحص الورقة الأول (من غير ما يضيف حاجة)، وبعدين ينشئ كل حاجة مرة واحدة.
@@ -118,7 +119,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
         _notice = null;
       });
     } catch (_) {
-      setState(() => _error = 'تعذر فتح الملف');
+      setState(() => _error = context.l10n.couldntOpenTheFile);
     }
   }
 
@@ -128,16 +129,16 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
             fileName: planSheetSpec.templateFile,
             content: planSheetSpec.templateCsv,
           );
-      if (saved && mounted) setState(() => _notice = 'تم حفظ النموذج');
+      if (saved && mounted) setState(() => _notice = context.l10n.theTemplateWasSaved);
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر حفظ الملف');
+      if (mounted) setState(() => _error = context.l10n.couldntSaveTheFile);
     }
   }
 
   Future<void> _run({required bool dryRun}) async {
     if (!_formKey.currentState!.validate()) return;
     if (_rows.isEmpty) {
-      setState(() => _error = 'اختر ملف ورقة الخطة أولًا');
+      setState(() => _error = context.l10n.chooseThePlanSheetFile);
       return;
     }
     setState(() {
@@ -162,7 +163,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
         setState(() => _report = report);
       }
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر الاتصال بالخادم، حاول مرة أخرى');
+      if (mounted) setState(() => _error = context.l10n.couldntReachTheServerPlease);
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -175,7 +176,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     final report = _report;
 
     return AlertDialog(
-      title: const Text('لائحة جديدة بخطتها'),
+      title: Text(context.l10n.newRegulationWithAPlan),
       content: SizedBox(
         width: 560,
         child: Form(
@@ -187,60 +188,58 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'بتضيف لائحة وبرنامجها وكل موادها ومتطلباتها مرة واحدة من ملف. '
-                  'الملف بيتفحص الأول ولا حاجة بتتضاف لو فيه غلط. '
-                  'اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.',
+                  context.l10n.addARegulationItsProgram,
                   style: muted,
                 ),
                 const SizedBox(height: 16),
-                Text('اللائحة', style: theme.textTheme.titleSmall),
+                Text(context.l10n.regulation, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
-                _text(_regCode, 'كود اللائحة', key: 'wiz-reg-code', ltr: true, helper: 'مثال: R2022'),
-                _text(_regNameAr, 'اسم اللائحة', key: 'wiz-reg-name'),
-                _text(_regNameEn, 'الاسم بالإنجليزية (اختياري)', ltr: true, required: false),
-                IntField(controller: _year, label: 'سنة التطبيق (اختياري)', required: false),
+                _text(_regCode, context.l10n.regulationCode, key: 'wiz-reg-code', ltr: true, helper: context.l10n.exampleR2022),
+                _text(_regNameAr, context.l10n.regulationName, key: 'wiz-reg-name'),
+                _text(_regNameEn, context.l10n.englishNameOptional, ltr: true, required: false),
+                IntField(controller: _year, label: context.l10n.yearOfEffectOptional, required: false),
                 const SizedBox(height: 4),
                 ExpansionTile(
                   maintainState: true,
                   tilePadding: EdgeInsets.zero,
-                  title: Text('حدود الساعات في الترم', style: theme.textTheme.titleSmall),
+                  title: Text(context.l10n.creditLimitsPerTerm, style: theme.textTheme.titleSmall),
                   childrenPadding: const EdgeInsets.only(bottom: 8),
                   children: [
-                    IntField(controller: _default, label: 'الحد الأقصى العادي'),
+                    IntField(controller: _default, label: context.l10n.normalMaximum),
                     const SizedBox(height: 12),
-                    IntField(controller: _high, label: 'الحد الأقصى لأصحاب المعدل العالي'),
+                    IntField(controller: _high, label: context.l10n.maximumForHighGpaStudents),
                     const SizedBox(height: 12),
-                    _decimal(_threshold, 'المعدل المطلوب للحد الأعلى'),
+                    _decimal(_threshold, context.l10n.gpaRequiredForTheHigher),
                     const SizedBox(height: 12),
-                    IntField(controller: _summer, label: 'الحد الأقصى في الفصل الصيفي'),
+                    IntField(controller: _summer, label: context.l10n.maximumInTheSummerSemester),
                     const SizedBox(height: 12),
                     IntField(
                         controller: _low,
-                        label: 'الحد الأقصى للمعدل المنخفض (اختياري)',
+                        label: context.l10n.maximumForLowGpaOptional,
                         required: false),
                     const SizedBox(height: 12),
-                    _decimal(_lowThreshold, 'المعدل الأقل منه يُعتبر منخفضًا'),
+                    _decimal(_lowThreshold, context.l10n.gpaBelowWhichCountsAs),
                     const SizedBox(height: 12),
                     IntField(
                         controller: _summerLow,
-                        label: 'الحد الأقصى في الصيفي للمعدل الأقل من العالي (اختياري)',
+                        label: context.l10n.summerMaximumForAGpa,
                         required: false),
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text('البرنامج', style: theme.textTheme.titleSmall),
+                Text(context.l10n.program, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
-                _text(_progCode, 'كود البرنامج', key: 'wiz-prog-code', ltr: true, helper: 'مثال: COMM22'),
-                _text(_progNameAr, 'اسم البرنامج', key: 'wiz-prog-name-ar'),
-                _text(_progNameEn, 'الاسم بالإنجليزية', key: 'wiz-prog-name-en', ltr: true),
+                _text(_progCode, context.l10n.programCode, key: 'wiz-prog-code', ltr: true, helper: context.l10n.exampleComm22),
+                _text(_progNameAr, context.l10n.programName, key: 'wiz-prog-name-ar'),
+                _text(_progNameEn, context.l10n.englishName, key: 'wiz-prog-name-en', ltr: true),
                 IntField(
                   key: const Key('wiz-credits'),
                   controller: _credits,
-                  label: 'إجمالي ساعات التخرج',
-                  helper: 'لازم يساوي مجموع ساعات الخطة',
+                  label: context.l10n.totalGraduationCredits,
+                  helper: context.l10n.mustEqualTheTotalCredits,
                 ),
                 const SizedBox(height: 16),
-                Text('ورقة الخطة', style: theme.textTheme.titleSmall),
+                Text(context.l10n.planSheet, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Text(planSheetSpec.help, style: muted),
                 const SizedBox(height: 8),
@@ -252,12 +251,12 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
                       key: const Key('wiz-pick'),
                       onPressed: _busy ? null : _pick,
                       icon: const Icon(Icons.upload_file),
-                      label: Text(_fileName == null ? 'اختيار ملف' : 'تغيير الملف'),
+                      label: Text(_fileName == null ? context.l10n.chooseAFile : context.l10n.changeTheFile),
                     ),
                     OutlinedButton.icon(
                       onPressed: _busy ? null : _downloadTemplate,
                       icon: const Icon(Icons.download),
-                      label: const Text('تنزيل نموذج'),
+                      label: Text(context.l10n.downloadATemplate),
                     ),
                   ],
                 ),
@@ -303,19 +302,19 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
         if (report != null && report.allValid)
           FilledButton(
             key: const Key('wiz-create'),
             onPressed: _busy ? null : () => _run(dryRun: false),
-            child: const Text('إنشاء اللائحة'),
+            child: Text(context.l10n.createTheRegulation),
           )
         else
           FilledButton(
             key: const Key('wiz-check'),
             onPressed: _busy || _fileError != null ? null : () => _run(dryRun: true),
-            child: const Text('فحص'),
+            child: Text(context.l10n.check),
           ),
       ],
     );
@@ -338,7 +337,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(labelText: label, helperText: helper),
           validator: required
-              ? (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null
+              ? (v) => v == null || v.trim().isEmpty ? context.l10n.required : null
               : null,
         ),
       );
@@ -349,10 +348,10 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textDirection: TextDirection.ltr,
         textInputAction: TextInputAction.next,
-        decoration: InputDecoration(labelText: label, helperText: 'من 0 إلى 4'),
+        decoration: InputDecoration(labelText: label, helperText: context.l10n.from0To4),
         validator: (v) {
           final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-          return n == null || n < 0 || n > 4 ? 'رقم من 0 إلى 4' : null;
+          return n == null || n < 0 || n > 4 ? context.l10n.aNumberFrom0To : null;
         },
       );
 
@@ -363,16 +362,14 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
       const SizedBox(height: 12),
       if (report.allValid)
         Text(
-          'الخطة سليمة: ${report.total} ${planSheetSpec.unit}، '
-          'مجموع الساعات ${report.planCredits} من ${report.programCredits}. '
-          'جاهزة للإنشاء.',
+          context.l10n.thePlanIsValidTotal(report.total, planSheetSpec.unit, report.planCredits ?? 0, report.programCredits ?? 0),
           key: const Key('wiz-valid'),
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: UiStatus.available.color(context)),
         )
       else ...[
         Text(
-          '${report.failed} مشكلة. صحّح البيانات أو الملف وافحص تاني، ولا حاجة اتضافت.',
+          context.l10n.problemsFixTheDataOr(report.failed),
           key: const Key('wiz-invalid'),
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: UiStatus.rejected.color(context)),

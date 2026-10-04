@@ -11,6 +11,7 @@ import '../../providers/catalog_providers.dart';
 import '../../providers/manager_providers.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
 import 'credentials_dialog.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// إضافة حساب جديد ([user] = null) أو تعديل حساب موجود.
 /// بيرجّع [AccountResult] لو اتضاف حساب (عشان الشاشة تعرض كلمة السر)، أو true لو اتعدّل.
@@ -123,7 +124,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
         setState(() => _error = rejectionMessage(result.result));
       }
     } catch (_) {
-      setState(() => _error = 'تعذر الاتصال بالخادم، حاول مرة أخرى');
+      setState(() => _error = context.l10n.couldntReachTheServerPlease);
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -132,10 +133,9 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     final user = widget.user!;
     final confirmed = await confirmAction(
       context,
-      title: 'إعادة تعيين كلمة السر',
-      message: 'سيتم إنشاء كلمة سر جديدة لـ ${user.fullName}، '
-          'ولن تعمل كلمة السر القديمة بعد ذلك.',
-      confirmLabel: 'إعادة تعيين',
+      title: context.l10n.resetPassword,
+      message: context.l10n.aNewPasswordWillBe(user.fullName),
+      confirmLabel: context.l10n.reset,
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -152,7 +152,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
       if (result.ok) {
         await showCredentialsDialog(
           context,
-          title: 'كلمة سر جديدة',
+          title: context.l10n.newPassword,
           code: user.universityCode,
           name: user.fullName,
           password: result.password!,
@@ -161,7 +161,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
         setState(() => _error = rejectionMessage(result.result));
       }
     } catch (_) {
-      if (mounted) setState(() => _error = 'تعذر الاتصال بالخادم، حاول مرة أخرى');
+      if (mounted) setState(() => _error = context.l10n.couldntReachTheServerPlease);
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -176,7 +176,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
       final reg = regulations.where((r) => r.id == p.regulationId).firstOrNull;
       // كود اللائحة بيظهر بس لما يبقى فيه أكتر من لائحة
       final suffix = reg != null && regulations.length > 1
-          ? ' (${reg.code}${reg.isPublished ? '' : ' · مسودة'})'
+          ? ' (${reg.code}${reg.isPublished ? '' : ' · ${context.l10n.draft}'})'
           : '';
       return '${p.code} · ${p.nameAr}$suffix';
     }
@@ -186,7 +186,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
     final locked = _editing && (widget.user!.recordCount > 0);
 
     return AlertDialog(
-      title: Text(_editing ? 'تعديل حساب' : 'إضافة حساب'),
+      title: Text(_editing ? context.l10n.editAccount : context.l10n.addAnAccount),
       content: SizedBox(
         width: 440,
         child: Form(
@@ -213,11 +213,11 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     autofocus: true,
                     textDirection: TextDirection.ltr,
                     textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                        labelText: 'الكود الجامعي',
-                        helperText: 'هو اسم الدخول، حروف إنجليزية وأرقام'),
+                    decoration: InputDecoration(
+                        labelText: context.l10n.universityCode,
+                        helperText: context.l10n.itsTheSignInName),
                     validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'الكود مطلوب' : null,
+                        v == null || v.trim().isEmpty ? context.l10n.theCodeIsRequired : null,
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -225,9 +225,9 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                   key: const Key('user-name'),
                   controller: _name,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(labelText: 'الاسم'),
+                  decoration: InputDecoration(labelText: context.l10n.name),
                   validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'الاسم مطلوب' : null,
+                      v == null || v.trim().isEmpty ? context.l10n.nameIsRequired : null,
                 ),
                 const SizedBox(height: 12),
                 if (!_editing) ...[
@@ -235,7 +235,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     key: const Key('user-role'),
                     initialValue: _role,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'الدور'),
+                    decoration: InputDecoration(labelText: context.l10n.role),
                     onChanged: (r) => setState(() => _role = r ?? _role),
                     items: [
                       for (final r in [UserRole.student, ...staffRoles])
@@ -250,14 +250,14 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     initialValue: programId,
                     isExpanded: true,
                     decoration: InputDecoration(
-                      labelText: 'البرنامج الدراسي',
+                      labelText: context.l10n.studyProgram,
                       helperText: locked
-                          ? 'لا يمكن تغييره: الطالب لديه درجات أو تسجيلات'
+                          ? context.l10n.cantBeChangedTheStudent
                           : null,
                     ),
                     onChanged:
                         locked ? null : (id) => setState(() => _programId = id),
-                    validator: (v) => v == null ? 'اختر البرنامج' : null,
+                    validator: (v) => v == null ? context.l10n.chooseTheProgram : null,
                     items: [
                       for (final p in programs)
                         DropdownMenuItem(value: p.id, child: Text(programLabel(p))),
@@ -268,10 +268,10 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     key: const Key('user-advisor'),
                     initialValue: advisors.any((a) => a.id == _advisorId) ? _advisorId : null,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'المرشد الأكاديمي'),
+                    decoration: InputDecoration(labelText: context.l10n.academicAdvisor),
                     onChanged: (id) => setState(() => _advisorId = id),
                     items: [
-                      const DropdownMenuItem(value: null, child: Text('بدون مرشد')),
+                      DropdownMenuItem(value: null, child: Text(context.l10n.noAdvisor)),
                       for (final a in advisors)
                         DropdownMenuItem(
                             value: a.id,
@@ -281,10 +281,10 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                   const SizedBox(height: 12),
                 ],
                 if (_isCoordinator) ...[
-                  Text('البرامج التي ينسقها', style: theme.textTheme.titleSmall),
+                  Text(context.l10n.programsTheyCoordinate, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 4),
                   Text(
-                    'لو متحددش أي برنامج بيشوف كل البرامج.',
+                    context.l10n.ifNoneIsChosenThey,
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                   ),
@@ -310,7 +310,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     key: const Key('user-status'),
                     initialValue: _status,
                     isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'الحالة الدراسية'),
+                    decoration: InputDecoration(labelText: context.l10n.studyStatus),
                     onChanged: (s) => setState(() => _status = s ?? _status),
                     items: [
                       for (final e in studentStatuses.entries)
@@ -326,7 +326,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                   textInputAction:
                       _editing ? TextInputAction.done : TextInputAction.next,
                   onFieldSubmitted: _editing ? (_) => _submit() : null,
-                  decoration: const InputDecoration(labelText: 'رقم الهاتف (اختياري)'),
+                  decoration: InputDecoration(labelText: context.l10n.phoneNumberOptional),
                 ),
                 if (!_editing) ...[
                   const SizedBox(height: 12),
@@ -336,9 +336,9 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     textDirection: TextDirection.ltr,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _submit(),
-                    decoration: const InputDecoration(
-                      labelText: 'كلمة السر (اختياري)',
-                      helperText: 'لو سيبتها فاضية بتتولّد كلمة سر عشوائية',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.passwordOptional,
+                      helperText: context.l10n.ifLeftEmptyARandom,
                     ),
                   ),
                 ],
@@ -349,7 +349,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                     child: TextButton.icon(
                       onPressed: _busy ? null : _resetPassword,
                       icon: const Icon(Icons.lock_reset),
-                      label: const Text('إعادة تعيين كلمة السر'),
+                      label: Text(context.l10n.resetPassword),
                     ),
                   ),
                 ],
@@ -371,7 +371,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
       actions: [
         TextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(context.l10n.cancel),
         ),
         FilledButton(
           onPressed: _busy ? null : _submit,
@@ -379,7 +379,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
               ? const SizedBox.square(
                   dimension: 18,
                   child: CircularProgressIndicator(strokeWidth: 2.5))
-              : Text(_editing ? 'حفظ' : 'إضافة'),
+              : Text(_editing ? context.l10n.save : context.l10n.add),
         ),
       ],
     );

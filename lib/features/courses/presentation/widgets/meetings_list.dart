@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/offered_section.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// مواعيد السكشن، كل ميعاد في سطر.
 class MeetingsList extends StatelessWidget {
@@ -15,7 +16,7 @@ class MeetingsList extends StatelessWidget {
         ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
 
     if (meetings.isEmpty) {
-      return Text('لم تُحدد المواعيد بعد', style: style);
+      return Text(context.l10n.meetingsHaventBeenSetYet, style: style);
     }
 
     return Column(

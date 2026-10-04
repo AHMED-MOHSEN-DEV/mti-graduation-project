@@ -5,6 +5,7 @@ import '../../../../core/widgets/form_dialog.dart';
 import '../../data/catalog_models.dart';
 import '../../data/manager_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// إضافة برنامج ([program] = null) أو تعديل برنامج موجود.
 /// [regulationId] هي اللائحة الافتراضية عند الإضافة. [onSaved] بتتنادى بـ id البرنامج بعد الحفظ.
@@ -82,23 +83,22 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
         ref.watch(regulationsProvider).value ?? const <Regulation>[];
 
     return FormDialogFrame(
-      title: _editing ? 'تعديل برنامج' : 'برنامج جديد',
+      title: _editing ? context.l10n.editProgram : context.l10n.newProgram,
       formKey: _formKey,
       onSubmit: _save,
       onDelete: _editing
           ? () => ref.read(catalogActionsProvider).deleteProgram(widget.program!.id)
           : null,
-      deleteTitle: 'حذف برنامج',
-      deleteMessage: 'سيتم حذف برنامج ${widget.program?.nameAr} وخطته الدراسية '
-          'ومجموعاته الاختيارية. لا يمكن حذف برنامج فيه طلاب.',
+      deleteTitle: context.l10n.deleteProgram,
+      deleteMessage: context.l10n.theProgramAndItsStudy(widget.program?.nameAr ?? ''),
       children: [
         DropdownButtonFormField<int>(
           key: const Key('program-regulation'),
           initialValue: regulations.any((r) => r.id == _regulationId) ? _regulationId : null,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'اللائحة'),
+          decoration: InputDecoration(labelText: context.l10n.regulation),
           onChanged: (id) => setState(() => _regulationId = id),
-          validator: (v) => v == null ? 'اختر اللائحة' : null,
+          validator: (v) => v == null ? context.l10n.chooseTheRegulation : null,
           items: [
             for (final r in regulations)
               DropdownMenuItem(value: r.id, child: Text('${r.code} · ${r.nameAr}')),
@@ -111,16 +111,16 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
           autofocus: true,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'كود البرنامج', helperText: 'مثال: COMM'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.programCode, helperText: context.l10n.exampleComm),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
           key: const Key('program-name-ar'),
           controller: _nameAr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'اسم البرنامج'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.programName),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
@@ -128,21 +128,21 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
           controller: _nameEn,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'الاسم بالإنجليزية'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.englishName),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         IntField(
             key: const Key('program-total'),
             controller: _total,
-            label: 'إجمالي ساعات التخرج'),
+            label: context.l10n.totalGraduationCredits),
         const SizedBox(height: 12),
-        IntField(controller: _terms, label: 'أقصى عدد فصول رئيسية للدراسة'),
+        IntField(controller: _terms, label: context.l10n.maximumNumberOfMainSemesters),
         const SizedBox(height: 12),
         IntField(
           controller: _min,
-          label: 'أقل ساعات في الترم (اختياري)',
-          helper: 'سيبه فاضي لو اللائحة لم تحدده',
+          label: context.l10n.minimumCreditsPerTermOptional,
+          helper: context.l10n.leaveEmptyIfTheRegulation,
           required: false,
           submitOnEnter: true,
         ),
@@ -208,14 +208,13 @@ class _DuplicateProgramDialogState extends ConsumerState<DuplicateProgramDialog>
         ref.watch(regulationsProvider).value ?? const <Regulation>[];
 
     return FormDialogFrame(
-      title: 'نسخ ${widget.program.code}',
+      title: context.l10n.copy2(widget.program.code),
       formKey: _formKey,
       onSubmit: _save,
-      submitLabel: 'نسخ',
+      submitLabel: context.l10n.copy,
       children: [
         Text(
-          'بتتنسخ كل مواد الخطة بأماكنها والمجموعات الاختيارية، وبعد كده تعدّل النسخة براحتك '
-          'من غير ما تأثر على الأصل.',
+          context.l10n.allPlanCoursesWithTheir,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
@@ -224,9 +223,9 @@ class _DuplicateProgramDialogState extends ConsumerState<DuplicateProgramDialog>
           key: const Key('duplicate-regulation'),
           initialValue: regulations.any((r) => r.id == _regulationId) ? _regulationId : null,
           isExpanded: true,
-          decoration: const InputDecoration(labelText: 'اللائحة الجديدة'),
+          decoration: InputDecoration(labelText: context.l10n.theNewRegulation),
           onChanged: (id) => setState(() => _regulationId = id),
-          validator: (v) => v == null ? 'اختر اللائحة' : null,
+          validator: (v) => v == null ? context.l10n.chooseTheRegulation : null,
           items: [
             for (final r in regulations)
               DropdownMenuItem(value: r.id, child: Text('${r.code} · ${r.nameAr}')),
@@ -239,15 +238,15 @@ class _DuplicateProgramDialogState extends ConsumerState<DuplicateProgramDialog>
           autofocus: true,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'كود البرنامج الجديد'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.newProgramCode),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
           controller: _nameAr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'الاسم'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.name),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
@@ -255,8 +254,8 @@ class _DuplicateProgramDialogState extends ConsumerState<DuplicateProgramDialog>
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.done,
           onFieldSubmitted: (_) => FormDialogFrameState.maybeOf(context)?.submit(),
-          decoration: const InputDecoration(labelText: 'الاسم بالإنجليزية'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.englishName),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
       ],
     );

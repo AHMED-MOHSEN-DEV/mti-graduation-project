@@ -7,6 +7,7 @@ import '../../../core/widgets/async_views.dart';
 import '../../courses/data/offered_section.dart';
 import '../data/teaching_models.dart';
 import '../providers/teaching_providers.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// ميعاد في الجدول: الشعبة اللي ليها الميعاد.
 class _Slot {
@@ -35,10 +36,10 @@ class ScheduleScreen extends ConsumerWidget {
           }
         }
         if (byDay.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.event_busy_outlined,
-            title: 'لا توجد مواعيد',
-            message: 'لم تُحدد مواعيد لشعبك بعد',
+            title: context.l10n.noMeetings,
+            message: context.l10n.noMeetingsHaveBeenSet,
           );
         }
         final days = byDay.keys.toList()..sort();
@@ -120,7 +121,7 @@ class _DayCard extends StatelessWidget {
                           meetingKindLabel(slot.meeting.kind),
                           if (slot.meeting.room != null && slot.meeting.room!.isNotEmpty)
                             slot.meeting.room!,
-                          'شعبة ${slot.section.sectionNo}',
+                          context.l10n.section2(slot.section.sectionNo),
                         ].join(' · '),
                         style: theme.textTheme.bodySmall
                             ?.copyWith(color: scheme.onSurfaceVariant),

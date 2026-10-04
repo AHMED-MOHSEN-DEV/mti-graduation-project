@@ -12,6 +12,7 @@ import 'elective_groups_dialog.dart';
 import 'plan_course_dialog.dart';
 import 'plan_entry_tile.dart';
 import 'program_dialogs.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// خطة برنامج للتعديل: بياناته وإجراءاته فوق، وتحتها جدول السنين والترمات.
 /// بتتعرض جنب قائمة اللوائح على الديسكتوب، وكصفحة على الموبايل.
@@ -37,8 +38,8 @@ class ProgramPlanView extends ConsumerWidget {
     if (program == null) {
       return programs == null
           ? const SkeletonList(itemHeight: 64)
-          : const EmptyView(
-              icon: Icons.search_off, title: 'هذا البرنامج غير موجود');
+          : EmptyView(
+              icon: Icons.search_off, title: context.l10n.thisProgramDoesntExist);
     }
 
     return AsyncValueView<List<PlanEntry>>(
@@ -113,10 +114,10 @@ class _Header extends ConsumerWidget {
           Text(
             [
               if (regulation != null) regulation!.nameAr,
-              'تخرج: ${creditsLabel(program.totalCredits)}',
-              'إجباري في الخطة: $compulsory',
-              'اختياري متاح: $elective',
-              '${entries.length} مادة',
+              context.l10n.graduation(creditsLabel(program.totalCredits)),
+              context.l10n.compulsoryInThePlan(compulsory),
+              context.l10n.electivesAvailable(elective),
+              context.l10n.courses2(entries.length),
             ].join(' · '),
             style: muted,
           ),
@@ -133,14 +134,14 @@ class _Header extends ConsumerWidget {
                   inPlan: {for (final e in entries) e.course.id},
                 ),
                 icon: const Icon(Icons.add),
-                label: const Text('إضافة مادة للخطة'),
+                label: Text(context.l10n.addACourseToThe),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                 onPressed: () =>
                     showElectiveGroupsDialog(context, programId: program.id),
                 icon: const Icon(Icons.folder_copy_outlined),
-                label: const Text('المجموعات الاختيارية'),
+                label: Text(context.l10n.electiveGroups),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
@@ -154,7 +155,7 @@ class _Header extends ConsumerWidget {
                   }
                 },
                 icon: const Icon(Icons.edit_outlined),
-                label: const Text('تعديل البرنامج'),
+                label: Text(context.l10n.editProgram2),
               ),
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
@@ -165,7 +166,7 @@ class _Header extends ConsumerWidget {
                       ref.read(selectedProgramIdProvider.notifier).set(id),
                 ),
                 icon: const Icon(Icons.copy_all_outlined),
-                label: const Text('نسخ البرنامج'),
+                label: Text(context.l10n.copyProgram),
               ),
             ],
           ),

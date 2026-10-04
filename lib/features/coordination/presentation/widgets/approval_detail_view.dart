@@ -8,6 +8,7 @@ import '../../../registration/data/review_request.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
 import '../../../registration/presentation/widgets/review_request_parts.dart';
 import '../../providers/coordination_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// طلب تسجيل موافق عليه من المرشد: بيانات الطالب ومواده والساعات، وقرار الاعتماد النهائي.
 /// [basePath] هو مسار الدور (`/coordinator` أو `/admin`) لفتح خطة الطالب.
@@ -43,13 +44,12 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
   }
 
   Future<void> _approve() async {
+    final l10n = context.l10n;
     final confirmed = await confirmAction(
       context,
-      title: 'اعتماد التسجيل',
-      message: 'سيتم اعتماد تسجيل ${_request.fullName} '
-          '(${_request.items.length} مواد، ${_request.totalCredits} ساعة) نهائيًا '
-          'وتسجيل المواد في جدوله.',
-      confirmLabel: 'اعتماد',
+      title: context.l10n.approveRegistration,
+      message: context.l10n.sRegistrationCoursesCreditsWill(_request.fullName, _request.items.length, _request.totalCredits),
+      confirmLabel: context.l10n.approve2,
     );
     if (!confirmed) return;
     final note = _note.text.trim();
@@ -57,29 +57,29 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
       () => ref
           .read(coordinationActionsProvider)
           .approve(_request.requestId, note: note.isEmpty ? null : note),
-      'تم اعتماد تسجيل ${_request.fullName}',
+      l10n.sRegistrationWasApproved(_request.fullName),
     );
   }
 
   Future<void> _reject() async {
+    final l10n = context.l10n;
     final note = _note.text.trim();
     if (note.isEmpty) {
-      setState(() => _noteError = 'اكتب سبب الرفض ليصل للطالب');
+      setState(() => _noteError = context.l10n.writeTheReasonForRejection);
       return;
     }
     setState(() => _noteError = null);
     final confirmed = await confirmAction(
       context,
-      title: 'رفض الطلب',
-      message: 'سيتم رفض طلب ${_request.fullName} وإرجاع الأماكن المحجوزة، '
-          'وسيصل السبب للطالب ليعدّل طلبه.',
-      confirmLabel: 'رفض',
+      title: context.l10n.rejectTheRequest,
+      message: context.l10n.sRequestWillBeRejected(_request.fullName),
+      confirmLabel: context.l10n.reject,
       destructive: true,
     );
     if (!confirmed) return;
     await _run(
       () => ref.read(coordinationActionsProvider).reject(_request.requestId, note: note),
-      'تم رفض الطلب وإرجاع الأماكن',
+      l10n.theRequestWasRejectedAnd,
     );
   }
 
@@ -98,10 +98,10 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
         _AdvisorNote(request),
         RequestCreditsCard(request),
         const SizedBox(height: 16),
-        Text('المواد المطلوبة', style: theme.textTheme.titleSmall),
+        Text(context.l10n.requestedCourses, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         if (request.items.isEmpty)
-          Text('لا توجد مواد في هذا الطلب',
+          Text(context.l10n.thereAreNoCoursesIn,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant))
         else
@@ -113,7 +113,7 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
             onPressed: () =>
                 context.push('${widget.basePath}/student/${request.studentId}'),
             icon: const Icon(Icons.account_tree_outlined),
-            label: const Text('عرض الخطة الدراسية للطالب'),
+            label: Text(context.l10n.viewTheStudentsStudyPlan),
           ),
         ),
         const SizedBox(height: 8),
@@ -134,7 +134,7 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('قرار الاعتماد', style: theme.textTheme.titleSmall),
+            Text(context.l10n.approvalDecision, style: theme.textTheme.titleSmall),
             const SizedBox(height: 12),
             TextField(
               key: const Key('coordinator-note'),
@@ -145,8 +145,8 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
                 if (_noteError != null) setState(() => _noteError = null);
               },
               decoration: InputDecoration(
-                labelText: 'ملاحظة للطالب',
-                helperText: 'اختيارية عند الاعتماد، ومطلوبة عند الرفض',
+                labelText: context.l10n.noteToTheStudent,
+                helperText: context.l10n.optionalWhenApprovingRequiredWhen2,
                 errorText: _noteError,
               ),
             ),
@@ -163,7 +163,7 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
                             dimension: 20,
                             child: CircularProgressIndicator(strokeWidth: 2.5))
                         : const Icon(Icons.verified_outlined),
-                    label: const Text('اعتماد'),
+                    label: Text(context.l10n.approve2),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -176,7 +176,7 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
                     ),
                     onPressed: _busy ? null : _reject,
                     icon: const Icon(Icons.close),
-                    label: const Text('رفض'),
+                    label: Text(context.l10n.reject),
                   ),
                 ),
               ],
@@ -196,8 +196,8 @@ class _ApprovalDetailViewState extends ConsumerState<ApprovalDetailView> {
         padding: const EdgeInsets.all(16),
         child: Text.rich(
           TextSpan(children: [
-            const TextSpan(
-                text: 'ملاحظتك: ',
+            TextSpan(
+                text: context.l10n.yourNote2,
                 style: TextStyle(fontWeight: FontWeight.w600)),
             TextSpan(text: request.coordinatorNote),
           ]),
@@ -231,12 +231,12 @@ class _AdvisorNote extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (request.advisorName != null)
-                Text('المرشد الأكاديمي: ${request.advisorName}',
+                Text(context.l10n.academicAdvisor2(request.advisorName ?? ''),
                     key: const Key('advisor-name'),
                     style: theme.textTheme.titleSmall),
               if (request.advisorNote != null) ...[
                 const SizedBox(height: 4),
-                Text('ملاحظته: ${request.advisorNote}', style: theme.textTheme.bodyMedium),
+                Text(context.l10n.theirNote(request.advisorNote ?? ''), style: theme.textTheme.bodyMedium),
               ],
             ],
           ),

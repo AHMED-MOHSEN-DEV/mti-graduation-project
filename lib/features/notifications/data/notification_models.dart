@@ -1,3 +1,4 @@
+import '../../../core/l10n/l10n.dart';
 import '../../../core/utils/formatters.dart';
 
 /// إشعار واحد من جدول `notifications` (بتكتبه الداتابيز لما يحصل حدث يخص المستخدم).
@@ -32,15 +33,9 @@ class AppNotification {
 /// "الآن" / "منذ 5 دقائق" / "منذ 3 ساعات" / "منذ يومين"، وبعد أسبوع التاريخ نفسه.
 String relativeTimeLabel(DateTime time, {DateTime? now}) {
   final diff = (now ?? DateTime.now()).difference(time);
-  if (diff.inMinutes < 1) return 'الآن';
-  if (diff.inMinutes < 60) return 'منذ ${_unit(diff.inMinutes, 'دقيقة', 'دقيقتين', 'دقائق')}';
-  if (diff.inHours < 24) return 'منذ ${_unit(diff.inHours, 'ساعة', 'ساعتين', 'ساعات')}';
-  if (diff.inDays < 7) return 'منذ ${_unit(diff.inDays, 'يوم', 'يومين', 'أيام')}';
+  if (diff.inMinutes < 1) return tr.timeJustNow;
+  if (diff.inMinutes < 60) return tr.minutesAgo(diff.inMinutes);
+  if (diff.inHours < 24) return tr.hoursAgo(diff.inHours);
+  if (diff.inDays < 7) return tr.daysAgo(diff.inDays);
   return formatDate(time);
 }
-
-String _unit(int n, String one, String two, String few) => switch (n) {
-      1 => one,
-      2 => two,
-      _ => '$n $few',
-    };

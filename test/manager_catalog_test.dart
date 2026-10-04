@@ -77,7 +77,7 @@ void main() {
       'has_programs', 'has_students', 'has_courses', 'has_enrollments',
       'in_use', 'code_exists', 'not_allowed',
     ]) {
-      expect(rejectionMessagesAr[code], isNotNull, reason: code);
+      expect(rejectionMessages[code], isNotNull, reason: code);
     }
   });
 

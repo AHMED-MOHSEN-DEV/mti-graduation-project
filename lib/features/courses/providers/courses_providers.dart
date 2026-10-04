@@ -6,6 +6,7 @@ import '../../auth/providers/auth_providers.dart';
 import '../data/courses_repository.dart';
 import '../data/offered_section.dart';
 import '../data/plan_course.dart';
+import '../../../core/l10n/l10n.dart';
 
 final coursesRepositoryProvider = Provider<CoursesRepository>(
   (ref) => CoursesRepository(ref.watch(supabaseClientProvider)),
@@ -23,14 +24,18 @@ final myStudyPlanProvider = FutureProvider<List<PlanCourse>>((ref) {
 });
 
 enum CourseFilter {
-  all('الكل'),
-  available('متاحة'),
-  inCart('مختارة'),
-  locked('مقفولة');
+  all,
+  available,
+  inCart,
+  locked;
 
-  const CourseFilter(this.label);
-
-  final String label;
+  /// الاسم بلغة التطبيق الحالية.
+  String get label => switch (this) {
+        all => tr.all,
+        available => tr.available,
+        inCart => tr.selected,
+        locked => tr.locked,
+      };
 
   bool accepts(OfferedSection s) => switch (this) {
         all => true,

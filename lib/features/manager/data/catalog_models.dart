@@ -1,3 +1,5 @@
+import '../../../core/l10n/l10n.dart';
+
 /// لائحة: حدود الساعات اللي بتطبقها قواعد التسجيل على كل برامجها.
 class Regulation {
   const Regulation({
@@ -54,15 +56,16 @@ class Regulation {
   final int? maxCreditsSummerLow;
 
   String get limitsLabel {
+    String gpa(double v) => v.toStringAsFixed(2);
     final parts = [
-      'الحد الأقصى $maxCreditsDefault ساعة',
-      '$maxCreditsHigh لمعدل ${highGpaThreshold.toStringAsFixed(2)} فأكثر',
-      if (maxCreditsLow != null)
-        '$maxCreditsLow لمعدل أقل من ${lowGpaThreshold.toStringAsFixed(2)}',
-      '$maxCreditsSummer صيفًا'
-          '${maxCreditsSummerLow != null ? ' ($maxCreditsSummerLow لمعدل أقل من ${highGpaThreshold.toStringAsFixed(2)})' : ''}',
+      tr.limitMax(maxCreditsDefault),
+      tr.limitHigh(maxCreditsHigh, gpa(highGpaThreshold)),
+      if (maxCreditsLow != null) tr.limitLow(maxCreditsLow!, gpa(lowGpaThreshold)),
+      maxCreditsSummerLow != null
+          ? tr.limitSummerLow(maxCreditsSummer, maxCreditsSummerLow!, gpa(highGpaThreshold))
+          : tr.limitSummer(maxCreditsSummer),
     ];
-    return parts.join('، و');
+    return parts.join(tr.limitJoin);
   }
 }
 
@@ -113,12 +116,13 @@ class CourseInfo {
   }
 }
 
-const courseKinds = {
-  'regular': 'عادية',
-  'project': 'مشروع تخرج',
-  'training': 'تدريب',
-  'zero_credit': 'صفر ساعات',
-};
+/// أنواع المادة بلغة التطبيق الحالية.
+Map<String, String> get courseKinds => {
+      'regular': tr.courseKindRegular,
+      'project': tr.courseKindProject,
+      'training': tr.courseKindTraining,
+      'zero_credit': tr.courseKindZeroCredit,
+    };
 
 class ElectiveGroup {
   const ElectiveGroup({

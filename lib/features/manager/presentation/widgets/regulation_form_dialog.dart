@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../data/catalog_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// إضافة لائحة ([regulation] = null) أو تعديل لائحة موجودة. بيرجّع true لو اتحفظ أو اتحذف.
 Future<bool> showRegulationFormDialog(BuildContext context,
@@ -81,15 +82,14 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialogFrame(
-      title: _editing ? 'تعديل لائحة' : 'لائحة جديدة',
+      title: _editing ? context.l10n.editRegulation : context.l10n.newRegulation,
       formKey: _formKey,
       onSubmit: _save,
       onDelete: _editing
           ? () => ref.read(catalogActionsProvider).deleteRegulation(widget.regulation!.id)
           : null,
-      deleteTitle: 'حذف لائحة',
-      deleteMessage: 'سيتم حذف لائحة ${widget.regulation?.nameAr}. '
-          'لا يمكن حذف لائحة لها برامج.',
+      deleteTitle: context.l10n.deleteRegulation,
+      deleteMessage: context.l10n.theRegulationWillBeDeleted(widget.regulation?.nameAr ?? ''),
       children: [
         TextFormField(
           key: const Key('reg-code'),
@@ -97,33 +97,33 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           autofocus: true,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'كود اللائحة', helperText: 'مثال: R2007'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.regulationCode, helperText: context.l10n.exampleR2007),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
           key: const Key('reg-name-ar'),
           controller: _nameAr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'اسم اللائحة'),
-          validator: (v) => v == null || v.trim().isEmpty ? 'مطلوب' : null,
+          decoration: InputDecoration(labelText: context.l10n.regulationName),
+          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
           controller: _nameEn,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(labelText: 'الاسم بالإنجليزية (اختياري)'),
+          decoration: InputDecoration(labelText: context.l10n.englishNameOptional),
         ),
         const SizedBox(height: 12),
-        IntField(controller: _year, label: 'سنة التطبيق (اختياري)', required: false),
+        IntField(controller: _year, label: context.l10n.yearOfEffectOptional, required: false),
         const SizedBox(height: 16),
-        Text('حدود الساعات في الترم',
+        Text(context.l10n.creditLimitsPerTerm,
             style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 8),
-        IntField(key: const Key('reg-default'), controller: _default, label: 'الحد الأقصى العادي'),
+        IntField(key: const Key('reg-default'), controller: _default, label: context.l10n.normalMaximum),
         const SizedBox(height: 12),
-        IntField(key: const Key('reg-high'), controller: _high, label: 'الحد الأقصى لأصحاب المعدل العالي'),
+        IntField(key: const Key('reg-high'), controller: _high, label: context.l10n.maximumForHighGpaStudents),
         const SizedBox(height: 12),
         TextFormField(
           key: const Key('reg-threshold'),
@@ -131,26 +131,25 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-              labelText: 'المعدل المطلوب للحد الأعلى', helperText: 'من 0 إلى 4'),
+          decoration: InputDecoration(
+              labelText: context.l10n.gpaRequiredForTheHigher, helperText: context.l10n.from0To4),
           validator: (v) {
             final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-            return n == null || n < 0 || n > 4 ? 'رقم من 0 إلى 4' : null;
+            return n == null || n < 0 || n > 4 ? context.l10n.aNumberFrom0To : null;
           },
         ),
         const SizedBox(height: 12),
         IntField(
           key: const Key('reg-summer'),
           controller: _summer,
-          label: 'الحد الأقصى في الفصل الصيفي',
+          label: context.l10n.maximumInTheSummerSemester,
         ),
         const SizedBox(height: 16),
-        Text('حدود إضافية (اختيارية)',
+        Text(context.l10n.extraLimitsOptional,
             style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 4),
         Text(
-          'لو فاضية بتتطبق الحدود العادية. مثال لائحة 2022: 14 ساعة لمعدل أقل من 2.0، '
-          'و8 ساعات في الصيفي لمعدل أقل من 3.0.',
+          context.l10n.ifEmptyTheNormalLimits,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
@@ -158,7 +157,7 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
         IntField(
           key: const Key('reg-low'),
           controller: _low,
-          label: 'الحد الأقصى للمعدل المنخفض',
+          label: context.l10n.maximumForLowGpa,
           required: false,
         ),
         const SizedBox(height: 12),
@@ -168,18 +167,18 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: const InputDecoration(
-              labelText: 'المعدل الأقل منه يُعتبر منخفضًا', helperText: 'من 0 إلى 4'),
+          decoration: InputDecoration(
+              labelText: context.l10n.gpaBelowWhichCountsAs, helperText: context.l10n.from0To4),
           validator: (v) {
             final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-            return n == null || n < 0 || n > 4 ? 'رقم من 0 إلى 4' : null;
+            return n == null || n < 0 || n > 4 ? context.l10n.aNumberFrom0To : null;
           },
         ),
         const SizedBox(height: 12),
         IntField(
           key: const Key('reg-summer-low'),
           controller: _summerLow,
-          label: 'الحد الأقصى في الصيفي للمعدل الأقل من العالي',
+          label: context.l10n.summerMaximumForAGpa2,
           required: false,
           submitOnEnter: true,
         ),

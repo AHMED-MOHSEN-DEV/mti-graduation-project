@@ -10,6 +10,7 @@ import '../../courses/presentation/widgets/meetings_list.dart';
 import '../data/teaching_models.dart';
 import '../providers/teaching_providers.dart';
 import 'widgets/section_roster_view.dart';
+import '../../../core/l10n/l10n.dart';
 
 /// شعب عضو هيئة التدريس في الفصل الحالي. الضغط على شعبة بيفتح كشف طلابها لرصد الدرجات.
 class TeachingSectionsScreen extends ConsumerWidget {
@@ -23,10 +24,10 @@ class TeachingSectionsScreen extends ConsumerWidget {
       loading: const SkeletonList(itemHeight: 110),
       data: (sections) {
         if (sections.isEmpty) {
-          return const EmptyView(
+          return EmptyView(
             icon: Icons.school_outlined,
-            title: 'لا توجد شعب',
-            message: 'لم تُعيَّن على شعب في الفصل الحالي بعد',
+            title: context.l10n.noSections,
+            message: context.l10n.youHaventBeenAssignedTo,
           );
         }
         return ListDetailLayout(
@@ -61,8 +62,8 @@ class _Pane extends ConsumerWidget {
           child: TextField(
             onChanged: ref.read(teachingSearchProvider.notifier).set,
             textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-              hintText: 'ابحث بكود المادة أو اسمها',
+            decoration: InputDecoration(
+              hintText: context.l10n.searchByCourseCodeOr,
               prefixIcon: Icon(Icons.search),
               isDense: true,
             ),
@@ -74,9 +75,9 @@ class _Pane extends ConsumerWidget {
             child: shown.isEmpty
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    children: const [
+                    children: [
                       SizedBox(height: 80),
-                      EmptyView(icon: Icons.search_off, title: 'لا توجد نتائج'),
+                      EmptyView(icon: Icons.search_off, title: context.l10n.noResults),
                     ],
                   )
                 : ListView.separated(
@@ -129,7 +130,7 @@ class _SectionCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(child: CourseHeading(code: section.code, title: section.title)),
-                  Text('شعبة ${section.sectionNo}', style: muted),
+                  Text(context.l10n.section2(section.sectionNo), style: muted),
                 ],
               ),
               const SizedBox(height: 8),
@@ -138,8 +139,8 @@ class _SectionCard extends StatelessWidget {
                 runSpacing: 4,
                 children: [
                   Text(creditsLabel(section.credits), style: muted),
-                  Text('الطلاب المعتمدون: ${section.confirmedCount}', style: muted),
-                  Text('السعة: ${section.capacity}', style: muted),
+                  Text(context.l10n.approvedStudents(section.confirmedCount), style: muted),
+                  Text(context.l10n.capacity2(section.capacity), style: muted),
                 ],
               ),
               if (section.meetings.isNotEmpty) ...[
@@ -164,9 +165,9 @@ class _DetailPane extends ConsumerWidget {
     final id = ref.watch(selectedTeachingSectionProvider);
     final section = sections.where((s) => s.sectionId == id).firstOrNull;
     if (section == null) {
-      return const EmptyView(
+      return EmptyView(
         icon: Icons.touch_app_outlined,
-        title: 'اختر شعبة لرصد درجات طلابها',
+        title: context.l10n.selectASectionToRecord,
       );
     }
     return SectionRosterView(key: ValueKey(section.sectionId), section: section);
@@ -182,7 +183,7 @@ class SectionRosterScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: const Text('كشف الطلاب')),
+      appBar: AppBar(title: Text(context.l10n.studentRoster)),
       body: SafeArea(
         child: AsyncValueView<List<TeachingSection>>(
           value: ref.watch(teachingSectionsProvider),
@@ -191,8 +192,8 @@ class SectionRosterScreen extends ConsumerWidget {
           data: (sections) {
             final section = sections.where((s) => s.sectionId == sectionId).firstOrNull;
             if (section == null) {
-              return const EmptyView(
-                  icon: Icons.search_off, title: 'هذه الشعبة غير موجودة');
+              return EmptyView(
+                  icon: Icons.search_off, title: context.l10n.thisSectionDoesntExist);
             }
             return SectionRosterView(section: section);
           },

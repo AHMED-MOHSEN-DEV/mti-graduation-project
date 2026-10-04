@@ -96,7 +96,7 @@ void main() {
       'code_exists', 'user_not_found', 'invalid_status', 'not_a_student',
       'has_records', 'empty', 'too_many', 'not_allowed',
     ]) {
-      expect(rejectionMessagesAr[code], isNotNull, reason: code);
+      expect(rejectionMessages[code], isNotNull, reason: code);
     }
   });
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/status_style.dart';
 import '../../providers/auth_providers.dart';
+import '../../../../core/l10n/l10n.dart';
 
 /// سطر في أول شاشات الموظفين بيقول الحساب شغال على أنهي برامج ولوائح
 /// (المنسق ممكن يكون مقيد ببرنامج واحد، والأدمن ومسئول النظام بيشوفوا الكل).
@@ -27,7 +28,7 @@ class ScopeBanner extends ConsumerWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'نطاق العمل: ${scope.summary}',
+              context.l10n.scope(scope.summary),
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -72,10 +73,9 @@ class StudentProgramNotice extends ConsumerWidget {
                   children: [
                     Icon(Icons.info_outline, color: UiStatus.pending.color(context)),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'لائحة برنامجك لم تُنشر بعد، لذلك لا تظهر لك الخطة والمواد المتاحة '
-                        'ولا يمكنك التسجيل. سيظهر كل شيء بمجرد نشرها من مسئول النظام.',
+                        context.l10n.yourProgramsRegulationHasntBeen,
                       ),
                     ),
                   ],
