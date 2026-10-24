@@ -2706,4 +2706,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String ofMaxSuffix(Object max) {
     return ' of $max';
   }
+
+  @override
+  String get transcriptTitle => 'Academic transcript';
+
+  @override
+  String get transcriptOpen => 'Transcript';
+
+  @override
+  String get transcriptPrint => 'Print';
+
+  @override
+  String get transcriptSavePdf => 'Save PDF';
+
+  @override
+  String get transcriptSaved => 'The transcript was saved';
+
+  @override
+  String get transcriptPrintFailed => 'Couldn\'t prepare the transcript file';
+
+  @override
+  String get transcriptUniversity =>
+      'Modern University for Technology and Information — Faculty of Engineering';
+
+  @override
+  String transcriptIssued(Object date) {
+    return 'Issued on $date';
+  }
+
+  @override
+  String get transcriptDisclaimer =>
+      'Issued by the course registration system; not a substitute for the officially stamped certificate from student affairs.';
+
+  @override
+  String transcriptPage(Object page, Object pages) {
+    return 'Page $page of $pages';
+  }
+
+  @override
+  String get transcriptName => 'Student name';
+
+  @override
+  String get transcriptCode => 'University code';
+
+  @override
+  String get transcriptProgram => 'Program';
+
+  @override
+  String get transcriptRegulation => 'Regulation';
+
+  @override
+  String get transcriptAdmission => 'Admitted';
+
+  @override
+  String get transcriptStatus => 'Study status';
+
+  @override
+  String get transcriptLevel => 'Level';
+
+  @override
+  String get transcriptGpa => 'Cumulative GPA';
+
+  @override
+  String get transcriptEarned => 'Credits earned';
+
+  @override
+  String transcriptEarnedOf(Object earned, Object total) {
+    return '$earned of $total';
+  }
+
+  @override
+  String get transcriptCourseCode => 'Code';
+
+  @override
+  String get transcriptCourseTitle => 'Course';
+
+  @override
+  String get transcriptCredits => 'Credits';
+
+  @override
+  String get transcriptGrade => 'Grade';
+
+  @override
+  String get transcriptPoints => 'Points';
+
+  @override
+  String transcriptSemesterGpa(Object gpa) {
+    return 'Semester GPA: $gpa';
+  }
+
+  @override
+  String transcriptCumulativeGpa(Object gpa) {
+    return 'Cumulative GPA: $gpa';
+  }
+
+  @override
+  String transcriptSemesterCredits(Object earned, Object attempted) {
+    return 'Credits earned: $earned of $attempted';
+  }
+
+  @override
+  String get transcriptInProgress => 'In progress';
+
+  @override
+  String get transcriptImprovement => 'Improvement';
+
+  @override
+  String get transcriptEmpty => 'No grades have been recorded yet';
 }

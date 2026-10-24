@@ -9,6 +9,7 @@ import '../providers/courses_providers.dart';
 import 'widgets/plan_course_tile.dart';
 import 'widgets/plan_summary.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../transcript/presentation/transcript_screen.dart';
 
 /// خطة الطالب: كل مواد البرنامج في جدول (سنة ← ترم)، ومع كل مادة حالته فيها،
 /// عشان يعرف خلص إيه وفاضله إيه.
@@ -46,6 +47,7 @@ class StudyPlanScreen extends ConsumerWidget {
               earnedCredits: summary?.earnedCredits ?? 0,
               totalCredits: summary?.programTotalCredits,
               gpa: summary?.gpa,
+              onTranscript: () => openTranscript(context),
             ),
             itemBuilder: (context, course) => PlanCourseTile(
               course: course,

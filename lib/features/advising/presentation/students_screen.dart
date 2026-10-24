@@ -15,6 +15,7 @@ import '../../registration/data/registration.dart';
 import '../data/advising_models.dart';
 import '../providers/advising_providers.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../transcript/presentation/transcript_screen.dart';
 
 /// طلاب المرشد: ملخص كل طالب، والضغط عليه بيفتح خطته الدراسية.
 class StudentsScreen extends ConsumerWidget {
@@ -179,6 +180,7 @@ class StudentDetailScreen extends ConsumerWidget {
                 earnedCredits: student?.earnedCredits ?? 0,
                 totalCredits: student?.programCredits,
                 gpa: student?.gpa,
+                onTranscript: () => openTranscript(context, studentId: studentId),
               ),
               itemBuilder: (context, course) => PlanCourseTile(
                 course: course,

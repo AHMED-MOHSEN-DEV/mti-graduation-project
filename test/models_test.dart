@@ -71,7 +71,8 @@ void main() {
   group('Registration', () {
     test('parses my_registration', () {
       final r = sampleRegistration(advisorNote: '  راجع الساعات  ');
-      expect(r.semester!.addDeadline, DateTime(2026, 10, 16));
+      final now = DateTime.now();
+      expect(r.semester!.addDeadline, DateTime(now.year, now.month, now.day + 4));
       expect(r.request!.status, RequestStatus.draft);
       expect(r.request!.advisorNote, 'راجع الساعات');
       expect(r.items, hasLength(2));

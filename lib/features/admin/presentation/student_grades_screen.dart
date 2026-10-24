@@ -11,6 +11,7 @@ import '../../registration/presentation/widgets/action_feedback.dart';
 import '../providers/admin_providers.dart';
 import 'widgets/grade_dialog.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../transcript/presentation/transcript_screen.dart';
 
 /// درجات طالب واحد على جدول خطته. الضغط على مادة بيفتح رصد الدرجة.
 class StudentGradesScreen extends ConsumerStatefulWidget {
@@ -129,6 +130,7 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
                   earnedCredits: student?.earnedCredits ?? 0,
                   totalCredits: student?.totalCredits,
                   gpa: student?.gpa,
+                  onTranscript: () => openTranscript(context, studentId: widget.studentId),
                 ),
                 itemBuilder: (context, course) => PlanCourseTile(
                   course: course,

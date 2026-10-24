@@ -2668,4 +2668,111 @@ class AppLocalizationsAr extends AppLocalizations {
   String ofMaxSuffix(Object max) {
     return ' من $max';
   }
+
+  @override
+  String get transcriptTitle => 'كشف الدرجات';
+
+  @override
+  String get transcriptOpen => 'كشف الدرجات';
+
+  @override
+  String get transcriptPrint => 'طباعة';
+
+  @override
+  String get transcriptSavePdf => 'حفظ PDF';
+
+  @override
+  String get transcriptSaved => 'تم حفظ كشف الدرجات';
+
+  @override
+  String get transcriptPrintFailed => 'تعذر تجهيز ملف كشف الدرجات';
+
+  @override
+  String get transcriptUniversity =>
+      'الجامعة الحديثة للتكنولوجيا والمعلومات — كلية الهندسة';
+
+  @override
+  String transcriptIssued(Object date) {
+    return 'تاريخ الإصدار: $date';
+  }
+
+  @override
+  String get transcriptDisclaimer =>
+      'صادر من نظام تسجيل المواد، ولا يغني عن الشهادة الرسمية المختومة من شئون الطلاب.';
+
+  @override
+  String transcriptPage(Object page, Object pages) {
+    return 'صفحة $page من $pages';
+  }
+
+  @override
+  String get transcriptName => 'اسم الطالب';
+
+  @override
+  String get transcriptCode => 'الكود الجامعي';
+
+  @override
+  String get transcriptProgram => 'البرنامج';
+
+  @override
+  String get transcriptRegulation => 'اللائحة';
+
+  @override
+  String get transcriptAdmission => 'فصل الالتحاق';
+
+  @override
+  String get transcriptStatus => 'الحالة الدراسية';
+
+  @override
+  String get transcriptLevel => 'المستوى';
+
+  @override
+  String get transcriptGpa => 'المعدل التراكمي';
+
+  @override
+  String get transcriptEarned => 'الساعات المجتازة';
+
+  @override
+  String transcriptEarnedOf(Object earned, Object total) {
+    return '$earned من $total';
+  }
+
+  @override
+  String get transcriptCourseCode => 'الكود';
+
+  @override
+  String get transcriptCourseTitle => 'المادة';
+
+  @override
+  String get transcriptCredits => 'الساعات';
+
+  @override
+  String get transcriptGrade => 'التقدير';
+
+  @override
+  String get transcriptPoints => 'النقاط';
+
+  @override
+  String transcriptSemesterGpa(Object gpa) {
+    return 'المعدل الفصلي: $gpa';
+  }
+
+  @override
+  String transcriptCumulativeGpa(Object gpa) {
+    return 'المعدل التراكمي: $gpa';
+  }
+
+  @override
+  String transcriptSemesterCredits(Object earned, Object attempted) {
+    return 'الساعات المجتازة: $earned من $attempted';
+  }
+
+  @override
+  String get transcriptInProgress => 'لم تُرصد';
+
+  @override
+  String get transcriptImprovement => 'تحسين';
+
+  @override
+  String get transcriptEmpty => 'لا توجد درجات مرصودة بعد';
 }

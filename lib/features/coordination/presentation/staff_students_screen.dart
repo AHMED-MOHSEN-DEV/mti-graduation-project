@@ -12,6 +12,7 @@ import '../../courses/presentation/widgets/plan_course_tile.dart';
 import '../../courses/presentation/widgets/plan_summary.dart';
 import '../providers/coordination_providers.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../transcript/presentation/transcript_screen.dart';
 
 /// كل الطلاب بمعدلهم وساعاتهم. الضغط على طالب بيفتح خطته الدراسية.
 /// [basePath] هو مسار الدور (`/coordinator`).
@@ -161,6 +162,7 @@ class StaffStudentPlanScreen extends ConsumerWidget {
                 earnedCredits: student?.earnedCredits ?? 0,
                 totalCredits: student?.totalCredits,
                 gpa: student?.gpa,
+                onTranscript: () => openTranscript(context, studentId: studentId),
               ),
               itemBuilder: (context, course) => PlanCourseTile(
                 course: course,

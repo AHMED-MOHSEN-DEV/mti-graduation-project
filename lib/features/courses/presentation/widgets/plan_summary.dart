@@ -16,12 +16,16 @@ class PlanSummary extends StatelessWidget {
     required this.earnedCredits,
     this.totalCredits,
     this.gpa,
+    this.onTranscript,
   });
 
   final List<PlanCourse> courses;
   final int earnedCredits;
   final int? totalCredits;
   final double? gpa;
+
+  /// زرار "كشف الدرجات" تحت الملخص (لو اتحدد).
+  final VoidCallback? onTranscript;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +68,18 @@ class PlanSummary extends StatelessWidget {
                 minHeight: 8,
                 color: UiStatus.approved.color(context),
                 backgroundColor: scheme.surfaceContainerHighest,
+              ),
+            ),
+          ],
+          if (onTranscript != null) ...[
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: const Key('open-transcript'),
+                onPressed: onTranscript,
+                icon: const Icon(Icons.description_outlined),
+                label: Text(context.l10n.transcriptOpen),
               ),
             ),
           ],

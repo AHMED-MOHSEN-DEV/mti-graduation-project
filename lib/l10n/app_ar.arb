@@ -1029,5 +1029,54 @@
       "low": {},
       "gpa": {}
     }
-  }
+  },
+  "transcriptTitle": "كشف الدرجات",
+  "transcriptOpen": "كشف الدرجات",
+  "transcriptPrint": "طباعة",
+  "transcriptSavePdf": "حفظ PDF",
+  "transcriptSaved": "تم حفظ كشف الدرجات",
+  "transcriptPrintFailed": "تعذر تجهيز ملف كشف الدرجات",
+  "transcriptUniversity": "الجامعة الحديثة للتكنولوجيا والمعلومات — كلية الهندسة",
+  "transcriptIssued": "تاريخ الإصدار: {date}",
+  "transcriptDisclaimer": "صادر من نظام تسجيل المواد، ولا يغني عن الشهادة الرسمية المختومة من شئون الطلاب.",
+  "transcriptPage": "صفحة {page} من {pages}",
+  "@transcriptPage": {
+    "placeholders": {
+      "page": {},
+      "pages": {}
+    }
+  },
+  "transcriptName": "اسم الطالب",
+  "transcriptCode": "الكود الجامعي",
+  "transcriptProgram": "البرنامج",
+  "transcriptRegulation": "اللائحة",
+  "transcriptAdmission": "فصل الالتحاق",
+  "transcriptStatus": "الحالة الدراسية",
+  "transcriptLevel": "المستوى",
+  "transcriptGpa": "المعدل التراكمي",
+  "transcriptEarned": "الساعات المجتازة",
+  "transcriptEarnedOf": "{earned} من {total}",
+  "@transcriptEarnedOf": {
+    "placeholders": {
+      "earned": {},
+      "total": {}
+    }
+  },
+  "transcriptCourseCode": "الكود",
+  "transcriptCourseTitle": "المادة",
+  "transcriptCredits": "الساعات",
+  "transcriptGrade": "التقدير",
+  "transcriptPoints": "النقاط",
+  "transcriptSemesterGpa": "المعدل الفصلي: {gpa}",
+  "transcriptCumulativeGpa": "المعدل التراكمي: {gpa}",
+  "transcriptSemesterCredits": "الساعات المجتازة: {earned} من {attempted}",
+  "@transcriptSemesterCredits": {
+    "placeholders": {
+      "earned": {},
+      "attempted": {}
+    }
+  },
+  "transcriptInProgress": "لم تُرصد",
+  "transcriptImprovement": "تحسين",
+  "transcriptEmpty": "لا توجد درجات مرصودة بعد"
 }

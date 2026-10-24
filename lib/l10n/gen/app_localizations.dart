@@ -4664,6 +4664,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **' من {max}'**
   String ofMaxSuffix(Object max);
+
+  /// No description provided for @transcriptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الدرجات'**
+  String get transcriptTitle;
+
+  /// No description provided for @transcriptOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'كشف الدرجات'**
+  String get transcriptOpen;
+
+  /// No description provided for @transcriptPrint.
+  ///
+  /// In ar, this message translates to:
+  /// **'طباعة'**
+  String get transcriptPrint;
+
+  /// No description provided for @transcriptSavePdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ PDF'**
+  String get transcriptSavePdf;
+
+  /// No description provided for @transcriptSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ كشف الدرجات'**
+  String get transcriptSaved;
+
+  /// No description provided for @transcriptPrintFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر تجهيز ملف كشف الدرجات'**
+  String get transcriptPrintFailed;
+
+  /// No description provided for @transcriptUniversity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجامعة الحديثة للتكنولوجيا والمعلومات — كلية الهندسة'**
+  String get transcriptUniversity;
+
+  /// No description provided for @transcriptIssued.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الإصدار: {date}'**
+  String transcriptIssued(Object date);
+
+  /// No description provided for @transcriptDisclaimer.
+  ///
+  /// In ar, this message translates to:
+  /// **'صادر من نظام تسجيل المواد، ولا يغني عن الشهادة الرسمية المختومة من شئون الطلاب.'**
+  String get transcriptDisclaimer;
+
+  /// No description provided for @transcriptPage.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفحة {page} من {pages}'**
+  String transcriptPage(Object page, Object pages);
+
+  /// No description provided for @transcriptName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الطالب'**
+  String get transcriptName;
+
+  /// No description provided for @transcriptCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود الجامعي'**
+  String get transcriptCode;
+
+  /// No description provided for @transcriptProgram.
+  ///
+  /// In ar, this message translates to:
+  /// **'البرنامج'**
+  String get transcriptProgram;
+
+  /// No description provided for @transcriptRegulation.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللائحة'**
+  String get transcriptRegulation;
+
+  /// No description provided for @transcriptAdmission.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصل الالتحاق'**
+  String get transcriptAdmission;
+
+  /// No description provided for @transcriptStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالة الدراسية'**
+  String get transcriptStatus;
+
+  /// No description provided for @transcriptLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى'**
+  String get transcriptLevel;
+
+  /// No description provided for @transcriptGpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل التراكمي'**
+  String get transcriptGpa;
+
+  /// No description provided for @transcriptEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات المجتازة'**
+  String get transcriptEarned;
+
+  /// No description provided for @transcriptEarnedOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{earned} من {total}'**
+  String transcriptEarnedOf(Object earned, Object total);
+
+  /// No description provided for @transcriptCourseCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود'**
+  String get transcriptCourseCode;
+
+  /// No description provided for @transcriptCourseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get transcriptCourseTitle;
+
+  /// No description provided for @transcriptCredits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات'**
+  String get transcriptCredits;
+
+  /// No description provided for @transcriptGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقدير'**
+  String get transcriptGrade;
+
+  /// No description provided for @transcriptPoints.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقاط'**
+  String get transcriptPoints;
+
+  /// No description provided for @transcriptSemesterGpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل الفصلي: {gpa}'**
+  String transcriptSemesterGpa(Object gpa);
+
+  /// No description provided for @transcriptCumulativeGpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل التراكمي: {gpa}'**
+  String transcriptCumulativeGpa(Object gpa);
+
+  /// No description provided for @transcriptSemesterCredits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات المجتازة: {earned} من {attempted}'**
+  String transcriptSemesterCredits(Object earned, Object attempted);
+
+  /// No description provided for @transcriptInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُرصد'**
+  String get transcriptInProgress;
+
+  /// No description provided for @transcriptImprovement.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحسين'**
+  String get transcriptImprovement;
+
+  /// No description provided for @transcriptEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد درجات مرصودة بعد'**
+  String get transcriptEmpty;
 }
 
 class _AppLocalizationsDelegate

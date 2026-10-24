@@ -138,6 +138,13 @@ final samplePlan = [
       requirement: 'compulsory'),
 ].map(PlanCourse.fromJson).toList();
 
+/// تاريخ بعد [days] يوم من النهارده (سالب = قبل) بصيغة الداتابيز.
+String _day(int days) {
+  final now = DateTime.now();
+  final d = DateTime(now.year, now.month, now.day + days);
+  return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+}
+
 Map<String, dynamic> registrationJson({
   String? status = 'draft',
   String? advisorNote,
@@ -148,12 +155,13 @@ Map<String, dynamic> registrationJson({
         'id': 1,
         'term': 'fall',
         'academic_year': '2026/2027',
-        'starts_on': '2026-10-10',
-        'registration_opens': '2026-09-19',
-        'late_registration_end': '2026-10-10',
-        'add_deadline': '2026-10-16',
-        'drop_deadline': '2026-10-23',
-        'withdraw_deadline': '2026-12-18',
+        // مواعيد حوالين النهارده عشان التسجيل يفضل مفتوح مهما اتشغلت الاختبارات إمتى
+        'starts_on': _day(-3),
+        'registration_opens': _day(-24),
+        'late_registration_end': _day(-3),
+        'add_deadline': _day(4),
+        'drop_deadline': _day(11),
+        'withdraw_deadline': _day(67),
       },
       'request': status == null
           ? null
