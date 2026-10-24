@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل نقل البيانات من Oracle — نظام تسجيل المواد الإلكتروني</title>
+<style>
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Plex Mono"; src: url("../assets/fonts/IBMPlexMono-Regular.ttf"); }
+
+  :root {
+    --blue: #2F5DAA;
+    --blue-soft: #EEF2F9;
+    --orange: #F07D1A;
+    --ink: #1F2933;
+    --muted: #5F6B7A;
+    --line: #D6DCE5;
+    --green: #2E7D32;
+    --amber: #B26A00;
+    --red: #C62828;
+  }
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Plex Arabic", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.75; margin: 0; }
+  code, .code { font-family: "Plex Mono", monospace; font-size: 9pt; direction: ltr; unicode-bidi: embed; }
+
+  /* الغلاف */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .bar { width: 64px; height: 8px; background: var(--orange); border-radius: 4px; margin-bottom: 18px; }
+  .cover h1 { font-size: 30pt; color: var(--blue); margin: 0 0 6px; line-height: 1.3; }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin: 0 0 28px; }
+  .cover .meta { font-size: 10.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+  .cover .roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 36px; }
+  .chip { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 10pt; font-weight: 600; border: 1px solid; }
+
+  h2 { font-size: 17pt; color: var(--blue); margin: 0 0 6px; padding-top: 2px; }
+  h3 { font-size: 12.5pt; margin: 14px 0 4px; color: var(--ink); }
+  p { margin: 4px 0 8px; }
+  .lead { color: var(--muted); margin-bottom: 12px; }
+  section { page-break-before: always; }
+  section.first { page-break-before: auto; }
+  ul { margin: 4px 0 8px; padding-inline-start: 20px; }
+  li { margin: 2px 0; }
+  .note { background: #FFF7EC; border-inline-start: 4px solid var(--orange); padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10pt; }
+  .tip { background: var(--blue-soft); border-inline-start: 4px solid var(--blue); padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10pt; }
+
+  /* بطاقة الدور */
+  .role-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+  .role-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20pt; color: #fff; flex: none; }
+  .role-head h2 { margin: 0; }
+  .role-head .who { color: var(--muted); font-size: 10pt; margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; break-inside: avoid; }
+  .box h3 { margin-top: 0; font-size: 11pt; }
+  .box.full { grid-column: 1 / -1; }
+
+  /* جدول الصلاحيات */
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: center; vertical-align: middle; }
+  th { background: var(--blue-soft); font-weight: 600; }
+  td.cap { text-align: right; font-weight: 500; }
+  .yes { color: var(--green); font-weight: 700; }
+  .part { color: var(--amber); font-weight: 600; font-size: 8.5pt; }
+  .no { color: #B0B8C4; }
+
+  /* مسار الطلب */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; }
+  .step { flex: 1; border: 1.5px solid var(--blue); border-radius: 10px; padding: 8px 6px; text-align: center; font-size: 9.5pt; background: #fff; }
+  .step b { display: block; color: var(--blue); font-size: 10pt; }
+  .step small { color: var(--muted); display: block; line-height: 1.5; }
+  .arrow { align-self: center; color: var(--orange); font-size: 16pt; padding: 0 4px; }
+  .status { display: inline-block; padding: 0 8px; border-radius: 4px; font-size: 9pt; font-weight: 600; }
+  .colors td { text-align: right; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-inline-end: 6px; }
+  .footer-note { color: var(--muted); font-size: 9pt; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+  pre { direction: ltr; text-align: left; font-family: "Plex Mono", monospace; font-size: 8.6pt; line-height: 1.5;
+        background: #F6F8FB; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0 10px;
+        white-space: pre-wrap; break-inside: avoid; }
+  pre .c { color: #6B7A8C; font-family: "Plex Arabic", sans-serif; unicode-bidi: isolate; }
+  td { text-align: right; }
+  td.k { font-family: "Plex Mono", monospace; direction: ltr; text-align: left; white-space: nowrap; font-size: 9pt; }
+  .req { color: var(--red); font-weight: 700; }
+  ol.steps { margin: 4px 0 8px; padding-inline-start: 22px; }
+  ol.steps li { margin: 3px 0; }
+  .order { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+  .order span.n { border: 1.5px solid var(--blue); border-radius: 8px; padding: 2px 10px; font-size: 9.5pt; font-weight: 600; color: var(--blue); }
+  .order span.a { color: var(--orange); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="bar"></div>
+  <h1>دليل نقل البيانات<br>من Oracle وملفات Excel</h1>
+  <p class="sub">نظام تسجيل المواد الإلكتروني — كلية الهندسة، MTI</p>
+  <p>الدليل ده لمسئول النظام ولمسئول قاعدة بيانات الجامعة (DBA). بيشرح إزاي بيانات الجامعة الموجودة على Oracle
+     (المواد، الخطط، المتطلبات، الطلاب، المرشدين، الدرجات) تتنقل للنظام عن طريق شيتات Excel:
+     الـ DBA يشغّل استعلام ويحفظ نتيجته Excel، ومسئول النظام يرفع الشيت من شاشة «البيانات»، والنظام يفحصه ويضيفه لوحده.</p>
+  <div class="meta">
+    مفيش اتصال مباشر بين النظام وقاعدة Oracle: ده أأمن، ومش محتاج أي صلاحيات على قاعدة الجامعة غير القراءة اللي الـ DBA عنده أصلًا.<br>
+    آخر تحديث: أكتوبر 2026
+  </div>
+</div>
+
+<section class="first">
+  <h2>1. الفكرة باختصار</h2>
+  <p class="lead">كل نوع بيانات ليه شيت، وكل شيت أول صف فيه أسماء الأعمدة والباقي صف لكل سجل.</p>
+  <ol class="steps">
+    <li>الـ DBA يشغّل الاستعلام الجاهز (في الأقسام الجاية) على Oracle بعد ما يغيّر أسماء الجداول والأعمدة لأسماء قاعدة الجامعة.</li>
+    <li>يصدّر النتيجة لملف Excel (‎.xlsx) أو CSV، من SQL Developer أو Toad أو أي أداة.</li>
+    <li>مسئول النظام يفتح <b>البيانات ← استيراد</b> ويختار النوع (حسابات، مواد، خطة، متطلبات، درجات) ثم <b>اختيار ملف</b>.</li>
+    <li>لو الملف فيه أكتر من ورقة، النظام بيختار الورقة اللي أعمدتها مناسبة تلقائيًا، وتقدر تغيّرها.</li>
+    <li>لو أسماء الأعمدة مختلفة عن المتوقع، بتظهر <b>مطابقة الأعمدة</b>: تختار لكل حقل العمود المقابل له في الشيت.</li>
+    <li><b>فحص الملف</b>: قاعدة البيانات بتراجع كل الصفوف من غير ما تضيف حاجة، وبترجع رقم كل صف فيه مشكلة وسببه.</li>
+    <li>لما الفحص يبقى سليم، <b>استيراد</b>: كل الصفوف بتتضاف مرة واحدة، أو ولا صف لو حصلت أي مشكلة.</li>
+  </ol>
+  <div class="tip">لو استخدمت الأسماء اللي في الاستعلامات الجاهزة (<code>as code</code>، <code>as title</code>...) المطابقة بتحصل لوحدها.
+    النظام كمان بيتعرف على أسماء شائعة زي <code>STUDENT_CODE</code> و<code>COURSE_CODE</code> و<code>CREDIT_HOURS</code>
+    و<code>ACADEMIC_YEAR</code> و<code>GRADE_LETTER</code>، وعلى الأسماء العربي زي «الكود» و«الاسم» و«الساعات».</div>
+
+  <h3>ترتيب النقل</h3>
+  <p>كل خطوة بتعتمد على اللي قبلها (الخطة محتاجة المواد، والطالب محتاج برنامجه ومرشده، والدرجة محتاجة الطالب والمادة في خطته):</p>
+  <div class="order">
+    <span class="n">1. اللائحة والبرنامج</span><span class="a">←</span>
+    <span class="n">2. المواد</span><span class="a">←</span>
+    <span class="n">3. الخطة</span><span class="a">←</span>
+    <span class="n">4. المتطلبات</span><span class="a">←</span>
+    <span class="n">5. المرشدين والموظفين</span><span class="a">←</span>
+    <span class="n">6. الطلاب</span><span class="a">←</span>
+    <span class="n">7. الدرجات</span>
+  </div>
+  <p>اللائحة والبرنامج بيتعملوا من شاشة <b>اللوائح</b> (يدوي، أو بمعالج «لائحة جديدة بخطتها» اللي بياخد المواد والخطة والمتطلبات في شيت واحد
+     فيغني عن الخطوات 2 و3 و4). كود البرنامج (زي <code>COMM</code>) هو اللي هيتكتب في شيتات الخطة والطلاب.</p>
+
+  <h3>التصدير من Oracle SQL Developer</h3>
+  <ol class="steps">
+    <li>شغّل الاستعلام (Ctrl+Enter) واستنى النتيجة في <b>Query Result</b>.</li>
+    <li>كليك يمين على النتيجة ← <b>Export…</b>.</li>
+    <li>Format: <b>excel 2003+ (xlsx)</b>. لو سبت علامة <b>Export query in a separate sheet</b> النظام بيختار ورقة البيانات لوحده.</li>
+    <li>Encoding: <b>UTF-8</b> (مهم للأسماء العربي)، واختار مكان الحفظ ← Next ← Finish.</li>
+  </ol>
+  <p>بدائل: في Toad <b>Export Dataset ← Excel</b>. وفي SQL*Plus أو SQLcl (Oracle 12.2 أو أحدث) ملف CSV مباشرة:</p>
+<pre>set markup csv on
+set feedback off
+spool students.csv
+<span style="color:#6B7A8C">-- </span><span class="c">الاستعلام هنا</span>
+spool off</pre>
+  <div class="note">ملفات Excel القديمة (‎.xls) مش مدعومة: افتحها في Excel واحفظها بصيغة <b>Excel Workbook (.xlsx)</b>.
+    الأرقام الطويلة زي الكود الجامعي بتتقري صح حتى لو Excel خزنها كرقم.</div>
+</section>
+
+<section>
+  <h2>2. المواد</h2>
+  <p class="lead">البيانات ← استيراد مواد. المادة الموجودة بنفس الكود بتتحدّث بياناتها.</p>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">code <span class="req">*</span></td><td>كود المادة، بنفس شكل اللائحة (حروف ثم مسافة ثم رقم)</td><td class="k">MATH 101</td></tr>
+    <tr><td class="k">title <span class="req">*</span></td><td>اسم المادة</td><td class="k">Mathematics (I)</td></tr>
+    <tr><td class="k">credits <span class="req">*</span></td><td>الساعات المعتمدة</td><td class="k">3</td></tr>
+    <tr><td class="k">lecture · exercise · lab</td><td>ساعات المحاضرة والتمارين والمعمل</td><td class="k">2 · 2 · 0</td></tr>
+    <tr><td class="k">kind</td><td><code>regular</code> / <code>project</code> / <code>training</code> / <code>zero_credit</code> (الافتراضي regular)</td><td class="k">regular</td></tr>
+    <tr><td class="k">counts_in_gpa</td><td>بتدخل في المعدل؟ <code>true</code> / <code>false</code></td><td class="k">true</td></tr>
+  </table>
+<pre><span style="color:#6B7A8C">-- </span><span class="c">غيّر COURSES وأسماء الأعمدة لأسماء قاعدة الجامعة</span>
+-- MATH101 -> MATH 101
+select regexp_replace(upper(c.course_code), '^([A-Z]+)\s*([0-9]+)$', '\1 \2') as code,
+       c.course_name_en  as title,
+       c.credit_hours    as credits,
+       c.lecture_hours   as lecture,
+       c.tutorial_hours  as exercise,
+       c.lab_hours       as lab,
+       case when c.is_project = 1 then 'project'
+            when c.is_training = 1 then 'training'
+            else 'regular' end as kind
+from   courses c
+where  c.faculty_code = 'ENG'
+order  by 1;</pre>
+  <div class="tip">كود المادة لازم يبقى بنفس الشكل في كل الشيتات (المواد والخطة والمتطلبات والدرجات)، فاستخدم نفس التعبير
+    <code>regexp_replace(...)</code> في كل الاستعلامات لو قاعدة الجامعة بتكتب الكود من غير مسافة.</div>
+
+  <h2 style="margin-top:18px">3. الخطة الدراسية</h2>
+  <p class="lead">البيانات ← استيراد الخطة. صف لكل مادة في خطة كل برنامج.</p>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">program <span class="req">*</span></td><td>كود البرنامج في النظام</td><td class="k">COMM</td></tr>
+    <tr><td class="k">course <span class="req">*</span></td><td>كود المادة (لازم تكون اتضافت)</td><td class="k">MATH 101</td></tr>
+    <tr><td class="k">year · term</td><td>السنة (0 = إعدادي، 1 إلى 4) والترم (1 أو 2)، الاتنين مع بعض</td><td class="k">0 · 1</td></tr>
+    <tr><td class="k">phase</td><td><code>preparatory</code> / <code>basic</code> / <code>specialized</code>، ولو فاضي بيتحدد من السنة</td><td class="k">preparatory</td></tr>
+    <tr><td class="k">requirement</td><td><code>compulsory</code> / <code>elective</code></td><td class="k">compulsory</td></tr>
+    <tr><td class="k">group</td><td>كود المجموعة الاختيارية (لازم تكون اتعملت من شاشة اللوائح)</td><td class="k">PREP_HUM</td></tr>
+  </table>
+<pre>select 'COMM'            as program,   <span style="color:#6B7A8C">-- </span><span class="c">أو تحويل من كود البرنامج في Oracle</span>
+       regexp_replace(upper(c.course_code), '^([A-Z]+)\s*([0-9]+)$', '\1 \2') as course,
+       pc.study_year     as year,
+       pc.semester_no    as term,
+       case pc.is_elective when 1 then 'elective' else 'compulsory' end as requirement,
+       pc.elective_group as "group"    <span style="color:#6B7A8C">-- </span><span class="c">group كلمة محجوزة في Oracle فلازم بين ""</span>
+from   program_courses pc
+join   courses c on c.course_id = pc.course_id
+where  pc.program_id = :program_id
+order  by pc.study_year, pc.semester_no;</pre>
+</section>
+
+<section>
+  <h2>4. المتطلبات السابقة</h2>
+  <p class="lead">البيانات ← استيراد المتطلبات. قاعدة البيانات بترفض أي متطلب دائري.</p>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">course <span class="req">*</span></td><td>المادة</td><td class="k">MATH 102</td></tr>
+    <tr><td class="k">prerequisite <span class="req">*</span></td><td>المتطلب السابق ليها</td><td class="k">MATH 101</td></tr>
+    <tr><td class="k">min_grade</td><td>أقل تقدير للنجاح في المتطلب (الافتراضي <code>D</code>)</td><td class="k">C</td></tr>
+  </table>
+<pre>select regexp_replace(upper(c.course_code), '^([A-Z]+)\s*([0-9]+)$', '\1 \2') as course,
+       regexp_replace(upper(p.course_code), '^([A-Z]+)\s*([0-9]+)$', '\1 \2') as prerequisite,
+       nvl(r.min_grade, 'D') as min_grade
+from   course_prerequisites r
+join   courses c on c.course_id = r.course_id
+join   courses p on p.course_id = r.prereq_course_id;</pre>
+
+  <h2 style="margin-top:18px">5. المرشدين والموظفين</h2>
+  <p class="lead">الحسابات ← استيراد من ملف. المرشدين لازم يتضافوا قبل الطلاب، عشان الطالب بيتربط بكود مرشده.</p>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">code <span class="req">*</span></td><td>الكود الوظيفي (بيبقى اسم الدخول)</td><td class="k">90001</td></tr>
+    <tr><td class="k">name <span class="req">*</span></td><td>الاسم</td><td class="k">د. محمد أحمد</td></tr>
+    <tr><td class="k">role</td><td><code>advisor</code> / <code>instructor</code> / <code>coordinator</code> / <code>admin</code> (أو بالعربي: مرشد، دكتور، منسق، أدمن)</td><td class="k">advisor</td></tr>
+    <tr><td class="k">phone</td><td>الموبايل</td><td class="k">01000000000</td></tr>
+  </table>
+<pre>select e.emp_no        as code,
+       e.full_name_ar  as name,
+       'advisor'       as role,
+       e.mobile        as phone
+from   employees e
+where  e.is_academic_advisor = 1 and e.faculty_code = 'ENG';</pre>
+
+</section>
+
+<section>
+  <h2>6. الطلاب</h2>
+  <p class="lead">الحسابات ← استيراد من ملف. الكود الموجود قبل كده بيترفض، عشان مفيش حساب يتكرر بالغلط.</p>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">code <span class="req">*</span></td><td>الكود الجامعي (بيبقى اسم الدخول)</td><td class="k">20270001</td></tr>
+    <tr><td class="k">name <span class="req">*</span></td><td>اسم الطالب</td><td class="k">أحمد محمد علي</td></tr>
+    <tr><td class="k">program</td><td>كود البرنامج في النظام (مطلوب للطالب)</td><td class="k">COMM</td></tr>
+    <tr><td class="k">advisor</td><td>كود المرشد (لازم يكون اتضاف)</td><td class="k">90001</td></tr>
+    <tr><td class="k">phone</td><td>الموبايل</td><td class="k">01000000000</td></tr>
+  </table>
+<pre>select s.student_no   as code,
+       s.name_ar      as name,
+       case s.major_code when 'EC' then 'COMM' end as program,  <span style="color:#6B7A8C">-- </span><span class="c">تحويل كود التخصص لكود البرنامج</span>
+       a.emp_no       as advisor,
+       s.mobile       as phone
+from   students s
+left join employees a on a.emp_id = s.advisor_emp_id
+where  s.faculty_code = 'ENG' and s.status = 'ACTIVE';</pre>
+  <div class="note"><b>كلمات السر</b> مبتتنقلش من Oracle (مش مخزنة بشكل يتقري، وده الصح أمنيًا). كل حساب جديد بياخد كلمة سر عشوائية
+    بتظهر مرة واحدة بعد الاستيراد: دوس <b>حفظ بيانات الدخول</b> واحفظ الملف (<code>credentials.csv</code>) قبل ما تقفل،
+    عشان توزعها على أصحابها.</div>
+</section>
+
+<section>
+  <h2>7. الدرجات</h2>
+  <p class="lead">البيانات ← استيراد الدرجات. المعدل والساعات المنجزة والمستوى والمتطلبات بتتحسب تلقائيًا من الدرجات.</p>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">student <span class="req">*</span></td><td>الكود الجامعي</td><td class="k">20260001</td></tr>
+    <tr><td class="k">course <span class="req">*</span></td><td>كود المادة (لازم تكون في خطة برنامج الطالب)</td><td class="k">MATH 101</td></tr>
+    <tr><td class="k">year <span class="req">*</span></td><td>السنة الدراسية: <code>2024/2025</code> أو <code>2024-2025</code> أو <code>2024</code> (يعني 2024/2025)</td><td class="k">2024-2025</td></tr>
+    <tr><td class="k">term <span class="req">*</span></td><td><code>fall</code> / <code>spring</code> / <code>summer</code>، أو <code>1</code> / <code>2</code> / <code>3</code>، أو خريف / ربيع / صيف</td><td class="k">1</td></tr>
+    <tr><td class="k">grade <span class="req">*</span></td><td>التقدير الحرفي: A, A-, B+, B, B-, C+, C, C-, D+, D, F, P</td><td class="k">B+</td></tr>
+    <tr><td class="k">percent</td><td>النسبة (اختياري)</td><td class="k">79</td></tr>
+  </table>
+<pre>select s.student_no as student,
+       regexp_replace(upper(c.course_code), '^([A-Z]+)\s*([0-9]+)$', '\1 \2') as course,
+       t.academic_year as year,       <span style="color:#6B7A8C">-- 2024-2025 or 2024/2025</span>
+       t.semester_no   as term,       <span style="color:#6B7A8C">-- 1 = fall, 2 = spring, 3 = summer</span>
+       g.letter_grade  as grade,
+       g.total_mark    as percent
+from   student_grades g
+join   students s on s.student_id = g.student_id
+join   courses  c on c.course_id  = g.course_id
+join   terms    t on t.term_id    = g.term_id
+where  s.faculty_code = 'ENG'
+and    g.letter_grade is not null      <span style="color:#6B7A8C">-- </span><span class="c">المواد اللي نتيجتها لسه متعلنتش</span>
+order  by s.student_no, t.start_date;</pre>
+  <p>لو قاعدة الجامعة بتخزن الدرجة كنسبة بس، حوّلها لتقدير حرفي بنفس جدول اللائحة:</p>
+<pre>case when g.total_mark >= 91 then 'A'  when g.total_mark >= 83 then 'A-'
+     when g.total_mark >= 77 then 'B+' when g.total_mark >= 73 then 'B'
+     when g.total_mark >= 70 then 'B-' when g.total_mark >= 67 then 'C+'
+     when g.total_mark >= 63 then 'C'  when g.total_mark >= 60 then 'C-'
+     when g.total_mark >= 57 then 'D+' when g.total_mark >= 50 then 'D'
+     else 'F' end as grade</pre>
+  <div class="tip">الفصل الدراسي بيتعمل تلقائيًا لو مش موجود. المادة اللي اتسجلت أكتر من مرة بتتحط كل محاولة بفصلها،
+    والنظام بيطبق قاعدة اللائحة (التحسين: الأعلى يتحسب، والرسوب ثم الإعادة: الإعادة تتحسب).
+    الأفضل تقسيم الدرجات على دفعات (مثلًا كل دفعة التحاق لوحدها) عشان مراجعة الأخطاء تبقى أسهل.</div>
+</section>
+
+<section>
+  <h2>8. لو الفحص رجّع مشاكل</h2>
+  <p class="lead">ولا صف بيتضاف لحد ما كل الصفوف تبقى سليمة. صلّح الصفوف اللي ظاهرة أرقامها في الشيت وارفعه تاني.</p>
+  <table>
+    <tr><th>الرسالة</th><th>السبب الغالب</th><th>الحل</th></tr>
+    <tr><td>الملف ناقص أعمدة مطلوبة</td><td>أسماء الأعمدة مختلفة</td><td>افتح «مطابقة الأعمدة» واختار العمود المقابل</td></tr>
+    <tr><td>الكود موجود بالفعل</td><td>الحساب اتضاف قبل كده</td><td>شيل الصف ده (الحسابات مبتتحدثش من الشيت)</td></tr>
+    <tr><td>البرنامج غير موجود</td><td>كود البرنامج مكتوب بكود Oracle</td><td>حوّله لكود البرنامج في النظام (CASE في الاستعلام)</td></tr>
+    <tr><td>المرشد غير موجود</td><td>المرشد لسه متضافش</td><td>استورد المرشدين الأول</td></tr>
+    <tr><td>المادة غير موجودة</td><td>شكل الكود مختلف (مسافة أو حروف صغيرة)</td><td>استخدم <code>regexp_replace</code> في كل الشيتات</td></tr>
+    <tr><td>المادة مش في الخطة</td><td>درجة لمادة مش في خطة برنامج الطالب</td><td>ضيف المادة للخطة، أو راجع برنامج الطالب</td></tr>
+    <tr><td>تقدير غير صالح</td><td>درجة مش من جدول التقديرات (رقم مثلًا، أو <code>W</code>)</td><td>حوّل النسبة لتقدير، وشيل الانسحابات</td></tr>
+    <tr><td>فصل غير صالح</td><td>السنة أو الترم بشكل مش مفهوم</td><td>استخدم <code>2024/2025</code> والترم 1 / 2 / 3</td></tr>
+  </table>
+
+  <h3>حاجات مبتتنقلش بالشيتات</h3>
+  <ul>
+    <li><b>كلمات السر:</b> بتتعمل جديدة لكل حساب.</li>
+    <li><b>سنة الالتحاق وحالة الطالب</b> (موقوف، خريج...): بتتنقل في «النسخة الكاملة» بس، وحالة الطالب بتتعدل من شاشة الحسابات.</li>
+    <li><b>الشعب والمواعيد وطلبات التسجيل الحالية:</b> بتتعمل من النظام نفسه لكل فصل جديد.</li>
+  </ul>
+
+  <h3>نسخة كاملة بين نسختين من النظام</h3>
+  <p>لنقل كل البيانات من نسخة للنظام لنسخة تانية (مثلًا من السحابة لسيرفر الجامعة): <b>البيانات ← تصدير نسخة كاملة</b>
+     بيعمل ملف JSON فيه اللوائح والبرامج والمواد والخطط والمتطلبات والفصول والحسابات والدرجات، وعلى النسخة التانية
+     <b>استيراد نسخة كاملة</b> بنفس الخطوات (فحص ثم استيراد).</p>
+
+  <p class="footer-note">الاستعلامات في الدليل ده نماذج: أسماء الجداول والأعمدة (<code>students</code>، <code>courses</code>، <code>student_grades</code>...)
+    لازم تتغير لأسماء قاعدة بيانات الجامعة الفعلية. نموذج جاهز لكل شيت بيتحمل من زرار <b>تحميل نموذج Excel</b> في شاشة الاستيراد.</p>
+</section>
+
+</body>
+</html>

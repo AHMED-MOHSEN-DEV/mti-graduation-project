@@ -3,14 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/rejection_messages.dart';
 import '../../../../core/files/file_gateway.dart';
+import '../../../../core/files/spreadsheet.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
 import '../../providers/catalog_providers.dart';
+import 'sheet_mapping.dart';
 import '../../../../core/l10n/l10n.dart';
 
-/// معالج لائحة جديدة: اللائحة وحدودها + البرنامج + ورقة الخطة (CSV) في خطوة واحدة.
+/// معالج لائحة جديدة: اللائحة وحدودها + البرنامج + ورقة الخطة (Excel أو CSV) في خطوة واحدة.
 /// بيفحص الورقة الأول (من غير ما يضيف حاجة)، وبعدين ينشئ كل حاجة مرة واحدة.
 /// اللائحة بتتعمل مسودة، ومسئول النظام ينشرها لما يبقى جاهز.
 /// بيرجّع true لو اتعملت اللائحة.
@@ -48,6 +50,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
   final _credits = TextEditingController();
 
   String? _fileName;
+  SheetSelection? _sheets;
   List<Map<String, String>> _rows = const [];
   String? _fileError;
   ImportReport? _report;
@@ -108,13 +111,18 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     try {
       final file = await ref
           .read(fileGatewayProvider)
-          .pickTextFile(extensions: const ['csv', 'txt']);
+          .pickTextFile(extensions: spreadsheetExtensions);
       if (file == null) return;
-      final parsed = parseCsvWithSpec(planSheetSpec, file.content);
       setState(() {
         _fileName = file.name;
-        _rows = parsed.rows;
-        _fileError = parsed.error;
+        try {
+          _sheets = SheetSelection(planSheetSpec, readSheets(file));
+          _readRows();
+        } on SpreadsheetException catch (e) {
+          _sheets = null;
+          _rows = const [];
+          _fileError = e.message;
+        }
         _report = null;
         _notice = null;
       });
@@ -123,11 +131,24 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     }
   }
 
+  void _readRows() {
+    final parsed = _sheets!.parsed;
+    _rows = parsed.rows;
+    _fileError = parsed.error;
+  }
+
+  void _sheetsChanged() => setState(() {
+        _readRows();
+        _report = null;
+        _notice = null;
+      });
+
   Future<void> _downloadTemplate() async {
     try {
-      final saved = await ref.read(fileGatewayProvider).saveTextFile(
-            fileName: planSheetSpec.templateFile,
-            content: planSheetSpec.templateCsv,
+      final saved = await ref.read(fileGatewayProvider).saveBinaryFile(
+            fileName: planSheetSpec.excelTemplateFile,
+            bytes: planSheetSpec.templateXlsx,
+            mimeType: xlsxMimeType,
           );
       if (saved && mounted) setState(() => _notice = context.l10n.theTemplateWasSaved);
     } catch (_) {
@@ -242,6 +263,8 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
                 Text(context.l10n.planSheet, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 8),
                 Text(planSheetSpec.help, style: muted),
+                const SizedBox(height: 4),
+                Text(context.l10n.importFormatsHint, style: muted),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -254,9 +277,10 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
                       label: Text(_fileName == null ? context.l10n.chooseAFile : context.l10n.changeTheFile),
                     ),
                     OutlinedButton.icon(
+                      key: const Key('wiz-template'),
                       onPressed: _busy ? null : _downloadTemplate,
                       icon: const Icon(Icons.download),
-                      label: Text(context.l10n.downloadATemplate),
+                      label: Text(context.l10n.downloadExcelTemplate),
                     ),
                   ],
                 ),
@@ -265,6 +289,12 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
                   Text(_fileName!,
                       textDirection: TextDirection.ltr,
                       style: theme.textTheme.titleSmall),
+                  if (_sheets != null)
+                    SheetOptions(
+                      selection: _sheets!,
+                      onChanged: _sheetsChanged,
+                      enabled: !_busy,
+                    ),
                   if (_fileError != null)
                     Text(_fileError!,
                         key: const Key('wiz-file-error'),

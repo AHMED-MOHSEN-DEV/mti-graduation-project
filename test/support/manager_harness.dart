@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:course_registration/app.dart';
 import 'package:course_registration/core/files/file_gateway.dart';
 import 'package:course_registration/features/admin/data/operations_repository.dart';
@@ -76,6 +78,9 @@ final samplePackage = <String, List<Map<String, dynamic>>>{
 };
 
 class FakeManagerRepository implements ManagerRepository {
+  /// آخر صفوف اتبعتت للاستيراد (حسابات أو أي نوع تاني).
+  List<Map<String, String>> lastRows = const [];
+
   FakeManagerRepository({this.result = 'ok', this.report});
 
   /// كود النتيجة اللي بترجعه عمليات الكتابة.
@@ -164,6 +169,7 @@ class FakeManagerRepository implements ManagerRepository {
     List<Map<String, String>> rows, {
     required bool dryRun,
   }) async {
+    lastRows = rows;
     calls.add('import_rows($kind, ${rows.length}, dryRun: $dryRun)');
     return rowsReport ?? _okReport(rows.length, dryRun);
   }
@@ -211,6 +217,7 @@ class FakeManagerRepository implements ManagerRepository {
     List<Map<String, String>> rows, {
     required bool dryRun,
   }) async {
+    lastRows = rows;
     calls.add('import(${rows.length}, dryRun: $dryRun)');
     return report ??
         ImportReport(
@@ -256,6 +263,19 @@ class FakeFileGateway implements FileGateway {
   }
 
   final savedWithBom = <String, bool>{};
+
+  /// الملفات الثنائية اللي اتحفظت (نماذج Excel مثلًا).
+  final savedBytes = <String, Uint8List>{};
+
+  @override
+  Future<bool> saveBinaryFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    savedBytes[fileName] = bytes;
+    return true;
+  }
 }
 
 final _session = Session(

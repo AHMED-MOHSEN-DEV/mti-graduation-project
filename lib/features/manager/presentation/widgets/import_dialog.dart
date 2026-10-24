@@ -5,11 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/rejection_messages.dart';
 import '../../../../core/files/file_gateway.dart';
+import '../../../../core/files/spreadsheet.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
 import '../../providers/manager_providers.dart';
+import 'sheet_mapping.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// نتيجة قراءة الملف: اللي هيتبعت للداتابيز وعدده، أو سبب إن الملف مش صالح.
@@ -33,10 +35,9 @@ class ImportJob {
     required this.help,
     required this.unit,
     required this.extensions,
-    required this.parse,
     required this.run,
-    this.templateFile,
-    this.template,
+    this.parse,
+    this.spec,
     this.credentialsFile = 'credentials.csv',
   });
 
@@ -46,27 +47,23 @@ class ImportJob {
   /// "حساب" / "مادة" / "درجة"... بيظهر جنب الأرقام.
   final String unit;
   final List<String> extensions;
-  final String? templateFile;
-  final String? template;
   final String credentialsFile;
-  final JobInput Function(String text) parse;
+
+  /// ملف جدول (Excel / CSV) من النوع ده: الشاشة بتختار الورقة وبتطابق الأعمدة، ونموذجه بيتحمل كـ Excel.
+  final ImportSpec? spec;
+
+  /// لغير الجداول (النسخة الكاملة JSON).
+  final JobInput Function(String text)? parse;
   final Future<ImportReport> Function(WidgetRef ref, Object payload, {required bool dryRun}) run;
 }
 
-/// استيراد ملف CSV واحد من نوع [spec] (مواد، خطة، متطلبات، درجات).
+/// استيراد ورقة Excel أو ملف CSV من نوع [spec] (مواد، خطة، متطلبات، درجات).
 ImportJob csvImportJob(ImportSpec spec) => ImportJob(
       title: spec.title,
       help: spec.help,
       unit: spec.unit,
-      extensions: const ['csv', 'txt'],
-      templateFile: spec.templateFile,
-      template: spec.templateCsv,
-      parse: (text) {
-        final parsed = parseCsvWithSpec(spec, text);
-        return parsed.ok
-            ? JobInput.ok(parsed.rows, parsed.rows.length)
-            : JobInput.error(parsed.error);
-      },
+      extensions: spreadsheetExtensions,
+      spec: spec,
       run: (ref, payload, {required dryRun}) => ref
           .read(dataActionsProvider)
           .importRows(spec.kind, payload as List<Map<String, String>>, dryRun: dryRun),
@@ -77,15 +74,8 @@ ImportJob get usersImportJob => ImportJob(
   title: usersSpec.title,
   help: usersSpec.help,
   unit: usersSpec.unit,
-  extensions: const ['csv', 'txt'],
-  templateFile: usersSpec.templateFile,
-  template: usersSpec.templateCsv,
-  parse: (text) {
-    final parsed = parseCsvWithSpec(usersSpec, text);
-    return parsed.ok
-        ? JobInput.ok(parsed.rows, parsed.rows.length)
-        : JobInput.error(parsed.error);
-  },
+  extensions: spreadsheetExtensions,
+  spec: usersSpec,
   run: (ref, payload, {required dryRun}) => ref
       .read(accountActionsProvider)
       .importUsers(payload as List<Map<String, String>>, dryRun: dryRun),
@@ -163,6 +153,7 @@ class ImportDialog extends ConsumerStatefulWidget {
 class _ImportDialogState extends ConsumerState<ImportDialog> {
   String? _fileName;
   JobInput? _input;
+  SheetSelection? _sheets;
   ImportReport? _report;
   bool _busy = false;
   String? _error;
@@ -180,20 +171,47 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       if (file == null) return;
       setState(() {
         _fileName = file.name;
-        _input = _job.parse(file.content);
         _report = null;
         _notice = null;
+        _sheets = null;
+        final spec = _job.spec;
+        if (spec == null) {
+          _input = _job.parse!(file.content);
+          return;
+        }
+        try {
+          _sheets = SheetSelection(spec, readSheets(file));
+          _input = _tableInput();
+        } on SpreadsheetException catch (e) {
+          _input = JobInput.error(e.message);
+        }
       });
     } catch (_) {
       setState(() => _error = context.l10n.couldntOpenTheFile);
     }
   }
 
+  JobInput _tableInput() {
+    final parsed = _sheets!.parsed;
+    return parsed.ok
+        ? JobInput.ok(parsed.rows, parsed.rows.length)
+        : JobInput.error(parsed.error);
+  }
+
+  /// تغيير الورقة أو عمود: الصفوف بتتقرا من جديد ونتيجة الفحص القديمة بتتلغي.
+  void _sheetsChanged() => setState(() {
+        _input = _tableInput();
+        _report = null;
+        _notice = null;
+      });
+
   Future<void> _downloadTemplate() async {
+    final spec = _job.spec!;
     try {
-      final saved = await ref.read(fileGatewayProvider).saveTextFile(
-            fileName: _job.templateFile!,
-            content: _job.template!,
+      final saved = await ref.read(fileGatewayProvider).saveBinaryFile(
+            fileName: spec.excelTemplateFile,
+            bytes: spec.templateXlsx,
+            mimeType: xlsxMimeType,
           );
       if (saved && mounted) setState(() => _notice = context.l10n.theTemplateWasSaved);
     } catch (_) {
@@ -265,6 +283,10 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             children: [
               if (!_applied) ...[
                 Text(_job.help, style: muted),
+                if (_job.spec != null) ...[
+                  const SizedBox(height: 4),
+                  Text(context.l10n.importFormatsHint, style: muted),
+                ],
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -275,11 +297,12 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                       icon: const Icon(Icons.upload_file),
                       label: Text(_fileName == null ? context.l10n.chooseAFile : context.l10n.changeTheFile),
                     ),
-                    if (_job.template != null)
+                    if (_job.spec != null)
                       OutlinedButton.icon(
+                        key: const Key('import-template'),
                         onPressed: _busy ? null : _downloadTemplate,
                         icon: const Icon(Icons.download),
-                        label: Text(context.l10n.downloadATemplate),
+                        label: Text(context.l10n.downloadExcelTemplate),
                       ),
                   ],
                 ),
@@ -289,6 +312,12 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                 Text(_fileName!,
                     textDirection: TextDirection.ltr,
                     style: theme.textTheme.titleSmall),
+                if (_sheets != null)
+                  SheetOptions(
+                    selection: _sheets!,
+                    onChanged: _sheetsChanged,
+                    enabled: !_busy,
+                  ),
                 if (input != null && !input.ok)
                   Text(input.error!,
                       key: const Key('import-file-error'),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:course_registration/core/errors/rejection_messages.dart';
 import 'package:course_registration/core/files/file_gateway.dart';
+import 'package:course_registration/core/files/xlsx.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/manager/data/export_file.dart';
 import 'package:course_registration/features/manager/data/import_file.dart';
@@ -338,10 +339,11 @@ void main() {
 
     await tester.tap(find.byKey(const Key('import-plan')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تنزيل نموذج'));
+    await tester.tap(find.byKey(const Key('import-template')));
     await tester.pumpAndSettle();
 
-    expect(env.files.saved['plan-template.csv'],
-        startsWith('program,course,year,term,phase,requirement,group'));
+    final sheets = readXlsx(env.files.savedBytes['plan-template.xlsx']!);
+    expect(sheets.single.rows.first,
+        ['program', 'course', 'year', 'term', 'phase', 'requirement', 'group']);
   });
 }

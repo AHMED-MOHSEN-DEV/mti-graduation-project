@@ -2353,7 +2353,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importUsersHelp =>
-      'ملف CSV (يمكن حفظه من Excel) أول صف فيه أسماء الأعمدة: code (الكود) و name (الاسم) مطلوبين، و program (كود البرنامج) و advisor (كود المرشد) و phone و role و password اختيارية. الطالب لازم يكون له program. لو سيبت password بتتولّد لكل حساب كلمة سر عشوائية.';
+      'أول صف فيه أسماء الأعمدة: code (الكود) و name (الاسم) مطلوبين، و program (كود البرنامج) و advisor (كود المرشد) و phone و role و password اختيارية. الطالب لازم يكون له program. لو سيبت password بتتولّد لكل حساب كلمة سر عشوائية.';
 
   @override
   String get importCoursesTitle => 'استيراد مواد من ملف';
@@ -2393,7 +2393,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importGradesHelp =>
-      'أعمدة مطلوبة: student (الكود الجامعي) و course (كود المادة) و year (السنة الدراسية مثل 2024/2025) و term (fall / spring / summer) و grade (التقدير مثل A أو B+ أو F). اختياري: percent. المادة لازم تكون في خطة برنامج الطالب، والفصل بيتعمل لو مش موجود. المعدل والساعات بيتحسبوا تلقائيًا من الدرجات.';
+      'أعمدة مطلوبة: student (الكود الجامعي) و course (كود المادة) و year (السنة الدراسية مثل 2024/2025، أو 2024-2025) و term (fall / spring / summer، أو 1 / 2 / 3) و grade (التقدير مثل A أو B+ أو F). اختياري: percent. المادة لازم تكون في خطة برنامج الطالب، والفصل بيتعمل لو مش موجود. المعدل والساعات بيتحسبوا تلقائيًا من الدرجات.';
 
   @override
   String get importPlanSheetTitle => 'ورقة خطة اللائحة';
@@ -2403,7 +2403,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get importPlanSheetHelp =>
-      'ملف CSV فيه صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. kind (regular / project / training / zero_credit). prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، والمادة تنتمي لمجموعة بعمود group.';
+      'صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. kind (regular / project / training / zero_credit). prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، والمادة تنتمي لمجموعة بعمود group.';
 
   @override
   String get rejectRegistrationClosed => 'التسجيل مغلق حاليًا';
@@ -2803,4 +2803,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String regRulesLabel(Object gpa, Object levels) {
     return 'إنذار تحت $gpa · المستويات $levels%';
   }
+
+  @override
+  String get importXlsOld =>
+      'ملفات .xls القديمة مش مدعومة. افتح الملف في Excel واحفظه بصيغة Excel Workbook (.xlsx) أو CSV.';
+
+  @override
+  String get importXlsxInvalid =>
+      'تعذر قراءة ملف Excel. اتأكد إنه مش تالف ومحفوظ بصيغة .xlsx وجرّب تاني.';
+
+  @override
+  String get importSheet => 'الورقة';
+
+  @override
+  String importSheetRows(String name, int count) {
+    return '$name ($count صف)';
+  }
+
+  @override
+  String get importMatchColumns => 'مطابقة الأعمدة';
+
+  @override
+  String get importHideColumns => 'إخفاء مطابقة الأعمدة';
+
+  @override
+  String get importMatchHelp =>
+      'اختار من ملفك العمود المقابل لكل حقل. الحقول اللي عليها * مطلوبة، والباقي اختياري.';
+
+  @override
+  String get importColumnNone => '— مش موجود في الملف —';
+
+  @override
+  String importColumnN(int n) {
+    return 'عمود $n';
+  }
+
+  @override
+  String get importFormatsHint =>
+      'بيقبل ملف Excel (.xlsx) أو CSV، وأول صف فيه أسماء الأعمدة. لو أسماء الأعمدة مختلفة (زي ملف متصدّر من Oracle) اختارها من «مطابقة الأعمدة».';
+
+  @override
+  String get downloadExcelTemplate => 'تحميل نموذج Excel';
 }

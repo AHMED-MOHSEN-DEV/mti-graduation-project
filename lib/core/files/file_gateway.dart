@@ -1,13 +1,17 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PickedTextFile {
-  const PickedTextFile({required this.name, required this.content});
+  const PickedTextFile({required this.name, required this.content, this.bytes});
 
   final String name;
   final String content;
+
+  /// الملف زي ما هو (لازم لملفات Excel). ممكن يبقى null في الاختبارات للملفات النصية.
+  final Uint8List? bytes;
 }
 
 /// فتح وحفظ الملفات النصية (CSV / JSON). ورا interface عشان الشاشات تتجرب من غير نافذة النظام.
@@ -23,6 +27,13 @@ abstract class FileGateway {
     String mimeType = 'text/csv',
     bool bom = true,
   });
+
+  /// حفظ ملف ثنائي (زي xlsx). true لو اتحفظ.
+  Future<bool> saveBinaryFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+  });
 }
 
 class FilePickerGateway implements FileGateway {
@@ -36,7 +47,11 @@ class FilePickerGateway implements FileGateway {
     );
     if (file == null) return null;
     final bytes = await file.readAsBytes();
-    return PickedTextFile(name: file.name, content: decodeText(bytes));
+    return PickedTextFile(
+      name: file.name,
+      content: decodeText(bytes),
+      bytes: Uint8List.fromList(bytes),
+    );
   }
 
   @override
@@ -52,6 +67,16 @@ class FilePickerGateway implements FileGateway {
       bytes: bytes,
       mimeType: mimeType,
     );
+    return saved != null;
+  }
+
+  @override
+  Future<bool> saveBinaryFile({
+    required String fileName,
+    required Uint8List bytes,
+    required String mimeType,
+  }) async {
+    final saved = await FilePicker.saveFile(fileName: fileName, bytes: bytes, mimeType: mimeType);
     return saved != null;
   }
 }

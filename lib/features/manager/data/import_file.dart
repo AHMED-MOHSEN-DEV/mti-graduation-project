@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../../core/files/csv.dart';
+import '../../../core/files/xlsx.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../auth/data/user_role.dart';
 
@@ -13,6 +16,7 @@ class ImportSpec {
     required this.aliases,
     required this.required,
     this.valueMaps = const {},
+    this.normalize = const {},
   });
 
   /// نوع `sm_import_rows`.
@@ -57,7 +61,14 @@ class ImportSpec {
   /// ترجمة قيم أعمدة معينة (العمود ← {قيمة عربي ← قيمة الداتابيز}).
   final Map<String, Map<String, String>> valueMaps;
 
+  /// تنظيف قيم أعمدة معينة قبل الإرسال (زي السنة 2025-2026 ← 2025/2026).
+  final Map<String, String Function(String)> normalize;
+
   String get templateCsv => toCsv(template);
+
+  /// نفس النموذج كملف Excel.
+  String get excelTemplateFile => templateFile.replaceFirst(RegExp(r'\.csv$'), '.xlsx');
+  Uint8List get templateXlsx => writeXlsx(template, sheetName: kind);
 }
 
 /// الصفوف جاهزة تتبعت للداتابيز، أو سبب إن الملف مش صالح.
@@ -70,30 +81,68 @@ class ParsedImport {
   bool get ok => error == null && rows.isNotEmpty;
 }
 
-ParsedImport parseCsvWithSpec(ImportSpec spec, String text) {
-  final table = parseCsv(text);
+ParsedImport parseCsvWithSpec(ImportSpec spec, String text) =>
+    parseTableWithSpec(spec, parseCsv(text));
+
+/// كل الحقول اللي الملف ممكن يحتويها، المطلوب منها الأول.
+List<String> specFields(ImportSpec spec) {
+  final fields = <String>[...spec.required];
+  for (final f in spec.aliases.values) {
+    if (!fields.contains(f)) fields.add(f);
+  }
+  return fields;
+}
+
+/// أقصر اسم عربي للحقل في الـ aliases (زي "الكود")، عشان شاشة مطابقة الأعمدة توضح الحقل بالعربي.
+String? fieldArabicHint(ImportSpec spec, String field) {
+  final arabic = RegExp('[\u0600-\u06FF]');
+  String? best;
+  for (final e in spec.aliases.entries) {
+    if (e.value != field || !arabic.hasMatch(e.key)) continue;
+    if (best == null || e.key.length < best.length) best = e.key;
+  }
+  return best;
+}
+
+/// تخمين أي عمود في الملف يقابل أي حقل، من أسماء الأعمدة (إنجليزي أو عربي، كابيتال أو سمول).
+Map<String, int> autoMapColumns(ImportSpec spec, List<String> headers) {
+  final mapping = <String, int>{};
+  for (var i = 0; i < headers.length; i++) {
+    final field = spec.aliases[headers[i].trim().toLowerCase()];
+    if (field != null && !mapping.containsKey(field)) mapping[field] = i;
+  }
+  return mapping;
+}
+
+/// الحقول المطلوبة اللي ملهاش عمود في [mapping].
+List<String> missingFields(ImportSpec spec, Map<String, int> mapping) =>
+    [for (final c in spec.required) if (!mapping.containsKey(c)) c];
+
+/// جدول (من CSV أو Excel) أول صف فيه أسماء الأعمدة ← صفوف جاهزة تتبعت للداتابيز.
+/// [mapping] (حقل ← رقم العمود) بيتخمن من أسماء الأعمدة لو متحددش.
+ParsedImport parseTableWithSpec(
+  ImportSpec spec,
+  List<List<String>> table, {
+  Map<String, int>? mapping,
+}) {
   if (table.isEmpty) return ParsedImport(error: tr.csvEmpty);
 
-  final header = [
-    for (final h in table.first) spec.aliases[h.trim().toLowerCase()] ?? '',
-  ];
-  final missing = [
-    for (final c in spec.required)
-      if (!header.contains(c)) c,
-  ];
+  final columns = mapping ?? autoMapColumns(spec, table.first);
+  final missing = missingFields(spec, columns);
   if (missing.isNotEmpty) {
-    return ParsedImport(
-        error: tr.csvMissingColumns(missing.join(tr.csvListJoin)));
+    return ParsedImport(error: tr.csvMissingColumns(missing.join(tr.csvListJoin)));
   }
 
   final rows = <Map<String, String>>[];
   for (final raw in table.skip(1)) {
     final row = <String, String>{};
-    for (var i = 0; i < header.length; i++) {
-      if (header[i].isEmpty) continue;
-      var value = i < raw.length ? raw[i].trim() : '';
-      value = spec.valueMaps[header[i]]?[value] ?? value;
-      row[header[i]] = value;
+    for (final entry in columns.entries) {
+      final i = entry.value;
+      var value = i >= 0 && i < raw.length ? raw[i].trim() : '';
+      final map = spec.valueMaps[entry.key];
+      value = map?[value] ?? map?[value.toLowerCase()] ?? value;
+      value = spec.normalize[entry.key]?.call(value) ?? value;
+      row[entry.key] = value;
     }
     if (row.values.every((v) => v.isEmpty)) continue;
     rows.add(row);
@@ -135,7 +184,26 @@ const _termValues = {
   'خريف': 'fall',
   'ربيع': 'spring',
   'صيف': 'summer',
+  'الأول': 'fall',
+  'الاول': 'fall',
+  'الثاني': 'spring',
+  'الصيفي': 'summer',
+  'fall': 'fall',
+  'spring': 'spring',
+  'summer': 'summer',
+  // أنظمة كتير بتخزن الترم كرقم: 1 خريف، 2 ربيع، 3 صيف
+  '1': 'fall',
+  '2': 'spring',
+  '3': 'summer',
 };
+
+/// 2025-2026 أو 20256 ← 2025/2026، وسنة واحدة 2025 ← 2025/2026.
+String normalizeAcademicYear(String v) {
+  final t = v.trim().replaceAll(RegExp(r'\s*[-\\_/]\s*'), '/');
+  final single = int.tryParse(t);
+  if (single != null && t.length == 4) return '$single/${single + 1}';
+  return t;
+}
 
 const _kindValues = {
   'عادية': 'regular',
@@ -155,6 +223,25 @@ const usersSpec = ImportSpec(
     ['20270002', 'منى حسن إبراهيم', 'COMM', '', ''],
   ],
   aliases: {
+    'student_code': 'code',
+    'university_code': 'code',
+    'stud_code': 'code',
+    'student_id': 'code',
+    'user_code': 'code',
+    'كود الطالب': 'code',
+    'رقم الطالب': 'code',
+    'student_name': 'name',
+    'stud_name': 'name',
+    'name_ar': 'name',
+    'arabic_name': 'name',
+    'اسم الطالب': 'name',
+    'program_code': 'program',
+    'major': 'program',
+    'major_code': 'program',
+    'advisor_code': 'advisor',
+    'mobile': 'phone',
+    'mobile_no': 'phone',
+    'phone_no': 'phone',
     'code': 'code',
     'الكود': 'code',
     'الكود الجامعي': 'code',
@@ -186,6 +273,21 @@ const coursesSpec = ImportSpec(
     ['STR 1', 'Summer Training (I)', '5', '0', '0', '60', 'training', 'false'],
   ],
   aliases: {
+    'course_code': 'code',
+    'crs_code': 'code',
+    'subject_code': 'code',
+    'كود المادة': 'code',
+    'كود المقرر': 'code',
+    'course_name': 'title',
+    'course_title': 'title',
+    'crs_name': 'title',
+    'اسم المقرر': 'title',
+    'credit_hours': 'credits',
+    'cr_hrs': 'credits',
+    'hours': 'credits',
+    'الساعات المعتمدة': 'credits',
+    'lecture_hours': 'lecture',
+    'lab_hours': 'lab',
     'code': 'code',
     'الكود': 'code',
     'title': 'title',
@@ -218,6 +320,10 @@ const planSpec = ImportSpec(
     ['COMM', 'HUM 115', '0', '1', 'preparatory', 'elective', 'PREP_HUM'],
   ],
   aliases: {
+    'program_code': 'program',
+    'course_code': 'course',
+    'plan_year': 'year',
+    'plan_term': 'term',
     'program': 'program',
     'البرنامج': 'program',
     'course': 'course',
@@ -246,6 +352,10 @@ const prerequisitesSpec = ImportSpec(
     ['ELTE 202', 'ELTE 201', 'C'],
   ],
   aliases: {
+    'course_code': 'course',
+    'prerequisite_code': 'prerequisite',
+    'prereq_code': 'prerequisite',
+    'pre_course': 'prerequisite',
     'course': 'course',
     'المادة': 'course',
     'prerequisite': 'prerequisite',
@@ -266,6 +376,22 @@ const gradesSpec = ImportSpec(
     ['20260001', 'PHY 107', '2025/2026', 'fall', 'A', ''],
   ],
   aliases: {
+    'student_code': 'student',
+    'university_code': 'student',
+    'stud_code': 'student',
+    'كود الطالب': 'student',
+    'course_code': 'course',
+    'crs_code': 'course',
+    'كود المادة': 'course',
+    'academic_year': 'year',
+    'acad_year': 'year',
+    'semester': 'term',
+    'term_name': 'term',
+    'grade_letter': 'grade',
+    'letter_grade': 'grade',
+    'mark': 'percent',
+    'score': 'percent',
+    'الدرجة': 'percent',
     'student': 'student',
     'الطالب': 'student',
     'الكود الجامعي': 'student',
@@ -284,6 +410,7 @@ const gradesSpec = ImportSpec(
   },
   required: ['student', 'course', 'year', 'term', 'grade'],
   valueMaps: {'term': _termValues},
+  normalize: {'year': normalizeAcademicYear},
 );
 
 /// ورقة خطة لائحة كاملة (معالج اللائحة الجديدة): مواد ومجموعات اختيارية ومكان كل مادة ومتطلباتها.

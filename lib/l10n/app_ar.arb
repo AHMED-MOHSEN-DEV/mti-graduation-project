@@ -709,7 +709,7 @@
   "csvNoRows": "الملف لا يحتوي على أي صفوف بعد الـ header",
   "importUsersTitle": "استيراد حسابات من ملف",
   "importUsersUnit": "حساب",
-  "importUsersHelp": "ملف CSV (يمكن حفظه من Excel) أول صف فيه أسماء الأعمدة: code (الكود) و name (الاسم) مطلوبين، و program (كود البرنامج) و advisor (كود المرشد) و phone و role و password اختيارية. الطالب لازم يكون له program. لو سيبت password بتتولّد لكل حساب كلمة سر عشوائية.",
+  "importUsersHelp": "أول صف فيه أسماء الأعمدة: code (الكود) و name (الاسم) مطلوبين، و program (كود البرنامج) و advisor (كود المرشد) و phone و role و password اختيارية. الطالب لازم يكون له program. لو سيبت password بتتولّد لكل حساب كلمة سر عشوائية.",
   "importCoursesTitle": "استيراد مواد من ملف",
   "importCoursesUnit": "مادة",
   "importCoursesHelp": "أعمدة مطلوبة: code (الكود) و title (الاسم) و credits (الساعات). اختيارية: lecture و exercise و lab (ساعات المحاضرة والتمارين والمعمل) و kind (regular / project / training / zero_credit) و counts_in_gpa (true / false). المادة الموجودة بنفس الكود بتتحدّث بياناتها.",
@@ -721,10 +721,10 @@
   "importPrerequisitesHelp": "أعمدة مطلوبة: course (المادة) و prerequisite (المتطلب السابق ليها). اختياري: min_grade (أقل تقدير للنجاح في المتطلب، الافتراضي D). الداتابيز بترفض أي متطلب دائري.",
   "importGradesTitle": "استيراد درجات الطلاب من ملف",
   "importGradesUnit": "درجة",
-  "importGradesHelp": "أعمدة مطلوبة: student (الكود الجامعي) و course (كود المادة) و year (السنة الدراسية مثل 2024/2025) و term (fall / spring / summer) و grade (التقدير مثل A أو B+ أو F). اختياري: percent. المادة لازم تكون في خطة برنامج الطالب، والفصل بيتعمل لو مش موجود. المعدل والساعات بيتحسبوا تلقائيًا من الدرجات.",
+  "importGradesHelp": "أعمدة مطلوبة: student (الكود الجامعي) و course (كود المادة) و year (السنة الدراسية مثل 2024/2025، أو 2024-2025) و term (fall / spring / summer، أو 1 / 2 / 3) و grade (التقدير مثل A أو B+ أو F). اختياري: percent. المادة لازم تكون في خطة برنامج الطالب، والفصل بيتعمل لو مش موجود. المعدل والساعات بيتحسبوا تلقائيًا من الدرجات.",
   "importPlanSheetTitle": "ورقة خطة اللائحة",
   "importPlanSheetUnit": "صف",
-  "importPlanSheetHelp": "ملف CSV فيه صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. kind (regular / project / training / zero_credit). prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، والمادة تنتمي لمجموعة بعمود group.",
+  "importPlanSheetHelp": "صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. kind (regular / project / training / zero_credit). prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، والمادة تنتمي لمجموعة بعمود group.",
   "rejectRegistrationClosed": "التسجيل مغلق حاليًا",
   "rejectStudentNotActive": "حالتك الدراسية لا تسمح بالتسجيل، يرجى مراجعة شئون الطلاب",
   "rejectNotInStudyPlan": "هذه المادة ليست ضمن الخطة الدراسية لبرنامجك",
@@ -1092,5 +1092,33 @@
       "gpa": {},
       "levels": {}
     }
-  }
+  },
+  "importXlsOld": "ملفات .xls القديمة مش مدعومة. افتح الملف في Excel واحفظه بصيغة Excel Workbook (.xlsx) أو CSV.",
+  "importXlsxInvalid": "تعذر قراءة ملف Excel. اتأكد إنه مش تالف ومحفوظ بصيغة .xlsx وجرّب تاني.",
+  "importSheet": "الورقة",
+  "importSheetRows": "{name} ({count} صف)",
+  "@importSheetRows": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importMatchColumns": "مطابقة الأعمدة",
+  "importHideColumns": "إخفاء مطابقة الأعمدة",
+  "importMatchHelp": "اختار من ملفك العمود المقابل لكل حقل. الحقول اللي عليها * مطلوبة، والباقي اختياري.",
+  "importColumnNone": "— مش موجود في الملف —",
+  "importColumnN": "عمود {n}",
+  "@importColumnN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "importFormatsHint": "بيقبل ملف Excel (.xlsx) أو CSV، وأول صف فيه أسماء الأعمدة. لو أسماء الأعمدة مختلفة (زي ملف متصدّر من Oracle) اختارها من «مطابقة الأعمدة».",
+  "downloadExcelTemplate": "تحميل نموذج Excel"
 }

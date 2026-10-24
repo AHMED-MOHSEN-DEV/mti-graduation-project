@@ -1,5 +1,6 @@
 import 'package:course_registration/core/errors/rejection_messages.dart';
 import 'package:course_registration/core/files/file_gateway.dart';
+import 'package:course_registration/core/files/xlsx.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/manager/data/catalog_models.dart';
 import 'package:course_registration/features/manager/data/import_file.dart';
@@ -564,10 +565,10 @@ void main() {
 
     testWidgets('the template can be downloaded and parses back', (tester) async {
       final env = await openWizard(tester);
-      await tapVisible(tester, find.text('تنزيل نموذج'));
-      final saved = env.files.saved['regulation-plan-template.csv'];
+      await tapVisible(tester, find.byKey(const Key('wiz-template')));
+      final saved = env.files.savedBytes['regulation-plan-template.xlsx'];
       expect(saved, isNotNull);
-      expect(parseCsvWithSpec(planSheetSpec, saved!).ok, isTrue);
+      expect(parseTableWithSpec(planSheetSpec, readXlsx(saved!).single.rows).ok, isTrue);
     });
   });
 }

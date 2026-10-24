@@ -4116,7 +4116,7 @@ abstract class AppLocalizations {
   /// No description provided for @importUsersHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ملف CSV (يمكن حفظه من Excel) أول صف فيه أسماء الأعمدة: code (الكود) و name (الاسم) مطلوبين، و program (كود البرنامج) و advisor (كود المرشد) و phone و role و password اختيارية. الطالب لازم يكون له program. لو سيبت password بتتولّد لكل حساب كلمة سر عشوائية.'**
+  /// **'أول صف فيه أسماء الأعمدة: code (الكود) و name (الاسم) مطلوبين، و program (كود البرنامج) و advisor (كود المرشد) و phone و role و password اختيارية. الطالب لازم يكون له program. لو سيبت password بتتولّد لكل حساب كلمة سر عشوائية.'**
   String get importUsersHelp;
 
   /// No description provided for @importCoursesTitle.
@@ -4188,7 +4188,7 @@ abstract class AppLocalizations {
   /// No description provided for @importGradesHelp.
   ///
   /// In ar, this message translates to:
-  /// **'أعمدة مطلوبة: student (الكود الجامعي) و course (كود المادة) و year (السنة الدراسية مثل 2024/2025) و term (fall / spring / summer) و grade (التقدير مثل A أو B+ أو F). اختياري: percent. المادة لازم تكون في خطة برنامج الطالب، والفصل بيتعمل لو مش موجود. المعدل والساعات بيتحسبوا تلقائيًا من الدرجات.'**
+  /// **'أعمدة مطلوبة: student (الكود الجامعي) و course (كود المادة) و year (السنة الدراسية مثل 2024/2025، أو 2024-2025) و term (fall / spring / summer، أو 1 / 2 / 3) و grade (التقدير مثل A أو B+ أو F). اختياري: percent. المادة لازم تكون في خطة برنامج الطالب، والفصل بيتعمل لو مش موجود. المعدل والساعات بيتحسبوا تلقائيًا من الدرجات.'**
   String get importGradesHelp;
 
   /// No description provided for @importPlanSheetTitle.
@@ -4206,7 +4206,7 @@ abstract class AppLocalizations {
   /// No description provided for @importPlanSheetHelp.
   ///
   /// In ar, this message translates to:
-  /// **'ملف CSV فيه صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. kind (regular / project / training / zero_credit). prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، والمادة تنتمي لمجموعة بعمود group.'**
+  /// **'صف لكل مادة، وأول صف أسماء الأعمدة. مطلوب: code و title و credits. year (0 = إعدادي، 1 إلى 4) و term (1 أو 2) مكان المادة في الخطة. kind (regular / project / training / zero_credit). prerequisites متطلبات المادة مفصولة بـ ; مع تقدير اختياري بعد : مثل ELE 111;EMP 012:C. min_earned_credits الحد الأدنى من الساعات المنجزة لتسجيل المادة (مثل مشروع التخرج). المجموعة الاختيارية صف type = group: code كودها و title اسمها و credits أقل ساعات مطلوبة منها، والمادة تنتمي لمجموعة بعمود group.'**
   String get importPlanSheetHelp;
 
   /// No description provided for @rejectRegistrationClosed.
@@ -4898,6 +4898,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إنذار تحت {gpa} · المستويات {levels}%'**
   String regRulesLabel(Object gpa, Object levels);
+
+  /// No description provided for @importXlsOld.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملفات .xls القديمة مش مدعومة. افتح الملف في Excel واحفظه بصيغة Excel Workbook (.xlsx) أو CSV.'**
+  String get importXlsOld;
+
+  /// No description provided for @importXlsxInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر قراءة ملف Excel. اتأكد إنه مش تالف ومحفوظ بصيغة .xlsx وجرّب تاني.'**
+  String get importXlsxInvalid;
+
+  /// No description provided for @importSheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورقة'**
+  String get importSheet;
+
+  /// No description provided for @importSheetRows.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} ({count} صف)'**
+  String importSheetRows(String name, int count);
+
+  /// No description provided for @importMatchColumns.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطابقة الأعمدة'**
+  String get importMatchColumns;
+
+  /// No description provided for @importHideColumns.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء مطابقة الأعمدة'**
+  String get importHideColumns;
+
+  /// No description provided for @importMatchHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار من ملفك العمود المقابل لكل حقل. الحقول اللي عليها * مطلوبة، والباقي اختياري.'**
+  String get importMatchHelp;
+
+  /// No description provided for @importColumnNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'— مش موجود في الملف —'**
+  String get importColumnNone;
+
+  /// No description provided for @importColumnN.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمود {n}'**
+  String importColumnN(int n);
+
+  /// No description provided for @importFormatsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيقبل ملف Excel (.xlsx) أو CSV، وأول صف فيه أسماء الأعمدة. لو أسماء الأعمدة مختلفة (زي ملف متصدّر من Oracle) اختارها من «مطابقة الأعمدة».'**
+  String get importFormatsHint;
+
+  /// No description provided for @downloadExcelTemplate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل نموذج Excel'**
+  String get downloadExcelTemplate;
 }
 
 class _AppLocalizationsDelegate
