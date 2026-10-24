@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>البيانات المطلوبة من الجامعة — نظام تسجيل المواد الإلكتروني</title>
+<style>
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Plex Mono"; src: url("../assets/fonts/IBMPlexMono-Regular.ttf"); }
+
+  :root {
+    --blue: #2F5DAA;
+    --blue-soft: #EEF2F9;
+    --orange: #F07D1A;
+    --ink: #1F2933;
+    --muted: #5F6B7A;
+    --line: #D6DCE5;
+    --green: #2E7D32;
+    --amber: #B26A00;
+    --red: #C62828;
+  }
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Plex Arabic", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.75; margin: 0; }
+  code, .code { font-family: "Plex Mono", monospace; font-size: 9pt; direction: ltr; unicode-bidi: embed; }
+
+  /* الغلاف */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .bar { width: 64px; height: 8px; background: var(--orange); border-radius: 4px; margin-bottom: 18px; }
+  .cover h1 { font-size: 30pt; color: var(--blue); margin: 0 0 6px; line-height: 1.3; }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin: 0 0 28px; }
+  .cover .meta { font-size: 10.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+  .cover .roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 36px; }
+  .chip { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 10pt; font-weight: 600; border: 1px solid; }
+
+  h2 { font-size: 17pt; color: var(--blue); margin: 0 0 6px; padding-top: 2px; }
+  h3 { font-size: 12.5pt; margin: 14px 0 4px; color: var(--ink); }
+  p { margin: 4px 0 8px; }
+  .lead { color: var(--muted); margin-bottom: 12px; }
+  section { page-break-before: always; }
+  section.first { page-break-before: auto; }
+  ul { margin: 4px 0 8px; padding-inline-start: 20px; }
+  li { margin: 2px 0; }
+  .note { background: #FFF7EC; border-inline-start: 4px solid var(--orange); padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10pt; }
+  .tip { background: var(--blue-soft); border-inline-start: 4px solid var(--blue); padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10pt; }
+
+  /* بطاقة الدور */
+  .role-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+  .role-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20pt; color: #fff; flex: none; }
+  .role-head h2 { margin: 0; }
+  .role-head .who { color: var(--muted); font-size: 10pt; margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; break-inside: avoid; }
+  .box h3 { margin-top: 0; font-size: 11pt; }
+  .box.full { grid-column: 1 / -1; }
+
+  /* جدول الصلاحيات */
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: center; vertical-align: middle; }
+  th { background: var(--blue-soft); font-weight: 600; }
+  td.cap { text-align: right; font-weight: 500; }
+  .yes { color: var(--green); font-weight: 700; }
+  .part { color: var(--amber); font-weight: 600; font-size: 8.5pt; }
+  .no { color: #B0B8C4; }
+
+  /* مسار الطلب */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; }
+  .step { flex: 1; border: 1.5px solid var(--blue); border-radius: 10px; padding: 8px 6px; text-align: center; font-size: 9.5pt; background: #fff; }
+  .step b { display: block; color: var(--blue); font-size: 10pt; }
+  .step small { color: var(--muted); display: block; line-height: 1.5; }
+  .arrow { align-self: center; color: var(--orange); font-size: 16pt; padding: 0 4px; }
+  .status { display: inline-block; padding: 0 8px; border-radius: 4px; font-size: 9pt; font-weight: 600; }
+  .colors td { text-align: right; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-inline-end: 6px; }
+  .footer-note { color: var(--muted); font-size: 9pt; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+  td { text-align: right; }
+  td.k { font-family: "Plex Mono", monospace; direction: ltr; text-align: left; white-space: nowrap; font-size: 9pt; }
+  .req { color: var(--red); font-weight: 700; }
+  .pri { display: inline-block; border-radius: 4px; padding: 0 8px; font-size: 8.5pt; font-weight: 600; white-space: nowrap; }
+  .p1 { background: #FDECEA; color: var(--red); }
+  .p2 { background: #FFF3E0; color: var(--amber); }
+  .p3 { background: #EEF2F9; color: var(--blue); }
+  ol.q li { margin: 4px 0; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="bar"></div>
+  <h1>البيانات المطلوبة<br>لنقل الطلاب إلى النظام</h1>
+  <p class="sub">نظام تسجيل المواد الإلكتروني — كلية الهندسة، MTI</p>
+  <p>يحتاج النظام إلى مجموعة من شيتات Excel لنقل بيانات الطلاب الحاليين، ومنهم الطلاب الذين أنجزوا 120 ساعة ولهم مواد متبقية للتخرج.
+     يوضح هذا الملف الشيتات المطلوبة وأعمدة كل شيت والغرض منها. ومرفق معه ملف <b>university_data_template.xlsx</b>،
+     وفيه ورقة جاهزة لكل شيت بأمثلة يمكن ملؤها مباشرة.</p>
+  <div class="meta">
+    يقرأ النظام الشيت ويراجعه بالكامل قبل إضافة أي بيانات، ويحدد رقم كل صف به مشكلة وسببها، ولا يضيف شيئًا حتى تصبح كل الصفوف سليمة.<br>
+    آخر تحديث: أكتوبر 2026
+  </div>
+</div>
+
+<section class="first">
+  <h2>1. الشيتات المطلوبة</h2>
+  <table>
+    <tr><th>الشيت</th><th>الأولوية</th><th>الغرض</th></tr>
+    <tr><td class="k">departments</td><td><span class="pri p1">أساسي</span></td><td>الأقسام (البرامج) ومجموع ساعات التخرج لكل قسم</td></tr>
+    <tr><td class="k">students</td><td><span class="pri p1">أساسي</span></td><td>بيانات الطلاب وقسم كل طالب وساعاته المنجزة ومعدله التراكمي</td></tr>
+    <tr><td class="k">remaining</td><td><span class="pri p1">أساسي</span></td><td>المواد المتبقية لكل طالب للتخرج (الإجبارية والمجموعات الاختيارية)</td></tr>
+    <tr><td class="k">courses</td><td><span class="pri p1">أساسي</span></td><td>كتالوج المواد: الكود والاسم والساعات</td></tr>
+    <tr><td class="k">advisors</td><td><span class="pri p2">مهم</span></td><td>المرشدون الأكاديميون، لربط كل طالب بمرشده</td></tr>
+    <tr><td class="k">grades</td><td><span class="pri p3">اختياري</span></td><td>درجات المواد السابقة. إن توفرت يُحسب المعدل والساعات منها بدقة، وتظهر في كشف الدرجات</td></tr>
+  </table>
+
+  <h3>قواعد عامة لكل الشيتات</h3>
+  <ul>
+    <li>صيغة الملف <b>Excel (.xlsx)</b> أو CSV. يمكن وضع كل الشيتات في ملف واحد (ورقة لكل شيت) أو في ملفات منفصلة.</li>
+    <li>الصف الأول أسماء الأعمدة، وبعده صف لكل سجل. يُفضل عدم دمج الخلايا وعدم إضافة صفوف إجماليات.</li>
+    <li>أسماء الأعمدة كما في النموذج. وإذا اختلفت، يمكن مطابقتها يدويًا عند الرفع.</li>
+    <li>كود المادة بنفس الشكل في كل الشيتات (مثل <code>CONT 208</code>)، وكود الطالب هو الكود الجامعي المستخدم حاليًا.</li>
+    <li>لا يلزم إرسال كلمات سر. النظام ينشئ كلمة سر لكل حساب جديد، وتُسلَّم للطالب.</li>
+  </ul>
+  <div class="tip">ملف «120 CHRS» المرسل (ورقة لكل طالب فيها المواد المتبقية) <b>مقبول أيضًا</b> بصيغته الحالية، والنظام يستخرج منه الطالب والمواد
+    والمجموعات الاختيارية. لكن شيت <code>remaining</code> المسطح (صف لكل مادة لكل طالب) أسهل في المراجعة وأقل عرضة للأخطاء.</div>
+</section>
+
+<section>
+  <h2>2. الأقسام — <code>departments</code></h2>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">department <span class="req">*</span></td><td>اسم القسم أو كوده كما يظهر في باقي الشيتات</td><td class="k">Control</td></tr>
+    <tr><td class="k">name_ar <span class="req">*</span></td><td>الاسم بالعربي</td><td>هندسة التحكم</td></tr>
+    <tr><td class="k">name_en</td><td>الاسم بالإنجليزي</td><td class="k">Control Engineering</td></tr>
+    <tr><td class="k">total_credits <span class="req">*</span></td><td>مجموع ساعات التخرج للقسم</td><td class="k">173</td></tr>
+  </table>
+
+  <h2 style="margin-top:18px">3. الطلاب — <code>students</code></h2>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">code <span class="req">*</span></td><td>الكود الجامعي (يصبح اسم الدخول)</td><td class="k">3906</td></tr>
+    <tr><td class="k">name <span class="req">*</span></td><td>الاسم الكامل بالعربي</td><td>محمد أحمد علي</td></tr>
+    <tr><td class="k">department <span class="req">*</span></td><td>القسم</td><td class="k">Control</td></tr>
+    <tr><td class="k">earned_credits <span class="req">*</span></td><td>الساعات المنجزة حتى الآن</td><td class="k">120</td></tr>
+    <tr><td class="k">gpa <span class="req">*</span></td><td>المعدل التراكمي (من 4)</td><td class="k">2.85</td></tr>
+    <tr><td class="k">admission_year</td><td>سنة الالتحاق</td><td class="k">2018/2019</td></tr>
+    <tr><td class="k">status</td><td><code>active</code> مقيد / <code>postponed</code> موقوف / <code>withdrawn</code> منسحب / <code>graduated</code> خريج</td><td class="k">active</td></tr>
+    <tr><td class="k">advisor</td><td>كود المرشد الأكاديمي</td><td class="k">90011</td></tr>
+    <tr><td class="k">phone</td><td>رقم الموبايل</td><td class="k">01000000000</td></tr>
+  </table>
+  <div class="note"><b>لماذا الساعات المنجزة والمعدل مطلوبان؟</b> النظام يعتمد عليهما في:
+    الحد الأقصى للتسجيل في الفصل (21 ساعة لمعدل 3.0 فأكثر، و18 لأقل منه)، وشرط تسجيل مشروع التخرج (115 ساعة منجزة)،
+    والإنذار الأكاديمي، ومستوى الطالب. إذا أُرسل شيت <code>grades</code> كاملًا لكل المواد السابقة، يحسبهما النظام منه ولا يلزم إرسالهما.</div>
+</section>
+
+<section>
+  <h2>4. المواد المتبقية — <code>remaining</code></h2>
+  <p class="lead">صف لكل مادة متبقية لكل طالب. يسجل الطالب من هذه المواد فقط حتى يتخرج.</p>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">student <span class="req">*</span></td><td>الكود الجامعي</td><td class="k">3906</td></tr>
+    <tr><td class="k">course <span class="req">*</span></td><td>كود المادة</td><td class="k">CONT 216</td></tr>
+    <tr><td class="k">requirement <span class="req">*</span></td><td><code>compulsory</code> إجباري (لازم ينجح فيها) أو <code>elective</code> اختياري</td><td class="k">elective</td></tr>
+    <tr><td class="k">group</td><td>رمز المجموعة الاختيارية (للاختياري فقط). المواد التي يختار الطالب من بينها لها نفس الرمز</td><td class="k">E1</td></tr>
+    <tr><td class="k">group_credits</td><td>عدد الساعات المطلوبة من هذه المجموعة</td><td class="k">3</td></tr>
+  </table>
+  <p>مثال من ملف «120 CHRS»: الطالب 3906 متبقٍ له 48 ساعة إجبارية، و3 ساعات من مجموعة (CONT 216، CONT 218، ...)، و2 ساعة من مجموعة (CONT 325، CONT 326)،
+     بإجمالي 53 ساعة. ويُكتب ذلك في الشيت هكذا:</p>
+  <table>
+    <tr><th>student</th><th>course</th><th>requirement</th><th>group</th><th>group_credits</th></tr>
+    <tr><td class="k">3906</td><td class="k">CONT 208</td><td class="k">compulsory</td><td></td><td></td></tr>
+    <tr><td class="k">3906</td><td class="k">CONT 216</td><td class="k">elective</td><td class="k">E1</td><td class="k">3</td></tr>
+    <tr><td class="k">3906</td><td class="k">CONT 218</td><td class="k">elective</td><td class="k">E1</td><td class="k">3</td></tr>
+    <tr><td class="k">3906</td><td class="k">CONT 325</td><td class="k">elective</td><td class="k">E2</td><td class="k">2</td></tr>
+  </table>
+
+  <h2 style="margin-top:18px">5. المواد — <code>courses</code></h2>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">code <span class="req">*</span></td><td>كود المادة</td><td class="k">CONT 208</td></tr>
+    <tr><td class="k">title <span class="req">*</span></td><td>اسم المادة</td><td class="k">Production Engineering (III)</td></tr>
+    <tr><td class="k">credits <span class="req">*</span></td><td>الساعات المعتمدة</td><td class="k">3</td></tr>
+    <tr><td class="k">lecture · exercise · lab</td><td>ساعات المحاضرة والتمارين والمعمل</td><td class="k">2 · 2 · 0</td></tr>
+    <tr><td class="k">department</td><td>القسم المسئول عن المادة</td><td class="k">Control</td></tr>
+  </table>
+  <p>إذا لم يتوفر هذا الشيت، يأخذ النظام الكود والاسم والساعات من شيت المواد المتبقية، لكن ساعات المحاضرة والمعمل تظل فارغة.</p>
+</section>
+
+<section>
+  <h2>6. المرشدون — <code>advisors</code></h2>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">code <span class="req">*</span></td><td>الكود الوظيفي (يصبح اسم الدخول)</td><td class="k">90011</td></tr>
+    <tr><td class="k">name <span class="req">*</span></td><td>الاسم</td><td>د. أحمد محمود</td></tr>
+    <tr><td class="k">department</td><td>القسم</td><td class="k">Control</td></tr>
+    <tr><td class="k">phone</td><td>رقم الموبايل</td><td class="k">01100000000</td></tr>
+  </table>
+
+  <h2 style="margin-top:18px">7. الدرجات السابقة — <code>grades</code> (اختياري)</h2>
+  <table>
+    <tr><th>العمود</th><th>المعنى</th><th>مثال</th></tr>
+    <tr><td class="k">student <span class="req">*</span></td><td>الكود الجامعي</td><td class="k">3906</td></tr>
+    <tr><td class="k">course <span class="req">*</span></td><td>كود المادة</td><td class="k">CONT 201</td></tr>
+    <tr><td class="k">year <span class="req">*</span></td><td>السنة الدراسية</td><td class="k">2019/2020</td></tr>
+    <tr><td class="k">term <span class="req">*</span></td><td><code>fall</code> / <code>spring</code> / <code>summer</code> (أو 1 / 2 / 3)</td><td class="k">fall</td></tr>
+    <tr><td class="k">grade <span class="req">*</span></td><td>التقدير: A, A-, B+, B, B-, C+, C, C-, D+, D, F, P</td><td class="k">B+</td></tr>
+    <tr><td class="k">percent</td><td>النسبة</td><td class="k">79</td></tr>
+  </table>
+
+  <h2 style="margin-top:18px">8. أسئلة نحتاج ردّ الكلية عليها</h2>
+  <ol class="q">
+    <li>قائمة كل الأقسام بأسمائها الرسمية (عربي وإنجليزي)، وهل كل الأقسام ستدخل النظام.</li>
+    <li>مجموع ساعات التخرج لكل قسم، واللائحة التي يتبعها الطلاب القدامى وحدود الساعات فيها (هل هي نفس 21 / 18 / 9 في الصيف؟).</li>
+    <li>هل توجد متطلبات سابقة بين المواد المتبقية؟ مثل: هل يجب النجاح في <code>B.Sc. Project Premium</code> قبل تسجيل <code>B.Sc. Project</code>؟</li>
+    <li>في المجموعة الاختيارية: إذا أنهى الطالب الساعات المطلوبة منها، هل يُسمح له بتسجيل مادة أخرى منها؟</li>
+    <li>هل الأفضل إرسال شيت <code>grades</code> كاملًا، أم يكفي الساعات المنجزة والمعدل؟</li>
+  </ol>
+  <p class="footer-note">الملف يحتوي على بيانات شخصية للطلاب، فيُفضل إرساله عبر وسيلة آمنة داخل الجامعة.
+    المرفق: <b>university_data_template.xlsx</b> (ورقة لكل شيت، بأمثلة).</p>
+</section>
+
+</body>
+</html>

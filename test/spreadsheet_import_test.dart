@@ -109,6 +109,21 @@ void main() {
       expect(sheets.single.rows, rows);
     });
 
+    test('a workbook with several sheets keeps their order and names', () {
+      final sheets = readXlsx(writeWorkbook(const [
+        SheetData('الطلاب', [
+          ['code', 'name'],
+          ['1', 'أ'],
+        ]),
+        SheetData('courses', [
+          ['code'],
+          ['MATH 101'],
+        ]),
+      ]));
+      expect(sheets.map((s) => s.name), ['الطلاب', 'courses']);
+      expect(sheets[1].rows.last, ['MATH 101']);
+    });
+
     test('a workbook saved by Excel: shared strings, numbers, gaps and several sheets', () {
       final sheets = readXlsx(excelLikeWorkbook({
         'ملاحظات': [
