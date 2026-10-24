@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل الأدوار — نظام تسجيل المواد الإلكتروني</title>
+<style>
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Medium.ttf"); font-weight: 500; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: "Plex Arabic"; src: url("../assets/fonts/IBMPlexSansArabic-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: "Plex Mono"; src: url("../assets/fonts/IBMPlexMono-Regular.ttf"); }
+
+  :root {
+    --blue: #2F5DAA;
+    --blue-soft: #EEF2F9;
+    --orange: #F07D1A;
+    --ink: #1F2933;
+    --muted: #5F6B7A;
+    --line: #D6DCE5;
+    --green: #2E7D32;
+    --amber: #B26A00;
+    --red: #C62828;
+  }
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Plex Arabic", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.75; margin: 0; }
+  code, .code { font-family: "Plex Mono", monospace; font-size: 9pt; direction: ltr; unicode-bidi: embed; }
+
+  /* الغلاف */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; page-break-after: always; }
+  .cover .bar { width: 64px; height: 8px; background: var(--orange); border-radius: 4px; margin-bottom: 18px; }
+  .cover h1 { font-size: 30pt; color: var(--blue); margin: 0 0 6px; line-height: 1.3; }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin: 0 0 28px; }
+  .cover .meta { font-size: 10.5pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+  .cover .roles { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 36px; }
+  .chip { display: inline-block; border-radius: 999px; padding: 3px 12px; font-size: 10pt; font-weight: 600; border: 1px solid; }
+
+  h2 { font-size: 17pt; color: var(--blue); margin: 0 0 6px; padding-top: 2px; }
+  h3 { font-size: 12.5pt; margin: 14px 0 4px; color: var(--ink); }
+  p { margin: 4px 0 8px; }
+  .lead { color: var(--muted); margin-bottom: 12px; }
+  section { page-break-before: always; }
+  section.first { page-break-before: auto; }
+  ul { margin: 4px 0 8px; padding-inline-start: 20px; }
+  li { margin: 2px 0; }
+  .note { background: #FFF7EC; border-inline-start: 4px solid var(--orange); padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10pt; }
+  .tip { background: var(--blue-soft); border-inline-start: 4px solid var(--blue); padding: 8px 12px; border-radius: 6px; margin: 10px 0; font-size: 10pt; }
+
+  /* بطاقة الدور */
+  .role-head { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; }
+  .role-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20pt; color: #fff; flex: none; }
+  .role-head h2 { margin: 0; }
+  .role-head .who { color: var(--muted); font-size: 10pt; margin: 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; break-inside: avoid; }
+  .box h3 { margin-top: 0; font-size: 11pt; }
+  .box.full { grid-column: 1 / -1; }
+
+  /* جدول الصلاحيات */
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+  th, td { border: 1px solid var(--line); padding: 5px 6px; text-align: center; vertical-align: middle; }
+  th { background: var(--blue-soft); font-weight: 600; }
+  td.cap { text-align: right; font-weight: 500; }
+  .yes { color: var(--green); font-weight: 700; }
+  .part { color: var(--amber); font-weight: 600; font-size: 8.5pt; }
+  .no { color: #B0B8C4; }
+
+  /* مسار الطلب */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 14px 0 6px; }
+  .step { flex: 1; border: 1.5px solid var(--blue); border-radius: 10px; padding: 8px 6px; text-align: center; font-size: 9.5pt; background: #fff; }
+  .step b { display: block; color: var(--blue); font-size: 10pt; }
+  .step small { color: var(--muted); display: block; line-height: 1.5; }
+  .arrow { align-self: center; color: var(--orange); font-size: 16pt; padding: 0 4px; }
+  .status { display: inline-block; padding: 0 8px; border-radius: 4px; font-size: 9pt; font-weight: 600; }
+  .colors td { text-align: right; }
+  .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-inline-end: 6px; }
+  .footer-note { color: var(--muted); font-size: 9pt; margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ===================== الغلاف ===================== -->
+<div class="cover">
+  <div class="bar"></div>
+  <h1>دليل الأدوار<br>نظام تسجيل المواد الإلكتروني</h1>
+  <p class="sub">كلية الهندسة — الجامعة الحديثة للتكنولوجيا والمعلومات (MTI)</p>
+  <p>الدليل ده بيشرح كل دور في النظام: مين صاحبه، بيشوف إيه، ويقدر يعمل إيه، وإيه اللي مش من صلاحيته.
+     النظام مبني على لائحة الساعات المعتمدة، وكل قواعد التسجيل (الحد الأقصى للساعات، المتطلبات، التعارض، الأماكن)
+     بتتطبق جوه قاعدة البيانات نفسها، فمفيش دور يقدر يتخطاها من التطبيق.</p>
+  <div class="roles">
+    <span class="chip" style="color:#1565C0;border-color:#1565C0">الطالب</span>
+    <span class="chip" style="color:#00796B;border-color:#00796B">المرشد الأكاديمي</span>
+    <span class="chip" style="color:#6A1B9A;border-color:#6A1B9A">منسق البرنامج</span>
+    <span class="chip" style="color:#E65100;border-color:#E65100">مدير النظام</span>
+    <span class="chip" style="color:#2E7D32;border-color:#2E7D32">عضو هيئة التدريس</span>
+    <span class="chip" style="color:#C62828;border-color:#C62828">مسئول النظام</span>
+  </div>
+  <div class="meta">
+    مشروع تخرج · التطبيق شغال على أندرويد و iOS و Windows من نفس الكود · الواجهة بالعربي والإنجليزي<br>
+    آخر تحديث: أكتوبر 2026
+  </div>
+</div>
+
+<!-- ===================== نظرة عامة ===================== -->
+<section class="first">
+  <h2>1. نظرة سريعة على النظام</h2>
+  <p class="lead">كل مستخدم بيدخل بالكود الجامعي وكلمة السر، والتطبيق بيفتحله شاشات دوره بس. مفيش تسجيل ذاتي: الحسابات بيعملها مسئول النظام.</p>
+
+  <h3>مسار طلب التسجيل</h3>
+  <p>ده قلب النظام: الطالب بيختار مواده، وبعدين الطلب بيعدّي على المرشد ثم المنسق لحد ما يتعمد.</p>
+  <div class="flow">
+    <div class="step"><b>الطالب</b><small>يختار المواد<br>(الطلب مسودة والمقعد بيتحجز)</small></div>
+    <div class="arrow">←</div>
+    <div class="step"><b>إرسال الطلب</b><small>قيد مراجعة<br>المرشد</small></div>
+    <div class="arrow">←</div>
+    <div class="step"><b>المرشد</b><small>موافقة أو رفض<br>بملاحظة للطالب</small></div>
+    <div class="arrow">←</div>
+    <div class="step"><b>المنسق / الأدمن</b><small>الاعتماد النهائي<br>أو الرفض</small></div>
+    <div class="arrow">←</div>
+    <div class="step" style="border-color:var(--green)"><b style="color:var(--green)">معتمد</b><small>المواد في جدول الطالب<br>والمدرس يقدر يرصد</small></div>
+  </div>
+  <p style="font-size:9.5pt;color:var(--muted)">الرفض في أي مرحلة بيرجّع الأماكن المحجوزة، والطالب بيوصله السبب كإشعار ويقدر يعدّل ويبعت تاني.
+     لو طالب في قائمة انتظار شعبة وفضي فيها مكان، النظام بيضيف المادة لطلبه تلقائيًا.</p>
+
+  <h3>ألوان الحالات (ثابتة في كل الشاشات)</h3>
+  <table class="colors">
+    <tr>
+      <td><span class="swatch" style="background:#2E7D32"></span>متاحة للتسجيل</td>
+      <td><span class="swatch" style="background:#1565C0"></span>مختارة في طلب التسجيل</td>
+      <td><span class="swatch" style="background:#1B5E20"></span>معتمدة</td>
+      <td><span class="swatch" style="background:#616161"></span>مقفولة (متطلبات)</td>
+    </tr>
+    <tr>
+      <td><span class="swatch" style="background:#E65100"></span>تعارض أو ممتلئة</td>
+      <td><span class="swatch" style="background:#C62828"></span>مرفوض</td>
+      <td><span class="swatch" style="background:#B26A00"></span>قيد المراجعة</td>
+      <td></td>
+    </tr>
+  </table>
+
+  <h3>قواعد اللائحة اللي النظام بيطبقها لوحده</h3>
+  <ul>
+    <li><b>الحد الأقصى للساعات</b> من لائحة الطالب: مثلًا 21 ساعة لمعدل 3.0 فأكثر و18 لأقل، و9 في الصيف، و14 لمعدل أقل من 2.0 في لائحة 2022.</li>
+    <li><b>المتطلب السابق</b> لازم يكون ناجح فيه، و<b>التعارض</b> في المواعيد ممنوع، و<b>مشروع التخرج</b> ممنوع في الصيف.</li>
+    <li><b>التحسين</b> مسموح والتقدير الأعلى هو اللي يتحسب، والإعادة بعد الرسوب بياخد تقدير الإعادة.</li>
+    <li><b>الإنذار الأكاديمي</b> لمعدل فصلي أقل من حد اللائحة (الافتراضي 2.0)، و<b>المستوى الدراسي</b> حسب نسبة الساعات المجتازة.</li>
+  </ul>
+</section>
+
+<!-- ===================== جدول الصلاحيات ===================== -->
+<section>
+  <h2>2. مين يقدر يعمل إيه</h2>
+  <p class="lead">● = كامل · نص مختصر = محدود بنطاق معين · — = مش من صلاحيته</p>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30%">الصلاحية</th>
+        <th>الطالب</th><th>المرشد</th><th>المنسق</th><th>مدير النظام</th><th>عضو التدريس</th><th>مسئول النظام</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="cap">تصفح المواد المتاحة وإضافتها لطلب التسجيل</td><td class="yes">●</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td class="cap">إرسال طلب التسجيل، والحذف أو الانسحاب من مادة</td><td class="yes">●</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td class="cap">الموافقة على الطلب أو رفضه (المرحلة الأولى)</td><td class="no">—</td><td class="part">طلابه</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td class="cap">السماح بمادة إضافية للتخرج فوق الحد</td><td class="no">—</td><td class="part">طلابه</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td class="cap">الاعتماد النهائي للطلب</td><td class="no">—</td><td class="no">—</td><td class="part">برامجه</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">عرض الخطة الدراسية وحالة كل مادة</td><td class="part">خطته</td><td class="part">طلابه</td><td class="part">برامجه</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">عرض وطباعة كشف الدرجات (PDF)</td><td class="part">كشفه</td><td class="part">طلابه</td><td class="part">برامجه</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">رصد الدرجات</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td><td class="part">شعبه</td><td class="yes">●</td></tr>
+      <tr><td class="cap">متابعة الشعب والسعة وقوائم الانتظار</td><td class="no">—</td><td class="no">—</td><td class="part">برامجه</td><td class="yes">●</td><td class="part">شعبه</td><td class="yes">●</td></tr>
+      <tr><td class="cap">الفصول الدراسية ومواعيدها، والشعب ومواعيدها ومدرسيها</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">عرض الإنذارات الأكاديمية</td><td class="no">—</td><td class="part">طلابه</td><td class="part">برامجه</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">تسجيل إنذارات الفصل</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">إضافة لائحة جديدة وتعديل حدودها وقواعدها</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">البرامج والمواد والخطط والمجموعات الاختيارية والمتطلبات</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">نشر لائحة للطلاب أو إخفاؤها</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">إضافة الحسابات وإعادة كلمات السر وتحديد برامج المنسق</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">نقل بيانات الجامعة (تصدير واستيراد)</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">●</td></tr>
+      <tr><td class="cap">الإشعارات وتغيير اللغة</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td><td class="yes">●</td></tr>
+    </tbody>
+  </table>
+  <div class="tip">"برامجه" للمنسق يعني البرامج اللي مسئول النظام عيّنها له. لو متعيّنش له برنامج بيشوف كل البرامج.
+       "طلابه" للمرشد يعني الطلاب المسجل هو مرشدهم، و"شعبه" للمدرس يعني الشعب المعيّن عليها في الفصل الحالي.</div>
+</section>
+
+<!-- ===================== الطالب ===================== -->
+<section>
+  <div class="role-head">
+    <div class="role-icon" style="background:#1565C0">🎓</div>
+    <div><h2>3. الطالب</h2><p class="who">بيسجل مواده كل فصل ويتابع تقدمه في الخطة الدراسية.</p></div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>الرئيسية</h3>
+      <ul>
+        <li>المعدل التراكمي، والساعات المجتازة من ساعات البرنامج، والمستوى الدراسي.</li>
+        <li>حالة طلب التسجيل في الفصل الحالي، وكام يوم فاضل على آخر موعد.</li>
+        <li>اسم برنامجه ولائحته، وتنبيه لو اللائحة لسه مش منشورة.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>المواد المتاحة</h3>
+      <ul>
+        <li>المواد المطروحة من خطته فقط، مقسمة بالسنة والترم، مع بحث وفلاتر.</li>
+        <li>لكل شعبة: المواعيد، الأماكن المتبقية، وحالتها بلونها.</li>
+        <li>لو المادة مقفولة بيظهر السبب بالظبط (متطلب، تعارض، حد الساعات، ...).</li>
+        <li>شارة "تحسين" لو سبق له النجاح فيها، وقائمة انتظار للشعبة الممتلئة.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>طلب التسجيل</h3>
+      <ul>
+        <li>المواد المختارة وإجمالي الساعات من الحد الأقصى المسموح له.</li>
+        <li>إرسال الطلب للمرشد، ومتابعة حالته وملاحظات المرشد والمنسق.</li>
+        <li>حذف مادة، أو انسحاب منها بعد الاعتماد حسب المواعيد الأكاديمية.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>الخطة الدراسية وكشف الدرجات</h3>
+      <ul>
+        <li>جدول الخطة كلها: عمود لكل سنة، وتحته الترم الأول ثم التاني، وحالة كل مادة (ناجح، مسجل، راسب، متبقي).</li>
+        <li>تفاصيل كل مادة: متطلباتها ومحاولاته فيها.</li>
+        <li><b>كشف الدرجات:</b> كل فصل بمواده وتقديراته ومعدله الفصلي والتراكمي، مع طباعة وحفظ PDF.</li>
+      </ul>
+    </div>
+    <div class="box full">
+      <h3>مش من صلاحيته</h3>
+      <p>يشوف بيانات طالب تاني، يعدّل درجاته، يسجل مادة مش في خطته، أو يتخطى الحد الأقصى للساعات (إلا بموافقة المرشد على مادة إضافية للتخرج).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== المرشد ===================== -->
+<section>
+  <div class="role-head">
+    <div class="role-icon" style="background:#00796B">🧭</div>
+    <div><h2>4. المرشد الأكاديمي</h2><p class="who">أول مراجعة لطلبات طلابه، ومتابعة تقدمهم.</p></div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>الطلبات</h3>
+      <ul>
+        <li>طلبات طلابه في الفصل الحالي، والمنتظرة قراره أولًا مع عدّاد على التبويب.</li>
+        <li>لكل طلب: بيانات الطالب ومعدله وساعاته، المواد ومواعيدها، والساعات من الحد الأقصى (وتنبيه لو فوق الحد).</li>
+        <li><b>موافقة</b> (الملاحظة اختيارية) فيتحول الطلب للمنسق، أو <b>رفض</b> (الملاحظة مطلوبة) فترجع الأماكن ويوصل السبب للطالب.</li>
+        <li><b>السماح بمادة إضافية للتخرج</b> فوق الحد الأقصى، ومينفعش يتلغى بعد كده.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>طلابي</h3>
+      <ul>
+        <li>قائمة طلابه بمعدلاتهم وساعاتهم ومستواهم وحالة طلبهم وعدد إنذاراتهم.</li>
+        <li>خطة أي طالب منهم بنفس جدول الطالب.</li>
+        <li>كشف درجات أي طالب منهم وطباعته.</li>
+      </ul>
+    </div>
+    <div class="box full">
+      <h3>مش من صلاحيته</h3>
+      <p>يشوف طالب مش مسجل هو مرشده، يعتمد الطلب نهائيًا، أو يرصد درجات.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== المنسق ===================== -->
+<section>
+  <div class="role-head">
+    <div class="role-icon" style="background:#6A1B9A">✔</div>
+    <div><h2>5. منسق البرنامج</h2><p class="who">الاعتماد النهائي ومتابعة البرنامج كله في الفصل.</p></div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>نظرة عامة</h3>
+      <ul>
+        <li>أرقام الفصل الحالي: الطلبات في كل مرحلة، عدد الطلاب، الشعب الممتلئة والقريبة من الامتلاء، قوائم الانتظار، الإنذارات.</li>
+        <li>سطر "نطاق العمل" بيوضح البرامج واللوائح اللي شغال عليها.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>الاعتماد</h3>
+      <ul>
+        <li>الطلبات اللي وافق عليها المرشدين، ومعاها اسم المرشد وملاحظته.</li>
+        <li><b>اعتماد</b> نهائي يسجل المواد في جدول الطالب، أو <b>رفض</b> بسبب يوصل للطالب.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>الطلاب والشعب والإنذارات</h3>
+      <ul>
+        <li>كل طلاب برامجه بخططهم وكشوف درجاتهم.</li>
+        <li>الشعب بسعتها والمحجوز والمعتمد وقائمة الانتظار والمدرس والمواعيد، مع فلاتر (ممتلئة، بدون مدرس، ...).</li>
+        <li>الإنذارات الأكاديمية لطلاب برامجه.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>نطاقه</h3>
+      <p>مسئول النظام بيحدد له برنامج أو أكتر من شاشة الحسابات، فيشوف ويعتمد طلبات البرامج دي بس. من غير تحديد بيشوف كل البرامج.</p>
+    </div>
+    <div class="box full">
+      <h3>مش من صلاحيته</h3>
+      <p>تعديل الفصول أو الشعب أو اللوائح، رصد الدرجات، أو اعتماد طلب طالب من برنامج مش في نطاقه.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== الأدمن ===================== -->
+<section>
+  <div class="role-head">
+    <div class="role-icon" style="background:#E65100">⚙</div>
+    <div><h2>6. مدير النظام (الأدمن)</h2><p class="who">إدارة الكلية اليومية، واللوائح بكل تفاصيلها.</p></div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>كل شاشات المنسق</h3>
+      <p>نظرة عامة، الاعتماد النهائي، الشعب والسعة، والإنذارات، لكل البرامج من غير قيود.</p>
+    </div>
+    <div class="box">
+      <h3>الفصول والشعب</h3>
+      <ul>
+        <li>إضافة فصل دراسي ومواعيده (فتح التسجيل، الإضافة، الحذف، الانسحاب) وتحديد الفصل الحالي.</li>
+        <li>إضافة شعب لكل مادة بسعتها ومدرسها ومواعيدها، والنظام بيمنع تعارض المدرس أو القاعة.</li>
+        <li><b>تسجيل إنذارات الفصل</b> بعد رصد الدرجات.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>اللوائح</h3>
+      <ul>
+        <li><b>لائحة جديدة بخطتها</b> من ملف CSV واحد (يتحفظ من Excel): اللائحة والبرنامج والمواد والمجموعات الاختيارية والمتطلبات، بفحص قبل الإنشاء.</li>
+        <li>أو لائحة فاضية وتتبني خطوة بخطوة.</li>
+        <li>تعديل الحدود (العادي، المعدل العالي، المنخفض، الصيفي) و<b>القواعد الأكاديمية</b>: حد الإنذار ونسب المستويات.</li>
+        <li><b>نشر اللائحة للطلاب أو إخفاؤها</b>: اللائحة الجديدة بتبدأ مسودة لحد ما تتنشر.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>البرامج والمواد والخطط والدرجات</h3>
+      <ul>
+        <li>برامج تحت كل لائحة، ونسخ برنامج بخطته كاملة.</li>
+        <li>مواد الكتالوج، ومكان كل مادة في الخطة (السنة والترم، إجباري أو اختياري)، والمجموعات الاختيارية.</li>
+        <li>المتطلبات السابقة بأقل تقدير، والنظام بيمنع أي متطلب دائري.</li>
+        <li>رصد درجات أي طالب على أي فصل، وكشف الدرجات.</li>
+      </ul>
+    </div>
+    <div class="box full">
+      <h3>مش من صلاحيته</h3>
+      <p>إضافة حسابات أو إعادة كلمات السر، ونقل بيانات الجامعة. دول لمسئول النظام بس.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== المدرس ===================== -->
+<section>
+  <div class="role-head">
+    <div class="role-icon" style="background:#2E7D32">📘</div>
+    <div><h2>7. عضو هيئة التدريس</h2><p class="who">شعبه في الفصل الحالي ورصد درجات طلابها.</p></div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>شعبي</h3>
+      <ul>
+        <li>الشعب المعيّن عليها في الفصل الحالي بعدد الطلاب المعتمدين والسعة.</li>
+        <li>كشف طلاب كل شعبة (المعتمدين بس).</li>
+        <li><b>رصد الدرجة</b> لكل طالب بتقدير حرفي، وبتتحفظ لحظة اختيارها وتوصل للطالب كإشعار، وممكن مسحها.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>الجدول الأسبوعي</h3>
+      <p>مواعيد شعبه: أيام في تبويبات على الموبايل، وجدول كامل على الديسكتوب.</p>
+    </div>
+    <div class="box full">
+      <h3>مش من صلاحيته</h3>
+      <p>رصد درجات شعبة مش بتاعته، تقدير الانسحاب (W) لأنه بيتسجل من النظام، أو أي حاجة في التسجيل أو اللوائح.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== مسئول النظام ===================== -->
+<section>
+  <div class="role-head">
+    <div class="role-icon" style="background:#C62828">🛠</div>
+    <div><h2>8. مسئول النظام</h2><p class="who">صاحب أعلى صلاحية: كل اللي بيعمله الأدمن، وزيادة الحسابات ونقل البيانات.</p></div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h3>الحسابات</h3>
+      <ul>
+        <li>إضافة حساب لأي دور (طالب ببرنامجه ومرشده، أو موظف)، بكلمة سر يكتبها أو عشوائية بتظهر مرة واحدة.</li>
+        <li><b>استيراد حسابات من ملف</b> بفحص قبل التطبيق، وملف بيانات الدخول بيتحفظ بعدها.</li>
+        <li>تعديل البيانات والحالة الدراسية، وإعادة تعيين كلمة السر.</li>
+        <li>تحديد البرامج اللي يشوفها كل منسق.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>نقل البيانات</h3>
+      <ul>
+        <li><b>نسخة كاملة</b> من بيانات الجامعة (لوائح، برامج، مواد، خطط، متطلبات، فصول، حسابات، درجات) لنقلها لنسخة تانية أو كنسخة احتياطية.</li>
+        <li>تصدير واستيراد كل نوع لوحده كملف CSV يتفتح في Excel.</li>
+        <li>كل استيراد بيتفحص الأول، ولو فيه صف واحد غلط ولا حاجة بتتضاف.</li>
+      </ul>
+    </div>
+    <div class="box full">
+      <h3>ملاحظات مهمة</h3>
+      <ul>
+        <li>كلمات السر مبتتصدّرش أبدًا (محفوظة مشفرة)، والحسابات الجديدة في الاستيراد بتاخد كلمات سر عشوائية.</li>
+        <li>أول حساب مسئول نظام على نسخة جديدة بيتعمل من قاعدة البيانات مباشرة، وهو بعد كده بيعمل باقي الحسابات من التطبيق.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ميزات مشتركة ===================== -->
+<section>
+  <h2>9. ميزات مشتركة لكل الأدوار</h2>
+  <div class="grid">
+    <div class="box">
+      <h3>الإشعارات</h3>
+      <p>جرس في أعلى كل الشاشات بعدد غير المقروء. بتوصل لحظيًا: قرار المرشد أو المنسق، طلب جديد للمرشد، طلب للمنسق، درجة جديدة، ومكان فضي في قائمة الانتظار.</p>
+    </div>
+    <div class="box">
+      <h3>اللغة</h3>
+      <p>زرار تغيير اللغة في شاشة الدخول وفي كل الأدوار (العربي من اليمين للشمال، والإنجليزي من الشمال لليمين). الاختيار بيتحفظ على الجهاز، وأسماء البرامج والإشعارات بتظهر بنفس اللغة.</p>
+    </div>
+    <div class="box">
+      <h3>الأجهزة</h3>
+      <p>نفس التطبيق على الموبايل والتابلت والكمبيوتر، والشاشات بتتظبط حسب العرض: قائمة تحت على الموبايل، وجانبية مع عرض التفاصيل جنب القائمة على الكمبيوتر.</p>
+    </div>
+    <div class="box">
+      <h3>الأمان</h3>
+      <p>كل قاعدة وكل صلاحية بتتشيك في قاعدة البيانات نفسها، فحتى لو حد حاول من برة التطبيق، مش هيشوف غير بياناته ولا يعمل غير اللي دوره يسمح بيه.</p>
+    </div>
+  </div>
+  <p class="footer-note">نظام تسجيل المواد الإلكتروني — مشروع تخرج، كلية الهندسة، الجامعة الحديثة للتكنولوجيا والمعلومات.</p>
+</section>
+
+</body>
+</html>
