@@ -2775,4 +2775,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get transcriptEmpty => 'لا توجد درجات مرصودة بعد';
+
+  @override
+  String get regAcademicRules => 'القواعد الأكاديمية';
+
+  @override
+  String get regWarningThreshold => 'حد الإنذار الأكاديمي';
+
+  @override
+  String get regWarningHelp => 'المعدل الفصلي الأقل منه بيتسجل إنذار';
+
+  @override
+  String get regLevelThresholds => 'نسب الساعات المجتازة للمستويات';
+
+  @override
+  String regLevelUpTo(Object level) {
+    return 'المستوى $level حتى %';
+  }
+
+  @override
+  String get regLevelsHelp => 'المستوى الخامس هو أي نسبة أعلى من الرابع.';
+
+  @override
+  String get regLevelsInvalid => 'النسب لازم تكون تصاعدية بين 1 و 99';
+
+  @override
+  String regRulesLabel(Object gpa, Object levels) {
+    return 'إنذار تحت $gpa · المستويات $levels%';
+  }
 }

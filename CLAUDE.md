@@ -36,7 +36,7 @@
 - **اللغة:** الواجهة بالعربي والإنجليزي (RTL و LTR). كل نص ظاهر للمستخدم في `lib/l10n/app_ar.arb` (القالب) و`app_en.arb`،
   والكود بيتولّد بـ `flutter gen-l10n` (المخرج في `lib/l10n/gen/` ومتضاف للـ git). في الـ widgets: `context.l10n.key`. في أي كود من غير
   `BuildContext` (حالات، أدوار، تواريخ، رسائل الرفض): `tr.key` من `core/l10n/l10n.dart`، وبيتبع اللغة الحالية. **ممنوع نص عربي أو إنجليزي
-  مكتوب في الكود**: أضف المفتاح للملفين (الاتنين لازم يتطابقوا في المفاتيح والـ placeholders، والاختبار `localization_test.dart` بيتأكد).
+  مكتوب في الكود**: أضف المفتاح للملفين بـ `dart run tool/l10n_add.dart strings.json` (JSON فيه `{"key": {"ar", "en"}}`) وبعدها `flutter gen-l10n` (الاتنين لازم يتطابقوا في المفاتيح والـ placeholders، والاختبار `localization_test.dart` بيتأكد).
   الرسالة اللي فيها أكتر من placeholder لازم تتسجل في ARB بـ `@key` و`placeholders` بترتيب ظهورها، لأن gen-l10n بيرتبهم أبجديًا غير كده.
   العربية هي الافتراضية، والاختيار بيتحفظ على الجهاز (`LocaleController`)، وزرار اللغة في شريط كل الأدوار وتغيير اللغة بيعيد بناء الشاشات.
   أسماء البرامج واللوائح بتيجي من الداتابيز بلغة المستخدم: التطبيق بيبعت `Accept-Language` والدالة `loc_name(ar, en)` بتختار، والإشعارات
@@ -47,9 +47,12 @@
 ## الأدوار
 `student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` (مدير النظام) · `instructor` (عضو هيئة التدريس) · `system_manager` (مسئول النظام)
 
-- **`system_manager`**: بيعمل كل اللي بيعمله الأدمن (`is_admin()` في الداتابيز بترجع true للاتنين)، وزيادة: إضافة الحسابات
-  (واحد أو استيراد من ملف)، تعديل اللوائح والبرامج والمواد والخطط والمجموعات الاختيارية، ونقل بيانات الجامعة (تصدير/استيراد).
-  شاشاته تحت `/admin/manage/...` والـ router بيمنعها عن غيره. الأدمن بيشاركه نفس الـ shell (المتطلبات والدرجات بس).
+- **`admin`**: العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات، الدرجات) **وإدارة اللوائح بالكامل**: إضافة لائحة جديدة
+  (المعالج أو يدوي)، تعديل حدودها وقواعدها الأكاديمية، البرامج والمواد والخطط والمجموعات الاختيارية والمتطلبات، ونشرها/إخفاؤها.
+  دوال الكتالوج (`sm_save_regulation` وأخواتها) بتشيك `is_admin()`، وفي التطبيق `UserRole.canEditCatalog`.
+- **`system_manager`**: كل اللي بيعمله الأدمن (`is_admin()` بترجع true للاتنين)، وزيادة: الحسابات (واحد أو استيراد من ملف)
+  ونقل بيانات الجامعة (تصدير/استيراد). الـ router بيمنع `/admin/manage/accounts` و`/admin/manage/data` عن غيره،
+  و`/admin/manage/regulations` للاتنين.
 - أي شيك على صلاحية الأدمن في الداتابيز يبقى `is_admin()` مش `current_user_role() = 'admin'`.
   وشيك مسئول النظام بس يبقى `is_system_manager()`.
 - الحساب الأول لمسئول النظام على نسخة جديدة بيتعمل من SQL editor في Supabase (التطبيق مفيهوش تسجيل ذاتي):
@@ -88,6 +91,8 @@
 | `admin_list_students()` | أدمن / منسق | `id, university_code, full_name, program, status, gpa, earned_credits, total_credits, level` |
 | `admin_set_grade(p_student, p_course, p_semester, p_grade)` | أدمن | `ok` / `not_allowed` / `student_not_found` / `not_in_study_plan` / `semester_not_found` / `invalid_grade` |
 | `admin_delete_grade(p_student, p_course, p_semester)` | أدمن | `ok` / `not_allowed` / `not_found` |
+| `my_transcript()` | طالب | كشف الدرجات JSON: `student` (بياناته وبرنامجه ولائحته والتحاقه) و`summary` (المعدل والساعات والمستوى) و`semesters[]` (لكل فصل: المواد بتقديرها ونقاطها، المعدل الفصلي والتراكمي بعده، الساعات) |
+| `student_transcript(p_student)` | مرشد الطالب / منسق برنامجه / أدمن / مسئول نظام | نفس الشكل، أو exception `not_allowed` / `student_not_found`. الحساب كله في `_transcript` و`_gpa_until` |
 
 ### المنسق والأدمن وعضو هيئة التدريس
 | Function | مين يستخدمها | بترجع |
@@ -144,8 +149,10 @@
   و`my_regulation()` لبرنامج الطالب وهل لائحته منشورة. دوال المنسق (`coordinator_requests` و`staff_*` و`admin_list_students`
   و`coordinator_decide`) بتفلتر بـ `staff_sees_program` / `staff_sees_course` الداخليتين.
 - حدود الساعات لكل لائحة: 2007 → 21/18/9. 2022 → 21 لمعدل ≥ 3.0، و18 لـ 2.0–3.0، و14 لأقل من 2.0، وصيفًا 9 أو 8 لمعدل أقل من 3.0.
-- لسه ثابت في الكود ومش قابل للتعديل من لائحة لأخرى: جدول التقديرات `grade_scale`، حد الإنذار الأكاديمي (2.0)،
-  نسب المستويات (20/40/60/80%)، ومراحل الخطة الثلاثة (`preparatory` / `basic` / `specialized`).
+- قواعد أكاديمية جزء من اللائحة (migration 28): `warning_gpa_threshold` (حد الإنذار، الافتراضي 2.0، بيستخدمه
+  `record_semester_warnings`) و`level_thresholds` (نسب المستويات، الافتراضي 20/40/60/80، بيستخدمها `student_level`).
+  في `sm_save_regulation` الـ parameters دول اختيارية، و`null` يسيبهم زي ما هما.
+- لسه ثابت ومش قابل للتعديل من لائحة لأخرى: جدول التقديرات `grade_scale` ومراحل الخطة الثلاثة (`preparatory` / `basic` / `specialized`).
 - إنشاء الحسابات بيتم جوه الداتابيز (`_create_user` بتكتب في `auth.users`)، من غير `service_role` في التطبيق.
 
 ### الخطة الدراسية والدرجات
@@ -220,10 +227,11 @@ lib/
 │   ├── admin/       # المتطلبات السابقة + درجات الطلاب (للأدمن ومسئول النظام)
 │   ├── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
 │   ├── notifications/ # جرس الإشعارات في كل الشاشات: القايمة، تعليم كمقروء، تحديث لحظي (Realtime)
+│   ├── transcript/  # كشف الدرجات: الشاشة، والـ PDF (عربي RTL / إنجليزي) للطباعة والحفظ
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 26 (كلها متطبقة)، وأي تعديل جديد يبقى 27 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 28 (27 و28 مستنيين يتطبقوا على المشروع)، وأي تعديل جديد يبقى 29 وهكذا
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).

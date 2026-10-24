@@ -789,5 +789,13 @@
   "transcriptSemesterCredits": "Credits earned: {earned} of {attempted}",
   "transcriptInProgress": "In progress",
   "transcriptImprovement": "Improvement",
-  "transcriptEmpty": "No grades have been recorded yet"
+  "transcriptEmpty": "No grades have been recorded yet",
+  "regAcademicRules": "Academic rules",
+  "regWarningThreshold": "Academic warning threshold",
+  "regWarningHelp": "A semester GPA below it is recorded as a warning",
+  "regLevelThresholds": "Earned-credit percentages for the levels",
+  "regLevelUpTo": "Level {level} up to %",
+  "regLevelsHelp": "Level 5 is anything above level 4.",
+  "regLevelsInvalid": "The percentages must increase, between 1 and 99",
+  "regRulesLabel": "Warning below {gpa} · levels {levels}%"
 }

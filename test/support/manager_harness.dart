@@ -418,9 +418,13 @@ class FakeCatalogRepository implements CatalogRepository {
     int? maxLow,
     double lowThreshold = 2.0,
     int? maxSummerLow,
+    double? warningThreshold,
+    List<int>? levelThresholds,
   }) async =>
       _saved('save_regulation($id, $code, $nameAr, $year, $maxDefault, $maxHigh, $threshold, $maxSummer'
-          '${maxLow != null || maxSummerLow != null ? ', low=$maxLow@$lowThreshold, summerLow=$maxSummerLow' : ''})');
+          '${maxLow != null || maxSummerLow != null ? ', low=$maxLow@$lowThreshold, summerLow=$maxSummerLow' : ''}'
+          '${warningThreshold != null ? ', warning=$warningThreshold' : ''}'
+          '${levelThresholds != null ? ', levels=${levelThresholds.join('/')}' : ''})');
 
   @override
   Future<String> setRegulationPublished(int id, bool published) async {

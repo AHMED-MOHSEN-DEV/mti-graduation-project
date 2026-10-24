@@ -2813,4 +2813,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transcriptEmpty => 'No grades have been recorded yet';
+
+  @override
+  String get regAcademicRules => 'Academic rules';
+
+  @override
+  String get regWarningThreshold => 'Academic warning threshold';
+
+  @override
+  String get regWarningHelp =>
+      'A semester GPA below it is recorded as a warning';
+
+  @override
+  String get regLevelThresholds => 'Earned-credit percentages for the levels';
+
+  @override
+  String regLevelUpTo(Object level) {
+    return 'Level $level up to %';
+  }
+
+  @override
+  String get regLevelsHelp => 'Level 5 is anything above level 4.';
+
+  @override
+  String get regLevelsInvalid =>
+      'The percentages must increase, between 1 and 99';
+
+  @override
+  String regRulesLabel(Object gpa, Object levels) {
+    return 'Warning below $gpa · levels $levels%';
+  }
 }

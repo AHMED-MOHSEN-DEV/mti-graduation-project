@@ -16,6 +16,8 @@ class Regulation {
     this.maxCreditsLow,
     this.lowGpaThreshold = 2.0,
     this.maxCreditsSummerLow,
+    this.warningGpaThreshold = 2.0,
+    this.levelThresholds = const [20, 40, 60, 80],
   });
 
   factory Regulation.fromJson(Map<String, dynamic> json) => Regulation(
@@ -32,6 +34,10 @@ class Regulation {
         maxCreditsLow: json['max_credits_low'] as int?,
         lowGpaThreshold: (json['low_gpa_threshold'] as num?)?.toDouble() ?? 2.0,
         maxCreditsSummerLow: json['max_credits_summer_low'] as int?,
+        warningGpaThreshold: (json['warning_gpa_threshold'] as num?)?.toDouble() ?? 2.0,
+        levelThresholds: [
+          for (final v in json['level_thresholds'] as List? ?? const [20, 40, 60, 80]) (v as num).toInt(),
+        ],
       );
 
   final int id;
@@ -58,6 +64,15 @@ class Regulation {
   final int? maxCreditsLow;
   final double lowGpaThreshold;
   final int? maxCreditsSummerLow;
+
+  /// المعدل الفصلي الأقل منه بيتسجل إنذار أكاديمي.
+  final double warningGpaThreshold;
+
+  /// نسب الساعات المجتازة اللي بتحدد المستويات من 1 لـ 4 (والخامس أعلى من الرابع).
+  final List<int> levelThresholds;
+
+  String get rulesLabel => tr.regRulesLabel(
+      warningGpaThreshold.toStringAsFixed(2), levelThresholds.join('/'));
 
   String get limitsLabel {
     String gpa(double v) => v.toStringAsFixed(2);

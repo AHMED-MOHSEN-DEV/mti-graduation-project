@@ -83,9 +83,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // كل دور محصور في الـ routes بتاعته
       if (!location.startsWith(userRole.homePath)) return userRole.landingPath;
-      // شاشات مسئول النظام (الأدمن بيشاركه نفس الـ shell من غيرها)
-      if (location.startsWith(AppRoutes.adminManage) &&
-          userRole != UserRole.systemManager) {
+      // الحسابات ونقل البيانات لمسئول النظام بس؛ اللوائح للأدمن كمان
+      final managerOnly = location.startsWith(AppRoutes.manageAccounts) ||
+          location.startsWith(AppRoutes.manageData);
+      if (managerOnly && userRole != UserRole.systemManager) {
         return userRole.homePath;
       }
       return null;

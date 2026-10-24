@@ -131,7 +131,7 @@ void main() {
     await pumpManagerApp(tester, size: desktop, role: UserRole.admin);
 
     expect(find.byType(AccountsScreen), findsNothing);
-    expect(find.text('المتطلبات'), findsWidgets);
+    expect(find.text('المواد'), findsWidgets);
     expect(find.text('الحسابات'), findsNothing);
 
     GoRouter.of(tester.element(find.byType(Scaffold).first))

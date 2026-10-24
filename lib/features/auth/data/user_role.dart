@@ -34,6 +34,9 @@ enum UserRole {
   final String homePath;
   final String? landing;
 
+  /// يقدر يضيف ويعدّل اللوائح والبرامج والمواد والخطط (الأدمن ومسئول النظام).
+  bool get canEditCatalog => this == admin || this == systemManager;
+
   /// الصفحة اللي بيفتحها بعد تسجيل الدخول.
   String get landingPath => landing ?? homePath;
 

@@ -20,16 +20,6 @@ class _AdminTab {
   final AdaptiveDestination destination;
 }
 
-_AdminTab get _prerequisites => _AdminTab(
-  0,
-  tr.prerequisites2,
-  AdaptiveDestination(
-    icon: Icons.account_tree_outlined,
-    selectedIcon: Icons.account_tree,
-    label: tr.prereqs,
-  ),
-);
-
 _AdminTab get _grades => _AdminTab(
   1,
   tr.studentGrades,
@@ -131,9 +121,12 @@ _AdminTab get _warnings => _AdminTab(
   ),
 );
 
-/// الأدمن بيشوف العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات) والمتطلبات والدرجات،
-/// ومسئول النظام بيشوف كل ده وزيادة (الحسابات، اللوائح، نقل البيانات).
-List<_AdminTab> get _adminTabs => [_overview, _approvals, _semesters, _sections, _warnings, _prerequisites, _grades];
+/// الأدمن بيشوف العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات) واللوائح والمواد والدرجات،
+/// ومسئول النظام بيشوف كل ده وزيادة (الحسابات، نقل البيانات).
+List<_AdminTab> get _adminTabs => [
+      _overview, _approvals, _semesters, _sections, _warnings,
+      _regulations, _courses, _grades,
+    ];
 List<_AdminTab> get _managerTabs => [
   _overview, _approvals, _semesters, _sections, _warnings,
   _accounts, _regulations, _courses, _grades, _data,

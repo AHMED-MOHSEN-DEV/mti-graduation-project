@@ -57,6 +57,8 @@ class CatalogRepository {
     int? maxLow,
     double lowThreshold = 2.0,
     int? maxSummerLow,
+    double? warningThreshold,
+    List<int>? levelThresholds,
   }) =>
       _save('sm_save_regulation', {
         'p_id': id,
@@ -71,6 +73,8 @@ class CatalogRepository {
         'p_max_low': maxLow,
         'p_low_threshold': lowThreshold,
         'p_max_summer_low': maxSummerLow,
+        'p_warning_threshold': warningThreshold,
+        'p_level_thresholds': levelThresholds,
       });
 
   Future<String> deleteRegulation(int id) =>

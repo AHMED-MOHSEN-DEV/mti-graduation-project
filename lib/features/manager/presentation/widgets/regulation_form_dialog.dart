@@ -46,6 +46,12 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
       text: (widget.regulation?.lowGpaThreshold ?? 2.0).toStringAsFixed(2));
   late final _summerLow = TextEditingController(
       text: widget.regulation?.maxCreditsSummerLow?.toString());
+  late final _warning = TextEditingController(
+      text: (widget.regulation?.warningGpaThreshold ?? 2.0).toStringAsFixed(2));
+  late final _levels = [
+    for (final v in widget.regulation?.levelThresholds ?? const [20, 40, 60, 80])
+      TextEditingController(text: '$v'),
+  ];
 
   bool get _editing => widget.regulation != null;
 
@@ -53,7 +59,7 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
   void dispose() {
     for (final c in [
       _code, _nameAr, _nameEn, _year, _default, _high, _threshold, _summer,
-      _low, _lowThreshold, _summerLow,
+      _low, _lowThreshold, _summerLow, _warning, ..._levels,
     ]) {
       c.dispose();
     }
@@ -75,6 +81,8 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           lowThreshold:
               double.parse(_lowThreshold.text.trim().replaceAll(',', '.')),
           maxSummerLow: IntField.parse(_summerLow),
+          warningThreshold: double.parse(_warning.text.trim().replaceAll(',', '.')),
+          levelThresholds: [for (final c in _levels) IntField.parse(c)!],
         );
     return result.result;
   }
@@ -180,9 +188,70 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           controller: _summerLow,
           label: context.l10n.summerMaximumForAGpa2,
           required: false,
-          submitOnEnter: true,
+        ),
+        const SizedBox(height: 16),
+        Text(context.l10n.regAcademicRules, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        TextFormField(
+          key: const Key('reg-warning'),
+          controller: _warning,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          textDirection: TextDirection.ltr,
+          textInputAction: TextInputAction.next,
+          decoration: InputDecoration(
+              labelText: context.l10n.regWarningThreshold, helperText: context.l10n.regWarningHelp),
+          validator: (v) {
+            final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
+            return n == null || n < 0 || n > 4 ? context.l10n.aNumberFrom0To : null;
+          },
+        ),
+        const SizedBox(height: 12),
+        Text(context.l10n.regLevelThresholds, style: Theme.of(context).textTheme.bodyMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (i, c) in _levels.indexed)
+              SizedBox(
+                width: 104,
+                child: TextFormField(
+                  key: Key('reg-level-${i + 1}'),
+                  controller: c,
+                  onChanged: (_) => setState(() {}),
+                  keyboardType: TextInputType.number,
+                  textDirection: TextDirection.ltr,
+                  textInputAction: i == _levels.length - 1 ? TextInputAction.done : TextInputAction.next,
+                  onFieldSubmitted: i == _levels.length - 1
+                      ? (_) => FormDialogFrameState.maybeOf(context)?.submit()
+                      : null,
+                  decoration: InputDecoration(labelText: context.l10n.regLevelUpTo(i + 1), isDense: true),
+                  validator: (_) => _levelsValid ? null : '',
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          _levelsValid ? context.l10n.regLevelsHelp : context.l10n.regLevelsInvalid,
+          key: const Key('reg-levels-help'),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: _levelsValid
+                  ? Theme.of(context).colorScheme.onSurfaceVariant
+                  : Theme.of(context).colorScheme.error),
         ),
       ],
     );
+  }
+
+  /// النسب الأربعة أرقام صحيحة تصاعدية بين 1 و 99 (نفس شرط الداتابيز).
+  bool get _levelsValid {
+    final values = [for (final c in _levels) IntField.parse(c)];
+    if (values.any((v) => v == null)) return false;
+    for (var i = 0; i < values.length; i++) {
+      if (values[i]! < 1 || values[i]! > 99) return false;
+      if (i > 0 && values[i]! <= values[i - 1]!) return false;
+    }
+    return true;
   }
 }

@@ -63,6 +63,8 @@ class CatalogActions {
     int? maxLow,
     double lowThreshold = 2.0,
     int? maxSummerLow,
+    double? warningThreshold,
+    List<int>? levelThresholds,
   }) =>
       _run(_repo.saveRegulation(
         id: id,
@@ -77,6 +79,8 @@ class CatalogActions {
         maxLow: maxLow,
         lowThreshold: lowThreshold,
         maxSummerLow: maxSummerLow,
+        warningThreshold: warningThreshold,
+        levelThresholds: levelThresholds,
       ));
 
   Future<String> deleteRegulation(int id) => _run(_repo.deleteRegulation(id));

@@ -7,6 +7,7 @@ import 'package:course_registration/features/manager/data/manager_models.dart';
 import 'package:course_registration/features/manager/presentation/widgets/new_regulation_wizard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'support/manager_harness.dart';
 import 'support/nav.dart';
@@ -215,7 +216,7 @@ void main() {
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
     expect(env.catalog.calls,
-        ['save_regulation(null, R2, لائحة جديدة 2030, null, 15, 21, 3.5, 9)']);
+        ['save_regulation(null, R2, لائحة جديدة 2030, null, 15, 21, 3.5, 9, warning=2.0, levels=20/40/60/80)']);
   });
 
   testWidgets('a program can be created under a regulation and is selected',
@@ -311,16 +312,84 @@ void main() {
         'save_course(2, MATH 102, Maths 2, 3, 2/1/0, regular, true)');
   });
 
-  testWidgets('admin can not add or edit courses, or open the regulations',
+  testWidgets('admin manages regulations and courses, but not accounts or data',
       (tester) async {
-    await pumpManagerApp(tester, size: desktop, role: UserRole.admin);
+    final env = await pumpManagerApp(tester, size: desktop, role: UserRole.admin);
 
-    expect(find.text('اللوائح'), findsNothing);
-    await openNavTab(tester, 'المتطلبات');
-    expect(find.byTooltip('مادة جديدة'), findsNothing);
+    // اللوائح والمواد للأدمن، والحسابات ونقل البيانات لمسئول النظام بس
+    expect(find.descendant(of: find.byType(NavigationRail), matching: find.text('اللوائح')),
+        findsOneWidget);
+    expect(find.descendant(of: find.byType(NavigationRail), matching: find.text('الحسابات')),
+        findsNothing);
+    expect(find.descendant(of: find.byType(NavigationRail), matching: find.text('البيانات')),
+        findsNothing);
+
+    await openNavTab(tester, 'المواد');
+    expect(find.byTooltip('مادة جديدة'), findsOneWidget);
     await tester.tap(find.text('MATH 102').first);
     await tester.pumpAndSettle();
-    expect(find.text('تعديل المادة'), findsNothing);
+    expect(find.text('تعديل المادة'), findsOneWidget);
+
+    await openNavTab(tester, 'اللوائح');
+    expect(find.byKey(const Key('new-regulation-wizard')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('publish-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'إخفاء'));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls, ['publish(1, false)']);
+  });
+
+  testWidgets('admin is sent away from the accounts and data screens', (tester) async {
+    await pumpManagerApp(tester, size: desktop, role: UserRole.admin);
+    final router = GoRouter.of(tester.element(find.byType(NavigationRail)));
+    for (final path in ['/admin/manage/accounts', '/admin/manage/data']) {
+      router.go(path);
+      await tester.pumpAndSettle();
+      expect(router.state.uri.path, isNot(path), reason: path);
+    }
+    router.go('/admin/manage/regulations');
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/admin/manage/regulations');
+  });
+
+  testWidgets('the academic rules of a regulation are sent and checked', (tester) async {
+    final env = await openRegulations(tester);
+    await tester.tap(find.text('لائحة فاضية'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('reg-code')), 'R3');
+    await tester.enterText(find.byKey(const Key('reg-name-ar')), 'لائحة 2030');
+    await tester.enterText(find.byKey(const Key('reg-warning')), '1.75');
+
+    // نسب مش تصاعدية: الحفظ بيتوقف والرسالة بتظهر
+    await tester.enterText(find.byKey(const Key('reg-level-2')), '15');
+    await tester.pumpAndSettle();
+    expect(find.text('النسب لازم تكون تصاعدية بين 1 و 99'), findsOneWidget);
+    await tester.tap(inDialog(find.text('حفظ')));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls, isEmpty);
+
+    await tester.enterText(find.byKey(const Key('reg-level-1')), '25');
+    await tester.enterText(find.byKey(const Key('reg-level-2')), '50');
+    await tester.enterText(find.byKey(const Key('reg-level-3')), '70');
+    await tester.enterText(find.byKey(const Key('reg-level-4')), '85');
+    await tester.pumpAndSettle();
+    await tester.tap(inDialog(find.text('حفظ')));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls, [
+      'save_regulation(null, R3, لائحة 2030, null, 18, 21, 3.0, 9, warning=1.75, levels=25/50/70/85)',
+    ]);
+  });
+
+  test('a regulation reads its academic rules, with defaults for old rows', () {
+    final regulation = Regulation.fromJson(regulationJson()
+      ..['warning_gpa_threshold'] = 1.5
+      ..['level_thresholds'] = [25, 50, 70, 85]);
+    expect(regulation.warningGpaThreshold, 1.5);
+    expect(regulation.levelThresholds, [25, 50, 70, 85]);
+    expect(regulation.rulesLabel, contains('25/50/70/85'));
+    final old = Regulation.fromJson(regulationJson());
+    expect(old.warningGpaThreshold, 2.0);
+    expect(old.levelThresholds, [20, 40, 60, 80]);
   });
 
   test('regulation limits parse the optional 2022 limits and publication', () {

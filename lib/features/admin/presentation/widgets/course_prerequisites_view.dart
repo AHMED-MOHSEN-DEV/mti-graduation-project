@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
-import '../../../auth/data/user_role.dart';
 import '../../../auth/providers/auth_providers.dart';
 import '../../../manager/presentation/widgets/course_form_dialog.dart';
 import '../../../manager/providers/catalog_providers.dart';
@@ -97,7 +96,7 @@ class _CoursePrerequisitesViewState
     final course = _course;
     final grades = ref.watch(passingGradesProvider).value ?? const <String>[];
 
-    final isManager = ref.watch(userRoleProvider).value == UserRole.systemManager;
+    final isManager = ref.watch(userRoleProvider).value?.canEditCatalog ?? false;
 
     return ListView(
       padding: const EdgeInsets.all(20),

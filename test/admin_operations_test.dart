@@ -75,7 +75,7 @@ void main() {
         await pumpAdmin(tester, size: size);
 
         expect(find.text('فصل الخريف 2026/2027'), findsOneWidget);
-        for (final tab in ['الاعتماد', 'الفصول', 'الشعب', 'الإنذارات', 'المتطلبات', 'الدرجات']) {
+        for (final tab in ['الاعتماد', 'الفصول', 'الشعب', 'الإنذارات', 'اللوائح', 'المواد', 'الدرجات']) {
           await openNavTab(tester, tab);
           expect(find.byType(Scaffold), findsWidgets, reason: tab);
         }

@@ -4850,6 +4850,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد درجات مرصودة بعد'**
   String get transcriptEmpty;
+
+  /// No description provided for @regAcademicRules.
+  ///
+  /// In ar, this message translates to:
+  /// **'القواعد الأكاديمية'**
+  String get regAcademicRules;
+
+  /// No description provided for @regWarningThreshold.
+  ///
+  /// In ar, this message translates to:
+  /// **'حد الإنذار الأكاديمي'**
+  String get regWarningThreshold;
+
+  /// No description provided for @regWarningHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل الفصلي الأقل منه بيتسجل إنذار'**
+  String get regWarningHelp;
+
+  /// No description provided for @regLevelThresholds.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسب الساعات المجتازة للمستويات'**
+  String get regLevelThresholds;
+
+  /// No description provided for @regLevelUpTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى {level} حتى %'**
+  String regLevelUpTo(Object level);
+
+  /// No description provided for @regLevelsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستوى الخامس هو أي نسبة أعلى من الرابع.'**
+  String get regLevelsHelp;
+
+  /// No description provided for @regLevelsInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسب لازم تكون تصاعدية بين 1 و 99'**
+  String get regLevelsInvalid;
+
+  /// No description provided for @regRulesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنذار تحت {gpa} · المستويات {levels}%'**
+  String regRulesLabel(Object gpa, Object levels);
 }
 
 class _AppLocalizationsDelegate

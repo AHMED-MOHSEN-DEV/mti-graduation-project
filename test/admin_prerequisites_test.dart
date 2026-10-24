@@ -179,7 +179,7 @@ Future<FakeAdminRepository> pumpAdminApp(
   ));
   await tester.pumpAndSettle();
   // الأدمن بيدخل على النظرة العامة، فنروح لتبويب المتطلبات
-  await openNavTab(tester, 'المتطلبات');
+  await openNavTab(tester, 'المواد');
   return repo;
 }
 
@@ -227,7 +227,7 @@ void main() {
         (tester) async {
       await pumpAdminApp(tester, size: size);
 
-      expect(find.text('المتطلبات السابقة'), findsOneWidget);
+      expect(find.text('المواد والمتطلبات'), findsOneWidget);
       expect(find.text('المرحلة الإعدادية'), findsOneWidget);
       expect(find.text('خارج الخطة الدراسية'), findsOneWidget);
       expect(find.text('المتطلبات: 1'), findsOneWidget);

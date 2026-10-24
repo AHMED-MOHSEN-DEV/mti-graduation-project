@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/layout/list_detail_layout.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/course_heading.dart';
-import '../../auth/data/user_role.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../manager/presentation/widgets/course_form_dialog.dart';
 import '../data/prerequisite_models.dart';
@@ -101,8 +100,8 @@ class _CoursesPane extends ConsumerWidget {
                   ),
                 ),
               ),
-              // مسئول النظام بس هو اللي يضيف مواد للكتالوج
-              if (ref.watch(userRoleProvider).value == UserRole.systemManager) ...[
+              // الأدمن ومسئول النظام بيضيفوا مواد للكتالوج
+              if (ref.watch(userRoleProvider).value?.canEditCatalog ?? false) ...[
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
                   tooltip: context.l10n.newCourse,
