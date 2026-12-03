@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 List<Map<String, String>> _sheet(String name) {
   final file = File(
-    'docs/regulations/regulation_${name}_communications_plan.xlsx',
+    name.contains('_')
+        ? 'docs/regulations/regulation_${name}_plan.xlsx'
+        : 'docs/regulations/regulation_${name}_communications_plan.xlsx',
   );
   final parsed = parseTableWithSpec(
     planSheetSpec,
@@ -67,6 +69,26 @@ void main() {
       );
     },
   );
+
+  for (final (file, courses, credits, trainings) in [
+    ('2007_control', 77, 171, 4),
+    ('2007_bioelectronics', 84, 171, 4),
+    ('2022_control', 79, 160, 2),
+    ('2022_bioelectronics', 81, 160, 2),
+  ]) {
+    test('the $file sheet: $courses courses, $credits credits, no errors', () {
+      final r = reviewPlanSheet(
+        _sheet(file),
+        fileName: 'regulation_${file}_plan.xlsx',
+      );
+      expect(r.courses, courses);
+      expect(r.groups, 6);
+      expect(r.planCredits, credits);
+      expect(r.trainings, trainings);
+      expect(r.errors, isEmpty);
+      expect(r.guessedYear, int.parse(file.substring(0, 4)));
+    });
+  }
 
   test('finds duplicates, unknown groups, cycles and short groups', () {
     final r = reviewPlanSheet([
