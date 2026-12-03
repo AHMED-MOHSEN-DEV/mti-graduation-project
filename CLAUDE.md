@@ -50,11 +50,13 @@
 - **`admin`**: العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات، الدرجات) **وإدارة اللوائح بالكامل**: إضافة لائحة جديدة
   (المعالج أو يدوي)، تعديل حدودها وقواعدها الأكاديمية، البرامج والمواد والخطط والمجموعات الاختيارية والمتطلبات، ونشرها/إخفاؤها.
   دوال الكتالوج (`sm_save_regulation` وأخواتها) بتشيك `is_admin()`، وفي التطبيق `UserRole.canEditCatalog`.
-- **`system_manager`**: كل اللي بيعمله الأدمن (`is_admin()` بترجع true للاتنين)، وزيادة: الحسابات (واحد أو استيراد من ملف)
-  ونقل بيانات الجامعة (تصدير/استيراد). الـ router بيمنع `/admin/manage/accounts` و`/admin/manage/data` عن غيره،
-  و`/admin/manage/regulations` للاتنين.
-- أي شيك على صلاحية الأدمن في الداتابيز يبقى `is_admin()` مش `current_user_role() = 'admin'`.
-  وشيك مسئول النظام بس يبقى `is_system_manager()`.
+- **`system_manager`** (migration 33، أقل صلاحية): الحسابات، نقل البيانات، اللوائح والبرامج والمواد والخطط بس. **مش** بيعتمد طلبات
+  ولا بيرصد درجات ولا بيدير فصول/شعب ولا بيشوف بيانات الطلاب الأكاديمية. الـ router بيسمحله بـ `/admin/manage*` و`/admin` و`/admin/course/*` بس.
+- الشيكات في الداتابيز: الكتالوج `is_admin()` (أدمن أو مسئول نظام)، العمليات اليومية `is_operator()` (أدمن بس)، الحسابات والبيانات
+  `is_system_manager()`. رؤية بيانات طالب: `staff_sees_student(uuid)` (الأدمن، أو مرشده، أو منسق برنامجه).
+- مفيش كتابة مباشرة على أي جدول من `authenticated` (كله RPC)، إلا `notifications(read_at)` و`profiles(fcm_token)`. والـ `anon` ملوش أي صلاحية على الجداول.
+- اللائحة فيها `study_system` (`credit_hours` / `semesters` / `annual`) و`course_count` (عدد مواد الخطة)، بيتحفظوا بـ `sm_set_regulation_profile`،
+  والمعالج بيطلبهم في الخطوة الأولى، والفحص بيرفض `course_count_mismatch` لو ورقة الخطة عدد موادها مختلف (migration 32).
 - الحساب الأول لمسئول النظام على نسخة جديدة بيتعمل من SQL editor في Supabase (التطبيق مفيهوش تسجيل ذاتي):
   `select * from _create_user('<code>', '<الاسم>', 'system_manager', null, null, null, null, '<كلمة سر>');`
   وبعدين هو بيعمل باقي الحسابات من التطبيق. الحساب التجريبي `90004` بيتعمل من `15_dev_system_manager_account.sql`
@@ -211,9 +213,12 @@ capacity, enrolled_count, already_passed, my_status, on_waitlist, eligibility, m
 
 بعد أي `add_course` أو `remove_course` أو `submit_request`، اعمل refresh للاتنين.
 
-## الهوية البصرية
-- Material 3، والـ `ColorScheme.fromSeed` من أزرق MTI (`#2F5DAA`)، واللون الثانوي برتقالي MTI (`#F07D1A`) للأزرار المهمة والتنبيهات
-- الخط: `IBM Plex Sans Arabic` (من `google_fonts`) للعربي والإنجليزي
+## الهوية البصرية ("دفتر")
+- كل الهوية في `core/theme/brand.dart` و`core/theme/app_theme.dart`. ممنوع لون أو `BorderRadius` أو ظل مكتوب في الشاشات:
+  الألوان من `context.brand` (`BrandPalette`: حبر ink، ورق paper، ختم seal برتقالي MTI) أو `colorScheme`، والأشكال من
+  `Brand.shape()` / `Brand.panel()` / `Brand.tint()` (زاويتين مقصوصتين بس: أول البداية وآخر النهاية)، والأرقام والأكواد بـ `Brand.numeric()` / `Brand.code()` (IBM Plex Mono).
+- مفيش ظلال؛ حدود رفيعة (`hairline`). الحقول بخط تحت. الشريط الجانبي على الديسكتوب حبر غامق عليه نقشة الخاتم (`KhatamPattern`) وحافة بلون الختم، والعلامة `BrandMark`.
+- الخط: `IBM Plex Sans Arabic` للعربي والإنجليزي، و`IBM Plex Mono` للأرقام والأكواد
 - Light و Dark mode الاتنين
 - ألوان الحالات ثابتة في كل التطبيق:
   متاحة = أخضر · في السلة = أزرق · معتمدة = أخضر غامق · مقفولة (متطلبات) = رمادي بقفل
@@ -252,7 +257,8 @@ lib/
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 31 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 32 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 33 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 34 وهكذا
+  tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).

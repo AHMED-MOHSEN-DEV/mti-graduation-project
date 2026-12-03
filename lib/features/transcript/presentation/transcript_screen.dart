@@ -15,7 +15,9 @@ import '../providers/transcript_providers.dart';
 /// بيفتح كشف الدرجات كصفحة كاملة. [studentId] = null يعني كشف الطالب الحالي.
 Future<void> openTranscript(BuildContext context, {String? studentId}) =>
     Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(builder: (_) => TranscriptScreen(studentId: studentId)),
+      MaterialPageRoute<void>(
+        builder: (_) => TranscriptScreen(studentId: studentId),
+      ),
     );
 
 /// كشف الدرجات: الفصول بالترتيب ومواد كل فصل وتقديراتها والمعدلات، مع طباعة وحفظ PDF.
@@ -35,6 +37,7 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
     final l10n = context.l10n;
     final rtl = context.isArabic;
     final messenger = ScaffoldMessenger.of(context);
+    final errorColor = Theme.of(context).colorScheme.error;
     final printer = ref.read(transcriptPrinterProvider);
     setState(() => _busy = true);
     try {
@@ -51,10 +54,12 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
         messenger.showSnackBar(SnackBar(content: Text(l10n.transcriptSaved)));
       }
     } catch (_) {
-      messenger.showSnackBar(SnackBar(
-        content: Text(l10n.transcriptPrintFailed),
-        backgroundColor: Colors.red.shade700,
-      ));
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.transcriptPrintFailed),
+          backgroundColor: errorColor,
+        ),
+      );
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -73,7 +78,9 @@ class _TranscriptScreenState extends ConsumerState<TranscriptScreen> {
             const Padding(
               padding: EdgeInsets.all(16),
               child: SizedBox.square(
-                  dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              ),
             )
           else if (transcript != null) ...[
             IconButton(
@@ -138,15 +145,18 @@ class _StudentCard extends StatelessWidget {
     final muted = theme.colorScheme.onSurfaceVariant;
 
     Widget field(String label, String value, {Key? key}) => SizedBox(
-          width: 260,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: theme.textTheme.labelMedium?.copyWith(color: muted)),
-              Text(value, key: key, style: theme.textTheme.titleSmall),
-            ],
+      width: 260,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.labelMedium?.copyWith(color: muted),
           ),
-        );
+          Text(value, key: key, style: theme.textTheme.titleSmall),
+        ],
+      ),
+    );
 
     return Card(
       child: Padding(
@@ -157,18 +167,32 @@ class _StudentCard extends StatelessWidget {
           children: [
             field(l10n.transcriptName, s.fullName),
             field(l10n.transcriptCode, s.universityCode),
-            field(l10n.transcriptProgram, '${s.programName} (${s.programCode})'),
+            field(
+              l10n.transcriptProgram,
+              '${s.programName} (${s.programCode})',
+            ),
             field(l10n.transcriptRegulation, s.regulationName),
             if (s.admissionYear != null)
-              field(l10n.transcriptAdmission,
-                  semesterLabel(s.admissionYear!, s.admissionTerm ?? '')),
+              field(
+                l10n.transcriptAdmission,
+                semesterLabel(s.admissionYear!, s.admissionTerm ?? ''),
+              ),
             if (s.status != null)
-              field(l10n.transcriptStatus, studentStatuses[s.status] ?? s.status!),
-            if (t.level != null) field(l10n.transcriptLevel, levelLabel(t.level!)),
-            field(l10n.transcriptGpa, t.gpa?.toStringAsFixed(2) ?? '—',
-                key: const Key('transcript-gpa')),
-            field(l10n.transcriptEarned,
-                l10n.transcriptEarnedOf(t.earnedCredits, s.programCredits)),
+              field(
+                l10n.transcriptStatus,
+                studentStatuses[s.status] ?? s.status!,
+              ),
+            if (t.level != null)
+              field(l10n.transcriptLevel, levelLabel(t.level!)),
+            field(
+              l10n.transcriptGpa,
+              t.gpa?.toStringAsFixed(2) ?? '—',
+              key: const Key('transcript-gpa'),
+            ),
+            field(
+              l10n.transcriptEarned,
+              l10n.transcriptEarnedOf(t.earnedCredits, s.programCredits),
+            ),
           ],
         ),
       ),
@@ -185,7 +209,9 @@ class _SemesterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     String gpa(double? v) => v?.toStringAsFixed(2) ?? '—';
 
     return Card(
@@ -196,8 +222,12 @@ class _SemesterCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(semesterLabel(semester.academicYear, semester.term),
-                style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.primary)),
+            Text(
+              semesterLabel(semester.academicYear, semester.term),
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
             const SizedBox(height: 4),
             for (final c in semester.courses) _CourseRow(c),
             const Divider(height: 20),
@@ -205,10 +235,21 @@ class _SemesterCard extends StatelessWidget {
               spacing: 20,
               runSpacing: 4,
               children: [
-                Text(l10n.transcriptSemesterGpa(gpa(semester.semesterGpa)), style: muted),
-                Text(l10n.transcriptCumulativeGpa(gpa(semester.cumulativeGpa)), style: muted),
-                Text(l10n.transcriptSemesterCredits(semester.earnedCredits, semester.attemptedCredits),
-                    style: muted),
+                Text(
+                  l10n.transcriptSemesterGpa(gpa(semester.semesterGpa)),
+                  style: muted,
+                ),
+                Text(
+                  l10n.transcriptCumulativeGpa(gpa(semester.cumulativeGpa)),
+                  style: muted,
+                ),
+                Text(
+                  l10n.transcriptSemesterCredits(
+                    semester.earnedCredits,
+                    semester.attemptedCredits,
+                  ),
+                  style: muted,
+                ),
               ],
             ),
           ],
@@ -234,17 +275,26 @@ class _CourseRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         children: [
-          Expanded(child: CourseHeading(code: course.code, title: course.title)),
+          Expanded(
+            child: CourseHeading(code: course.code, title: course.title),
+          ),
           if (course.isImprovement)
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: Text(l10n.transcriptImprovement,
-                  style: theme.textTheme.labelSmall?.copyWith(color: UiStatus.inCart.color(context))),
+              child: Text(
+                l10n.transcriptImprovement,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: UiStatus.inCart.color(context),
+                ),
+              ),
             ),
           SizedBox(
             width: 44,
-            child: Text('${course.credits}', textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium),
+            child: Text(
+              '${course.credits}',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium,
+            ),
           ),
           SizedBox(
             width: 72,
@@ -257,8 +307,8 @@ class _CourseRow extends StatelessWidget {
                 color: failed
                     ? UiStatus.rejected.color(context)
                     : grade == null
-                        ? UiStatus.pending.color(context)
-                        : null,
+                    ? UiStatus.pending.color(context)
+                    : null,
               ),
             ),
           ),

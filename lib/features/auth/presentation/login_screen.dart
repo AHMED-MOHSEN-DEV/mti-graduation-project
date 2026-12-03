@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/auth_repository.dart';
 import '../providers/auth_providers.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/theme/brand.dart';
 import '../../../core/widgets/language_button.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -78,10 +79,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       body: SafeArea(
         child: Stack(
           children: [
-            const PositionedDirectional(
+            // شريط الحبر فوق بنقشة الخاتم، والكارت نازل عليه زي ورقة على مكتب
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 260,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: context.brand.inkDeep,
+                  border: Border(
+                    bottom: BorderSide(color: context.brand.seal, width: 3),
+                  ),
+                ),
+                child: CustomPaint(
+                  painter: KhatamPattern(
+                    color: context.brand.onInk.withValues(
+                      alpha: context.brand.patternOpacity + 0.02,
+                    ),
+                    cell: 52,
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
               top: 4,
               end: 4,
-              child: LanguageButton(),
+              child: IconTheme(
+                data: IconThemeData(color: context.brand.onInk),
+                child: const LanguageButton(),
+              ),
             ),
             Center(
               child: SingleChildScrollView(
@@ -89,24 +116,26 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Card(
+                    shape: Brand.shape(
+                      size: Brand.cutLarge + 6,
+                      side: BorderSide(color: context.brand.hairline),
+                    ),
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.fromLTRB(28, 28, 28, 24),
                       child: Form(
                         key: _formKey,
                         child: AutofillGroup(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Icon(
-                                Icons.school,
-                                size: 56,
-                                color: theme.colorScheme.primary,
-                              ),
+                              const Center(child: BrandMark(size: 52)),
                               const SizedBox(height: 12),
                               Text(
                                 context.l10n.courseRegistrationSystem,
                                 textAlign: TextAlign.center,
-                                style: theme.textTheme.headlineSmall,
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  color: context.brand.ink,
+                                ),
                               ),
                               const SizedBox(height: 4),
                               Text(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/brand.dart';
 import 'breakpoints.dart';
 import '../../core/l10n/l10n.dart';
 
@@ -66,10 +67,20 @@ class AdaptiveScaffold extends StatelessWidget {
       ? null
       : PreferredSize(
           preferredSize: const Size.fromHeight(3),
+          // خط الدور تحت شريط العنوان: لون الدور وبعده نقطة الختم
           child: SizedBox(
             height: 3,
             width: double.infinity,
-            child: ColoredBox(color: accent!),
+            child: Row(
+              children: [
+                Expanded(child: ColoredBox(color: accent!)),
+                const SizedBox(width: 3),
+                SizedBox(
+                  width: 24,
+                  child: ColoredBox(color: BrandPalette.light.seal),
+                ),
+              ],
+            ),
           ),
         );
 
@@ -182,45 +193,55 @@ class AdaptiveScaffold extends StatelessWidget {
       body: SafeArea(
         child: Row(
           children: [
-            // كارت الحساب ثابت فوق، والـ rail تحته بيتحرك رأسيًا لو التبويبات أكتر من طول الشاشة
-            Column(
-              children: [
-                if (extended && sidebarHeader != null) sidebarHeader!,
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => SingleChildScrollView(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
-                        ),
-                        child: IntrinsicHeight(
-                          child: NavigationRail(
-                            extended: extended,
-                            labelType: extended
-                                ? NavigationRailLabelType.none
-                                : NavigationRailLabelType.all,
-                            selectedIndex: selectedIndex,
-                            onDestinationSelected: onDestinationSelected,
-                            destinations: [
-                              for (final d in destinations)
-                                NavigationRailDestination(
-                                  padding: d.startsGroup
-                                      ? const EdgeInsets.only(top: 20)
-                                      : null,
-                                  icon: d._icon(false),
-                                  selectedIcon: d._icon(true),
-                                  label: Text(d.label),
-                                ),
-                            ],
+            // الشريط الجانبي بالحبر الغامق ونقشة الخاتم: كارت الحساب ثابت فوق،
+            // والـ rail تحته بيتحرك رأسيًا لو التبويبات أكتر من طول الشاشة
+            _InkSidebar(
+              child: Column(
+                children: [
+                  if (extended && sidebarHeader != null)
+                    sidebarHeader!
+                  else
+                    const Padding(
+                      padding: EdgeInsets.only(top: 16, bottom: 8),
+                      child: BrandMark(size: 28),
+                    ),
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: IntrinsicHeight(
+                            child: NavigationRail(
+                              extended: extended,
+                              labelType: extended
+                                  ? NavigationRailLabelType.none
+                                  : NavigationRailLabelType.all,
+                              selectedIndex: selectedIndex,
+                              onDestinationSelected: onDestinationSelected,
+                              destinations: [
+                                for (final d in destinations)
+                                  NavigationRailDestination(
+                                    padding: d.startsGroup
+                                        ? const EdgeInsets.only(top: 24)
+                                        : const EdgeInsets.symmetric(
+                                            vertical: 2,
+                                          ),
+                                    icon: d._icon(false),
+                                    selectedIcon: d._icon(true),
+                                    label: Text(d.label),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const VerticalDivider(width: 1),
             Expanded(child: content),
           ],
         ),
@@ -235,4 +256,28 @@ class AdaptiveScaffold extends StatelessWidget {
       child: child,
     ),
   );
+}
+
+/// الشريط الجانبي: حبر غامق عليه نقشة الخاتم بشفافية خفيفة، وخط الختم على حافته.
+class _InkSidebar extends StatelessWidget {
+  const _InkSidebar({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.brand;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: brand.inkDeep,
+        border: BorderDirectional(end: BorderSide(color: brand.seal, width: 2)),
+      ),
+      child: CustomPaint(
+        painter: KhatamPattern(
+          color: brand.onInk.withValues(alpha: brand.patternOpacity),
+        ),
+        child: child,
+      ),
+    );
+  }
 }

@@ -48,9 +48,8 @@ class CatalogRepository {
         .from('program_courses')
         .select('programs(code)')
         .eq('course_id', courseId);
-    return [
-      for (final row in rows) (row['programs'] as Map)['code'] as String,
-    ]..sort();
+    return [for (final row in rows) (row['programs'] as Map)['code'] as String]
+      ..sort();
   }
 
   // ---------- الكتابة: كل واحدة بترجع كود النتيجة ----------
@@ -70,23 +69,22 @@ class CatalogRepository {
     int? maxSummerLow,
     double? warningThreshold,
     List<int>? levelThresholds,
-  }) =>
-      _save('sm_save_regulation', {
-        'p_id': id,
-        'p_code': code,
-        'p_name_ar': nameAr,
-        'p_name_en': nameEn,
-        'p_year': year,
-        'p_max_default': maxDefault,
-        'p_max_high': maxHigh,
-        'p_threshold': threshold,
-        'p_max_summer': maxSummer,
-        'p_max_low': maxLow,
-        'p_low_threshold': lowThreshold,
-        'p_max_summer_low': maxSummerLow,
-        'p_warning_threshold': warningThreshold,
-        'p_level_thresholds': levelThresholds,
-      });
+  }) => _save('sm_save_regulation', {
+    'p_id': id,
+    'p_code': code,
+    'p_name_ar': nameAr,
+    'p_name_en': nameEn,
+    'p_year': year,
+    'p_max_default': maxDefault,
+    'p_max_high': maxHigh,
+    'p_threshold': threshold,
+    'p_max_summer': maxSummer,
+    'p_max_low': maxLow,
+    'p_low_threshold': lowThreshold,
+    'p_max_summer_low': maxSummerLow,
+    'p_warning_threshold': warningThreshold,
+    'p_level_thresholds': levelThresholds,
+  });
 
   /// قواعد التقديرات في اللائحة. [gradeLetters] = null يعني كل جدول التقديرات.
   Future<String> setRegulationGrading(
@@ -94,20 +92,32 @@ class CatalogRepository {
     List<String>? gradeLetters,
     String? retakeMaxGrade,
     int? maxImprovements,
-  }) =>
-      _call('sm_set_regulation_grading', {
-        'p_id': id,
-        'p_grade_letters': gradeLetters,
-        'p_retake_max_grade': retakeMaxGrade,
-        'p_max_improvements': maxImprovements,
-      });
+  }) => _call('sm_set_regulation_grading', {
+    'p_id': id,
+    'p_grade_letters': gradeLetters,
+    'p_retake_max_grade': retakeMaxGrade,
+    'p_max_improvements': maxImprovements,
+  });
+
+  /// نظام الدراسة وعدد مواد اللائحة.
+  Future<String> setRegulationProfile(
+    int id, {
+    required String studySystem,
+    int? courseCount,
+  }) => _call('sm_set_regulation_profile', {
+    'p_id': id,
+    'p_system': studySystem,
+    'p_course_count': courseCount,
+  });
 
   Future<String> deleteRegulation(int id) =>
       _call('sm_delete_regulation', {'p_id': id});
 
   /// نشر اللائحة (بتظهر لطلابها) أو إخفاؤها.
   Future<String> setRegulationPublished(int id, bool published) => _call(
-      'sm_set_regulation_published', {'p_id': id, 'p_published': published});
+    'sm_set_regulation_published',
+    {'p_id': id, 'p_published': published},
+  );
 
   /// لائحة + برنامج + ورقة الخطة في خطوة واحدة. [dryRun] بيفحص من غير ما يضيف حاجة.
   Future<ImportReport> createRegulationPackage({
@@ -116,12 +126,15 @@ class CatalogRepository {
     required List<Map<String, String>> rows,
     required bool dryRun,
   }) async {
-    final json = await _client.rpc('sm_create_regulation_package', params: {
-      'p_regulation': regulation,
-      'p_program': program,
-      'p_rows': rows,
-      'p_dry_run': dryRun,
-    });
+    final json = await _client.rpc(
+      'sm_create_regulation_package',
+      params: {
+        'p_regulation': regulation,
+        'p_program': program,
+        'p_rows': rows,
+        'p_dry_run': dryRun,
+      },
+    );
     return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
   }
 
@@ -134,17 +147,16 @@ class CatalogRepository {
     required int totalCredits,
     required int maxTerms,
     int? minCredits,
-  }) =>
-      _save('sm_save_program', {
-        'p_id': id,
-        'p_regulation': regulationId,
-        'p_code': code,
-        'p_name_ar': nameAr,
-        'p_name_en': nameEn,
-        'p_total_credits': totalCredits,
-        'p_max_terms': maxTerms,
-        'p_min_credits': minCredits,
-      });
+  }) => _save('sm_save_program', {
+    'p_id': id,
+    'p_regulation': regulationId,
+    'p_code': code,
+    'p_name_ar': nameAr,
+    'p_name_en': nameEn,
+    'p_total_credits': totalCredits,
+    'p_max_terms': maxTerms,
+    'p_min_credits': minCredits,
+  });
 
   Future<String> deleteProgram(int id) =>
       _call('sm_delete_program', {'p_id': id});
@@ -155,14 +167,13 @@ class CatalogRepository {
     required String code,
     required String nameAr,
     required String nameEn,
-  }) =>
-      _save('sm_duplicate_program', {
-        'p_id': id,
-        'p_regulation': regulationId,
-        'p_code': code,
-        'p_name_ar': nameAr,
-        'p_name_en': nameEn,
-      });
+  }) => _save('sm_duplicate_program', {
+    'p_id': id,
+    'p_regulation': regulationId,
+    'p_code': code,
+    'p_name_ar': nameAr,
+    'p_name_en': nameEn,
+  });
 
   Future<SaveResult> saveCourse({
     int? id,
@@ -174,18 +185,17 @@ class CatalogRepository {
     required int labHours,
     required String kind,
     required bool countsInGpa,
-  }) =>
-      _save('sm_save_course', {
-        'p_id': id,
-        'p_code': code,
-        'p_title': title,
-        'p_credits': credits,
-        'p_lecture': lectureHours,
-        'p_exercise': exerciseHours,
-        'p_lab': labHours,
-        'p_kind': kind,
-        'p_counts_in_gpa': countsInGpa,
-      });
+  }) => _save('sm_save_course', {
+    'p_id': id,
+    'p_code': code,
+    'p_title': title,
+    'p_credits': credits,
+    'p_lecture': lectureHours,
+    'p_exercise': exerciseHours,
+    'p_lab': labHours,
+    'p_kind': kind,
+    'p_counts_in_gpa': countsInGpa,
+  });
 
   /// أقل ساعات منجزة لتسجيل المادة. [minCredits] = null بيشيل الشرط.
   Future<String> setCourseMinCredits(int id, int? minCredits) =>
@@ -201,15 +211,14 @@ class CatalogRepository {
     required String name,
     required String phase,
     required int minCredits,
-  }) =>
-      _save('sm_save_elective_group', {
-        'p_id': id,
-        'p_program': programId,
-        'p_code': code,
-        'p_name': name,
-        'p_phase': phase,
-        'p_min_credits': minCredits,
-      });
+  }) => _save('sm_save_elective_group', {
+    'p_id': id,
+    'p_program': programId,
+    'p_code': code,
+    'p_name': name,
+    'p_phase': phase,
+    'p_min_credits': minCredits,
+  });
 
   Future<String> deleteGroup(int id) =>
       _call('sm_delete_elective_group', {'p_id': id});
@@ -222,19 +231,20 @@ class CatalogRepository {
     int? groupId,
     int? year,
     int? term,
-  }) =>
-      _call('sm_set_plan_course', {
-        'p_program': programId,
-        'p_course': courseId,
-        'p_phase': phase,
-        'p_requirement': requirement,
-        'p_group': groupId,
-        'p_year': year,
-        'p_term': term,
-      });
+  }) => _call('sm_set_plan_course', {
+    'p_program': programId,
+    'p_course': courseId,
+    'p_phase': phase,
+    'p_requirement': requirement,
+    'p_group': groupId,
+    'p_year': year,
+    'p_term': term,
+  });
 
   Future<String> removePlanCourse(int programId, int courseId) => _call(
-      'sm_remove_plan_course', {'p_program': programId, 'p_course': courseId});
+    'sm_remove_plan_course',
+    {'p_program': programId, 'p_course': courseId},
+  );
 
   Future<String> _call(String fn, Map<String, dynamic> params) async =>
       await _client.rpc(fn, params: params) as String;
@@ -243,6 +253,8 @@ class CatalogRepository {
     final rows = await _client.rpc(fn, params: params) as List;
     final row = Map<String, dynamic>.from(rows.first as Map);
     return SaveResult(
-        result: row['result'] as String, id: row['saved_id'] as int?);
+      result: row['result'] as String,
+      id: row['saved_id'] as int?,
+    );
   }
 }

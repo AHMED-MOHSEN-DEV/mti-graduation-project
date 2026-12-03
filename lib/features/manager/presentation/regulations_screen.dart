@@ -68,9 +68,11 @@ class _RegulationsPane extends ConsumerWidget {
                 if (created && context.mounted) {
                   ScaffoldMessenger.of(context)
                     ..hideCurrentSnackBar()
-                    ..showSnackBar(SnackBar(
-                      content: Text(context.l10n.theRegulationWasCreatedAs),
-                    ));
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text(context.l10n.theRegulationWasCreatedAs),
+                      ),
+                    );
                 }
               },
               icon: const Icon(Icons.auto_awesome_motion_outlined),
@@ -117,7 +119,9 @@ class _RegulationCard extends ConsumerWidget {
     final publish = !regulation.isPublished;
     final confirmed = await confirmAction(
       context,
-      title: publish ? context.l10n.publishTheRegulation : context.l10n.hideTheRegulation,
+      title: publish
+          ? context.l10n.publishTheRegulation
+          : context.l10n.hideTheRegulation,
       message: publish
           ? context.l10n.studentsOfProgramsWillSee(regulation.displayName)
           : context.l10n.studentsOfProgramsWontSee(regulation.displayName),
@@ -130,7 +134,9 @@ class _RegulationCard extends ConsumerWidget {
       action: () => ref
           .read(catalogActionsProvider)
           .setRegulationPublished(regulation.id, publish),
-      successMessage: publish ? context.l10n.theRegulationWasPublishedTo : context.l10n.theRegulationWasHiddenFrom,
+      successMessage: publish
+          ? context.l10n.theRegulationWasPublishedTo
+          : context.l10n.theRegulationWasHiddenFrom,
     );
   }
 
@@ -149,11 +155,18 @@ class _RegulationCard extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             ListTile(
-              title: Text(regulation.displayName, style: theme.textTheme.titleMedium),
+              title: Text(
+                regulation.displayName,
+                style: theme.textTheme.titleMedium,
+              ),
               subtitle: Text(
                 [
                   regulation.code,
-                  if (regulation.effectiveYear != null) '${regulation.effectiveYear}',
+                  if (regulation.effectiveYear != null)
+                    '${regulation.effectiveYear}',
+                  studySystemLabel(regulation.studySystem),
+                  if (regulation.courseCount != null)
+                    context.l10n.regulationCoursesN(regulation.courseCount!),
                   regulation.limitsLabel,
                   regulation.rulesLabel,
                   regulation.gradingLabel,
@@ -177,12 +190,16 @@ class _RegulationCard extends ConsumerWidget {
                   TextButton.icon(
                     key: Key('publish-${regulation.id}'),
                     onPressed: () => _togglePublished(context, ref),
-                    icon: Icon(regulation.isPublished
-                        ? Icons.visibility_off_outlined
-                        : Icons.publish_outlined),
-                    label: Text(regulation.isPublished
-                        ? context.l10n.hideFromStudents
-                        : context.l10n.publishToStudents),
+                    icon: Icon(
+                      regulation.isPublished
+                          ? Icons.visibility_off_outlined
+                          : Icons.publish_outlined,
+                    ),
+                    label: Text(
+                      regulation.isPublished
+                          ? context.l10n.hideFromStudents
+                          : context.l10n.publishToStudents,
+                    ),
                   ),
                 ],
               ),
@@ -197,13 +214,20 @@ class _RegulationCard extends ConsumerWidget {
                 subtitle: Text('${p.code} · ${creditsLabel(p.totalCredits)}'),
                 onTap: () => sideBySide
                     ? ref.read(selectedProgramIdProvider.notifier).set(p.id)
-                    : context.push('/admin/manage/regulations/programs/${p.id}'),
+                    : context.push(
+                        '/admin/manage/regulations/programs/${p.id}',
+                      ),
               ),
             if (programs.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: Text(context.l10n.thereAreNoProgramsIn,
-                    style: theme.textTheme.bodySmall?.copyWith(color: muted)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                child: Text(
+                  context.l10n.thereAreNoProgramsIn,
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
               ),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -240,9 +264,16 @@ class _PublishChip extends StatelessWidget {
     return Chip(
       key: Key(published ? 'chip-published' : 'chip-draft'),
       visualDensity: VisualDensity.compact,
-      avatar: Icon(published ? Icons.visibility_outlined : Icons.edit_note,
-          size: 18, color: status.color(context)),
-      label: Text(published ? context.l10n.publishedToStudents : context.l10n.draftHiddenFromStudents),
+      avatar: Icon(
+        published ? Icons.visibility_outlined : Icons.edit_note,
+        size: 18,
+        color: status.color(context),
+      ),
+      label: Text(
+        published
+            ? context.l10n.publishedToStudents
+            : context.l10n.draftHiddenFromStudents,
+      ),
     );
   }
 }
@@ -279,7 +310,10 @@ class ProgramPlanScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(context.l10n.programPlan)),
       body: SafeArea(
         child: programId == null
-            ? EmptyView(icon: Icons.search_off, title: context.l10n.thisProgramDoesntExist)
+            ? EmptyView(
+                icon: Icons.search_off,
+                title: context.l10n.thisProgramDoesntExist,
+              )
             : ProgramPlanView(
                 programId: programId!,
                 onDeleted: () => context.pop(),

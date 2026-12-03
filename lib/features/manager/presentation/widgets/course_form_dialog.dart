@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/brand.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/widgets/form_dialog.dart';
@@ -34,30 +36,46 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
   final _formKey = GlobalKey<FormState>();
   late final _code = TextEditingController(text: widget.course?.code);
   late final _title = TextEditingController(text: widget.course?.title);
-  late final _credits =
-      TextEditingController(text: widget.course?.credits.toString());
-  late final _lecture =
-      TextEditingController(text: '${widget.course?.lectureHours ?? 0}');
-  late final _exercise =
-      TextEditingController(text: '${widget.course?.exerciseHours ?? 0}');
-  late final _lab = TextEditingController(text: '${widget.course?.labHours ?? 0}');
+  late final _credits = TextEditingController(
+    text: widget.course?.credits.toString(),
+  );
+  late final _lecture = TextEditingController(
+    text: '${widget.course?.lectureHours ?? 0}',
+  );
+  late final _exercise = TextEditingController(
+    text: '${widget.course?.exerciseHours ?? 0}',
+  );
+  late final _lab = TextEditingController(
+    text: '${widget.course?.labHours ?? 0}',
+  );
   late String _kind = widget.course?.kind ?? 'regular';
   late bool _countsInGpa = widget.course?.countsInGpa ?? true;
-  late final _minEarned =
-      TextEditingController(text: widget.course?.minEarnedCredits?.toString());
+  late final _minEarned = TextEditingController(
+    text: widget.course?.minEarnedCredits?.toString(),
+  );
 
   bool get _editing => widget.course != null;
 
   @override
   void dispose() {
-    for (final c in [_code, _title, _credits, _lecture, _exercise, _lab, _minEarned]) {
+    for (final c in [
+      _code,
+      _title,
+      _credits,
+      _lecture,
+      _exercise,
+      _lab,
+      _minEarned,
+    ]) {
       c.dispose();
     }
     super.dispose();
   }
 
   Future<String> _save() async {
-    final result = await ref.read(catalogActionsProvider).saveCourse(
+    final result = await ref
+        .read(catalogActionsProvider)
+        .saveCourse(
           id: widget.course?.id,
           code: _code.text,
           title: _title.text,
@@ -68,7 +86,8 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           kind: _kind,
           countsInGpa: _countsInGpa,
           minEarnedCredits: IntField.parse(_minEarned),
-          setMinEarnedCredits: IntField.parse(_minEarned) != widget.course?.minEarnedCredits,
+          setMinEarnedCredits:
+              IntField.parse(_minEarned) != widget.course?.minEarnedCredits,
         );
     if (result.ok && result.id != null) widget.onSaved?.call(result.id!);
     return result.result;
@@ -81,10 +100,13 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
       formKey: _formKey,
       onSubmit: _save,
       onDelete: _editing
-          ? () => ref.read(catalogActionsProvider).deleteCourse(widget.course!.id)
+          ? () =>
+                ref.read(catalogActionsProvider).deleteCourse(widget.course!.id)
           : null,
       deleteTitle: context.l10n.deleteCourse,
-      deleteMessage: context.l10n.willBeRemovedFromEvery(widget.course?.code ?? ''),
+      deleteMessage: context.l10n.willBeRemovedFromEvery(
+        widget.course?.code ?? '',
+      ),
       children: [
         if (_editing) _SharedCourseNote(widget.course!.id),
         TextFormField(
@@ -93,8 +115,12 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           autofocus: true,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: InputDecoration(labelText: context.l10n.courseCode, helperText: context.l10n.exampleMath101),
-          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
+          decoration: InputDecoration(
+            labelText: context.l10n.courseCode,
+            helperText: context.l10n.exampleMath101,
+          ),
+          validator: (v) =>
+              v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
@@ -103,19 +129,42 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(labelText: context.l10n.courseName),
-          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
+          validator: (v) =>
+              v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
-        IntField(key: const Key('course-credits'), controller: _credits, label: context.l10n.creditHours),
+        IntField(
+          key: const Key('course-credits'),
+          controller: _credits,
+          label: context.l10n.creditHours,
+        ),
         const SizedBox(height: 12),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: IntField(controller: _lecture, label: context.l10n.lecture, required: false)),
+            Expanded(
+              child: IntField(
+                controller: _lecture,
+                label: context.l10n.lecture,
+                required: false,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: IntField(controller: _exercise, label: context.l10n.tutorial, required: false)),
+            Expanded(
+              child: IntField(
+                controller: _exercise,
+                label: context.l10n.tutorial,
+                required: false,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: IntField(controller: _lab, label: context.l10n.lab, required: false)),
+            Expanded(
+              child: IntField(
+                controller: _lab,
+                label: context.l10n.lab,
+                required: false,
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -158,7 +207,8 @@ class _SharedCourseNote extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final programs = ref.watch(courseProgramsProvider(courseId)).value ?? const <String>[];
+    final programs =
+        ref.watch(courseProgramsProvider(courseId)).value ?? const <String>[];
     if (programs.length < 2) return const SizedBox.shrink();
     final theme = Theme.of(context);
     return Padding(
@@ -166,19 +216,25 @@ class _SharedCourseNote extends ConsumerWidget {
       child: Container(
         key: const Key('course-shared-note'),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: theme.colorScheme.secondaryContainer,
-          borderRadius: BorderRadius.circular(12),
+          shape: Brand.shape(),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.info_outline, size: 20, color: theme.colorScheme.onSecondaryContainer),
+            Icon(
+              Icons.info_outline,
+              size: 20,
+              color: theme.colorScheme.onSecondaryContainer,
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 context.l10n.courseSharedWarning(programs.join('، ')),
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSecondaryContainer),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSecondaryContainer,
+                ),
               ),
             ),
           ],

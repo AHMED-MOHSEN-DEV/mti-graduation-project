@@ -454,6 +454,12 @@ class FakeCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<String> setRegulationProfile(int id, {required String studySystem, int? courseCount}) async {
+    calls.add('profile($id, $studySystem, $courseCount)');
+    return result;
+  }
+
+  @override
   Future<List<String>> fetchCoursePrograms(int courseId) async => [
         for (final e in plan)
           if (e['course_id'] == courseId)

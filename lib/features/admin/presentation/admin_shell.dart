@@ -121,16 +121,19 @@ _AdminTab get _warnings => _AdminTab(
   ),
 );
 
-/// الأدمن بيشوف العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات) واللوائح والمواد والدرجات،
-/// ومسئول النظام بيشوف كل ده وزيادة (الحسابات، نقل البيانات).
+/// الأدمن: العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات، الدرجات) واللوائح والمواد.
+/// مسئول النظام: الحسابات ونقل البيانات واللوائح والمواد بس، من غير الاعتماد والدرجات.
 List<_AdminTab> get _adminTabs => [
-      _overview, _approvals, _semesters, _sections, _warnings,
-      _regulations, _courses, _grades,
-    ];
-List<_AdminTab> get _managerTabs => [
-  _overview, _approvals, _semesters, _sections, _warnings,
-  _regulations, _courses, _grades, _accounts, _data,
+  _overview,
+  _approvals,
+  _semesters,
+  _sections,
+  _warnings,
+  _regulations,
+  _courses,
+  _grades,
 ];
+List<_AdminTab> get _managerTabs => [_accounts, _data, _regulations, _courses];
 
 /// الإطار الثابت لشاشات الأدمن ومسئول النظام: الـ navigation + العنوان + تسجيل الخروج.
 class AdminShell extends ConsumerWidget {
@@ -140,14 +143,21 @@ class AdminShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isManager = ref.watch(userRoleProvider).value == UserRole.systemManager;
+    final isManager =
+        ref.watch(userRoleProvider).value == UserRole.systemManager;
     final tabs = isManager ? _managerTabs : _adminTabs;
-    final pending = ref.watch(pendingApprovalsCountProvider);
-    final index = tabs.indexWhere((t) => t.branch == navigationShell.currentIndex);
+    // مسئول النظام مبيعتمدش طلبات، فمفيش عداد ليه
+    final pending = isManager ? 0 : ref.watch(pendingApprovalsCountProvider);
+    final index = tabs.indexWhere(
+      (t) => t.branch == navigationShell.currentIndex,
+    );
     final current = tabs[index < 0 ? 0 : index];
 
     return AdaptiveScaffold(
-      accent: roleColorFor(context, isManager ? UserRole.systemManager : UserRole.admin),
+      accent: roleColorFor(
+        context,
+        isManager ? UserRole.systemManager : UserRole.admin,
+      ),
       sidebarHeader: const RoleSidebarHeader(),
       title: current.title,
       selectedIndex: index < 0 ? 0 : index,
@@ -162,8 +172,8 @@ class AdminShell extends ConsumerWidget {
             selectedIcon: t.destination.selectedIcon,
             label: t.destination.label,
             badge: t.branch == _approvals.branch ? pending : 0,
-            // المجموعات: العمليات اليومية، ثم الشئون الأكاديمية، ثم إدارة النظام
-            startsGroup: t.branch == _regulations.branch || t.branch == _accounts.branch,
+            // اللوائح والمواد مجموعة لوحدها بعد العمليات اليومية (أو بعد إدارة النظام)
+            startsGroup: t.branch == _regulations.branch,
           ),
       ],
       actions: [

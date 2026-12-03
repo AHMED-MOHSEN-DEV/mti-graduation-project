@@ -403,6 +403,7 @@ void main() {
       // كل خطوات المعالج
       await tester.enterText(find.byKey(const Key('wiz-reg-code')), 'R1');
       await tester.enterText(find.byKey(const Key('wiz-reg-name')), 'R');
+      await tester.enterText(find.byKey(const Key('wiz-course-count')), '2');
       for (var step = 0; step < 4; step++) {
         found.addAll(_arabicOnScreen(tester));
         if (step == 2) {

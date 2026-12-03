@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brand.dart';
+
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
@@ -9,22 +11,22 @@ import '../../../../core/l10n/l10n.dart';
 
 /// لون حالة المادة في الخطة. null = متبقية ولسه مش مطروحة (محايد).
 UiStatus? planUiStatus(PlanCourse course) => switch (course.status) {
-      PlanStatus.passed => UiStatus.approved,
-      PlanStatus.registered => UiStatus.inCart,
-      PlanStatus.failed => UiStatus.rejected,
-      PlanStatus.remaining when !course.prereqsMet => UiStatus.locked,
-      PlanStatus.remaining when course.offered => UiStatus.available,
-      PlanStatus.remaining => null,
-    };
+  PlanStatus.passed => UiStatus.approved,
+  PlanStatus.registered => UiStatus.inCart,
+  PlanStatus.failed => UiStatus.rejected,
+  PlanStatus.remaining when !course.prereqsMet => UiStatus.locked,
+  PlanStatus.remaining when course.offered => UiStatus.available,
+  PlanStatus.remaining => null,
+};
 
 String planStatusLabel(PlanCourse course) => switch (course.status) {
-      PlanStatus.passed => tr.passed(course.grade ?? ''),
-      PlanStatus.registered => tr.registeredThisTerm,
-      PlanStatus.failed => tr.failed(course.grade ?? ''),
-      PlanStatus.remaining when !course.prereqsMet => tr.locked,
-      PlanStatus.remaining when course.offered => tr.availableToRegister,
-      PlanStatus.remaining => tr.remaining,
-    };
+  PlanStatus.passed => tr.passed(course.grade ?? ''),
+  PlanStatus.registered => tr.registeredThisTerm,
+  PlanStatus.failed => tr.failed(course.grade ?? ''),
+  PlanStatus.remaining when !course.prereqsMet => tr.locked,
+  PlanStatus.remaining when course.offered => tr.availableToRegister,
+  PlanStatus.remaining => tr.remaining,
+};
 
 /// خانة مادة في جدول الخطة: الكود والاسم والساعات وحالة الطالب فيها.
 class PlanCourseTile extends StatelessWidget {
@@ -44,16 +46,15 @@ class PlanCourseTile extends StatelessWidget {
       color: status == UiStatus.approved
           ? status!.background(context)
           : scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
+      shape: Brand.shape(side: BorderSide(color: scheme.outlineVariant)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            border: BorderDirectional(start: BorderSide(color: accent, width: 4)),
+            border: BorderDirectional(
+              start: BorderSide(color: accent, width: 4),
+            ),
           ),
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
           child: Column(
@@ -75,8 +76,9 @@ class PlanCourseTile extends StatelessWidget {
                       creditsLabel(course.credits),
                       if (course.isElective) context.l10n.elective,
                     ].join(' · '),
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),

@@ -2983,8 +2983,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roleDescInstructor => 'شعبك وكشوف طلابها ورصد الدرجات';
 
   @override
-  String get roleDescSystemManager =>
-      'كل صلاحيات الأدمن، وزيادة الحسابات ونقل البيانات';
+  String get roleDescSystemManager => 'الحسابات واللوائح والخطط ونقل البيانات';
 
   @override
   String get youAreSignedInAs => 'داخل بحساب';
@@ -3061,7 +3060,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wizRegulationHint =>
-      'كود اللائحة واسمها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.';
+      'كود اللائحة واسمها ونظام الدراسة فيها وعدد موادها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.';
 
   @override
   String get wizLimitsHint =>
@@ -3091,4 +3090,43 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get wizEdit => 'تعديل';
+
+  @override
+  String get studySystem => 'نظام الدراسة';
+
+  @override
+  String get studySystemCreditHours => 'الساعات المعتمدة';
+
+  @override
+  String get studySystemSemesters => 'فصلي (مواد كل فصل محددة)';
+
+  @override
+  String get studySystemAnnual => 'سنوي';
+
+  @override
+  String get regulationCourseCount => 'عدد مواد اللائحة';
+
+  @override
+  String get regulationCourseCountHelp =>
+      'عدد المواد في ورقة الخطة (من غير صفوف المجموعات)، والفحص بيتأكد إنه مطابق';
+
+  @override
+  String regulationCoursesN(Object count) {
+    return '$count مادة';
+  }
+
+  @override
+  String planCourseCountLine(Object count, Object expected) {
+    return 'عدد المواد في الورقة $count من $expected';
+  }
+
+  @override
+  String get rejectCourseCountMismatch =>
+      'عدد المواد في ورقة الخطة مختلف عن عدد مواد اللائحة';
+
+  @override
+  String get rejectInvalidSystem => 'نظام الدراسة غير معروف';
+
+  @override
+  String get rejectInvalidCourseCount => 'عدد المواد لازم يكون من 1 لـ 500';
 }

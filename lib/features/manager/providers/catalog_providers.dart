@@ -27,25 +27,32 @@ final catalogCoursesProvider = FutureProvider<List<CourseInfo>>((ref) {
   return ref.watch(catalogRepositoryProvider).fetchCourses();
 });
 
-final programPlanProvider =
-    FutureProvider.family<List<PlanEntry>, int>((ref, programId) {
+final programPlanProvider = FutureProvider.family<List<PlanEntry>, int>((
+  ref,
+  programId,
+) {
   return ref.watch(catalogRepositoryProvider).fetchPlan(programId);
 });
 
-final programGroupsProvider =
-    FutureProvider.family<List<ElectiveGroup>, int>((ref, programId) {
+final programGroupsProvider = FutureProvider.family<List<ElectiveGroup>, int>((
+  ref,
+  programId,
+) {
   return ref.watch(catalogRepositoryProvider).fetchGroups(programId);
 });
 
 /// البرامج اللي المادة في خطتها (المادة مشتركة، فتعديلها بيظهر في كلها).
-final courseProgramsProvider =
-    FutureProvider.family<List<String>, int>((ref, courseId) {
+final courseProgramsProvider = FutureProvider.family<List<String>, int>((
+  ref,
+  courseId,
+) {
   return ref.watch(catalogRepositoryProvider).fetchCoursePrograms(courseId);
 });
 
 /// البرنامج المختار في عرض الديسكتوب (القوائم والتفاصيل جنب بعض).
-final selectedProgramIdProvider =
-    NotifierProvider<ValueController<int?>, int?>(() => ValueController(null));
+final selectedProgramIdProvider = NotifierProvider<ValueController<int?>, int?>(
+  () => ValueController(null),
+);
 
 /// عمليات الكتالوج. كل عملية بترجع كود النتيجة من الداتابيز،
 /// وبعدها بنعمل refresh لكل اللي ممكن يكون اتغير.
@@ -72,33 +79,43 @@ class CatalogActions {
     double? warningThreshold,
     List<int>? levelThresholds,
     RegulationGrading? grading,
-  }) =>
-      _run(() async {
-        final saved = await _repo.saveRegulation(
-          id: id,
-          code: code,
-          nameAr: nameAr,
-          nameEn: nameEn,
-          year: year,
-          maxDefault: maxDefault,
-          maxHigh: maxHigh,
-          threshold: threshold,
-          maxSummer: maxSummer,
-          maxLow: maxLow,
-          lowThreshold: lowThreshold,
-          maxSummerLow: maxSummerLow,
-          warningThreshold: warningThreshold,
-          levelThresholds: levelThresholds,
-        );
-        if (!saved.ok || grading == null) return saved;
-        final result = await _repo.setRegulationGrading(
-          saved.id!,
-          gradeLetters: grading.gradeLetters,
-          retakeMaxGrade: grading.retakeMaxGrade,
-          maxImprovements: grading.maxImprovements,
-        );
-        return result == 'ok' ? saved : SaveResult(result: result, id: saved.id);
-      }());
+    String? studySystem,
+    int? courseCount,
+  }) => _run(() async {
+    final saved = await _repo.saveRegulation(
+      id: id,
+      code: code,
+      nameAr: nameAr,
+      nameEn: nameEn,
+      year: year,
+      maxDefault: maxDefault,
+      maxHigh: maxHigh,
+      threshold: threshold,
+      maxSummer: maxSummer,
+      maxLow: maxLow,
+      lowThreshold: lowThreshold,
+      maxSummerLow: maxSummerLow,
+      warningThreshold: warningThreshold,
+      levelThresholds: levelThresholds,
+    );
+    if (!saved.ok) return saved;
+    if (studySystem != null) {
+      final profile = await _repo.setRegulationProfile(
+        saved.id!,
+        studySystem: studySystem,
+        courseCount: courseCount,
+      );
+      if (profile != 'ok') return SaveResult(result: profile, id: saved.id);
+    }
+    if (grading == null) return saved;
+    final result = await _repo.setRegulationGrading(
+      saved.id!,
+      gradeLetters: grading.gradeLetters,
+      retakeMaxGrade: grading.retakeMaxGrade,
+      maxImprovements: grading.maxImprovements,
+    );
+    return result == 'ok' ? saved : SaveResult(result: result, id: saved.id);
+  }());
 
   Future<String> deleteRegulation(int id) => _run(_repo.deleteRegulation(id));
 
@@ -112,7 +129,11 @@ class CatalogActions {
     required bool dryRun,
   }) async {
     final report = await _repo.createRegulationPackage(
-        regulation: regulation, program: program, rows: rows, dryRun: dryRun);
+      regulation: regulation,
+      program: program,
+      rows: rows,
+      dryRun: dryRun,
+    );
     if (report.applied) await refresh();
     return report;
   }
@@ -126,17 +147,18 @@ class CatalogActions {
     required int totalCredits,
     required int maxTerms,
     int? minCredits,
-  }) =>
-      _run(_repo.saveProgram(
-        id: id,
-        regulationId: regulationId,
-        code: code,
-        nameAr: nameAr,
-        nameEn: nameEn,
-        totalCredits: totalCredits,
-        maxTerms: maxTerms,
-        minCredits: minCredits,
-      ));
+  }) => _run(
+    _repo.saveProgram(
+      id: id,
+      regulationId: regulationId,
+      code: code,
+      nameAr: nameAr,
+      nameEn: nameEn,
+      totalCredits: totalCredits,
+      maxTerms: maxTerms,
+      minCredits: minCredits,
+    ),
+  );
 
   Future<String> deleteProgram(int id) => _run(_repo.deleteProgram(id));
 
@@ -146,14 +168,15 @@ class CatalogActions {
     required String code,
     required String nameAr,
     required String nameEn,
-  }) =>
-      _run(_repo.duplicateProgram(
-        id: id,
-        regulationId: regulationId,
-        code: code,
-        nameAr: nameAr,
-        nameEn: nameEn,
-      ));
+  }) => _run(
+    _repo.duplicateProgram(
+      id: id,
+      regulationId: regulationId,
+      code: code,
+      nameAr: nameAr,
+      nameEn: nameEn,
+    ),
+  );
 
   Future<SaveResult> saveCourse({
     int? id,
@@ -167,23 +190,22 @@ class CatalogActions {
     required bool countsInGpa,
     int? minEarnedCredits,
     bool setMinEarnedCredits = false,
-  }) =>
-      _run(() async {
-        final saved = await _repo.saveCourse(
-          id: id,
-          code: code,
-          title: title,
-          credits: credits,
-          lectureHours: lectureHours,
-          exerciseHours: exerciseHours,
-          labHours: labHours,
-          kind: kind,
-          countsInGpa: countsInGpa,
-        );
-        if (!saved.ok || !setMinEarnedCredits) return saved;
-        final result = await _repo.setCourseMinCredits(saved.id!, minEarnedCredits);
-        return result == 'ok' ? saved : SaveResult(result: result, id: saved.id);
-      }());
+  }) => _run(() async {
+    final saved = await _repo.saveCourse(
+      id: id,
+      code: code,
+      title: title,
+      credits: credits,
+      lectureHours: lectureHours,
+      exerciseHours: exerciseHours,
+      labHours: labHours,
+      kind: kind,
+      countsInGpa: countsInGpa,
+    );
+    if (!saved.ok || !setMinEarnedCredits) return saved;
+    final result = await _repo.setCourseMinCredits(saved.id!, minEarnedCredits);
+    return result == 'ok' ? saved : SaveResult(result: result, id: saved.id);
+  }());
 
   Future<String> deleteCourse(int id) => _run(_repo.deleteCourse(id));
 
@@ -194,15 +216,16 @@ class CatalogActions {
     required String name,
     required String phase,
     required int minCredits,
-  }) =>
-      _run(_repo.saveGroup(
-        id: id,
-        programId: programId,
-        code: code,
-        name: name,
-        phase: phase,
-        minCredits: minCredits,
-      ));
+  }) => _run(
+    _repo.saveGroup(
+      id: id,
+      programId: programId,
+      code: code,
+      name: name,
+      phase: phase,
+      minCredits: minCredits,
+    ),
+  );
 
   Future<String> deleteGroup(int id) => _run(_repo.deleteGroup(id));
 
@@ -214,16 +237,17 @@ class CatalogActions {
     int? groupId,
     int? year,
     int? term,
-  }) =>
-      _run(_repo.setPlanCourse(
-        programId: programId,
-        courseId: courseId,
-        phase: phase,
-        requirement: requirement,
-        groupId: groupId,
-        year: year,
-        term: term,
-      ));
+  }) => _run(
+    _repo.setPlanCourse(
+      programId: programId,
+      courseId: courseId,
+      phase: phase,
+      requirement: requirement,
+      groupId: groupId,
+      year: year,
+      term: term,
+    ),
+  );
 
   Future<String> removePlanCourse(int programId, int courseId) =>
       _run(_repo.removePlanCourse(programId, courseId));
@@ -257,5 +281,6 @@ class CatalogActions {
   }
 }
 
-final catalogActionsProvider =
-    Provider<CatalogActions>((ref) => CatalogActions(ref));
+final catalogActionsProvider = Provider<CatalogActions>(
+  (ref) => CatalogActions(ref),
+);

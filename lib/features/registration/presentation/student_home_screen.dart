@@ -27,7 +27,9 @@ class StudentHomeScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           Text(
-            name == null || name.isEmpty ? context.l10n.welcome : context.l10n.welcome2(name),
+            name == null || name.isEmpty
+                ? context.l10n.welcome
+                : context.l10n.welcome2(name),
             style: theme.textTheme.headlineSmall,
           ),
           const SizedBox(height: 4),
@@ -36,36 +38,46 @@ class StudentHomeScreen extends ConsumerWidget {
           AsyncValueView<AcademicSummary>(
             value: ref.watch(academicSummaryProvider),
             onRetry: () => ref.invalidate(academicSummaryProvider),
-            loading: const _StatsRow(children: [
-              Skeleton(height: 108, radius: 12),
-              Skeleton(height: 108, radius: 12),
-              Skeleton(height: 108, radius: 12),
-            ]),
-            data: (summary) => _StatsRow(children: [
-              _StatCard(
-                icon: Icons.insights,
-                label: context.l10n.cumulativeGpa,
-                value: summary.gpa?.toStringAsFixed(2) ?? '—',
-                caption: summary.gpa == null ? context.l10n.noGpaYet : context.l10n.outOf400,
-              ),
-              _StatCard(
-                icon: Icons.school_outlined,
-                label: context.l10n.creditsEarned,
-                value: summary.programTotalCredits == null
-                    ? '${summary.earnedCredits}'
-                    : context.l10n.of5(summary.earnedCredits, summary.programTotalCredits ?? 0),
-                progress: summary.programTotalCredits == null ||
-                        summary.programTotalCredits == 0
-                    ? null
-                    : summary.earnedCredits / summary.programTotalCredits!,
-              ),
-              _StatCard(
-                icon: Icons.stairs_outlined,
-                label: context.l10n.academicLevel,
-                value: levelLabel(summary.level),
-                caption: summary.level,
-              ),
-            ]),
+            loading: const _StatsRow(
+              children: [
+                Skeleton(height: 108, radius: 12),
+                Skeleton(height: 108, radius: 12),
+                Skeleton(height: 108, radius: 12),
+              ],
+            ),
+            data: (summary) => _StatsRow(
+              children: [
+                _StatCard(
+                  icon: Icons.insights,
+                  label: context.l10n.cumulativeGpa,
+                  value: summary.gpa?.toStringAsFixed(2) ?? '—',
+                  caption: summary.gpa == null
+                      ? context.l10n.noGpaYet
+                      : context.l10n.outOf400,
+                ),
+                _StatCard(
+                  icon: Icons.school_outlined,
+                  label: context.l10n.creditsEarned,
+                  value: summary.programTotalCredits == null
+                      ? '${summary.earnedCredits}'
+                      : context.l10n.of5(
+                          summary.earnedCredits,
+                          summary.programTotalCredits ?? 0,
+                        ),
+                  progress:
+                      summary.programTotalCredits == null ||
+                          summary.programTotalCredits == 0
+                      ? null
+                      : summary.earnedCredits / summary.programTotalCredits!,
+                ),
+                _StatCard(
+                  icon: Icons.stairs_outlined,
+                  label: context.l10n.academicLevel,
+                  value: levelLabel(summary.level),
+                  caption: summary.level,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           AsyncValueView<Registration>(
@@ -146,30 +158,36 @@ class _StatCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: theme.textTheme.labelLarge
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            Text(value,
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w600)),
+            Text(
+              value,
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             if (progress != null) ...[
               const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+              ClipRect(
                 child: LinearProgressIndicator(
-                    value: progress!.clamp(0, 1), minHeight: 6),
+                  value: progress!.clamp(0, 1),
+                  minHeight: 6,
+                ),
               ),
             ],
             if (caption != null && caption!.isNotEmpty) ...[
               const SizedBox(height: 4),
               Text(
                 caption!,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ],
           ],
@@ -190,8 +208,9 @@ class _RegistrationCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final semester = registration.semester;
     final request = registration.request;
-    final muted =
-        theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
 
     if (semester == null) {
       return Card(
@@ -215,25 +234,38 @@ class _RegistrationCard extends StatelessWidget {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(context.l10n.registrationStatus, style: theme.textTheme.titleMedium),
+                Text(
+                  context.l10n.registrationStatus,
+                  style: theme.textTheme.titleMedium,
+                ),
                 if (request == null ||
                     (request.status == RequestStatus.draft && !hasItems))
                   TagBadge(context.l10n.youHaventStartedRegistering)
                 else
-                  StatusBadge(request.status.uiStatus,
-                      label: request.status.label),
+                  StatusBadge(
+                    request.status.uiStatus,
+                    label: request.status.label,
+                  ),
               ],
             ),
             const SizedBox(height: 4),
-            Text('${termLabel(semester.term)} ${semester.academicYear}',
-                style: muted),
+            Text(
+              '${termLabel(semester.term)} ${semester.academicYear}',
+              style: muted,
+            ),
             const SizedBox(height: 12),
             if (hasItems)
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: _InfoLine(
                   Icons.menu_book_outlined,
-                  context.l10n.numberOfCoursesCredits(registration.items.length, registration.totalCredits, registration.maxCredits == null ? '' : context.l10n.ofMaxSuffix(registration.maxCredits!)),
+                  context.l10n.numberOfCoursesCredits(
+                    registration.items.length,
+                    registration.totalCredits,
+                    registration.maxCredits == null
+                        ? ''
+                        : context.l10n.ofMaxSuffix(registration.maxCredits!),
+                  ),
                 ),
               ),
             _InfoLine(Icons.event_outlined, _deadlineText(semester)),
@@ -251,7 +283,8 @@ class _RegistrationCard extends StatelessWidget {
                 if (hasItems)
                   OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
-                        minimumSize: const Size(0, 48)),
+                      minimumSize: const Size(0, 48),
+                    ),
                     onPressed: () => context.go('/student/cart'),
                     icon: const Icon(Icons.assignment_outlined),
                     label: Text(context.l10n.viewTheRegistrationRequest),
@@ -270,14 +303,20 @@ class _RegistrationCard extends StatelessWidget {
     final deadline = semester.addDeadline;
 
     if (opens != null && daysUntil(opens) > 0) {
-      return tr.registrationOpensIn(daysLabel(daysUntil(opens)), formatDate(opens));
+      return tr.registrationOpensIn(
+        daysLabel(daysUntil(opens)),
+        formatDate(opens),
+      );
     }
     if (deadline == null) return tr.theRegistrationDeadlineHasntBeen;
 
     final left = daysUntil(deadline);
     if (left < 0) return tr.theRegistrationPeriodEndedOn(formatDate(deadline));
     if (left == 0) return tr.todayIsTheLastDay2;
-    return tr.leftUntilTheRegistrationDeadline(daysLabel(left), formatDate(deadline));
+    return tr.leftUntilTheRegistrationDeadline(
+      daysLabel(left),
+      formatDate(deadline),
+    );
   }
 }
 

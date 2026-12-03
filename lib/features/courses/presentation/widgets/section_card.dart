@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brand.dart';
+
 import '../../../../core/errors/rejection_messages.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/utils/formatters.dart';
@@ -27,13 +29,13 @@ class SectionCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final status = section.uiStatus;
     final locked = status == UiStatus.locked;
-    final meta = theme.textTheme.bodySmall
-        ?.copyWith(color: scheme.onSurfaceVariant);
+    final meta = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
 
     return Card(
       color: selected ? scheme.primaryContainer.withValues(alpha: 0.35) : null,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+      shape: Brand.shape(
         side: BorderSide(
           color: selected ? scheme.primary : scheme.outlineVariant,
           width: selected ? 1.5 : 1,
@@ -53,8 +55,11 @@ class SectionCard extends StatelessWidget {
                   if (locked) ...[
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
-                      child: Icon(Icons.lock,
-                          size: 20, color: status.color(context)),
+                      child: Icon(
+                        Icons.lock,
+                        size: 20,
+                        color: status.color(context),
+                      ),
                     ),
                     const SizedBox(width: 8),
                   ],
@@ -62,7 +67,9 @@ class SectionCard extends StatelessWidget {
                     child: Opacity(
                       opacity: locked ? 0.7 : 1,
                       child: CourseHeading(
-                          code: section.code, title: section.title),
+                        code: section.code,
+                        title: section.title,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -83,11 +90,13 @@ class SectionCard extends StatelessWidget {
                         : context.l10n.left(seatsLabel(section.remainingSeats)),
                     style: meta,
                   ),
-                  if (section.alreadyPassed)
-                    TagBadge(context.l10n.improvement),
+                  if (section.alreadyPassed) TagBadge(context.l10n.improvement),
                   if (section.onWaitlist)
-                    StatusBadge(UiStatus.warning,
-                        label: context.l10n.onTheWaitlist, showIcon: false),
+                    StatusBadge(
+                      UiStatus.warning,
+                      label: context.l10n.onTheWaitlist,
+                      showIcon: false,
+                    ),
                 ],
               ),
               const SizedBox(height: 6),

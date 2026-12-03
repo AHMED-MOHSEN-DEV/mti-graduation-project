@@ -3,28 +3,30 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/brand.dart';
 import '../../data/user_role.dart';
 import '../../providers/auth_providers.dart';
 
 /// لون وأيقونة كل دور، عشان تعرف انت داخل بأنهي حساب من أول نظرة.
 extension UserRoleStyle on UserRole {
   IconData get icon => switch (this) {
-        UserRole.student => Icons.school_outlined,
-        UserRole.advisor => Icons.supervisor_account_outlined,
-        UserRole.coordinator => Icons.verified_user_outlined,
-        UserRole.admin => Icons.admin_panel_settings_outlined,
-        UserRole.instructor => Icons.co_present_outlined,
-        UserRole.systemManager => Icons.build_circle_outlined,
-      };
+    UserRole.student => Icons.school_outlined,
+    UserRole.advisor => Icons.supervisor_account_outlined,
+    UserRole.coordinator => Icons.verified_user_outlined,
+    UserRole.admin => Icons.admin_panel_settings_outlined,
+    UserRole.instructor => Icons.co_present_outlined,
+    UserRole.systemManager => Icons.build_circle_outlined,
+  };
 
   Color get color => switch (this) {
-        UserRole.student => const Color(0xFF1565C0),
-        UserRole.advisor => const Color(0xFF00796B),
-        UserRole.coordinator => const Color(0xFF6A1B9A),
-        UserRole.admin => const Color(0xFFE65100),
-        UserRole.instructor => const Color(0xFF2E7D32),
-        UserRole.systemManager => const Color(0xFFC62828),
-      };
+    // ألوان الأدوار من نفس عيلة ألوان الهوية (حبر، فيروزي، بنفسجي، ختم، أخضر، أحمر طوبي)
+    UserRole.student => const Color(0xFF2A5BB0),
+    UserRole.advisor => const Color(0xFF2D6B66),
+    UserRole.coordinator => const Color(0xFF6B3F8F),
+    UserRole.admin => const Color(0xFFA94E08),
+    UserRole.instructor => const Color(0xFF2F7A4C),
+    UserRole.systemManager => const Color(0xFFA12A2A),
+  };
 }
 
 /// دور الحساب المفتوح واسم صاحبه في شريط العنوان.
@@ -51,17 +53,14 @@ class AccountBadge extends ConsumerWidget {
         role.labelAr,
         if (name != null && name.isNotEmpty) name,
         // الطالب برنامجه، والمنسق نطاقه؛ الأدمن ومسئول النظام عندهم الكل فمش بنكرره
-        if (scope != null && !scope.all && scope.programs.isNotEmpty) scope.summary,
+        if (scope != null && !scope.all && scope.programs.isNotEmpty)
+          scope.summary,
       ].join(' · '),
       child: Container(
         key: const Key('account-badge'),
         margin: const EdgeInsetsDirectional.only(end: 4),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.14),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: color.withValues(alpha: 0.45)),
-        ),
+        decoration: Brand.tint(color, size: Brand.cutSmall),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -70,8 +69,10 @@ class AccountBadge extends ConsumerWidget {
             Text(
               role.labelAr,
               key: const Key('account-role'),
-              style: theme.textTheme.labelLarge
-                  ?.copyWith(color: color, fontWeight: FontWeight.w600),
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
             if (wide && name != null && name.isNotEmpty) ...[
               const SizedBox(width: 8),
@@ -81,8 +82,9 @@ class AccountBadge extends ConsumerWidget {
                   name,
                   key: const Key('account-name'),
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.labelMedium
-                      ?.copyWith(color: theme.colorScheme.onSurface),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                  ),
                 ),
               ),
             ],
@@ -96,22 +98,22 @@ class AccountBadge extends ConsumerWidget {
 /// شغل كل دور في سطر واحد، عشان تعرف انت فين ومطلوب منك إيه.
 extension UserRoleDescription on UserRole {
   String get description => switch (this) {
-        UserRole.student => tr.roleDescStudent,
-        UserRole.advisor => tr.roleDescAdvisor,
-        UserRole.coordinator => tr.roleDescCoordinator,
-        UserRole.admin => tr.roleDescAdmin,
-        UserRole.instructor => tr.roleDescInstructor,
-        UserRole.systemManager => tr.roleDescSystemManager,
-      };
+    UserRole.student => tr.roleDescStudent,
+    UserRole.advisor => tr.roleDescAdvisor,
+    UserRole.coordinator => tr.roleDescCoordinator,
+    UserRole.admin => tr.roleDescAdmin,
+    UserRole.instructor => tr.roleDescInstructor,
+    UserRole.systemManager => tr.roleDescSystemManager,
+  };
 }
 
 /// لون الدور زي ما بيتعرض فوق خلفية التطبيق (أفتح في الليلي عشان يتقري).
 Color roleColorFor(BuildContext context, UserRole role) =>
     Theme.of(context).brightness == Brightness.dark
-        ? Color.lerp(role.color, Colors.white, 0.55)!
-        : role.color;
+    ? Color.lerp(role.color, Colors.white, 0.55)!
+    : role.color;
 
-/// كارت الحساب فوق التبويبات على الديسكتوب: الدور بلونه، واسم صاحب الحساب، وشغل الدور.
+/// رأس الشريط الجانبي (فوق الحبر الغامق): علامة التطبيق، ثم الدور بلونه واسم صاحب الحساب وشغله.
 class RoleSidebarHeader extends ConsumerWidget {
   const RoleSidebarHeader({super.key});
 
@@ -121,52 +123,90 @@ class RoleSidebarHeader extends ConsumerWidget {
     if (role == null) return const SizedBox.shrink();
     final name = ref.watch(currentUserNameProvider).value;
     final theme = Theme.of(context);
-    final color = roleColorFor(context, role);
+    final brand = context.brand;
+    // لون الدور فاتح شوية عشان يتقري فوق الحبر
+    final color = Color.lerp(role.color, Colors.white, 0.5)!;
+    final soft = brand.onInk.withValues(alpha: 0.68);
 
     return Container(
       key: const Key('role-sidebar-header'),
-      width: 232,
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 16),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(16),
-        border: BorderDirectional(start: BorderSide(color: color, width: 4)),
+      width: 240,
+      padding: const EdgeInsets.fromLTRB(
+        Brand.space4,
+        Brand.space5,
+        Brand.space4,
+        Brand.space4,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              CircleAvatar(
-                radius: 18,
-                backgroundColor: color.withValues(alpha: 0.18),
-                child: Icon(role.icon, color: color, size: 20),
-              ),
-              const SizedBox(width: 10),
+              const BrandMark(size: 30),
+              const SizedBox(width: Brand.space3),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(tr.youAreSignedInAs,
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-                    Text(role.labelAr,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(color: color, fontWeight: FontWeight.w700)),
-                  ],
+                child: Text(
+                  tr.courseRegistrationSystem,
+                  maxLines: 2,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: brand.onInk,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                  ),
                 ),
               ),
             ],
           ),
-          if (name != null && name.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(name, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
-          ],
-          const SizedBox(height: 4),
-          Text(role.description,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          const SizedBox(height: Brand.space4),
+          Container(
+            padding: const EdgeInsets.all(Brand.space3),
+            decoration: ShapeDecoration(
+              color: brand.onInk.withValues(alpha: 0.06),
+              shape: Brand.shape(
+                side: BorderSide(color: brand.onInk.withValues(alpha: 0.14)),
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tr.youAreSignedInAs,
+                  style: theme.textTheme.labelSmall?.copyWith(color: soft),
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Icon(role.icon, color: color, size: 18),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        role.labelAr,
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: color,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                if (name != null && name.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    name,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: brand.onInk,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 4),
+                Text(
+                  role.description,
+                  style: theme.textTheme.bodySmall?.copyWith(color: soft),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

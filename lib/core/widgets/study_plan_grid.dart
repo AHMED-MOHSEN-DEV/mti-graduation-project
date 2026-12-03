@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/brand.dart';
+
 import '../layout/breakpoints.dart';
 import '../utils/formatters.dart';
 
@@ -54,9 +56,9 @@ class _StudyPlanGridState<T> extends State<StudyPlanGrid<T>> {
   }
 
   List<T> _itemsOf(int? year, int? term) => [
-        for (final item in widget.items)
-          if (widget.yearOf(item) == year && widget.termOf(item) == term) item,
-      ];
+    for (final item in widget.items)
+      if (widget.yearOf(item) == year && widget.termOf(item) == term) item,
+  ];
 
   int _credits(Iterable<T> items) =>
       items.fold(0, (sum, item) => sum + widget.creditsOf(item));
@@ -67,8 +69,9 @@ class _StudyPlanGridState<T> extends State<StudyPlanGrid<T>> {
     if (years.isEmpty) return widget.header ?? const SizedBox.shrink();
 
     if (context.isMobile) {
-      final year =
-          _picked && years.contains(_selectedYear) ? _selectedYear : years.first;
+      final year = _picked && years.contains(_selectedYear)
+          ? _selectedYear
+          : years.first;
       return ListView(
         padding: const EdgeInsets.only(bottom: 16),
         children: [
@@ -123,26 +126,29 @@ class _StudyPlanGridState<T> extends State<StudyPlanGrid<T>> {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                 child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final y in years)
-                    Container(
-                      width: StudyPlanGrid.columnWidth,
-                      margin: const EdgeInsetsDirectional.only(end: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _YearHeader(
-                            label: planYearLabel(y),
-                            credits: _credits(widget.items
-                                .where((item) => widget.yearOf(item) == y)),
-                          ),
-                          ..._yearBody(context, y),
-                        ],
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final y in years)
+                      Container(
+                        width: StudyPlanGrid.columnWidth,
+                        margin: const EdgeInsetsDirectional.only(end: 12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _YearHeader(
+                              label: planYearLabel(y),
+                              credits: _credits(
+                                widget.items.where(
+                                  (item) => widget.yearOf(item) == y,
+                                ),
+                              ),
+                            ),
+                            ..._yearBody(context, y),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -171,8 +177,9 @@ class _StudyPlanGridState<T> extends State<StudyPlanGrid<T>> {
                 const SizedBox(width: 8),
                 Text(
                   creditsLabel(_credits(_itemsOf(year, term))),
-                  style: theme.textTheme.labelSmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -202,23 +209,25 @@ class _YearHeader extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: scheme.primaryContainer,
-        borderRadius: BorderRadius.circular(10),
+        shape: Brand.shape(),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(color: scheme.onPrimaryContainer),
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: scheme.onPrimaryContainer,
+              ),
             ),
           ),
           Text(
             creditsLabel(credits),
-            style: theme.textTheme.labelSmall
-                ?.copyWith(color: scheme.onPrimaryContainer),
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: scheme.onPrimaryContainer,
+            ),
           ),
         ],
       ),

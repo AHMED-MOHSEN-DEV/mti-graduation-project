@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brand.dart';
+
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
 import '../../../../core/widgets/status_badge.dart';
@@ -21,10 +23,7 @@ class PlanEntryTile extends StatelessWidget {
 
     return Material(
       color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
+      shape: Brand.shape(side: BorderSide(color: scheme.outlineVariant)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -40,11 +39,13 @@ class PlanEntryTile extends StatelessWidget {
                 runSpacing: 4,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (entry.isElective) TagBadge(entry.groupName ?? context.l10n.elective),
+                  if (entry.isElective)
+                    TagBadge(entry.groupName ?? context.l10n.elective),
                   Text(
                     creditsLabel(course.credits),
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),

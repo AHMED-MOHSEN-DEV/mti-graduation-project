@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
+import '../theme/brand.dart';
 
 /// كود المادة بخط monospace صغير فوق اسمها.
 class CourseHeading extends StatelessWidget {
@@ -26,17 +26,13 @@ class CourseHeading extends StatelessWidget {
         Text(
           code,
           textDirection: TextDirection.ltr,
-          style: TextStyle(
-            fontFamily: AppTheme.monoFontFamily,
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
+          style: Brand.code(context, color: context.brand.sealText),
         ),
         Text(
           title,
-          style:
-              large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium,
+          style: large
+              ? theme.textTheme.titleLarge
+              : theme.textTheme.titleMedium,
         ),
       ],
     );

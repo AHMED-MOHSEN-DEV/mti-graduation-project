@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/brand.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -11,46 +13,46 @@ Future<void> showCredentialsDialog(
   required String code,
   required String password,
   String? name,
-}) =>
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        final theme = Theme.of(context);
+}) => showDialog<void>(
+  context: context,
+  builder: (context) {
+    final theme = Theme.of(context);
 
-        return AlertDialog(
-          title: Text(title),
-          content: SizedBox(
-            width: 380,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (name != null) ...[
-                  Text(name, style: theme.textTheme.titleMedium),
-                  const SizedBox(height: 12),
-                ],
-                _CopyRow(label: context.l10n.universityCode, value: code),
-                const SizedBox(height: 8),
-                _CopyRow(label: context.l10n.password2, value: password),
-                const SizedBox(height: 16),
-                Text(
-                  context.l10n.thePasswordIsShownOnly,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            FilledButton(
-              autofocus: true,
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(context.l10n.done),
+    return AlertDialog(
+      title: Text(title),
+      content: SizedBox(
+        width: 380,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (name != null) ...[
+              Text(name, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 12),
+            ],
+            _CopyRow(label: context.l10n.universityCode, value: code),
+            const SizedBox(height: 8),
+            _CopyRow(label: context.l10n.password2, value: password),
+            const SizedBox(height: 16),
+            Text(
+              context.l10n.thePasswordIsShownOnly,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
-        );
-      },
+        ),
+      ),
+      actions: [
+        FilledButton(
+          autofocus: true,
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.l10n.done),
+        ),
+      ],
     );
+  },
+);
 
 class _CopyRow extends StatelessWidget {
   const _CopyRow({required this.label, required this.value});
@@ -64,9 +66,9 @@ class _CopyRow extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(8),
+        shape: Brand.shape(),
       ),
       child: Row(
         children: [
@@ -74,9 +76,12 @@ class _CopyRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 SelectableText(
                   value,
                   textDirection: TextDirection.ltr,
@@ -98,8 +103,12 @@ class _CopyRow extends StatelessWidget {
               await Clipboard.setData(ClipboardData(text: value));
               messenger
                 ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(
-                    content: Text(l10n.copied), duration: Duration(seconds: 1)));
+                ..showSnackBar(
+                  SnackBar(
+                    content: Text(l10n.copied),
+                    duration: Duration(seconds: 1),
+                  ),
+                );
             },
           ),
         ],

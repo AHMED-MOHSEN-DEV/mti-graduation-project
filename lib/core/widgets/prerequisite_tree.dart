@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../l10n/l10n.dart';
 import '../layout/breakpoints.dart';
 import '../theme/app_theme.dart';
+import '../theme/brand.dart';
 import '../theme/status_style.dart';
 import '../utils/formatters.dart';
 
@@ -632,11 +633,11 @@ class _Canvas extends StatelessWidget {
             Positioned.fromRect(
               rect: band.rect,
               child: DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: ShapeDecoration(
                   color: i.isEven
-                      ? scheme.primary.withValues(alpha: dark ? 0.07 : 0.045)
-                      : scheme.surfaceContainerHigh.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(22),
+                      ? context.brand.ink.withValues(alpha: dark ? 0.08 : 0.045)
+                      : context.brand.paperSunken.withValues(alpha: 0.55),
+                  shape: Brand.shape(size: Brand.cutLarge),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.only(top: 12),
@@ -680,7 +681,7 @@ class _Canvas extends StatelessWidget {
                   neutral: scheme.outline,
                   passed: UiStatus.approved.color(context),
                   before: scheme.primary,
-                  after: AppTheme.brandOrange,
+                  after: context.brand.seal,
                 ),
               ),
             ),
@@ -745,8 +746,8 @@ class _NodeCard extends StatelessWidget {
     final ring = switch (role) {
       _NodeRole.focus => scheme.primary,
       _NodeRole.before => scheme.primary.withValues(alpha: 0.55),
-      _NodeRole.after => AppTheme.brandOrange.withValues(alpha: 0.7),
-      _ when matched == true => AppTheme.brandOrange,
+      _NodeRole.after => context.brand.seal.withValues(alpha: 0.7),
+      _ when matched == true => context.brand.seal,
       _ => scheme.outlineVariant,
     };
     final emphasized = role == _NodeRole.focus || selected;
@@ -759,27 +760,20 @@ class _NodeCard extends StatelessWidget {
         onExit: (_) => onHover(null),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: scheme.shadow.withValues(
-                  alpha: emphasized ? 0.18 : 0.06,
-                ),
-                blurRadius: emphasized ? 18 : 6,
-                offset: Offset(0, emphasized ? 6 : 2),
-              ),
-            ],
+          // من غير ظلال: المادة المختارة بتتعلّم بخط تحت بلون الحبر
+          decoration: ShapeDecoration(
+            shape: Brand.shape(),
+            color: emphasized ? context.brand.ink : Colors.transparent,
           ),
+          padding: EdgeInsets.only(bottom: emphasized ? 3 : 0),
           child: Material(
             color: status == UiStatus.approved
                 ? Color.alphaBlend(
                     status!.background(context),
-                    scheme.surfaceContainerLowest,
+                    context.brand.paperRaised,
                   )
-                : scheme.surfaceContainerLowest,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+                : context.brand.paperRaised,
+            shape: Brand.shape(
               side: BorderSide(
                 color: ring,
                 width: role == _NodeRole.none && matched != true ? 1 : 2,
@@ -872,27 +866,30 @@ class _NodeCard extends StatelessWidget {
                                 horizontal: 6,
                                 vertical: 1,
                               ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.brandOrange.withValues(
-                                  alpha: 0.14,
-                                ),
-                                borderRadius: BorderRadius.circular(20),
+                              decoration: Brand.tint(
+                                context.brand.seal,
+                                size: Brand.cutSmall,
+                                outlined: false,
+                                alpha: 0.14,
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.key_rounded,
                                     size: 12,
-                                    color: AppTheme.brandOrange,
+                                    color: context.brand.seal,
                                   ),
                                   const SizedBox(width: 3),
                                   Text(
                                     '$unlocks',
-                                    style: theme.textTheme.labelSmall?.copyWith(
-                                      color: AppTheme.brandOrange,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style:
+                                        Brand.numeric(
+                                          theme.textTheme.labelSmall,
+                                        ).copyWith(
+                                          color: context.brand.seal,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -1089,11 +1086,7 @@ class _Toolbar extends StatelessWidget {
       ),
     );
     final zoom = Container(
-      decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-        color: theme.colorScheme.surfaceContainerLowest,
-      ),
+      decoration: Brand.panel(context, size: Brand.cutSmall),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1129,7 +1122,7 @@ class _Toolbar extends StatelessWidget {
         label: context.l10n.treeLegendBefore,
       ),
       _LegendLine(
-        color: AppTheme.brandOrange,
+        color: context.brand.seal,
         label: context.l10n.treeLegendAfter,
       ),
     ];
@@ -1231,9 +1224,9 @@ class _LegendDot extends StatelessWidget {
         Container(
           width: 12,
           height: 12,
-          decoration: BoxDecoration(
+          decoration: ShapeDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(4),
+            shape: Brand.facet(size: 3),
           ),
         ),
         const SizedBox(width: 6),
@@ -1253,14 +1246,7 @@ class _LegendLine extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Container(
-        width: 22,
-        height: 3,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(2),
-        ),
-      ),
+      Container(width: 22, height: 3, color: color),
       const SizedBox(width: 6),
       Text(label, style: Theme.of(context).textTheme.labelMedium),
     ],
@@ -1278,9 +1264,9 @@ class _HintPill extends StatelessWidget {
     return IgnorePointer(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.inverseSurface.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(20),
+        decoration: ShapeDecoration(
+          color: context.brand.inkDeep.withValues(alpha: 0.9),
+          shape: Brand.shape(size: Brand.cutSmall),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1387,7 +1373,7 @@ class _SelectionCard extends StatelessWidget {
       group(
         context.l10n.treeUnlocks,
         after,
-        AppTheme.brandOrange,
+        context.brand.seal,
         Icons.key_rounded,
       ),
     ];
@@ -1399,8 +1385,11 @@ class _SelectionCard extends StatelessWidget {
       ),
       child: Card(
         key: const Key('tree-selection'),
-        elevation: 6,
-        shadowColor: scheme.shadow.withValues(alpha: 0.25),
+        // كارت المادة المختارة: حد بالحبر، من غير ظل
+        shape: Brand.shape(
+          size: Brand.cutLarge,
+          side: BorderSide(color: context.brand.ink, width: 1.5),
+        ),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(18, 14, 10, 14),
           child: Column(

@@ -1161,7 +1161,7 @@
   "roleDescCoordinator": "الاعتماد النهائي للطلبات ومتابعة الشعب والإنذارات",
   "roleDescAdmin": "تشغيل الفصل: الفصول والشعب والدرجات واللوائح",
   "roleDescInstructor": "شعبك وكشوف طلابها ورصد الدرجات",
-  "roleDescSystemManager": "كل صلاحيات الأدمن، وزيادة الحسابات ونقل البيانات",
+  "roleDescSystemManager": "الحسابات واللوائح والخطط ونقل البيانات",
   "youAreSignedInAs": "داخل بحساب",
   "treeNothingLinked": "مفيش مواد مرتبطة ببعض في الخطة دي",
   "treeTapHint": "اضغط على أي مادة عشان تشوف سلسلتها",
@@ -1190,7 +1190,7 @@
   "legendPassed": "نجحت فيها",
   "legendFailed": "راسب",
   "wizStepReview": "المراجعة والإنشاء",
-  "wizRegulationHint": "كود اللائحة واسمها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.",
+  "wizRegulationHint": "كود اللائحة واسمها ونظام الدراسة فيها وعدد موادها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.",
   "wizLimitsHint": "أقصى ساعات يسجلها الطالب في الترم حسب معدله. القيم جاهزة بالحدود المعتادة، والحقول الاختيارية الفاضية معناها الحد العادي.",
   "wizProgramHint": "أول برنامج في اللائحة، وإجمالي ساعات التخرج بتاعه. تقدر تضيف برامج تانية بعدين.",
   "wizReviewHint": "راجع البيانات، وبعدين اعمل فحص. الفحص مبيضيفش حاجة، والإنشاء بيحصل بعد ما الفحص ينجح.",
@@ -1208,5 +1208,22 @@
   "wizBack": "السابق",
   "wizNext": "التالي",
   "wizNoFile": "لسه مختارتش ملف الخطة",
-  "wizEdit": "تعديل"
+  "wizEdit": "تعديل",
+  "studySystem": "نظام الدراسة",
+  "studySystemCreditHours": "الساعات المعتمدة",
+  "studySystemSemesters": "فصلي (مواد كل فصل محددة)",
+  "studySystemAnnual": "سنوي",
+  "regulationCourseCount": "عدد مواد اللائحة",
+  "regulationCourseCountHelp": "عدد المواد في ورقة الخطة (من غير صفوف المجموعات)، والفحص بيتأكد إنه مطابق",
+  "regulationCoursesN": "{count} مادة",
+  "planCourseCountLine": "عدد المواد في الورقة {count} من {expected}",
+  "@planCourseCountLine": {
+    "placeholders": {
+      "count": {},
+      "expected": {}
+    }
+  },
+  "rejectCourseCountMismatch": "عدد المواد في ورقة الخطة مختلف عن عدد مواد اللائحة",
+  "rejectInvalidSystem": "نظام الدراسة غير معروف",
+  "rejectInvalidCourseCount": "عدد المواد لازم يكون من 1 لـ 500"
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/l10n/l10n.dart';
+import '../theme/brand.dart';
 
 /// مستطيل بينبض، بيتحط مكان المحتوى وهو بيحمّل.
 class Skeleton extends StatefulWidget {
@@ -36,9 +37,9 @@ class _SkeletonState extends State<Skeleton>
       child: Container(
         width: widget.width,
         height: widget.height,
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(widget.radius),
+          shape: Brand.shape(size: widget.radius),
         ),
       ),
     );
@@ -88,18 +89,33 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.outline),
-            const SizedBox(height: 12),
-            Text(title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium),
+            // الأيقونة جوه معيّن مقصوص بسطور الدفتر
+            Container(
+              width: 88,
+              height: 88,
+              decoration: ShapeDecoration(
+                color: context.brand.paperSunken,
+                shape: Brand.facet(
+                  size: 22,
+                  side: BorderSide(color: context.brand.hairline),
+                ),
+              ),
+              child: Icon(icon, size: 40, color: context.brand.muted),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
+            ),
             if (message != null) ...[
               const SizedBox(height: 4),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
             if (action != null) ...[const SizedBox(height: 16), action!],

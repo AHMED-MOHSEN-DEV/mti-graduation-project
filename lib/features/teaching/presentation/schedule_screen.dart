@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/brand.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -56,7 +58,10 @@ class ScheduleScreen extends ConsumerWidget {
                   for (final day in days)
                     _DayCard(
                       day: day,
-                      slots: byDay[day]!..sort((a, b) => a.meeting.start.compareTo(b.meeting.start)),
+                      slots: byDay[day]!
+                        ..sort(
+                          (a, b) => a.meeting.start.compareTo(b.meeting.start),
+                        ),
                     ),
                 ],
               ),
@@ -96,10 +101,11 @@ class _DayCard extends StatelessWidget {
                 Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
+                  decoration: ShapeDecoration(
                     color: scheme.surfaceContainerLow,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: scheme.outlineVariant),
+                    shape: Brand.shape(
+                      side: BorderSide(color: scheme.outlineVariant),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,18 +119,23 @@ class _DayCard extends StatelessWidget {
                           color: scheme.onSurfaceVariant,
                         ),
                       ),
-                      Text(slot.section.title, style: theme.textTheme.titleSmall),
+                      Text(
+                        slot.section.title,
+                        style: theme.textTheme.titleSmall,
+                      ),
                       const SizedBox(height: 4),
                       Text(
                         [
                           '${slot.meeting.start}–${slot.meeting.end}',
                           meetingKindLabel(slot.meeting.kind),
-                          if (slot.meeting.room != null && slot.meeting.room!.isNotEmpty)
+                          if (slot.meeting.room != null &&
+                              slot.meeting.room!.isNotEmpty)
                             slot.meeting.room!,
                           context.l10n.section2(slot.section.sectionNo),
                         ].join(' · '),
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: scheme.onSurfaceVariant),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),

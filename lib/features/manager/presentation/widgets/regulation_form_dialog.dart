@@ -8,8 +8,10 @@ import '../../providers/catalog_providers.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// إضافة لائحة ([regulation] = null) أو تعديل لائحة موجودة. بيرجّع true لو اتحفظ أو اتحذف.
-Future<bool> showRegulationFormDialog(BuildContext context,
-        {Regulation? regulation}) async =>
+Future<bool> showRegulationFormDialog(
+  BuildContext context, {
+  Regulation? regulation,
+}) async =>
     await showDialog<bool>(
       context: context,
       builder: (context) => RegulationFormDialog(regulation: regulation),
@@ -32,30 +34,46 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
   late final _nameAr = TextEditingController(text: widget.regulation?.nameAr);
   late final _nameEn = TextEditingController(text: widget.regulation?.nameEn);
   late final _year = TextEditingController(
-      text: widget.regulation?.effectiveYear?.toString());
+    text: widget.regulation?.effectiveYear?.toString(),
+  );
   late final _default = TextEditingController(
-      text: '${widget.regulation?.maxCreditsDefault ?? 18}');
-  late final _high =
-      TextEditingController(text: '${widget.regulation?.maxCreditsHigh ?? 21}');
+    text: '${widget.regulation?.maxCreditsDefault ?? 18}',
+  );
+  late final _high = TextEditingController(
+    text: '${widget.regulation?.maxCreditsHigh ?? 21}',
+  );
   late final _threshold = TextEditingController(
-      text: (widget.regulation?.highGpaThreshold ?? 3.0).toStringAsFixed(2));
+    text: (widget.regulation?.highGpaThreshold ?? 3.0).toStringAsFixed(2),
+  );
   late final _summer = TextEditingController(
-      text: '${widget.regulation?.maxCreditsSummer ?? 9}');
+    text: '${widget.regulation?.maxCreditsSummer ?? 9}',
+  );
   late final _low = TextEditingController(
-      text: widget.regulation?.maxCreditsLow?.toString());
+    text: widget.regulation?.maxCreditsLow?.toString(),
+  );
   late final _lowThreshold = TextEditingController(
-      text: (widget.regulation?.lowGpaThreshold ?? 2.0).toStringAsFixed(2));
+    text: (widget.regulation?.lowGpaThreshold ?? 2.0).toStringAsFixed(2),
+  );
   late final _summerLow = TextEditingController(
-      text: widget.regulation?.maxCreditsSummerLow?.toString());
+    text: widget.regulation?.maxCreditsSummerLow?.toString(),
+  );
   late final _warning = TextEditingController(
-      text: (widget.regulation?.warningGpaThreshold ?? 2.0).toStringAsFixed(2));
+    text: (widget.regulation?.warningGpaThreshold ?? 2.0).toStringAsFixed(2),
+  );
   late final _levels = [
-    for (final v in widget.regulation?.levelThresholds ?? const [20, 40, 60, 80])
+    for (final v
+        in widget.regulation?.levelThresholds ?? const [20, 40, 60, 80])
       TextEditingController(text: '$v'),
   ];
 
+  late String _system = widget.regulation?.studySystem ?? studySystems.first;
+  late final _courseCount = TextEditingController(
+    text: widget.regulation?.courseCount?.toString(),
+  );
+
   late final _improvements = TextEditingController(
-      text: widget.regulation?.maxImprovements?.toString());
+    text: widget.regulation?.maxImprovements?.toString(),
+  );
   late String? _retakeCap = widget.regulation?.retakeMaxGrade;
 
   /// التقديرات المختارة. null = كل جدول التقديرات (لائحة جديدة أو لائحة مش محددة تقديراتها).
@@ -72,8 +90,21 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
   @override
   void dispose() {
     for (final c in [
-      _code, _nameAr, _nameEn, _year, _default, _high, _threshold, _summer,
-      _low, _lowThreshold, _summerLow, _warning, _improvements, ..._levels,
+      _code,
+      _nameAr,
+      _nameEn,
+      _year,
+      _default,
+      _high,
+      _threshold,
+      _summer,
+      _low,
+      _lowThreshold,
+      _summerLow,
+      _warning,
+      _improvements,
+      _courseCount,
+      ..._levels,
     ]) {
       c.dispose();
     }
@@ -84,7 +115,9 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
     final all = ref.read(allGradesProvider).value ?? const <String>[];
     final letters = _letters;
     if (letters != null && !_lettersValid(letters)) return 'invalid_grade';
-    final result = await ref.read(catalogActionsProvider).saveRegulation(
+    final result = await ref
+        .read(catalogActionsProvider)
+        .saveRegulation(
           id: widget.regulation?.id,
           code: _code.text,
           nameAr: _nameAr.text,
@@ -95,14 +128,26 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           threshold: double.parse(_threshold.text.trim().replaceAll(',', '.')),
           maxSummer: IntField.parse(_summer)!,
           maxLow: IntField.parse(_low),
-          lowThreshold:
-              double.parse(_lowThreshold.text.trim().replaceAll(',', '.')),
+          lowThreshold: double.parse(
+            _lowThreshold.text.trim().replaceAll(',', '.'),
+          ),
           maxSummerLow: IntField.parse(_summerLow),
-          warningThreshold: double.parse(_warning.text.trim().replaceAll(',', '.')),
+          warningThreshold: double.parse(
+            _warning.text.trim().replaceAll(',', '.'),
+          ),
           levelThresholds: [for (final c in _levels) IntField.parse(c)!],
+          studySystem: _system,
+          courseCount: IntField.parse(_courseCount),
           grading: RegulationGrading(
-            gradeLetters: letters == null ? null : [for (final g in all) if (letters.contains(g)) g],
-            retakeMaxGrade: letters == null || letters.contains(_retakeCap) ? _retakeCap : null,
+            gradeLetters: letters == null
+                ? null
+                : [
+                    for (final g in all)
+                      if (letters.contains(g)) g,
+                  ],
+            retakeMaxGrade: letters == null || letters.contains(_retakeCap)
+                ? _retakeCap
+                : null,
             maxImprovements: IntField.parse(_improvements),
           ),
         );
@@ -112,14 +157,20 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
   @override
   Widget build(BuildContext context) {
     return FormDialogFrame(
-      title: _editing ? context.l10n.editRegulation : context.l10n.newRegulation,
+      title: _editing
+          ? context.l10n.editRegulation
+          : context.l10n.newRegulation,
       formKey: _formKey,
       onSubmit: _save,
       onDelete: _editing
-          ? () => ref.read(catalogActionsProvider).deleteRegulation(widget.regulation!.id)
+          ? () => ref
+                .read(catalogActionsProvider)
+                .deleteRegulation(widget.regulation!.id)
           : null,
       deleteTitle: context.l10n.deleteRegulation,
-      deleteMessage: context.l10n.theRegulationWillBeDeleted(widget.regulation?.displayName ?? ''),
+      deleteMessage: context.l10n.theRegulationWillBeDeleted(
+        widget.regulation?.displayName ?? '',
+      ),
       children: [
         TextFormField(
           key: const Key('reg-code'),
@@ -127,8 +178,12 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           autofocus: true,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: InputDecoration(labelText: context.l10n.regulationCode, helperText: context.l10n.exampleR2007),
-          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
+          decoration: InputDecoration(
+            labelText: context.l10n.regulationCode,
+            helperText: context.l10n.exampleR2007,
+          ),
+          validator: (v) =>
+              v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
@@ -136,24 +191,60 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           controller: _nameAr,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(labelText: context.l10n.regulationName),
-          validator: (v) => v == null || v.trim().isEmpty ? context.l10n.required : null,
+          validator: (v) =>
+              v == null || v.trim().isEmpty ? context.l10n.required : null,
         ),
         const SizedBox(height: 12),
         TextFormField(
           controller: _nameEn,
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
-          decoration: InputDecoration(labelText: context.l10n.englishNameOptional),
+          decoration: InputDecoration(
+            labelText: context.l10n.englishNameOptional,
+          ),
         ),
         const SizedBox(height: 12),
-        IntField(controller: _year, label: context.l10n.yearOfEffectOptional, required: false),
-        const SizedBox(height: 16),
-        Text(context.l10n.creditLimitsPerTerm,
-            style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 8),
-        IntField(key: const Key('reg-default'), controller: _default, label: context.l10n.normalMaximum),
+        IntField(
+          controller: _year,
+          label: context.l10n.yearOfEffectOptional,
+          required: false,
+        ),
         const SizedBox(height: 12),
-        IntField(key: const Key('reg-high'), controller: _high, label: context.l10n.maximumForHighGpaStudents),
+        DropdownButtonFormField<String>(
+          key: const Key('reg-system'),
+          initialValue: _system,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: context.l10n.studySystem),
+          onChanged: (v) => setState(() => _system = v ?? _system),
+          items: [
+            for (final s in studySystems)
+              DropdownMenuItem(value: s, child: Text(studySystemLabel(s))),
+          ],
+        ),
+        const SizedBox(height: 12),
+        IntField(
+          key: const Key('reg-course-count'),
+          controller: _courseCount,
+          label: context.l10n.regulationCourseCount,
+          required: false,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          context.l10n.creditLimitsPerTerm,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        const SizedBox(height: 8),
+        IntField(
+          key: const Key('reg-default'),
+          controller: _default,
+          label: context.l10n.normalMaximum,
+        ),
+        const SizedBox(height: 12),
+        IntField(
+          key: const Key('reg-high'),
+          controller: _high,
+          label: context.l10n.maximumForHighGpaStudents,
+        ),
         const SizedBox(height: 12),
         TextFormField(
           key: const Key('reg-threshold'),
@@ -162,10 +253,14 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
-              labelText: context.l10n.gpaRequiredForTheHigher, helperText: context.l10n.from0To4),
+            labelText: context.l10n.gpaRequiredForTheHigher,
+            helperText: context.l10n.from0To4,
+          ),
           validator: (v) {
             final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-            return n == null || n < 0 || n > 4 ? context.l10n.aNumberFrom0To : null;
+            return n == null || n < 0 || n > 4
+                ? context.l10n.aNumberFrom0To
+                : null;
           },
         ),
         const SizedBox(height: 12),
@@ -175,13 +270,16 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           label: context.l10n.maximumInTheSummerSemester,
         ),
         const SizedBox(height: 16),
-        Text(context.l10n.extraLimitsOptional,
-            style: Theme.of(context).textTheme.titleSmall),
+        Text(
+          context.l10n.extraLimitsOptional,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         const SizedBox(height: 4),
         Text(
           context.l10n.ifEmptyTheNormalLimits,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: Theme.of(context).colorScheme.onSurfaceVariant),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 8),
         IntField(
@@ -198,10 +296,14 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
-              labelText: context.l10n.gpaBelowWhichCountsAs, helperText: context.l10n.from0To4),
+            labelText: context.l10n.gpaBelowWhichCountsAs,
+            helperText: context.l10n.from0To4,
+          ),
           validator: (v) {
             final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-            return n == null || n < 0 || n > 4 ? context.l10n.aNumberFrom0To : null;
+            return n == null || n < 0 || n > 4
+                ? context.l10n.aNumberFrom0To
+                : null;
           },
         ),
         const SizedBox(height: 12),
@@ -212,7 +314,10 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           required: false,
         ),
         const SizedBox(height: 16),
-        Text(context.l10n.regAcademicRules, style: Theme.of(context).textTheme.titleSmall),
+        Text(
+          context.l10n.regAcademicRules,
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
         const SizedBox(height: 8),
         TextFormField(
           key: const Key('reg-warning'),
@@ -221,14 +326,21 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           textDirection: TextDirection.ltr,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
-              labelText: context.l10n.regWarningThreshold, helperText: context.l10n.regWarningHelp),
+            labelText: context.l10n.regWarningThreshold,
+            helperText: context.l10n.regWarningHelp,
+          ),
           validator: (v) {
             final n = double.tryParse((v ?? '').trim().replaceAll(',', '.'));
-            return n == null || n < 0 || n > 4 ? context.l10n.aNumberFrom0To : null;
+            return n == null || n < 0 || n > 4
+                ? context.l10n.aNumberFrom0To
+                : null;
           },
         ),
         const SizedBox(height: 12),
-        Text(context.l10n.regLevelThresholds, style: Theme.of(context).textTheme.bodyMedium),
+        Text(
+          context.l10n.regLevelThresholds,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -243,11 +355,16 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
                   onChanged: (_) => setState(() {}),
                   keyboardType: TextInputType.number,
                   textDirection: TextDirection.ltr,
-                  textInputAction: i == _levels.length - 1 ? TextInputAction.done : TextInputAction.next,
+                  textInputAction: i == _levels.length - 1
+                      ? TextInputAction.done
+                      : TextInputAction.next,
                   onFieldSubmitted: i == _levels.length - 1
                       ? (_) => FormDialogFrameState.maybeOf(context)?.submit()
                       : null,
-                  decoration: InputDecoration(labelText: context.l10n.regLevelUpTo(i + 1), isDense: true),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.regLevelUpTo(i + 1),
+                    isDense: true,
+                  ),
                   validator: (_) => _levelsValid ? null : '',
                 ),
               ),
@@ -255,12 +372,15 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
         ),
         const SizedBox(height: 4),
         Text(
-          _levelsValid ? context.l10n.regLevelsHelp : context.l10n.regLevelsInvalid,
+          _levelsValid
+              ? context.l10n.regLevelsHelp
+              : context.l10n.regLevelsInvalid,
           key: const Key('reg-levels-help'),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: _levelsValid
-                  ? Theme.of(context).colorScheme.onSurfaceVariant
-                  : Theme.of(context).colorScheme.error),
+            color: _levelsValid
+                ? Theme.of(context).colorScheme.onSurfaceVariant
+                : Theme.of(context).colorScheme.error,
+          ),
         ),
         const SizedBox(height: 16),
         ..._gradingFields(context),
@@ -274,7 +394,10 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
     final all = ref.watch(allGradesProvider).value ?? const <String>[];
     final selected = _letters ?? all.toSet();
     final valid = all.isEmpty || _lettersValid(selected);
-    final caps = [for (final g in all) if (selected.contains(g) && !_nonGraded.contains(g)) g];
+    final caps = [
+      for (final g in all)
+        if (selected.contains(g) && !_nonGraded.contains(g)) g,
+    ];
     final cap = caps.contains(_retakeCap) ? _retakeCap : null;
     return [
       Text(context.l10n.regGradingRules, style: theme.textTheme.titleSmall),
@@ -301,9 +424,14 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
         ),
         const SizedBox(height: 4),
         Text(
-          valid ? context.l10n.regGradeLettersHelp : context.l10n.regGradeLettersInvalid,
+          valid
+              ? context.l10n.regGradeLettersHelp
+              : context.l10n.regGradeLettersInvalid,
           style: theme.textTheme.bodySmall?.copyWith(
-              color: valid ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.error),
+            color: valid
+                ? theme.colorScheme.onSurfaceVariant
+                : theme.colorScheme.error,
+          ),
         ),
         const SizedBox(height: 12),
       ],
@@ -316,7 +444,10 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
         items: [
           DropdownMenuItem(value: null, child: Text(context.l10n.regNoCap)),
           for (final g in caps)
-            DropdownMenuItem(value: g, child: Text(g, textDirection: TextDirection.ltr)),
+            DropdownMenuItem(
+              value: g,
+              child: Text(g, textDirection: TextDirection.ltr),
+            ),
         ],
       ),
       const SizedBox(height: 12),

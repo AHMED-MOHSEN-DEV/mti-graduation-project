@@ -5172,7 +5172,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleDescSystemManager.
   ///
   /// In ar, this message translates to:
-  /// **'كل صلاحيات الأدمن، وزيادة الحسابات ونقل البيانات'**
+  /// **'الحسابات واللوائح والخطط ونقل البيانات'**
   String get roleDescSystemManager;
 
   /// No description provided for @youAreSignedInAs.
@@ -5304,7 +5304,7 @@ abstract class AppLocalizations {
   /// No description provided for @wizRegulationHint.
   ///
   /// In ar, this message translates to:
-  /// **'كود اللائحة واسمها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.'**
+  /// **'كود اللائحة واسمها ونظام الدراسة فيها وعدد موادها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.'**
   String get wizRegulationHint;
 
   /// No description provided for @wizLimitsHint.
@@ -5354,6 +5354,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعديل'**
   String get wizEdit;
+
+  /// No description provided for @studySystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظام الدراسة'**
+  String get studySystem;
+
+  /// No description provided for @studySystemCreditHours.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات المعتمدة'**
+  String get studySystemCreditHours;
+
+  /// No description provided for @studySystemSemesters.
+  ///
+  /// In ar, this message translates to:
+  /// **'فصلي (مواد كل فصل محددة)'**
+  String get studySystemSemesters;
+
+  /// No description provided for @studySystemAnnual.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنوي'**
+  String get studySystemAnnual;
+
+  /// No description provided for @regulationCourseCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد مواد اللائحة'**
+  String get regulationCourseCount;
+
+  /// No description provided for @regulationCourseCountHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المواد في ورقة الخطة (من غير صفوف المجموعات)، والفحص بيتأكد إنه مطابق'**
+  String get regulationCourseCountHelp;
+
+  /// No description provided for @regulationCoursesN.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مادة'**
+  String regulationCoursesN(Object count);
+
+  /// No description provided for @planCourseCountLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المواد في الورقة {count} من {expected}'**
+  String planCourseCountLine(Object count, Object expected);
+
+  /// No description provided for @rejectCourseCountMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المواد في ورقة الخطة مختلف عن عدد مواد اللائحة'**
+  String get rejectCourseCountMismatch;
+
+  /// No description provided for @rejectInvalidSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظام الدراسة غير معروف'**
+  String get rejectInvalidSystem;
+
+  /// No description provided for @rejectInvalidCourseCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد المواد لازم يكون من 1 لـ 500'**
+  String get rejectInvalidCourseCount;
 }
 
 class _AppLocalizationsDelegate

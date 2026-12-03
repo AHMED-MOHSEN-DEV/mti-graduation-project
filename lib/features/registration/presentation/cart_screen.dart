@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../core/theme/brand.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,8 +33,11 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     String successMessage,
   ) async {
     setState(() => _busy = true);
-    await runRegistrationAction(context,
-        action: action, successMessage: successMessage);
+    await runRegistrationAction(
+      context,
+      action: action,
+      successMessage: successMessage,
+    );
     if (mounted) setState(() => _busy = false);
   }
 
@@ -40,18 +45,21 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final l10n = context.l10n;
     final confirmed = await confirmAction(
       context,
-      title: item.isEnrolled ? context.l10n.deleteAnApprovedCourse : context.l10n.removeFromTheRequest,
+      title: item.isEnrolled
+          ? context.l10n.deleteAnApprovedCourse
+          : context.l10n.removeFromTheRequest,
       message: item.isEnrolled
           ? context.l10n.isAnApprovedCourseIn(item.title)
           : registration.isSubmitted
-              ? context.l10n.willBeDeletedAndYour(item.title)
-              : context.l10n.willBeRemovedFromThe2(item.title),
+          ? context.l10n.willBeDeletedAndYour(item.title)
+          : context.l10n.willBeRemovedFromThe2(item.title),
       confirmLabel: context.l10n.delete,
       destructive: true,
     );
     if (!confirmed) return;
     await _run(
-      () => ref.read(registrationActionsProvider).removeCourse(item.enrollmentId),
+      () =>
+          ref.read(registrationActionsProvider).removeCourse(item.enrollmentId),
       l10n.wasRemovedFromTheRequest(item.code),
     );
   }
@@ -61,7 +69,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final confirmed = await confirmAction(
       context,
       title: context.l10n.sendTheRequestToThe,
-      message: context.l10n.coursesCreditsWillBeSent(registration.items.length, registration.totalCredits),
+      message: context.l10n.coursesCreditsWillBeSent(
+        registration.items.length,
+        registration.totalCredits,
+      ),
       confirmLabel: context.l10n.send,
     );
     if (!confirmed) return;
@@ -83,8 +94,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   Widget _content(Registration registration) {
     final request = registration.request;
-    final banner = request == null ||
-            (request.status == RequestStatus.draft && registration.items.isEmpty)
+    final banner =
+        request == null ||
+            (request.status == RequestStatus.draft &&
+                registration.items.isEmpty)
         ? null
         : _RequestBanner(request);
 
@@ -176,16 +189,12 @@ class _RequestBanner extends StatelessWidget {
   final RegistrationRequest request;
 
   static String _description(RequestStatus status) => switch (status) {
-        RequestStatus.draft =>
-          tr.yourRequestHasntBeenSent,
-        RequestStatus.pendingAdvisor =>
-          tr.yourRequestWasSentAnd,
-        RequestStatus.pendingCoordinator =>
-          tr.theAcademicAdvisorApprovedYour,
-        RequestStatus.approved => tr.yourRegistrationForThisSemester,
-        RequestStatus.rejected =>
-          tr.yourRequestWasRejectedYou,
-      };
+    RequestStatus.draft => tr.yourRequestHasntBeenSent,
+    RequestStatus.pendingAdvisor => tr.yourRequestWasSentAnd,
+    RequestStatus.pendingCoordinator => tr.theAcademicAdvisorApprovedYour,
+    RequestStatus.approved => tr.yourRegistrationForThisSemester,
+    RequestStatus.rejected => tr.yourRequestWasRejectedYou,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -196,10 +205,11 @@ class _RequestBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: status.background(context),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        shape: Brand.shape(
+          side: BorderSide(color: color.withValues(alpha: 0.4)),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +229,10 @@ class _RequestBanner extends StatelessWidget {
                 if (request.advisorNote != null)
                   _Note(context.l10n.advisorsNote, request.advisorNote!),
                 if (request.coordinatorNote != null)
-                  _Note(context.l10n.coordinatorsNote, request.coordinatorNote!),
+                  _Note(
+                    context.l10n.coordinatorsNote,
+                    request.coordinatorNote!,
+                  ),
               ],
             ),
           ),
@@ -242,13 +255,15 @@ class _Note extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Text.rich(
-        TextSpan(children: [
-          TextSpan(
-            text: '$label: ',
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          TextSpan(text: text),
-        ]),
+        TextSpan(
+          children: [
+            TextSpan(
+              text: '$label: ',
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            TextSpan(text: text),
+          ],
+        ),
         style: theme.textTheme.bodyMedium,
       ),
     );
@@ -265,8 +280,9 @@ class _CartItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final meta =
-        theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    final meta = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
 
     return Card(
       child: Padding(
@@ -288,9 +304,13 @@ class _CartItemCard extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         StatusBadge(item.uiStatus),
-                        if (item.isImprovement) TagBadge(context.l10n.improvement),
+                        if (item.isImprovement)
+                          TagBadge(context.l10n.improvement),
                         Text(creditsLabel(item.credits), style: meta),
-                        Text(context.l10n.section3(item.sectionNo), style: meta),
+                        Text(
+                          context.l10n.section3(item.sectionNo),
+                          style: meta,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 6),
@@ -331,8 +351,9 @@ class _Summary extends StatelessWidget {
     final total = registration.totalCredits;
     final max = registration.maxCredits;
     final over = max != null && total > max;
-    final muted =
-        theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: scheme.onSurfaceVariant,
+    );
 
     return Card(
       child: Padding(
@@ -343,20 +364,22 @@ class _Summary extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(context.l10n.totalCredits,
-                      style: theme.textTheme.titleSmall),
+                  child: Text(
+                    context.l10n.totalCredits,
+                    style: theme.textTheme.titleSmall,
+                  ),
                 ),
                 Text(
                   max == null ? '$total' : context.l10n.of4(total, max),
-                  style: theme.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
             if (max != null && max > 0) ...[
               const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+              ClipRect(
                 child: LinearProgressIndicator(
                   value: (total / max).clamp(0, 1),
                   minHeight: 8,
@@ -365,7 +388,10 @@ class _Summary extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 6),
-            Text(context.l10n.numberOfCourses(registration.items.length), style: muted),
+            Text(
+              context.l10n.numberOfCourses(registration.items.length),
+              style: muted,
+            ),
             if (registration.request?.graduationExtraAllowed ?? false) ...[
               const SizedBox(height: 4),
               Text(context.l10n.youreAllowedOneExtraCourse, style: muted),

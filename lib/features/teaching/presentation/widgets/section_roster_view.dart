@@ -17,7 +17,7 @@ import '../../../../core/l10n/l10n.dart';
 Map<String, String> get _messages => {
   'not_found': tr.theStudentIsntRegisteredIn,
   'invalid_grade': tr.thisGradeCantBeRecorded,
-    };
+};
 
 /// كشف طلاب شعبة ورصد درجاتهم. كل تقدير بيتحفظ لحظة اختياره ويوصل للطالب كإشعار.
 /// بيتعرض جنب القائمة على الديسكتوب، وكصفحة على الموبايل.
@@ -72,7 +72,11 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            CourseHeading(code: section.code, title: section.title, large: true),
+            CourseHeading(
+              code: section.code,
+              title: section.title,
+              large: true,
+            ),
             const SizedBox(height: 4),
             Text(
               [
@@ -80,8 +84,9 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
                 creditsLabel(section.credits),
                 section.semesterLabel,
               ].join(' · '),
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 8),
             MeetingsList(section.meetings),
@@ -89,21 +94,25 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
             Row(
               children: [
                 Expanded(
-                  child: Text(context.l10n.registeredStudents(students.length),
-                      style: theme.textTheme.titleSmall),
+                  child: Text(
+                    context.l10n.registeredStudents(students.length),
+                    style: theme.textTheme.titleSmall,
+                  ),
                 ),
                 Text(
-                  students.isEmpty ? '' : context.l10n.ofRecorded(graded, students.length),
+                  students.isEmpty
+                      ? ''
+                      : context.l10n.ofRecorded(graded, students.length),
                   key: const Key('graded-count'),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
             if (students.isNotEmpty) ...[
               const SizedBox(height: 6),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+              ClipRect(
                 child: LinearProgressIndicator(
                   value: graded / students.length,
                   minHeight: 6,
@@ -133,7 +142,10 @@ class _SectionRosterViewState extends ConsumerState<SectionRosterView> {
             else if (shown.isEmpty)
               SizedBox(
                 height: 200,
-                child: EmptyView(icon: Icons.search_off, title: context.l10n.noResults),
+                child: EmptyView(
+                  icon: Icons.search_off,
+                  title: context.l10n.noResults,
+                ),
               )
             else
               for (final s in shown)
@@ -206,8 +218,9 @@ class _StudentRow extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12),
                 child: SizedBox.square(
-                    dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2.5)),
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
               )
             else
               DropdownButton<String?>(
@@ -217,8 +230,12 @@ class _StudentRow extends StatelessWidget {
                 underline: const SizedBox.shrink(),
                 onChanged: onGrade,
                 items: [
-                  DropdownMenuItem(value: null, child: Text(context.l10n.noGrade)),
-                  for (final g in options) DropdownMenuItem(value: g, child: Text(g)),
+                  DropdownMenuItem(
+                    value: null,
+                    child: Text(context.l10n.noGrade),
+                  ),
+                  for (final g in options)
+                    DropdownMenuItem(value: g, child: Text(g)),
                 ],
               ),
           ],

@@ -54,6 +54,12 @@ abstract final class AppRoutes {
   static const manageAccounts = '/admin/manage/accounts';
   static const manageRegulations = '/admin/manage/regulations';
   static const manageData = '/admin/manage/data';
+
+  /// الشاشات المسموحة لمسئول النظام تحت `/admin`: إدارة النظام، والمواد ومتطلباتها.
+  static bool managerAllowed(String location) =>
+      location.startsWith(adminManage) ||
+      location == adminHome ||
+      location.startsWith('/admin/course/');
 }
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -84,10 +90,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // كل دور محصور في الـ routes بتاعته
       if (!location.startsWith(userRole.homePath)) return userRole.landingPath;
       // الحسابات ونقل البيانات لمسئول النظام بس؛ اللوائح للأدمن كمان
-      final managerOnly = location.startsWith(AppRoutes.manageAccounts) ||
+      final managerOnly =
+          location.startsWith(AppRoutes.manageAccounts) ||
           location.startsWith(AppRoutes.manageData);
       if (managerOnly && userRole != UserRole.systemManager) {
-        return userRole.homePath;
+        return userRole.landingPath;
+      }
+      // مسئول النظام: الحسابات والبيانات واللوائح والمواد بس (مش العمليات اليومية ولا الدرجات)
+      if (userRole == UserRole.systemManager &&
+          !AppRoutes.managerAllowed(location)) {
+        return userRole.landingPath;
       }
       return null;
     },
@@ -122,8 +134,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
         GoRoute(
           path: '$base/student/:studentId',
-          builder: (context, state) =>
-              StaffStudentPlanScreen(studentId: state.pathParameters['studentId']!),
+          builder: (context, state) => StaffStudentPlanScreen(
+            studentId: state.pathParameters['studentId']!,
+          ),
         ),
       ],
       // صفحات كاملة للمرشد (فوق الـ shell) للموبايل والتابلت
@@ -150,228 +163,274 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
 /// شاشات الطالب: كل tab ليه navigation stack لوحده.
 RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          StudentShell(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.studentHome,
-            builder: (context, state) => const StudentHomeScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.studentCourses,
-            builder: (context, state) => const CoursesScreen(),
-            routes: [
-              // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
-              GoRoute(
-                path: ':sectionId',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (context, state) => SectionDetailsScreen(
-                  sectionId: int.tryParse(state.pathParameters['sectionId']!),
-                ),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.studentCart,
-            builder: (context, state) => const CartScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.studentPlan,
-            builder: (context, state) => const StudyPlanScreen(),
-          ),
-        ]),
+  builder: (context, state, navigationShell) =>
+      StudentShell(navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.studentHome,
+          builder: (context, state) => const StudentHomeScreen(),
+        ),
       ],
-    );
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.studentCourses,
+          builder: (context, state) => const CoursesScreen(),
+          routes: [
+            // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
+            GoRoute(
+              path: ':sectionId',
+              parentNavigatorKey: _rootNavigatorKey,
+              builder: (context, state) => SectionDetailsScreen(
+                sectionId: int.tryParse(state.pathParameters['sectionId']!),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.studentCart,
+          builder: (context, state) => const CartScreen(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.studentPlan,
+          builder: (context, state) => const StudyPlanScreen(),
+        ),
+      ],
+    ),
+  ],
+);
 
 /// شاشات عضو هيئة التدريس: شعبه ورصد الدرجات، وجدوله الأسبوعي.
 RouteBase _instructorRoutes() => StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          InstructorShell(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.instructorHome,
-            builder: (context, state) => const TeachingSectionsScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/instructor/schedule',
-            builder: (context, state) => const ScheduleScreen(),
-          ),
-        ]),
+  builder: (context, state, navigationShell) =>
+      InstructorShell(navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.instructorHome,
+          builder: (context, state) => const TeachingSectionsScreen(),
+        ),
       ],
-    );
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/instructor/schedule',
+          builder: (context, state) => const ScheduleScreen(),
+        ),
+      ],
+    ),
+  ],
+);
 
 /// شاشات منسق البرنامج: نظرة عامة، الاعتماد النهائي، الطلاب، الشعب، الإنذارات.
 RouteBase _coordinatorRoutes() => StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          CoordinatorShell(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.coordinatorHome,
-            builder: (context, state) => const OverviewScreen(
-              basePath: AppRoutes.coordinatorHome,
-              studentsPath: '/coordinator/students',
-            ),
+  builder: (context, state, navigationShell) =>
+      CoordinatorShell(navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.coordinatorHome,
+          builder: (context, state) => const OverviewScreen(
+            basePath: AppRoutes.coordinatorHome,
+            studentsPath: '/coordinator/students',
           ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/coordinator/requests',
-            builder: (context, state) =>
-                const ApprovalsScreen(basePath: AppRoutes.coordinatorHome),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/coordinator/students',
-            builder: (context, state) =>
-                const StaffStudentsScreen(basePath: AppRoutes.coordinatorHome),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/coordinator/sections',
-            builder: (context, state) => const SectionsScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/coordinator/warnings',
-            builder: (context, state) => const WarningsScreen(),
-          ),
-        ]),
+        ),
       ],
-    );
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/coordinator/requests',
+          builder: (context, state) =>
+              const ApprovalsScreen(basePath: AppRoutes.coordinatorHome),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/coordinator/students',
+          builder: (context, state) =>
+              const StaffStudentsScreen(basePath: AppRoutes.coordinatorHome),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/coordinator/sections',
+          builder: (context, state) => const SectionsScreen(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/coordinator/warnings',
+          builder: (context, state) => const WarningsScreen(),
+        ),
+      ],
+    ),
+  ],
+);
 
 /// شاشات المرشد الأكاديمي: طلبات التسجيل وطلابه.
 RouteBase _advisorRoutes() => StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          AdvisorShell(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.advisorHome,
-            builder: (context, state) => const RequestsScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.advisorStudents,
-            builder: (context, state) => const StudentsScreen(),
-          ),
-        ]),
+  builder: (context, state, navigationShell) =>
+      AdvisorShell(navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.advisorHome,
+          builder: (context, state) => const RequestsScreen(),
+        ),
       ],
-    );
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.advisorStudents,
+          builder: (context, state) => const StudentsScreen(),
+        ),
+      ],
+    ),
+  ],
+);
 
 /// شاشات الأدمن: المتطلبات السابقة ودرجات الطلاب،
 /// ومعاهم شاشات مسئول النظام (الحسابات، ...) تحت `/admin/manage`.
 /// ترتيب الـ branches هنا هو اللي بيعتمد عليه `AdminShell`.
 RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          AdminShell(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.adminHome,
-            builder: (context, state) => const AdminPrerequisitesScreen(),
-            routes: [
-              // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
-              GoRoute(
-                path: 'course/:courseId',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (context, state) => CoursePrerequisitesScreen(
-                  courseId: int.tryParse(state.pathParameters['courseId']!),
-                ),
+  builder: (context, state, navigationShell) =>
+      AdminShell(navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.adminHome,
+          builder: (context, state) => const AdminPrerequisitesScreen(),
+          routes: [
+            // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
+            GoRoute(
+              path: 'course/:courseId',
+              parentNavigatorKey: _rootNavigatorKey,
+              builder: (context, state) => CoursePrerequisitesScreen(
+                courseId: int.tryParse(state.pathParameters['courseId']!),
               ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.adminStudents,
-            builder: (context, state) => const AdminStudentsScreen(),
-            routes: [
-              GoRoute(
-                path: ':studentId',
-                builder: (context, state) => StudentGradesScreen(
-                  studentId: state.pathParameters['studentId']!,
-                ),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.manageAccounts,
-            builder: (context, state) => const AccountsScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.manageRegulations,
-            builder: (context, state) => const RegulationsScreen(),
-            routes: [
-              // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
-              GoRoute(
-                path: 'programs/:programId',
-                parentNavigatorKey: _rootNavigatorKey,
-                builder: (context, state) => ProgramPlanScreen(
-                  programId: int.tryParse(state.pathParameters['programId']!),
-                ),
-              ),
-            ],
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.manageData,
-            builder: (context, state) => const DataScreen(),
-          ),
-        ]),
-        // العمليات اليومية للأدمن (نفس شاشات المنسق + الفصول والشعب)
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: AppRoutes.adminOverview,
-            builder: (context, state) => const OverviewScreen(
-              basePath: AppRoutes.adminHome,
-              studentsPath: AppRoutes.adminStudents,
             ),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/admin/requests',
-            builder: (context, state) =>
-                const ApprovalsScreen(basePath: AppRoutes.adminHome),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/admin/semesters',
-            builder: (context, state) => const SemestersScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/admin/sections',
-            builder: (context, state) => const SectionsAdminScreen(),
-          ),
-        ]),
-        StatefulShellBranch(routes: [
-          GoRoute(
-            path: '/admin/warnings',
-            builder: (context, state) => const WarningsScreen(),
-          ),
-        ]),
+          ],
+        ),
       ],
-    );
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.adminStudents,
+          builder: (context, state) => const AdminStudentsScreen(),
+          routes: [
+            GoRoute(
+              path: ':studentId',
+              builder: (context, state) => StudentGradesScreen(
+                studentId: state.pathParameters['studentId']!,
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.manageAccounts,
+          builder: (context, state) => const AccountsScreen(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.manageRegulations,
+          builder: (context, state) => const RegulationsScreen(),
+          routes: [
+            // صفحة كاملة فوق الـ shell (للموبايل والتابلت)
+            GoRoute(
+              path: 'programs/:programId',
+              parentNavigatorKey: _rootNavigatorKey,
+              builder: (context, state) => ProgramPlanScreen(
+                programId: int.tryParse(state.pathParameters['programId']!),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.manageData,
+          builder: (context, state) => const DataScreen(),
+        ),
+      ],
+    ),
+    // العمليات اليومية للأدمن (نفس شاشات المنسق + الفصول والشعب)
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.adminOverview,
+          builder: (context, state) => const OverviewScreen(
+            basePath: AppRoutes.adminHome,
+            studentsPath: AppRoutes.adminStudents,
+          ),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/admin/requests',
+          builder: (context, state) =>
+              const ApprovalsScreen(basePath: AppRoutes.adminHome),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/admin/semesters',
+          builder: (context, state) => const SemestersScreen(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/admin/sections',
+          builder: (context, state) => const SectionsAdminScreen(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: '/admin/warnings',
+          builder: (context, state) => const WarningsScreen(),
+        ),
+      ],
+    ),
+  ],
+);

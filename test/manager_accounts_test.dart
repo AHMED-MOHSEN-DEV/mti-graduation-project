@@ -108,13 +108,12 @@ void main() {
 
       expect(find.byType(AccountsScreen), findsOneWidget);
       expect(find.text('الحسابات'), findsWidgets);
-      // التبويبات الكتير: كلها في الـ rail على الديسكتوب، وعلى الموبايل بعضها في "المزيد"
-      if (size == desktop) {
-        for (final tab in ['اللوائح', 'المواد', 'الدرجات', 'البيانات']) {
-          expect(find.text(tab), findsOneWidget, reason: tab);
-        }
-      } else {
-        expect(find.text('المزيد'), findsOneWidget);
+      // مسئول النظام: الحسابات والبيانات واللوائح والمواد بس، من غير العمليات اليومية والدرجات
+      for (final tab in ['اللوائح', 'المواد', 'البيانات']) {
+        expect(find.text(tab), findsWidgets, reason: tab);
+      }
+      for (final tab in ['الدرجات', 'الاعتماد', 'الشعب', 'المزيد']) {
+        expect(find.text(tab), findsNothing, reason: tab);
       }
       // الطلاب أول فلتر
       expect(find.text('20260001'), findsOneWidget);
@@ -139,6 +138,16 @@ void main() {
         .go('/admin/manage/accounts');
     await tester.pumpAndSettle();
     expect(find.byType(AccountsScreen), findsNothing);
+  });
+
+  testWidgets('system manager cannot open approvals or grades, even by url',
+      (tester) async {
+    await pumpManagerApp(tester, size: desktop);
+    for (final path in ['/admin/requests', '/admin/students', '/admin/overview', '/admin/sections']) {
+      GoRouter.of(tester.element(find.byType(Scaffold).first)).go(path);
+      await tester.pumpAndSettle();
+      expect(find.byType(AccountsScreen), findsOneWidget, reason: path);
+    }
   });
 
   testWidgets('search filters the accounts list', (tester) async {

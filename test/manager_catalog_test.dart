@@ -219,6 +219,7 @@ void main() {
     expect(env.catalog.calls,
         [
           'save_regulation(null, R2, لائحة جديدة 2030, null, 15, 21, 3.5, 9, warning=2.0, levels=20/40/60/80)',
+          'profile(99, credit_hours, null)',
           'grading(99, all, null, null)',
         ]);
   });
@@ -418,6 +419,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(env.catalog.calls, [
       'save_regulation(null, R3, لائحة 2030, null, 18, 21, 3.0, 9, warning=1.75, levels=25/50/70/85)',
+      'profile(99, credit_hours, null)',
       'grading(99, all, null, null)',
     ]);
   });
@@ -511,6 +513,7 @@ void main() {
     Future<void> fillToSheet(WidgetTester tester) async {
       await tester.enterText(find.byKey(const Key('wiz-reg-code')), 'R2022');
       await tester.enterText(find.byKey(const Key('wiz-reg-name')), 'لائحة 2022');
+      await tester.enterText(find.byKey(const Key('wiz-course-count')), '2');
       await next(tester);
       await next(tester);
       await tester.enterText(find.byKey(const Key('wiz-prog-code')), 'COMM22');
@@ -546,6 +549,8 @@ void main() {
       final call = env.catalog.packageCalls.last;
       expect(call['dryRun'], isFalse);
       expect((call['regulation'] as Map)['code'], 'R2022');
+      expect((call['regulation'] as Map)['study_system'], 'credit_hours');
+      expect((call['regulation'] as Map)['course_count'], 2);
       expect((call['regulation'] as Map)['max_credits_default'], 18);
       expect((call['regulation'] as Map)['max_credits_low'], isNull);
       expect((call['program'] as Map)['code'], 'COMM22');

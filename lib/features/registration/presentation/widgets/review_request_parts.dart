@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/brand.dart';
+
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
@@ -20,13 +22,18 @@ class RequestStudentHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CourseHeading(code: request.universityCode, title: request.fullName, large: true),
+        CourseHeading(
+          code: request.universityCode,
+          title: request.fullName,
+          large: true,
+        ),
         const SizedBox(height: 4),
         Text(request.programName, style: muted),
         const SizedBox(height: 12),
@@ -34,9 +41,14 @@ class RequestStudentHeader extends StatelessWidget {
           spacing: 24,
           runSpacing: 8,
           children: [
-            _Stat(context.l10n.cumulativeGpa, request.gpa?.toStringAsFixed(2) ?? '—'),
-            _Stat(context.l10n.creditsEarned,
-                context.l10n.of6(request.earnedCredits, request.programCredits)),
+            _Stat(
+              context.l10n.cumulativeGpa,
+              request.gpa?.toStringAsFixed(2) ?? '—',
+            ),
+            _Stat(
+              context.l10n.creditsEarned,
+              context.l10n.of6(request.earnedCredits, request.programCredits),
+            ),
             _Stat(context.l10n.level, levelLabel(request.level)),
           ],
         ),
@@ -59,9 +71,12 @@ class _Stat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label,
-            style: theme.textTheme.labelMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
         Text(value, style: theme.textTheme.titleMedium),
       ],
     );
@@ -69,7 +84,11 @@ class _Stat extends StatelessWidget {
 }
 
 class RequestStatusBanner extends StatelessWidget {
-  const RequestStatusBanner(this.request, {super.key, required this.statusLabel});
+  const RequestStatusBanner(
+    this.request, {
+    super.key,
+    required this.statusLabel,
+  });
 
   final ReviewRequest request;
 
@@ -86,10 +105,11 @@ class RequestStatusBanner extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: status.background(context),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
+        shape: Brand.shape(
+          side: BorderSide(color: color.withValues(alpha: 0.4)),
+        ),
       ),
       child: Row(
         children: [
@@ -99,14 +119,19 @@ class RequestStatusBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(statusLabel(request.status),
-                    style: theme.textTheme.titleSmall?.copyWith(color: color)),
+                Text(
+                  statusLabel(request.status),
+                  style: theme.textTheme.titleSmall?.copyWith(color: color),
+                ),
                 Text(
                   [
                     context.l10n.semester2(request.semesterLabel),
-                    if (submitted != null) context.l10n.sentOn(formatDate(submitted)),
+                    if (submitted != null)
+                      context.l10n.sentOn(formatDate(submitted)),
                     if (request.addDeadline != null && request.isPending)
-                      context.l10n.addDeadline3(formatDate(request.addDeadline!)),
+                      context.l10n.addDeadline3(
+                        formatDate(request.addDeadline!),
+                      ),
                   ].join(' · '),
                   style: theme.textTheme.bodySmall,
                 ),
@@ -138,22 +163,30 @@ class RequestCreditsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(context.l10n.totalCredits, style: theme.textTheme.titleSmall)),
+                Expanded(
+                  child: Text(
+                    context.l10n.totalCredits,
+                    style: theme.textTheme.titleSmall,
+                  ),
+                ),
                 Text(
                   max == null ? '$total' : context.l10n.of4(total, max),
                   key: const Key('request-credits'),
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
             if (max != null && max > 0) ...[
               const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+              ClipRect(
                 child: LinearProgressIndicator(
                   value: (total / max).clamp(0, 1).toDouble(),
                   minHeight: 8,
-                  color: request.overLimit ? UiStatus.warning.color(context) : null,
+                  color: request.overLimit
+                      ? UiStatus.warning.color(context)
+                      : null,
                 ),
               ),
             ],
@@ -162,7 +195,8 @@ class RequestCreditsCard extends StatelessWidget {
               [
                 context.l10n.courses3(request.items.length),
                 if (request.overLimit) context.l10n.aboveTheMaximumAllowed,
-                if (request.graduationExtraAllowed) context.l10n.anExtraCourseForGraduation2,
+                if (request.graduationExtraAllowed)
+                  context.l10n.anExtraCourseForGraduation2,
               ].join(' · '),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: request.overLimit
@@ -185,8 +219,9 @@ class RequestItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final meta = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final meta = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),

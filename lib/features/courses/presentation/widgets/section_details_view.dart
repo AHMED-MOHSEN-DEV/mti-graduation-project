@@ -32,8 +32,11 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
     String successMessage,
   ) async {
     setState(() => _busy = true);
-    await runRegistrationAction(context,
-        action: action, successMessage: successMessage);
+    await runRegistrationAction(
+      context,
+      action: action,
+      successMessage: successMessage,
+    );
     if (mounted) setState(() => _busy = false);
   }
 
@@ -56,16 +59,15 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
   }
 
   Future<void> _joinWaitlist() => _run(
-        () => ref
-            .read(registrationActionsProvider)
-            .joinWaitlist(_section.sectionId),
-        context.l10n.youJoinedTheWaitlist,
-      );
+    () =>
+        ref.read(registrationActionsProvider).joinWaitlist(_section.sectionId),
+    context.l10n.youJoinedTheWaitlist,
+  );
 
   Future<void> _removeFromCart(int enrollmentId) => _run(
-        () => ref.read(registrationActionsProvider).removeCourse(enrollmentId),
-        context.l10n.wasRemovedFromTheRequest(_section.code),
-      );
+    () => ref.read(registrationActionsProvider).removeCourse(enrollmentId),
+    context.l10n.wasRemovedFromTheRequest(_section.code),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -86,8 +88,11 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
             StatusBadge(status, label: section.statusLabel),
             if (section.alreadyPassed) TagBadge(context.l10n.improvement),
             if (section.onWaitlist)
-              StatusBadge(UiStatus.warning,
-                  label: context.l10n.onTheWaitlist, showIcon: false),
+              StatusBadge(
+                UiStatus.warning,
+                label: context.l10n.onTheWaitlist,
+                showIcon: false,
+              ),
           ],
         ),
         const SizedBox(height: 12),
@@ -95,32 +100,38 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           [
             creditsLabel(section.credits),
             context.l10n.section3(section.sectionNo),
-            section.requirement == 'elective' ? context.l10n.elective : context.l10n.compulsory,
+            section.requirement == 'elective'
+                ? context.l10n.elective
+                : context.l10n.compulsory,
             if (section.electiveGroup != null) section.electiveGroup!,
           ].join(' · '),
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: scheme.onSurfaceVariant),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
         ),
         if (section.alreadyPassed) ...[
           const SizedBox(height: 8),
           Text(
             context.l10n.youHaveAlreadyPassedThis,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: scheme.onSurfaceVariant),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
           ),
         ],
         _SectionTitle(context.l10n.prerequisites2),
         if (section.prerequisites.isEmpty)
-          Text(context.l10n.noPrerequisites2,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant))
+          Text(
+            context.l10n.noPrerequisites2,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          )
         else
           for (final p in section.prerequisites) _PrerequisiteRow(p),
         _SectionTitle(context.l10n.meetings),
         MeetingsList(section.meetings),
         _SectionTitle(context.l10n.seats),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+        ClipRect(
           child: LinearProgressIndicator(
             value: section.capacity == 0
                 ? 0
@@ -134,10 +145,18 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
         const SizedBox(height: 6),
         Text(
           section.remainingSeats == 0
-              ? context.l10n.theSectionIsFullOf(section.enrolledCount, section.capacity)
-              : context.l10n.leftOf(seatsLabel(section.remainingSeats), section.enrolledCount, section.capacity),
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: scheme.onSurfaceVariant),
+              ? context.l10n.theSectionIsFullOf(
+                  section.enrolledCount,
+                  section.capacity,
+                )
+              : context.l10n.leftOf(
+                  seatsLabel(section.remainingSeats),
+                  section.enrolledCount,
+                  section.capacity,
+                ),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 24),
         ..._actions(context),
@@ -150,7 +169,9 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
     const size = Size.fromHeight(48);
     final spinner = _busy
         ? const SizedBox.square(
-            dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.5))
+            dimension: 20,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          )
         : null;
 
     if (section.myStatus == 'enrolled') {
@@ -165,8 +186,10 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
     }
 
     if (section.myStatus == 'requested') {
-      final item =
-          ref.watch(registrationProvider).value?.itemForSection(section.sectionId);
+      final item = ref
+          .watch(registrationProvider)
+          .value
+          ?.itemForSection(section.sectionId);
       return [
         FilledButton.tonalIcon(
           onPressed: null,
@@ -206,9 +229,11 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           onPressed: _busy || section.onWaitlist ? null : _joinWaitlist,
           style: FilledButton.styleFrom(minimumSize: size),
           icon: spinner ?? const Icon(Icons.playlist_add),
-          label: Text(section.onWaitlist
-              ? context.l10n.youAreOnTheWaitlist
-              : context.l10n.joinTheWaitlist),
+          label: Text(
+            section.onWaitlist
+                ? context.l10n.youAreOnTheWaitlist
+                : context.l10n.joinTheWaitlist,
+          ),
         ),
         const SizedBox(height: 8),
         _Reason(
@@ -240,9 +265,9 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 20, bottom: 8),
-        child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-      );
+    padding: const EdgeInsets.only(top: 20, bottom: 8),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
 }
 
 class _PrerequisiteRow extends StatelessWidget {
@@ -252,8 +277,7 @@ class _PrerequisiteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status =
-        prerequisite.passed ? UiStatus.available : UiStatus.rejected;
+    final status = prerequisite.passed ? UiStatus.available : UiStatus.rejected;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -263,12 +287,16 @@ class _PrerequisiteRow extends StatelessWidget {
             prerequisite.passed ? Icons.check_circle : Icons.cancel,
             size: 20,
             color: status.color(context),
-            semanticLabel: prerequisite.passed ? context.l10n.passed2 : context.l10n.notPassed,
+            semanticLabel: prerequisite.passed
+                ? context.l10n.passed2
+                : context.l10n.notPassed,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: CourseHeading(
-                code: prerequisite.code, title: prerequisite.title),
+              code: prerequisite.code,
+              title: prerequisite.title,
+            ),
           ),
         ],
       ),
@@ -284,11 +312,11 @@ class _Reason extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        textAlign: TextAlign.center,
-        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: status.color(context),
-              fontWeight: FontWeight.w500,
-            ),
-      );
+    text,
+    textAlign: TextAlign.center,
+    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+      color: status.color(context),
+      fontWeight: FontWeight.w500,
+    ),
+  );
 }

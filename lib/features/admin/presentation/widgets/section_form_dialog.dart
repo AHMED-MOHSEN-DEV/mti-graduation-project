@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/theme/brand.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/formatters.dart';
@@ -14,7 +16,7 @@ import '../../../../core/l10n/l10n.dart';
 Map<String, String> get _messages => {
   ...catalogMessages,
   'has_enrollments': tr.aSectionWithRegisteredStudents,
-    };
+};
 
 /// إضافة شعبة ([section] = null) أو تعديل شعبة موجودة، ومواعيدها ومدرسها.
 /// بيرجّع true لو اتحفظت أو اتحذفت.
@@ -25,16 +27,22 @@ Future<bool> showSectionFormDialog(
 }) async =>
     await showDialog<bool>(
       context: context,
-      builder: (context) => SectionFormDialog(semesterId: semesterId, section: section),
+      builder: (context) =>
+          SectionFormDialog(semesterId: semesterId, section: section),
     ) ??
     false;
 
 /// ميعاد وهو بيتعدل (الحقول بتتحكم فيها controllers).
 class _MeetingRow {
-  _MeetingRow({this.day = 0, String start = '', String end = '', this.kind = 'lecture', String room = ''})
-      : start = TextEditingController(text: start),
-        end = TextEditingController(text: end),
-        room = TextEditingController(text: room);
+  _MeetingRow({
+    this.day = 0,
+    String start = '',
+    String end = '',
+    this.kind = 'lecture',
+    String room = '',
+  }) : start = TextEditingController(text: start),
+       end = TextEditingController(text: end),
+       room = TextEditingController(text: room);
 
   int day;
   String kind;
@@ -49,7 +57,12 @@ class _MeetingRow {
   }
 
   MeetingInput toInput() => MeetingInput(
-      day: day, start: start.text.trim(), end: end.text.trim(), kind: kind, room: room.text.trim());
+    day: day,
+    start: start.text.trim(),
+    end: end.text.trim(),
+    kind: kind,
+    room: room.text.trim(),
+  );
 }
 
 class SectionFormDialog extends ConsumerStatefulWidget {
@@ -64,12 +77,21 @@ class SectionFormDialog extends ConsumerStatefulWidget {
 
 class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
   final _formKey = GlobalKey<FormState>();
-  late final _sectionNo = TextEditingController(text: '${widget.section?.sectionNo ?? 1}');
-  late final _capacity = TextEditingController(text: '${widget.section?.capacity ?? 40}');
+  late final _sectionNo = TextEditingController(
+    text: '${widget.section?.sectionNo ?? 1}',
+  );
+  late final _capacity = TextEditingController(
+    text: '${widget.section?.capacity ?? 40}',
+  );
   late final List<_MeetingRow> _meetings = [
     for (final m in widget.section?.meetings ?? const [])
       _MeetingRow(
-          day: m.day, start: m.start, end: m.end, kind: m.kind, room: m.room ?? ''),
+        day: m.day,
+        start: m.start,
+        end: m.end,
+        kind: m.kind,
+        room: m.room ?? '',
+      ),
   ];
   CourseInfo? _course;
   late String? _instructorId = widget.section?.instructorId;
@@ -109,7 +131,9 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
     if (!saved.ok) return saved.result;
 
     _sectionId = saved.id;
-    return actions.setSectionMeetings(saved.id!, [for (final m in _meetings) m.toInput()]);
+    return actions.setSectionMeetings(saved.id!, [
+      for (final m in _meetings) m.toInput(),
+    ]);
   }
 
   @override
@@ -119,20 +143,27 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
         ref.watch(instructorsProvider).value ?? const <InstructorOption>[];
     final courseTitle = _course == null
         ? (widget.section == null
-            ? null
-            : (code: widget.section!.code, title: widget.section!.title))
+              ? null
+              : (code: widget.section!.code, title: widget.section!.title))
         : (code: _course!.code, title: _course!.title);
 
     return FormDialogFrame(
-      title: widget.section == null ? context.l10n.newSection : context.l10n.editSection,
+      title: widget.section == null
+          ? context.l10n.newSection
+          : context.l10n.editSection,
       formKey: _formKey,
       messages: _messages,
       onSubmit: _save,
       onDelete: widget.section == null
           ? null
-          : () => ref.read(operationsActionsProvider).deleteSection(widget.section!.sectionId),
+          : () => ref
+                .read(operationsActionsProvider)
+                .deleteSection(widget.section!.sectionId),
       deleteTitle: context.l10n.deleteSection,
-      deleteMessage: context.l10n.sectionOfWillBeDeleted(widget.section?.sectionNo ?? 0, widget.section?.code ?? ''),
+      deleteMessage: context.l10n.sectionOfWillBeDeleted(
+        widget.section?.sectionNo ?? 0,
+        widget.section?.code ?? '',
+      ),
       width: 520,
       children: [
         InputDecorator(
@@ -141,17 +172,25 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
             children: [
               Expanded(
                 child: courseTitle == null
-                    ? Text(context.l10n.noCourseSelectedYet,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant))
-                    : CourseHeading(code: courseTitle.code, title: courseTitle.title),
+                    ? Text(
+                        context.l10n.noCourseSelectedYet,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      )
+                    : CourseHeading(
+                        code: courseTitle.code,
+                        title: courseTitle.title,
+                      ),
               ),
               // المادة بتتحدد وقت الإنشاء بس؛ الشعبة اللي فيها طلاب مادتها ثابتة
               if (!_editing)
                 TextButton(
                   key: const Key('pick-course'),
                   onPressed: _pickCourse,
-                  child: Text(_course == null ? context.l10n.choose : context.l10n.change),
+                  child: Text(
+                    _course == null ? context.l10n.choose : context.l10n.change,
+                  ),
                 ),
             ],
           ),
@@ -160,10 +199,15 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
           Padding(
             padding: const EdgeInsetsDirectional.only(top: 4, end: 12),
             child: FormField<bool>(
-              validator: (_) => _course == null ? context.l10n.chooseACourse : null,
+              validator: (_) =>
+                  _course == null ? context.l10n.chooseACourse : null,
               builder: (state) => state.hasError
-                  ? Text(state.errorText!,
-                      style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error))
+                  ? Text(
+                      state.errorText!,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    )
                   : const SizedBox.shrink(),
             ),
           ),
@@ -173,32 +217,51 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
           children: [
             Expanded(
               child: IntField(
-                  key: const Key('section-no'), controller: _sectionNo, label: context.l10n.sectionNumber),
+                key: const Key('section-no'),
+                controller: _sectionNo,
+                label: context.l10n.sectionNumber,
+              ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: IntField(
-                  key: const Key('section-capacity'), controller: _capacity, label: context.l10n.capacity),
+                key: const Key('section-capacity'),
+                controller: _capacity,
+                label: context.l10n.capacity,
+              ),
             ),
           ],
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String?>(
           key: const Key('section-instructor'),
-          initialValue: instructors.any((i) => i.id == _instructorId) ? _instructorId : null,
+          initialValue: instructors.any((i) => i.id == _instructorId)
+              ? _instructorId
+              : null,
           isExpanded: true,
           decoration: InputDecoration(labelText: context.l10n.instructor),
           onChanged: (id) => setState(() => _instructorId = id),
           items: [
-            DropdownMenuItem(value: null, child: Text(context.l10n.noInstructor)),
+            DropdownMenuItem(
+              value: null,
+              child: Text(context.l10n.noInstructor),
+            ),
             for (final i in instructors)
-              DropdownMenuItem(value: i.id, child: Text('${i.universityCode} · ${i.fullName}')),
+              DropdownMenuItem(
+                value: i.id,
+                child: Text('${i.universityCode} · ${i.fullName}'),
+              ),
           ],
         ),
         const SizedBox(height: 16),
         Row(
           children: [
-            Expanded(child: Text(context.l10n.meetings, style: theme.textTheme.titleSmall)),
+            Expanded(
+              child: Text(
+                context.l10n.meetings,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
             TextButton.icon(
               key: const Key('add-meeting'),
               onPressed: () => setState(() => _meetings.add(_MeetingRow())),
@@ -208,9 +271,12 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
           ],
         ),
         if (_meetings.isEmpty)
-          Text(context.l10n.noMeetingsAddedASection,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            context.l10n.noMeetingsAddedASection,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         for (final (i, m) in _meetings.indexed)
           _MeetingEditor(
             key: ObjectKey(m),
@@ -238,17 +304,19 @@ class _MeetingEditor extends StatelessWidget {
   final VoidCallback onChanged;
   final VoidCallback onRemove;
 
-  String? _time(String? v) =>
-      MeetingInput.validTime(v ?? '') ? null : 'HH:mm';
+  String? _time(String? v) => MeetingInput.validTime(v ?? '') ? null : 'HH:mm';
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-          borderRadius: BorderRadius.circular(10),
+        decoration: ShapeDecoration(
+          shape: Brand.shape(
+            side: BorderSide(
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(10),
@@ -261,7 +329,10 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-day-$index'),
                       initialValue: row.day,
                       isExpanded: true,
-                      decoration: InputDecoration(labelText: context.l10n.day, isDense: true),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.day,
+                        isDense: true,
+                      ),
                       onChanged: (d) {
                         row.day = d ?? row.day;
                         onChanged();
@@ -278,14 +349,20 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-kind-$index'),
                       initialValue: row.kind,
                       isExpanded: true,
-                      decoration: InputDecoration(labelText: context.l10n.type, isDense: true),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.type,
+                        isDense: true,
+                      ),
                       onChanged: (k) {
                         row.kind = k ?? row.kind;
                         onChanged();
                       },
                       items: [
                         for (final k in const ['lecture', 'tutorial', 'lab'])
-                          DropdownMenuItem(value: k, child: Text(meetingKindLabel(k))),
+                          DropdownMenuItem(
+                            value: k,
+                            child: Text(meetingKindLabel(k)),
+                          ),
                       ],
                     ),
                   ),
@@ -307,7 +384,10 @@ class _MeetingEditor extends StatelessWidget {
                       controller: row.start,
                       textDirection: TextDirection.ltr,
                       decoration: InputDecoration(
-                          labelText: context.l10n.from, hintText: '09:00', isDense: true),
+                        labelText: context.l10n.from,
+                        hintText: '09:00',
+                        isDense: true,
+                      ),
                       validator: _time,
                     ),
                   ),
@@ -318,7 +398,10 @@ class _MeetingEditor extends StatelessWidget {
                       controller: row.end,
                       textDirection: TextDirection.ltr,
                       decoration: InputDecoration(
-                          labelText: context.l10n.to, hintText: '10:40', isDense: true),
+                        labelText: context.l10n.to,
+                        hintText: '10:40',
+                        isDense: true,
+                      ),
                       validator: _time,
                     ),
                   ),
@@ -328,7 +411,10 @@ class _MeetingEditor extends StatelessWidget {
                       key: Key('meeting-room-$index'),
                       controller: row.room,
                       textDirection: TextDirection.ltr,
-                      decoration: InputDecoration(labelText: context.l10n.room, isDense: true),
+                      decoration: InputDecoration(
+                        labelText: context.l10n.room,
+                        isDense: true,
+                      ),
                     ),
                   ),
                 ],

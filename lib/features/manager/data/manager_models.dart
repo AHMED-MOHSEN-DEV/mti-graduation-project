@@ -8,7 +8,7 @@ Map<String, String> get studentStatuses => {
   'withdrawn': tr.withdrawn,
   'dismissed': tr.dismissed,
   'graduated': tr.graduate,
-    };
+};
 
 /// صف من `sm_list_users()`.
 class ManagedUser {
@@ -30,23 +30,24 @@ class ManagedUser {
   });
 
   factory ManagedUser.fromJson(Map<String, dynamic> json) => ManagedUser(
-        id: json['id'] as String,
-        universityCode: json['university_code'] as String,
-        fullName: json['full_name'] as String,
-        role: UserRole.tryParse(json['role']) ?? UserRole.instructor,
-        phone: json['phone'] as String?,
-        status: json['status'] as String?,
-        programId: json['program_id'] as int?,
-        programCode: json['program_code'] as String?,
-        advisorId: json['advisor_id'] as String?,
-        advisorName: json['advisor_name'] as String?,
-        admissionSemester: json['admission_semester'] as int?,
-        recordCount: (json['record_count'] as num?)?.toInt() ?? 0,
-        regulationCode: json['regulation_code'] as String?,
-        staffProgramIds: [
-          for (final id in json['staff_program_ids'] as List? ?? const []) (id as num).toInt(),
-        ],
-      );
+    id: json['id'] as String,
+    universityCode: json['university_code'] as String,
+    fullName: json['full_name'] as String,
+    role: UserRole.tryParse(json['role']) ?? UserRole.instructor,
+    phone: json['phone'] as String?,
+    status: json['status'] as String?,
+    programId: json['program_id'] as int?,
+    programCode: json['program_code'] as String?,
+    advisorId: json['advisor_id'] as String?,
+    advisorName: json['advisor_name'] as String?,
+    admissionSemester: json['admission_semester'] as int?,
+    recordCount: (json['record_count'] as num?)?.toInt() ?? 0,
+    regulationCode: json['regulation_code'] as String?,
+    staffProgramIds: [
+      for (final id in json['staff_program_ids'] as List? ?? const [])
+        (id as num).toInt(),
+    ],
+  );
 
   final String id;
   final String universityCode;
@@ -95,15 +96,15 @@ class ProgramOption {
   });
 
   factory ProgramOption.fromJson(Map<String, dynamic> json) => ProgramOption(
-        id: json['id'] as int,
-        code: json['code'] as String,
-        nameAr: json['name_ar'] as String,
-        nameEn: json['name_en'] as String? ?? '',
-        totalCredits: json['total_credits'] as int,
-        regulationId: json['regulation_id'] as int?,
-        maxMainTerms: json['max_main_terms'] as int? ?? 20,
-        minCreditsPerTerm: json['min_credits_per_term'] as int?,
-      );
+    id: json['id'] as int,
+    code: json['code'] as String,
+    nameAr: json['name_ar'] as String,
+    nameEn: json['name_en'] as String? ?? '',
+    totalCredits: json['total_credits'] as int,
+    regulationId: json['regulation_id'] as int?,
+    maxMainTerms: json['max_main_terms'] as int? ?? 20,
+    minCreditsPerTerm: json['min_credits_per_term'] as int?,
+  );
 
   final int id;
   final String code;
@@ -181,32 +182,40 @@ class ImportReport {
     this.sections = const {},
     this.planCredits,
     this.programCredits,
+    this.planCourses,
+    this.courseCount,
   });
 
   factory ImportReport.fromJson(Map<String, dynamic> json) => ImportReport(
-        result: json['result'] as String,
-        applied: json['applied'] as bool? ?? false,
-        dryRun: json['dry_run'] as bool? ?? false,
-        total: json['total'] as int? ?? 0,
-        failed: json['failed'] as int? ?? 0,
-        rows: [
-          for (final r in json['rows'] as List? ?? const [])
-            ImportRowResult.fromJson(Map<String, dynamic>.from(r as Map)),
-        ],
-        sections: {
-          for (final e in (json['sections'] as Map? ?? const {}).entries)
-            e.key as String: SectionCount(
-              total: (e.value as Map)['total'] as int? ?? 0,
-              failed: (e.value as Map)['failed'] as int? ?? 0,
-            ),
-        },
-        planCredits: json['plan_credits'] as int?,
-        programCredits: json['program_credits'] as int?,
-      );
+    result: json['result'] as String,
+    applied: json['applied'] as bool? ?? false,
+    dryRun: json['dry_run'] as bool? ?? false,
+    total: json['total'] as int? ?? 0,
+    failed: json['failed'] as int? ?? 0,
+    rows: [
+      for (final r in json['rows'] as List? ?? const [])
+        ImportRowResult.fromJson(Map<String, dynamic>.from(r as Map)),
+    ],
+    sections: {
+      for (final e in (json['sections'] as Map? ?? const {}).entries)
+        e.key as String: SectionCount(
+          total: (e.value as Map)['total'] as int? ?? 0,
+          failed: (e.value as Map)['failed'] as int? ?? 0,
+        ),
+    },
+    planCredits: json['plan_credits'] as int?,
+    programCredits: json['program_credits'] as int?,
+    planCourses: json['plan_courses'] as int?,
+    courseCount: json['course_count'] as int?,
+  );
 
   /// لمعالج اللائحة بس: مجموع ساعات الخطة (إجباري + الحد الأدنى للمجموعات) وساعات البرنامج.
   final int? planCredits;
   final int? programCredits;
+
+  /// لمعالج اللائحة بس: عدد مواد الخطة، والعدد المكتوب في اللائحة (لو اتكتب).
+  final int? planCourses;
+  final int? courseCount;
 
   /// للنسخة الكاملة بس: أرقام كل قسم (لوائح، مواد، حسابات...).
   final Map<String, SectionCount> sections;

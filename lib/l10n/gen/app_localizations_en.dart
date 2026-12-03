@@ -3026,7 +3026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleDescSystemManager =>
-      'Everything the admin does, plus accounts and data transfer';
+      'Accounts, regulations, plans and data transfer';
 
   @override
   String get youAreSignedInAs => 'Signed in as';
@@ -3101,7 +3101,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizRegulationHint =>
-      'The regulation\'s code and name. It is created as a draft, hidden from students until you publish it.';
+      'The regulation code and name, its study system and number of courses. It is created as a draft and stays hidden from students until you publish it.';
 
   @override
   String get wizLimitsHint =>
@@ -3131,4 +3131,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizEdit => 'Edit';
+
+  @override
+  String get studySystem => 'Study system';
+
+  @override
+  String get studySystemCreditHours => 'Credit hours';
+
+  @override
+  String get studySystemSemesters => 'Semester-based (set courses per term)';
+
+  @override
+  String get studySystemAnnual => 'Annual';
+
+  @override
+  String get regulationCourseCount => 'Number of courses';
+
+  @override
+  String get regulationCourseCountHelp =>
+      'Courses in the plan sheet (group rows not counted); the check makes sure they match';
+
+  @override
+  String regulationCoursesN(Object count) {
+    return '$count courses';
+  }
+
+  @override
+  String planCourseCountLine(Object count, Object expected) {
+    return '$count of $expected courses in the sheet';
+  }
+
+  @override
+  String get rejectCourseCountMismatch =>
+      'The plan sheet has a different number of courses than the regulation';
+
+  @override
+  String get rejectInvalidSystem => 'Unknown study system';
+
+  @override
+  String get rejectInvalidCourseCount =>
+      'The number of courses must be 1 to 500';
 }

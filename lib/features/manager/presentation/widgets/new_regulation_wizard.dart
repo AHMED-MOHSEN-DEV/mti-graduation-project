@@ -6,8 +6,10 @@ import '../../../../core/files/file_gateway.dart';
 import '../../../../core/files/spreadsheet.dart';
 import '../../../../core/layout/breakpoints.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/brand.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/widgets/form_dialog.dart';
+import '../../data/catalog_models.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
 import '../../providers/catalog_providers.dart';
@@ -43,6 +45,8 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
   final _regNameAr = TextEditingController();
   final _regNameEn = TextEditingController();
   final _year = TextEditingController();
+  final _courseCount = TextEditingController();
+  String _system = studySystems.first;
   final _default = TextEditingController(text: '18');
   final _high = TextEditingController(text: '21');
   final _threshold = TextEditingController(text: '3.00');
@@ -74,6 +78,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     _regNameAr,
     _regNameEn,
     _year,
+    _courseCount,
     _default,
     _high,
     _threshold,
@@ -103,6 +108,8 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     'name_ar': _regNameAr.text.trim(),
     'name_en': _regNameEn.text.trim(),
     'effective_year': IntField.parse(_year),
+    'study_system': _system,
+    'course_count': IntField.parse(_courseCount),
     'max_credits_default': IntField.parse(_default),
     'max_credits_high': IntField.parse(_high),
     'high_gpa_threshold': _number(_threshold),
@@ -433,6 +440,26 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
           ltr: true,
           required: false,
         ),
+        DropdownButtonFormField<String>(
+          key: const Key('wiz-reg-system'),
+          initialValue: _system,
+          isExpanded: true,
+          decoration: InputDecoration(labelText: context.l10n.studySystem),
+          onChanged: (v) {
+            setState(() => _system = v ?? _system);
+            _changed();
+          },
+          items: [
+            for (final s in studySystems)
+              DropdownMenuItem(value: s, child: Text(studySystemLabel(s))),
+          ],
+        ),
+        IntField(
+          key: const Key('wiz-course-count'),
+          controller: _courseCount,
+          label: context.l10n.regulationCourseCount,
+          helper: context.l10n.regulationCourseCountHelp,
+        ),
         IntField(
           controller: _year,
           label: context.l10n.yearOfEffectOptional,
@@ -537,9 +564,9 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
         Material(
           color: hasFile
               ? UiStatus.available.background(context)
-              : scheme.surfaceContainerLowest,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppTheme.radius),
+              : context.brand.paperSunken.withValues(alpha: 0.6),
+          shape: Brand.shape(
+            size: Brand.cutLarge,
             side: BorderSide(
               color: hasFile
                   ? UiStatus.available.color(context)
@@ -547,8 +574,8 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
               width: 1.5,
             ),
           ),
+          clipBehavior: Clip.antiAlias,
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppTheme.radius),
             onTap: _busy ? null : _pick,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
@@ -639,6 +666,8 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
           (context.l10n.regulationCode, or(_regCode.text)),
           (context.l10n.regulationName, or(_regNameAr.text)),
           (context.l10n.englishNameOptional, or(_regNameEn.text)),
+          (context.l10n.studySystem, studySystemLabel(_system)),
+          (context.l10n.regulationCourseCount, or(_courseCount.text)),
           (context.l10n.yearOfEffectOptional, or(_year.text)),
         ],
       ),
@@ -745,6 +774,16 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
             report.programCredits ?? 0,
           ),
         ),
+        if (report.planCourses != null && report.courseCount != null) ...[
+          const SizedBox(height: 8),
+          _Banner(
+            status: UiStatus.available,
+            text: context.l10n.planCourseCountLine(
+              report.planCourses!,
+              report.courseCount!,
+            ),
+          ),
+        ],
       ];
     }
     return [
@@ -811,17 +850,14 @@ class _StepsBar extends StatelessWidget {
                       duration: const Duration(milliseconds: 250),
                       height: 3,
                       margin: const EdgeInsets.symmetric(horizontal: 6),
-                      decoration: BoxDecoration(
-                        color: i <= current
-                            ? scheme.primary
-                            : scheme.outlineVariant,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
+                      color: i <= current
+                          ? context.brand.ink
+                          : context.brand.hairline,
                     ),
                   ),
                 InkWell(
                   key: Key('wiz-step-$i'),
-                  borderRadius: BorderRadius.circular(24),
+                  customBorder: Brand.shape(size: Brand.cutSmall),
                   onTap: onTap == null || i > reached ? null : () => onTap!(i),
                   child: Padding(
                     padding: const EdgeInsets.all(4),
@@ -832,16 +868,22 @@ class _StepsBar extends StatelessWidget {
                           duration: const Duration(milliseconds: 250),
                           width: 34,
                           height: 34,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
+                          // رقم الخطوة في معيّن مقصوص: المنتهية بالحبر، والحالية بحد الختم
+                          decoration: ShapeDecoration(
                             color: i < current
-                                ? scheme.primary
+                                ? context.brand.ink
                                 : i == current
-                                ? scheme.primaryContainer
-                                : scheme.surfaceContainerHighest,
-                            border: i == current
-                                ? Border.all(color: scheme.primary, width: 2)
-                                : null,
+                                ? context.brand.paperRaised
+                                : context.brand.paperSunken,
+                            shape: Brand.facet(
+                              size: 9,
+                              side: i == current
+                                  ? BorderSide(
+                                      color: context.brand.seal,
+                                      width: 2,
+                                    )
+                                  : BorderSide.none,
+                            ),
                           ),
                           child: Center(
                             child: i < current
@@ -852,11 +894,15 @@ class _StepsBar extends StatelessWidget {
                                   )
                                 : Text(
                                     '${i + 1}',
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      color: i == current
-                                          ? scheme.onPrimaryContainer
-                                          : scheme.onSurfaceVariant,
-                                    ),
+                                    style:
+                                        Brand.numeric(
+                                          theme.textTheme.labelLarge,
+                                        ).copyWith(
+                                          color: i == current
+                                              ? context.brand.seal
+                                              : context.brand.muted,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                   ),
                           ),
                         ),
@@ -983,10 +1029,7 @@ class _Banner extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: status.background(context),
-      borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-    ),
+    decoration: Brand.tint(status.color(context), alpha: 0.09),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

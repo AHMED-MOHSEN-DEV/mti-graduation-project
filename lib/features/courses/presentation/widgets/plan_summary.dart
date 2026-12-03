@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/theme/app_theme.dart';
+import '../../../../core/theme/brand.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
@@ -72,7 +72,7 @@ class PlanSummary extends StatelessWidget {
         context.l10n.cumulativeGpa,
         gpa?.toStringAsFixed(2) ?? '—',
         icon: Icons.insights,
-        color: AppTheme.brandOrange,
+        color: context.brand.seal,
       ),
       _Stat(
         context.l10n.coursesPassed,
@@ -152,14 +152,11 @@ class PlanSummary extends StatelessWidget {
                   children: [
                     if (percent != null) ...[
                       Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(6),
-                          child: LinearProgressIndicator(
-                            value: percent,
-                            minHeight: 10,
-                            color: UiStatus.approved.color(context),
-                            backgroundColor: scheme.surfaceContainerHighest,
-                          ),
+                        child: LinearProgressIndicator(
+                          value: percent,
+                          minHeight: 8,
+                          color: UiStatus.approved.color(context),
+                          backgroundColor: context.brand.paperSunken,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -206,26 +203,24 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    // خانة في الكشف: ورقة بحد رفيع، وخط بلون المعلومة في أول السطر، والرقم بخط الكشوف
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
+      decoration: ShapeDecoration(
+        color: context.brand.paperRaised,
+        shape: Brand.shape(
+          size: Brand.cutSmall + 3,
+          side: BorderSide(color: context.brand.hairline),
+        ),
       ),
       // في المساحة الضيقة الأيقونة بتختفي والرقم والعنوان ياخدوا العرض كله
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
+            Container(width: Brand.ruleWidth, height: 34, color: color),
+            const SizedBox(width: 10),
             if (constraints.maxWidth >= 140) ...[
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 20, color: color),
-              ),
+              Icon(icon, size: 22, color: color),
               const SizedBox(width: 10),
             ],
             Expanded(
@@ -237,7 +232,11 @@ class _Stat extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleLarge?.copyWith(height: 1.1),
+                    style: Brand.numeric(theme.textTheme.titleLarge).copyWith(
+                      height: 1.15,
+                      fontWeight: FontWeight.w600,
+                      color: context.brand.ink,
+                    ),
                   ),
                   Text(
                     label,
