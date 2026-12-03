@@ -50,3 +50,6 @@ dev.json
 # Starter bundle (contains a copy of dev.json)
 course-registration-starter.zip
 *.zip
+
+# Local account codes and passwords
+accounts.local.md

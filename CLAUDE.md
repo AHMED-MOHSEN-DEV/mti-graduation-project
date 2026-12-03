@@ -162,7 +162,10 @@
   `grade_not_in_regulation` / `retake_grade_capped`، والتسجيل بيرفض `improvement_limit_reached`. بتتحفظ بـ `sm_set_regulation_grading`،
   وشرط ساعات المادة بـ `sm_set_course_min_credits`. جدول التقديرات فيه A+ و IP (لائحة 2022).
 - رصد فصل كامل لطالب (migration 30): `admin_set_semester_grades(p_student, p_semester, p_grades)`، كل الصفوف أو ولا صف.
-- الحسابات بأسماء الأدوار (`31_role_accounts_and_first_students.sql`): sysmanager / admin / coordinator / advisor / instructor.
+- الحسابات بأسماء الأدوار (`31_role_accounts_and_first_students.sql`): sysmanager / admin / coordinator / advisor / instructor،
+  والطالبين 103052 و100640. سكربت بيتشغل مرة واحدة بـ SQL (مش migration)، واتشغل على المشروع 2026-12-03. الأكواد وكلمات السر
+  في `accounts.local.md` (محلي، في `.gitignore`)؛ ممنوع تتكتب في أي ملف متضاف للـ git.
+- الترم الحالي (id 1، خريف 2026/2027): الإضافة مفتوحة لحد 2026-12-20 (`add_deadline`) للتجربة.
 - لسه ثابت ومش قابل للتعديل من لائحة لأخرى: نسب جدول التقديرات (المئوية) ومراحل الخطة الثلاثة (`preparatory` / `basic` / `specialized`).
 - إنشاء الحسابات بيتم جوه الداتابيز (`_create_user` بتكتب في `auth.users`)، من غير `service_role` في التطبيق.
 
@@ -242,7 +245,7 @@ lib/
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 31 (27 لـ 31 مستنيين يتطبقوا على المشروع)، وأي تعديل جديد يبقى 32 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 31 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 32 وهكذا
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
