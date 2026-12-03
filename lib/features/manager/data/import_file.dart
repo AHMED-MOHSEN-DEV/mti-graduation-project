@@ -170,8 +170,11 @@ const _phaseValues = {
   'إعدادي': 'preparatory',
   'أساسية': 'basic',
   'اساسية': 'basic',
+  'أساسي': 'basic',
+  'اساسي': 'basic',
   'تخصص': 'specialized',
   'تخصصية': 'specialized',
+  'تخصصي': 'specialized',
 };
 
 const _requirementValues = {
@@ -420,12 +423,13 @@ const planSheetSpec = ImportSpec(
   template: [
     [
       'type', 'code', 'title', 'credits', 'lecture', 'exercise', 'lab', 'kind',
-      'year', 'term', 'group', 'prerequisites', 'min_earned_credits',
+      'year', 'term', 'group', 'prerequisites', 'min_earned_credits', 'phase',
     ],
-    ['group', 'HUM_EL', 'Humanities Electives', '4', '', '', '', '', '3', '', '', '', ''],
-    ['course', 'MATH 101', 'Mathematics I', '3', '2', '2', '0', 'regular', '0', '1', '', '', ''],
-    ['course', 'MATH 102', 'Mathematics II', '3', '2', '2', '0', 'regular', '0', '2', '', 'MATH 101', ''],
-    ['course', 'GP 401', 'Graduation Project', '3', '', '', '', 'project', '4', '1', '', '', '115'],
+    ['group', 'HUM_EL', 'Humanities Electives', '4', '', '', '', '', '', '', '', '', '', 'basic'],
+    ['course', 'MATH 101', 'Mathematics I', '3', '2', '2', '0', 'regular', '0', '1', '', '', '', ''],
+    ['course', 'MATH 102', 'Mathematics II', '3', '2', '2', '0', 'regular', '0', '2', '', 'MATH 101', '', ''],
+    ['course', 'HUM 101', 'Technical Writing', '2', '2', '0', '0', 'regular', '1', '1', 'HUM_EL', '', '', ''],
+    ['course', 'GP 401', 'Graduation Project', '3', '', '', '', 'project', '4', '1', '', 'MATH 102', '115', ''],
   ],
   aliases: {
     'type': 'type',
@@ -451,6 +455,8 @@ const planSheetSpec = ImportSpec(
     'المتطلبات': 'prerequisites',
     'min_earned_credits': 'min_earned_credits',
     'الساعات المنجزة': 'min_earned_credits',
+    'phase': 'phase',
+    'المرحلة': 'phase',
   },
   required: ['code', 'title', 'credits'],
   valueMaps: {

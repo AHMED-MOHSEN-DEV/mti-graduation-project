@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class PickedTextFile {
@@ -66,8 +68,10 @@ class FilePickerGateway implements FileGateway {
       fileName: fileName,
       bytes: bytes,
       mimeType: mimeType,
+      type: FileType.custom,
+      allowedExtensions: [_extension(fileName)],
     );
-    return saved != null;
+    return _keepExtension(saved, fileName);
   }
 
   @override
@@ -76,8 +80,32 @@ class FilePickerGateway implements FileGateway {
     required Uint8List bytes,
     required String mimeType,
   }) async {
-    final saved = await FilePicker.saveFile(fileName: fileName, bytes: bytes, mimeType: mimeType);
-    return saved != null;
+    final saved = await FilePicker.saveFile(
+      fileName: fileName,
+      bytes: bytes,
+      mimeType: mimeType,
+      type: FileType.custom,
+      allowedExtensions: [_extension(fileName)],
+    );
+    return _keepExtension(saved, fileName);
+  }
+
+  static String _extension(String fileName) => fileName.split('.').last.toLowerCase();
+
+  /// نافذة الحفظ بتسمح تكتب أي اسم (زي `plan.pdf` لملف Excel)، فلو الامتداد اتغيّر بنرجّعه
+  /// عشان الملف يفتح بالبرنامج الصح.
+  static Future<bool> _keepExtension(Uri? saved, String fileName) async {
+    if (saved == null) return false;
+    if (kIsWeb || saved.scheme != 'file') return true;
+    final ext = '.${_extension(fileName)}';
+    final path = saved.toFilePath();
+    if (path.toLowerCase().endsWith(ext)) return true;
+    final file = File(path);
+    if (!file.existsSync()) return true;
+    final dot = path.lastIndexOf('.');
+    final base = dot > path.lastIndexOf(Platform.pathSeparator) ? path.substring(0, dot) : path;
+    file.renameSync('$base$ext');
+    return true;
   }
 }
 
