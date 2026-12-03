@@ -66,6 +66,8 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
   Future<void> _submit(Registration registration) async {
     final l10n = context.l10n;
+    // مبيتعملش dispose هنا: الحوار لسه بيقفل وبيستخدمه
+    final noteController = TextEditingController();
     final confirmed = await confirmAction(
       context,
       title: context.l10n.sendTheRequestToThe,
@@ -74,10 +76,24 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         registration.totalCredits,
       ),
       confirmLabel: context.l10n.send,
+      extra: TextField(
+        key: const Key('request-note'),
+        controller: noteController,
+        maxLength: 500,
+        maxLines: 3,
+        minLines: 1,
+        decoration: InputDecoration(
+          labelText: context.l10n.noteToTheAdvisorOptional,
+          hintText: context.l10n.noteToTheAdvisorHint,
+        ),
+      ),
     );
+    final note = noteController.text.trim();
     if (!confirmed) return;
     await _run(
-      () => ref.read(registrationActionsProvider).submitRequest(),
+      () => ref
+          .read(registrationActionsProvider)
+          .submitRequest(note: note.isEmpty ? null : note),
       l10n.theRequestWasSentTo,
     );
   }

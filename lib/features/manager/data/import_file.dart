@@ -160,8 +160,9 @@ const _roleValues = {
   'أدمن': 'admin',
   'ادمن': 'admin',
   'مدير': 'admin',
-  'دكتور': 'instructor',
-  'عضو هيئة تدريس': 'instructor',
+  'مرشد أكاديمي': 'advisor',
+  'دكتور': 'advisor',
+  'عضو هيئة تدريس': 'advisor',
 };
 
 const _phaseValues = {
@@ -487,6 +488,5 @@ const staffRoles = [
   UserRole.advisor,
   UserRole.coordinator,
   UserRole.admin,
-  UserRole.instructor,
   UserRole.systemManager,
 ];

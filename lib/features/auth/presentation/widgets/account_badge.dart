@@ -14,7 +14,6 @@ extension UserRoleStyle on UserRole {
     UserRole.advisor => Icons.supervisor_account_outlined,
     UserRole.coordinator => Icons.verified_user_outlined,
     UserRole.admin => Icons.admin_panel_settings_outlined,
-    UserRole.instructor => Icons.co_present_outlined,
     UserRole.systemManager => Icons.build_circle_outlined,
   };
 
@@ -24,7 +23,6 @@ extension UserRoleStyle on UserRole {
     UserRole.advisor => const Color(0xFF2D6B66),
     UserRole.coordinator => const Color(0xFF6B3F8F),
     UserRole.admin => const Color(0xFFA94E08),
-    UserRole.instructor => const Color(0xFF2F7A4C),
     UserRole.systemManager => const Color(0xFFA12A2A),
   };
 }
@@ -102,7 +100,6 @@ extension UserRoleDescription on UserRole {
     UserRole.advisor => tr.roleDescAdvisor,
     UserRole.coordinator => tr.roleDescCoordinator,
     UserRole.admin => tr.roleDescAdmin,
-    UserRole.instructor => tr.roleDescInstructor,
     UserRole.systemManager => tr.roleDescSystemManager,
   };
 }

@@ -49,12 +49,19 @@ Future<bool> confirmAction(
   required String message,
   required String confirmLabel,
   bool destructive = false,
+  Widget? extra,
 }) async {
   final result = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
-      content: Text(message),
+      content: extra == null
+          ? Text(message)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(message), const SizedBox(height: 16), extra],
+            ),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),

@@ -9,6 +9,7 @@ import '../../auth/data/user_role.dart';
 import '../data/manager_models.dart';
 import '../providers/catalog_providers.dart';
 import '../providers/manager_providers.dart';
+import 'widgets/advisor_loads_dialog.dart';
 import 'widgets/credentials_dialog.dart';
 import 'widgets/import_dialog.dart';
 import 'widgets/user_form_dialog.dart';
@@ -79,6 +80,13 @@ class _Body extends ConsumerWidget {
                 onPressed: () => showImportDialog(context, usersImportJob),
                 icon: const Icon(Icons.upload_file),
                 label: Text(context.l10n.importFromAFile),
+              ),
+              OutlinedButton.icon(
+                key: const Key('advising-load'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                onPressed: () => showAdvisorLoadsDialog(context),
+                icon: const Icon(Icons.supervisor_account_outlined),
+                label: Text(context.l10n.advisingLoad),
               ),
             ],
           ),

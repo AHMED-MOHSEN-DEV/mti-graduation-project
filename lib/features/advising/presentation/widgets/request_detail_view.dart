@@ -115,6 +115,8 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
         const SizedBox(height: 16),
         RequestCreditsCard(request),
         const SizedBox(height: 16),
+        RequestNotesCard(request),
+        const SizedBox(height: 16),
         Text(context.l10n.requestedCourses, style: theme.textTheme.titleSmall),
         const SizedBox(height: 8),
         if (request.items.isEmpty)

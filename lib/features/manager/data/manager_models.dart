@@ -33,7 +33,7 @@ class ManagedUser {
     id: json['id'] as String,
     universityCode: json['university_code'] as String,
     fullName: json['full_name'] as String,
-    role: UserRole.tryParse(json['role']) ?? UserRole.instructor,
+    role: UserRole.tryParse(json['role']) ?? UserRole.advisor,
     phone: json['phone'] as String?,
     status: json['status'] as String?,
     programId: json['program_id'] as int?,
@@ -232,4 +232,70 @@ class ImportReport {
 
   bool get allValid => result == 'ok' && failed == 0;
   Iterable<ImportRowResult> get errors => rows.where((r) => !r.ok);
+}
+
+/// مرشد ومعاه عدد طلابه وأقصى عدد مسموح له (`sm_advisor_loads()`).
+class AdvisorLoad {
+  const AdvisorLoad({
+    required this.advisorId,
+    required this.universityCode,
+    required this.fullName,
+    required this.students,
+    this.capacity,
+    this.programs = const [],
+  });
+
+  factory AdvisorLoad.fromJson(Map<String, dynamic> json) => AdvisorLoad(
+    advisorId: json['advisor_id'] as String,
+    universityCode: json['university_code'] as String,
+    fullName: json['full_name'] as String,
+    students: json['students'] as int? ?? 0,
+    capacity: json['capacity'] as int?,
+    programs: [for (final p in json['programs'] as List? ?? const []) '$p'],
+  );
+
+  final String advisorId;
+  final String universityCode;
+  final String fullName;
+  final int students;
+
+  /// null = من غير حد (ومش بياخد طلاب في التوزيع التلقائي).
+  final int? capacity;
+
+  /// أكواد برامج طلابه.
+  final List<String> programs;
+
+  bool get isFull => capacity != null && students >= capacity!;
+}
+
+/// نتيجة `sm_distribute_advisees`: مين هيروح لمين.
+class DistributionReport {
+  const DistributionReport({
+    required this.result,
+    required this.dryRun,
+    required this.assigned,
+    required this.remaining,
+    required this.rows,
+  });
+
+  factory DistributionReport.fromJson(Map<String, dynamic> json) =>
+      DistributionReport(
+        result: json['result'] as String? ?? 'ok',
+        dryRun: json['dry_run'] as bool? ?? true,
+        assigned: json['assigned'] as int? ?? 0,
+        remaining: json['remaining'] as int? ?? 0,
+        rows: [
+          for (final r in json['rows'] as List? ?? const [])
+            (
+              student: '${(r as Map)['code']} ${r['name']}',
+              advisor: '${r['advisor_code']} ${r['advisor_name']}',
+            ),
+        ],
+      );
+
+  final String result;
+  final bool dryRun;
+  final int assigned;
+  final int remaining;
+  final List<({String student, String advisor})> rows;
 }

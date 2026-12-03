@@ -11,6 +11,7 @@ import '../data/teaching_models.dart';
 import '../providers/teaching_providers.dart';
 import 'widgets/section_roster_view.dart';
 import '../../../core/l10n/l10n.dart';
+import '../../../core/router/app_router.dart';
 
 /// شعب عضو هيئة التدريس في الفصل الحالي. الضغط على شعبة بيفتح كشف طلابها لرصد الدرجات.
 class TeachingSectionsScreen extends ConsumerWidget {
@@ -95,7 +96,7 @@ class _Pane extends ConsumerWidget {
                           ? ref
                               .read(selectedTeachingSectionProvider.notifier)
                               .set(shown[i].sectionId)
-                          : context.push('/instructor/section/${shown[i].sectionId}'),
+                          : context.push(AppRoutes.advisorSection(shown[i].sectionId)),
                     ),
                   ),
           ),

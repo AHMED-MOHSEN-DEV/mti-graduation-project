@@ -18,7 +18,7 @@ class OperationsRepository {
     final rows = await _client
         .from('profiles')
         .select('id, university_code, full_name')
-        .eq('role', 'instructor')
+        .eq('role', 'advisor')
         .order('university_code');
     return [for (final row in rows) InstructorOption.fromJson(row)];
   }

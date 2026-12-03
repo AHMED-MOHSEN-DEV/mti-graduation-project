@@ -2123,9 +2123,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleAdmin => 'Administrator';
 
   @override
-  String get roleInstructor => 'Faculty member';
-
-  @override
   String get roleSystemManager => 'System manager';
 
   @override
@@ -3010,7 +3007,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleDescAdvisor =>
-      'Review your students\' requests and approve or reject them';
+      'Review your students\' requests, and your own sections and their grades';
 
   @override
   String get roleDescCoordinator =>
@@ -3019,10 +3016,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get roleDescAdmin =>
       'Run the semester: semesters, sections, grades and regulations';
-
-  @override
-  String get roleDescInstructor =>
-      'Your sections, their rosters and grade entry';
 
   @override
   String get roleDescSystemManager =>
@@ -3346,4 +3339,136 @@ class AppLocalizationsEn extends AppLocalizations {
   String prerequisitesOfProgram(Object program) {
     return 'Prerequisites of this course in $program. The same course may have different ones in another program.';
   }
+
+  @override
+  String get studentsNoteOnRequest => 'Student\'s note';
+
+  @override
+  String get notesOnTheRequest => 'Notes on this request';
+
+  @override
+  String get noNotesOnTheRequest =>
+      'No notes: the request follows the student\'s plan';
+
+  @override
+  String requestNoteOverLimit(Object credits, Object limit) {
+    return 'Credits ($credits) exceed the allowed limit ($limit)';
+  }
+
+  @override
+  String requestNoteBelowMin(Object credits, Object minimum) {
+    return 'Credits ($credits) are below the minimum ($minimum)';
+  }
+
+  @override
+  String requestNoteImprovement(Object codes) {
+    return 'Improving passed courses: $codes';
+  }
+
+  @override
+  String requestNoteRetake(Object codes) {
+    return 'Retaking failed courses: $codes';
+  }
+
+  @override
+  String requestNoteFailedNotRegistered(Object codes) {
+    return 'Failed courses offered this term but not in the request: $codes';
+  }
+
+  @override
+  String requestNoteSkippedCompulsory(Object codes) {
+    return 'Compulsory courses from an earlier term, offered with prerequisites met, but not in the request: $codes';
+  }
+
+  @override
+  String requestNoteLowGpa(Object gpa, Object threshold) {
+    return 'GPA ($gpa) is below the warning threshold ($threshold)';
+  }
+
+  @override
+  String requestNoteWarnings(Object count) {
+    return 'Academic warnings on record: $count';
+  }
+
+  @override
+  String requestNoteMayGraduate(Object credits, Object total) {
+    return 'This request may complete graduation: $credits of $total credits';
+  }
+
+  @override
+  String get noteToTheAdvisorOptional => 'Note to your advisor (optional)';
+
+  @override
+  String get noteToTheAdvisorHint => 'e.g. I need this course to graduate';
+
+  @override
+  String get rejectAdvisorFull =>
+      'This advisor has reached their advisee limit';
+
+  @override
+  String get rejectCapacityBelowAssigned =>
+      'The limit is below the number of students already assigned';
+
+  @override
+  String get rejectNotAnAdvisor => 'This account is not an academic advisor';
+
+  @override
+  String get advisingLoad => 'Advising load';
+
+  @override
+  String get advisingLoadHint =>
+      'Set how many students each doctor advises. Auto-distribution assigns students without an advisor to doctors who have a limit and free places, preferring those who already advise the same program.';
+
+  @override
+  String advisorStudentsOfCapacity(Object students, Object capacity) {
+    return '$students of $capacity';
+  }
+
+  @override
+  String advisorStudentsNoCapacity(Object students) {
+    return '$students students · no limit';
+  }
+
+  @override
+  String get noAdvisors => 'No advisors yet';
+
+  @override
+  String get advisorCapacity => 'Maximum students';
+
+  @override
+  String get advisorCapacityHint =>
+      'Empty = no limit (and no students from auto-distribution)';
+
+  @override
+  String setAdvisorCapacityTitle(Object name) {
+    return 'Advisee limit for $name';
+  }
+
+  @override
+  String get advisorCapacitySaved => 'Limit saved';
+
+  @override
+  String get distributeAdvisees => 'Distribute students without an advisor';
+
+  @override
+  String distributionPreview(Object assigned, Object remaining) {
+    return '$assigned students will be assigned, $remaining will stay without an advisor';
+  }
+
+  @override
+  String distributionDone(Object assigned) {
+    return '$assigned students were assigned to advisors';
+  }
+
+  @override
+  String get distributionNothing =>
+      'No students without an advisor, or no advisor with free places';
+
+  @override
+  String studentToAdvisor(Object student, Object advisor) {
+    return '$student → $advisor';
+  }
+
+  @override
+  String get applyDistribution => 'Apply distribution';
 }

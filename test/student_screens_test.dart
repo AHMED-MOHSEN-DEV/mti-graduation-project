@@ -46,8 +46,8 @@ class FakeRegistrationRepository implements RegistrationRepository {
   }
 
   @override
-  Future<String> submitRequest() async {
-    calls.add('submit_request()');
+  Future<String> submitRequest({String? note}) async {
+    calls.add(note == null ? 'submit_request()' : 'submit_request($note)');
     return result;
   }
 

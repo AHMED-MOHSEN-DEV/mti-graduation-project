@@ -1,6 +1,9 @@
 import 'package:course_registration/app.dart';
+import 'package:course_registration/core/layout/adaptive_scaffold.dart';
+import 'package:course_registration/core/router/app_router.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
+import 'package:course_registration/features/advising/providers/advising_providers.dart';
 import 'package:course_registration/features/teaching/data/teaching_models.dart';
 import 'package:course_registration/features/teaching/data/teaching_repository.dart';
 import 'package:course_registration/features/teaching/presentation/widgets/section_roster_view.dart';
@@ -8,8 +11,10 @@ import 'package:course_registration/features/teaching/providers/teaching_provide
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'advising_test.dart' show FakeAdvisingRepository;
 import 'support/nav.dart';
 
 const mobile = Size(400, 800);
@@ -117,11 +122,17 @@ Future<FakeTeachingRepository> pumpInstructorApp(
   await tester.pumpWidget(ProviderScope(
     overrides: [
       sessionProvider.overrideWithValue(_session),
-      userRoleProvider.overrideWith((ref) => UserRole.instructor),
+      // مفيش دور لعضو هيئة التدريس: الدكتور مرشد، وشعبه تبويب في نفس الحساب
+      userRoleProvider.overrideWith((ref) => UserRole.advisor),
+      advisingRepositoryProvider.overrideWithValue(FakeAdvisingRepository()),
       teachingRepositoryProvider.overrideWithValue(repo),
     ],
     child: const App(),
   ));
+  await tester.pumpAndSettle();
+  // تبويب شعبي (بأي لغة)
+  GoRouter.of(tester.element(find.byType(AdaptiveScaffold)))
+      .go(AppRoutes.advisorSections);
   await tester.pumpAndSettle();
   return repo;
 }

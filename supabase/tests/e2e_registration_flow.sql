@@ -5,7 +5,9 @@
 -- 1) مسئول النظام: لائحة بخطتها (عدد مواد غلط → course_count_mismatch، ثم فحص، ثم إنشاء) ونشرها، وحساب طالب
 -- 2) الأدمن: شعبتين ومواعيدهم في الترم الحالي
 -- 3) الطالب: المواد المتاحة، إضافة، إرسال
--- 4) المرشد: موافقة  5) المنسق: اعتماد نهائي  6) الطالب: approved والمواد enrolled  7) المدرس: كشف ورصد درجة
+-- 4) المرشد: بيشوف الطلب بملاحظاته وملاحظة الطالب ويوافق  5) المنسق: اعتماد نهائي  6) الطالب: approved والمواد enrolled
+-- 7) الدكتور (هو المرشد؛ مفيش دور منفصل لعضو هيئة التدريس): كشف شعبته ورصد درجة
+-- 8) عدد طلاب المرشد: لما يكمل، تعيين طالب جديد ليه بيترفض advisor_full، والتوزيع التلقائي بيلاقي مكان عند غيره
 -- وفي كل خطوة: الأدوار التانية بترجع not_allowed (مسئول النظام مبيعملش شعب ولا بيعتمد، الأدمن مبيعملش حسابات، ...)
 --
 -- النتيجة المتوقعة: كل السطور ok / not_allowed زي المكتوب جنبها، و status=approved في الآخر.
@@ -16,7 +18,8 @@ declare
     v_adm  uuid := (select id from profiles where university_code = 'admin');
     v_adv  uuid := (select id from profiles where university_code = 'advisor');
     v_crd  uuid := (select id from profiles where university_code = 'coordinator');
-    v_ins  uuid := (select id from profiles where university_code = 'instructor');
+    v_ins  uuid := (select id from profiles where university_code = 'advisor');  -- الدكتور بيدرّس وبيرشد
+    v_n    int;
     v_sem  int  := (select id from semesters where is_current);
     v_log  text := '';
     v_j    jsonb;
@@ -67,12 +70,17 @@ begin
     v_log := v_log || E'\n3b add (ok/ok, then already_registered): ' || add_course(v_s1) || '/' || add_course(v_s2) || ', ' || add_course(v_s1);
     v_j := my_registration();
     v_log := v_log || E'\n3c student approves own request (not_allowed): ' || coordinator_decide((v_j->'request'->>'id')::int, true, null);
-    v_log := v_log || E'\n3d submit (ok): ' || submit_request();
+    v_log := v_log || E'\n3d submit (ok): ' || submit_request('محتاج المادتين دول الترم ده');
     v_req := (my_registration()->'request'->>'id')::int;
     v_log := v_log || E'\n3e other students visible (0): ' || (select count(*) from students where id <> v_stu);
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_adv, 'role', 'authenticated')::text, true);
     v_log := v_log || E'\n4a advisor final approval (not_allowed): ' || coordinator_decide(v_req, true, null);
+    select a.student_note, jsonb_array_length(a.notes) into v_t, v_n from advisor_requests() a where a.request_id = v_req;
+    v_log := v_log || E'\n4a2 advisor sees the student note and the computed notes (note, may_graduate): '
+          || coalesce(v_t, '-') || ' / '
+          || (select string_agg(x->>'kind', ',') from advisor_requests() a, jsonb_array_elements(a.notes) x
+              where a.request_id = v_req);
     v_log := v_log || E'\n4b advisor approves (ok): ' || advisor_decide(v_req, true, null);
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_sm, 'role', 'authenticated')::text, true);
@@ -87,8 +95,27 @@ begin
           || (select string_agg((i->>'code') || ':' || (i->>'status'), ', ') from jsonb_array_elements(v_j->'items') i);
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_ins, 'role', 'authenticated')::text, true);
-    v_log := v_log || E'\n7 instructor roster (1) and grade (ok): ' || (select count(*) from instructor_roster(v_s1))
-          || ' ' || instructor_set_grade(v_s1, v_stu, 'A');
+    v_log := v_log || E'\n7 the doctor (advisor) teaches: roster (1) and grade (ok): '
+          || (select count(*) from instructor_roster(v_s1)) || ' ' || instructor_set_grade(v_s1, v_stu, 'A');
+
+    -- 8) عدد طلاب المرشد
+    perform set_config('request.jwt.claims', json_build_object('sub', v_sm, 'role', 'authenticated')::text, true);
+    select students into v_n from sm_advisor_loads() where advisor_id = v_adv;
+    v_log := v_log || E'\n8a capacity below current load (capacity_below_assigned): '
+          || sm_set_advisor_capacity(v_adv, greatest(v_n - 1, 0))
+          || E'\n8b capacity = current load (ok): ' || sm_set_advisor_capacity(v_adv, v_n);
+    v_log := v_log || E'\n8c new student to a full advisor (advisor_full): '
+          || (select result from sm_create_user('99990003', 'طالب زيادة', 'student', v_prog, v_adv, null, 'Test#2026pass'));
+    perform sm_create_user('99990004', 'طالب من غير مرشد', 'student', v_prog, null, null, 'Test#2026pass');
+    v_j := sm_distribute_advisees(v_prog, true);
+    v_log := v_log || E'\n8d distribute while every capped advisor is full (assigned 0, remaining 1): '
+          || (v_j->>'assigned') || ' ' || (v_j->>'remaining');
+    perform sm_set_advisor_capacity(v_adv, v_n + 1);
+    v_j := sm_distribute_advisees(v_prog, false);
+    v_log := v_log || E'\n8e after raising the cap by one (assigned 1 to advisor): '
+          || (v_j->>'assigned') || ' ' || (v_j->'rows'->0->>'advisor_code');
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n8f admin sets a capacity (not_allowed): ' || sm_set_advisor_capacity(v_adv, 5);
 
     raise exception 'E2E RESULT (rolled back):%', v_log;
 end;

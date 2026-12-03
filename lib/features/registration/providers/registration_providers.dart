@@ -37,7 +37,8 @@ class RegistrationActions {
   Future<String> joinWaitlist(int sectionId) =>
       _run(_repo.joinWaitlist(sectionId));
 
-  Future<String> submitRequest() => _run(_repo.submitRequest());
+  Future<String> submitRequest({String? note}) =>
+      _run(_repo.submitRequest(note: note));
 
   Future<String> _run(Future<String> action) async {
     try {

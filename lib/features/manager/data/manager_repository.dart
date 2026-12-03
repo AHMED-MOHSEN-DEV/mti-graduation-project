@@ -105,6 +105,30 @@ class ManagerRepository {
     return Map<String, dynamic>.from(json as Map);
   }
 
+  /// المرشدين وعدد طلاب كل واحد وحده الأقصى.
+  Future<List<AdvisorLoad>> fetchAdvisorLoads() async {
+    final rows = await _client.rpc('sm_advisor_loads') as List;
+    return [
+      for (final row in rows)
+        AdvisorLoad.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  /// [capacity] = null بيشيل الحد.
+  Future<String> setAdvisorCapacity(String userId, int? capacity) async =>
+      await _client.rpc('sm_set_advisor_capacity',
+          params: {'p_user': userId, 'p_capacity': capacity}) as String;
+
+  /// توزيع الطلاب اللي من غير مرشد. لو [dryRun] بيوري النتيجة من غير ما يغيّر حاجة.
+  Future<DistributionReport> distributeAdvisees({
+    int? programId,
+    required bool dryRun,
+  }) async {
+    final json = await _client.rpc('sm_distribute_advisees',
+        params: {'p_program': programId, 'p_dry_run': dryRun});
+    return DistributionReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
   AccountResult _account(List rows) {
     final row = Map<String, dynamic>.from(rows.first as Map);
     return AccountResult(

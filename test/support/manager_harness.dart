@@ -190,6 +190,44 @@ class FakeManagerRepository implements ManagerRepository {
     return result;
   }
 
+  int? advisorCapacity = 2;
+  int advisorStudents = 1;
+
+  @override
+  Future<List<AdvisorLoad>> fetchAdvisorLoads() async => [
+    AdvisorLoad(
+      advisorId: 'adv-1',
+      universityCode: '90001',
+      fullName: 'مرشد تجريبي',
+      students: advisorStudents,
+      capacity: advisorCapacity,
+      programs: const ['COMM'],
+    ),
+  ];
+
+  @override
+  Future<String> setAdvisorCapacity(String userId, int? capacity) async {
+    calls.add('capacity($userId, $capacity)');
+    if (result == 'ok') advisorCapacity = capacity;
+    return result;
+  }
+
+  @override
+  Future<DistributionReport> distributeAdvisees({
+    int? programId,
+    required bool dryRun,
+  }) async {
+    calls.add('distribute($dryRun)');
+    if (!dryRun) advisorStudents++;
+    return DistributionReport(
+      result: 'ok',
+      dryRun: dryRun,
+      assigned: 1,
+      remaining: 0,
+      rows: const [(student: '20260002 طالب تجريبي 2', advisor: '90001 مرشد تجريبي')],
+    );
+  }
+
   @override
   Future<AccountResult> resetPassword(String userId, {String? password}) async {
     calls.add('reset($userId)');

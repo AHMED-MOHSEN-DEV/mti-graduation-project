@@ -48,7 +48,9 @@ class RegistrationRepository {
   Future<String> joinWaitlist(int sectionId) =>
       _call('join_waitlist', {'p_section': sectionId});
 
-  Future<String> submitRequest() => _call('submit_request');
+  /// الملاحظة اختيارية وبتظهر للمرشد والمنسق مع الطلب.
+  Future<String> submitRequest({String? note}) =>
+      _call('submit_request', {'p_note': note});
 
   Future<String> _call(String fn, [Map<String, dynamic>? params]) async =>
       await _client.rpc(fn, params: params) as String;

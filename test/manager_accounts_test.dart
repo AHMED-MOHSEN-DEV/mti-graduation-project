@@ -159,6 +159,32 @@ void main() {
     expect(find.text('20260001'), findsNothing);
   });
 
+  testWidgets('advising load: set a doctor limit and distribute students',
+      (tester) async {
+    final env = await pumpManagerApp(tester, size: desktop);
+
+    await tester.tap(find.byKey(const Key('advising-load')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 من 2'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('advisor-load-90001')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('advisor-capacity')), '30');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(env.repo.calls, ['capacity(adv-1, 30)']);
+    expect(find.text('1 من 30'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('distribute-advisees')));
+    await tester.pumpAndSettle();
+    expect(find.text('هيتعين 1 طالب، وهيفضل 0 من غير مرشد'), findsOneWidget);
+    await tester.tap(find.text('تطبيق التوزيع'));
+    await tester.pumpAndSettle();
+    expect(env.repo.calls.skip(1), ['distribute(true)', 'distribute(false)']);
+    expect(find.text('اتعين 1 طالب لمرشدين'), findsOneWidget);
+    expect(find.text('2 من 30'), findsOneWidget);
+  });
+
   testWidgets('adding a student creates the account and shows the password once',
       (tester) async {
     final env = await pumpManagerApp(tester, size: desktop);

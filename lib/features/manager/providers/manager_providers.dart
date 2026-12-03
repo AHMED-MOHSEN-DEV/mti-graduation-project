@@ -44,6 +44,11 @@ enum AccountFilter {
       };
 }
 
+/// حمل الإشراف: كل مرشد وعدد طلابه وحده.
+final advisorLoadsProvider = FutureProvider<List<AdvisorLoad>>(
+  (ref) => ref.watch(managerRepositoryProvider).fetchAdvisorLoads(),
+);
+
 final accountSearchProvider =
     NotifierProvider<ValueController<String>, String>(() => ValueController(''));
 
@@ -100,6 +105,15 @@ class AccountActions {
   Future<String> setStaffPrograms(String userId, List<int> programIds) =>
       _run(_repo.setStaffPrograms(userId, programIds));
 
+  Future<String> setAdvisorCapacity(String userId, int? capacity) =>
+      _run(_repo.setAdvisorCapacity(userId, capacity));
+
+  Future<DistributionReport> distributeAdvisees({required bool dryRun}) async {
+    final report = await _repo.distributeAdvisees(dryRun: dryRun);
+    if (!dryRun) await refresh();
+    return report;
+  }
+
   Future<AccountResult> resetPassword(String userId, {String? password}) =>
       _run(_repo.resetPassword(userId, password: password));
 
@@ -122,6 +136,7 @@ class AccountActions {
 
   Future<void> refresh() async {
     _ref.invalidate(managedUsersProvider);
+    _ref.invalidate(advisorLoadsProvider);
     try {
       await _ref
           .read(managedUsersProvider.future)

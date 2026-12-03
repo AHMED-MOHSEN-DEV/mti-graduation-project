@@ -30,6 +30,8 @@ Map<String, dynamic> requestJson({
   String? advisorNote,
   String? coordinatorNote,
   String? gpa = '2.67',
+  String? studentNote,
+  List<Map<String, dynamic>> notes = const [],
 }) =>
     {
       'request_id': id,
@@ -38,6 +40,8 @@ Map<String, dynamic> requestJson({
       'advisor_note': advisorNote,
       'coordinator_note': coordinatorNote,
       'graduation_extra_allowed': extra,
+      'student_note': studentNote,
+      'notes': notes,
       'student_id': 'stu-$id',
       'university_code': code,
       'full_name': name,
@@ -113,7 +117,19 @@ class FakeAdvisingRepository implements AdvisingRepository {
 
   final requests = [
     requestJson(id: 1, code: '20260001', name: 'أحمد محسن'),
-    requestJson(id: 2, code: '20260002', name: 'منى حسن', totalCredits: 21, maxCredits: 18),
+    requestJson(
+      id: 2,
+      code: '20260002',
+      name: 'منى حسن',
+      totalCredits: 21,
+      maxCredits: 18,
+      studentNote: 'محتاجة المادة دي للتخرج',
+      notes: [
+        {'kind': 'over_limit', 'a': 21, 'b': 18},
+        {'kind': 'failed_not_registered', 'codes': ['ELTE 211']},
+        {'kind': 'may_graduate', 'a': 181, 'b': 171},
+      ],
+    ),
     requestJson(
         id: 3,
         code: '20260003',
@@ -280,6 +296,20 @@ void main() {
     await tester.enterText(find.byType(TextField), 'zzz');
     await tester.pumpAndSettle();
     expect(find.text('لا توجد نتائج'), findsOneWidget);
+  });
+
+  testWidgets('the advisor sees the student note and the computed notes', (tester) async {
+    await pumpAdvisorApp(tester, size: desktop);
+
+    await openRequest(tester, 'أحمد محسن');
+    expect(inDetails(find.text('مفيش ملاحظات: الطلب ماشي مع خطة الطالب')), findsOneWidget);
+    expect(inDetails(find.byKey(const Key('student-note'))), findsNothing);
+
+    await openRequest(tester, 'منى حسن');
+    expect(inDetails(find.text('محتاجة المادة دي للتخرج')), findsOneWidget);
+    expect(inDetails(find.text('الساعات (21) أكتر من الحد المسموح (18)')), findsOneWidget);
+    expect(inDetails(find.text('راسب في مواد متاحة الترم ده ومش في الطلب: ELTE 211')), findsOneWidget);
+    expect(inDetails(find.text('ممكن يتخرج بالطلب ده: 181 من 171 ساعة')), findsOneWidget);
   });
 
   testWidgets('desktop: the request opens beside the list', (tester) async {

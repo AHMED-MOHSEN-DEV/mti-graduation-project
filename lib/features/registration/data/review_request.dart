@@ -24,6 +24,8 @@ class ReviewRequest {
     this.gpa,
     this.addDeadline,
     this.maxCredits,
+    this.studentNote,
+    this.notes = const [],
   });
 
   factory ReviewRequest.fromJson(Map<String, dynamic> json) {
@@ -37,7 +39,13 @@ class ReviewRequest {
       advisorName: json['advisor_name'] as String?,
       advisorNote: _note(json['advisor_note']),
       coordinatorNote: _note(json['coordinator_note']),
-      graduationExtraAllowed: json['graduation_extra_allowed'] as bool? ?? false,
+      studentNote: _note(json['student_note']),
+      notes: [
+        for (final n in json['notes'] as List? ?? const [])
+          RequestNote.fromJson(Map<String, dynamic>.from(n as Map)),
+      ],
+      graduationExtraAllowed:
+          json['graduation_extra_allowed'] as bool? ?? false,
       studentId: json['student_id'] as String,
       universityCode: json['university_code'] as String,
       fullName: json['full_name'] as String,
@@ -65,6 +73,12 @@ class ReviewRequest {
   final String? advisorName;
   final String? advisorNote;
   final String? coordinatorNote;
+
+  /// ملاحظة الطالب وقت الإرسال (اختيارية).
+  final String? studentNote;
+
+  /// ملاحظات بتتحسب من الداتابيز (`_request_notes`) عشان المرشد يقرر.
+  final List<RequestNote> notes;
 
   /// المرشد سمح بمادة إضافية فوق الحد (مادة 9-ت).
   final bool graduationExtraAllowed;
@@ -100,4 +114,57 @@ class ReviewRequest {
     final text = (value as String?)?.trim();
     return text == null || text.isEmpty ? null : text;
   }
+}
+
+/// نوع ملاحظة من الملاحظات المحسوبة على الطلب.
+enum RequestNoteKind {
+  overLimit('over_limit'),
+  belowMin('below_min'),
+  improvement('improvement'),
+  retake('retake'),
+  failedNotRegistered('failed_not_registered'),
+  skippedCompulsory('skipped_compulsory'),
+  lowGpa('low_gpa'),
+  warnings('warnings'),
+  mayGraduate('may_graduate'),
+  unknown('');
+
+  const RequestNoteKind(this.dbValue);
+  final String dbValue;
+
+  static RequestNoteKind parse(Object? value) =>
+      values.firstWhere((k) => k.dbValue == value, orElse: () => unknown);
+
+  /// ملاحظة لازم المرشد ياخد باله منها (مش مجرد معلومة).
+  bool get isConcern => switch (this) {
+    overLimit ||
+    belowMin ||
+    failedNotRegistered ||
+    skippedCompulsory ||
+    lowGpa ||
+    warnings => true,
+    _ => false,
+  };
+}
+
+/// ملاحظة محسوبة: `{kind, a, b, codes}` من `_request_notes`.
+class RequestNote {
+  const RequestNote({
+    required this.kind,
+    this.a,
+    this.b,
+    this.codes = const [],
+  });
+
+  factory RequestNote.fromJson(Map<String, dynamic> json) => RequestNote(
+    kind: RequestNoteKind.parse(json['kind']),
+    a: json['a'] as num?,
+    b: json['b'] as num?,
+    codes: [for (final c in json['codes'] as List? ?? const []) c as String],
+  );
+
+  final RequestNoteKind kind;
+  final num? a;
+  final num? b;
+  final List<String> codes;
 }

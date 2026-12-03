@@ -254,3 +254,120 @@ class RequestItemCard extends StatelessWidget {
     );
   }
 }
+
+/// ملاحظة الطالب والملاحظات المحسوبة على الطلب (`_request_notes`)، عشان المرشد والمنسق يقرروا.
+class RequestNotesCard extends StatelessWidget {
+  const RequestNotesCard(this.request, {super.key});
+
+  final ReviewRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final note = request.studentNote;
+
+    return Card(
+      key: const Key('request-notes'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (note != null) ...[
+              Text(
+                context.l10n.studentsNoteOnRequest,
+                style: theme.textTheme.titleSmall,
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: Brand.tint(UiStatus.inCart.color(context)),
+                child: Text(note, key: const Key('student-note')),
+              ),
+              const SizedBox(height: 14),
+            ],
+            Text(
+              context.l10n.notesOnTheRequest,
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 6),
+            if (request.notes.isEmpty)
+              _NoteLine(
+                status: UiStatus.available,
+                text: context.l10n.noNotesOnTheRequest,
+              )
+            else
+              for (final n in request.notes)
+                _NoteLine(
+                  status: n.kind.isConcern ? UiStatus.warning : UiStatus.inCart,
+                  text: requestNoteText(context, n),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// نص الملاحظة المحسوبة بلغة المستخدم.
+String requestNoteText(BuildContext context, RequestNote n) {
+  final l10n = context.l10n;
+  final codes = n.codes.join('، ');
+  String fmt(num? v) => v == null
+      ? '-'
+      : v == v.roundToDouble()
+      ? v.toInt().toString()
+      : v.toStringAsFixed(2);
+  return switch (n.kind) {
+    RequestNoteKind.overLimit => l10n.requestNoteOverLimit(fmt(n.a), fmt(n.b)),
+    RequestNoteKind.belowMin => l10n.requestNoteBelowMin(fmt(n.a), fmt(n.b)),
+    RequestNoteKind.improvement => l10n.requestNoteImprovement(codes),
+    RequestNoteKind.retake => l10n.requestNoteRetake(codes),
+    RequestNoteKind.failedNotRegistered => l10n.requestNoteFailedNotRegistered(
+      codes,
+    ),
+    RequestNoteKind.skippedCompulsory => l10n.requestNoteSkippedCompulsory(
+      codes,
+    ),
+    RequestNoteKind.lowGpa => l10n.requestNoteLowGpa(fmt(n.a), fmt(n.b)),
+    RequestNoteKind.warnings => l10n.requestNoteWarnings(fmt(n.a)),
+    RequestNoteKind.mayGraduate => l10n.requestNoteMayGraduate(
+      fmt(n.a),
+      fmt(n.b),
+    ),
+    RequestNoteKind.unknown => codes,
+  };
+}
+
+class _NoteLine extends StatelessWidget {
+  const _NoteLine({required this.status, required this.text});
+
+  final UiStatus status;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = status.color(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            status == UiStatus.warning
+                ? Icons.error_outline
+                : status == UiStatus.available
+                ? Icons.check_circle_outline
+                : Icons.info_outline,
+            size: 18,
+            color: color,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+}

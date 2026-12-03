@@ -134,7 +134,7 @@ void main() {
     test(
       'Arabic messages are Arabic, apart from the ones that are only symbols',
       () {
-        const allowed = {'csvListJoin'};
+        const allowed = {'csvListJoin', 'studentToAdvisor'};
         for (final key in keys.where(
           (k) => k != '@@locale' && !allowed.contains(k),
         )) {

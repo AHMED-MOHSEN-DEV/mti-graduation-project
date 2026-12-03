@@ -22,7 +22,6 @@ import '../../features/manager/presentation/accounts_screen.dart';
 import '../../features/manager/presentation/data_screen.dart';
 import '../../features/manager/presentation/regulations_screen.dart';
 import '../../features/auth/data/user_role.dart';
-import '../../features/teaching/presentation/instructor_shell.dart';
 import '../../features/teaching/presentation/schedule_screen.dart';
 import '../../features/teaching/presentation/teaching_sections_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
@@ -42,9 +41,13 @@ abstract final class AppRoutes {
   static const studentCart = '/student/cart';
   static const studentPlan = '/student/plan';
   static const coordinatorHome = '/coordinator';
-  static const instructorHome = '/instructor';
   static const advisorHome = '/advisor';
   static const advisorStudents = '/advisor/students';
+
+  /// الدكتور بيرشد وبيدرّس: شعبه وجدوله في نفس حساب المرشد.
+  static const advisorSections = '/advisor/sections';
+  static const advisorSchedule = '/advisor/schedule';
+  static String advisorSection(int id) => '/advisor/section/$id';
   static const adminHome = '/admin';
   static const adminOverview = '/admin/overview';
   static const adminStudents = '/admin/students';
@@ -116,9 +119,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       _adminRoutes(),
       _advisorRoutes(),
       _coordinatorRoutes(),
-      _instructorRoutes(),
       GoRoute(
-        path: '/instructor/section/:sectionId',
+        path: '/advisor/section/:sectionId',
         builder: (context, state) => SectionRosterScreen(
           sectionId: int.tryParse(state.pathParameters['sectionId']!),
         ),
@@ -211,30 +213,6 @@ RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
   ],
 );
 
-/// شاشات عضو هيئة التدريس: شعبه ورصد الدرجات، وجدوله الأسبوعي.
-RouteBase _instructorRoutes() => StatefulShellRoute.indexedStack(
-  builder: (context, state, navigationShell) =>
-      InstructorShell(navigationShell: navigationShell),
-  branches: [
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: AppRoutes.instructorHome,
-          builder: (context, state) => const TeachingSectionsScreen(),
-        ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: '/instructor/schedule',
-          builder: (context, state) => const ScheduleScreen(),
-        ),
-      ],
-    ),
-  ],
-);
-
 /// شاشات منسق البرنامج: نظرة عامة، الاعتماد النهائي، الطلاب، الشعب، الإنذارات.
 RouteBase _coordinatorRoutes() => StatefulShellRoute.indexedStack(
   builder: (context, state, navigationShell) =>
@@ -306,6 +284,22 @@ RouteBase _advisorRoutes() => StatefulShellRoute.indexedStack(
         GoRoute(
           path: AppRoutes.advisorStudents,
           builder: (context, state) => const StudentsScreen(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.advisorSections,
+          builder: (context, state) => const TeachingSectionsScreen(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.advisorSchedule,
+          builder: (context, state) => const ScheduleScreen(),
         ),
       ],
     ),

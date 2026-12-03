@@ -2079,9 +2079,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roleAdmin => 'مدير النظام';
 
   @override
-  String get roleInstructor => 'عضو هيئة التدريس';
-
-  @override
   String get roleSystemManager => 'مسئول النظام';
 
   @override
@@ -2970,7 +2967,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roleDescStudent => 'تسجيل المواد ومتابعة طلبك وخطتك ودرجاتك';
 
   @override
-  String get roleDescAdvisor => 'مراجعة طلبات طلابك والموافقة عليها أو رفضها';
+  String get roleDescAdvisor =>
+      'مراجعة طلبات طلابك والموافقة عليها أو رفضها، وشعبك ورصد درجاتها';
 
   @override
   String get roleDescCoordinator =>
@@ -2978,9 +2976,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roleDescAdmin => 'تشغيل الفصل: الفصول والشعب والدرجات واللوائح';
-
-  @override
-  String get roleDescInstructor => 'شعبك وكشوف طلابها ورصد الدرجات';
 
   @override
   String get roleDescSystemManager => 'الحسابات واللوائح والخطط ونقل البيانات';
@@ -3302,4 +3297,134 @@ class AppLocalizationsAr extends AppLocalizations {
   String prerequisitesOfProgram(Object program) {
     return 'متطلبات المادة في برنامج $program. نفس المادة ممكن متطلباتها تختلف في برنامج تاني.';
   }
+
+  @override
+  String get studentsNoteOnRequest => 'ملاحظة الطالب';
+
+  @override
+  String get notesOnTheRequest => 'ملاحظات على الطلب';
+
+  @override
+  String get noNotesOnTheRequest => 'مفيش ملاحظات: الطلب ماشي مع خطة الطالب';
+
+  @override
+  String requestNoteOverLimit(Object credits, Object limit) {
+    return 'الساعات ($credits) أكتر من الحد المسموح ($limit)';
+  }
+
+  @override
+  String requestNoteBelowMin(Object credits, Object minimum) {
+    return 'الساعات ($credits) أقل من الحد الأدنى ($minimum)';
+  }
+
+  @override
+  String requestNoteImprovement(Object codes) {
+    return 'تحسين لمواد نجح فيها: $codes';
+  }
+
+  @override
+  String requestNoteRetake(Object codes) {
+    return 'إعادة لمواد رسب فيها: $codes';
+  }
+
+  @override
+  String requestNoteFailedNotRegistered(Object codes) {
+    return 'راسب في مواد متاحة الترم ده ومش في الطلب: $codes';
+  }
+
+  @override
+  String requestNoteSkippedCompulsory(Object codes) {
+    return 'مواد إجبارية من ترم أقدم متاحة ومتطلباتها مستوفاة ومش في الطلب: $codes';
+  }
+
+  @override
+  String requestNoteLowGpa(Object gpa, Object threshold) {
+    return 'المعدل ($gpa) أقل من حد الإنذار ($threshold)';
+  }
+
+  @override
+  String requestNoteWarnings(Object count) {
+    return 'عليه إنذارات أكاديمية: $count';
+  }
+
+  @override
+  String requestNoteMayGraduate(Object credits, Object total) {
+    return 'ممكن يتخرج بالطلب ده: $credits من $total ساعة';
+  }
+
+  @override
+  String get noteToTheAdvisorOptional => 'ملاحظة للمرشد (اختياري)';
+
+  @override
+  String get noteToTheAdvisorHint => 'مثلًا: محتاج المادة دي عشان التخرج';
+
+  @override
+  String get rejectAdvisorFull => 'المرشد ده وصل لأقصى عدد طلاب في الإشراف';
+
+  @override
+  String get rejectCapacityBelowAssigned =>
+      'العدد أقل من عدد الطلاب اللي معاه دلوقتي';
+
+  @override
+  String get rejectNotAnAdvisor => 'الحساب ده مش مرشد أكاديمي';
+
+  @override
+  String get advisingLoad => 'الإشراف الأكاديمي';
+
+  @override
+  String get advisingLoadHint =>
+      'حدد كل دكتور يشرف على كام طالب. التوزيع التلقائي بيدي الطلاب اللي من غير مرشد للدكاترة اللي ليهم حد وعندهم مكان، والأولوية للي معاه طلاب من نفس البرنامج.';
+
+  @override
+  String advisorStudentsOfCapacity(Object students, Object capacity) {
+    return '$students من $capacity';
+  }
+
+  @override
+  String advisorStudentsNoCapacity(Object students) {
+    return '$students طالب · من غير حد';
+  }
+
+  @override
+  String get noAdvisors => 'مفيش مرشدين لسه';
+
+  @override
+  String get advisorCapacity => 'أقصى عدد طلاب';
+
+  @override
+  String get advisorCapacityHint =>
+      'فاضي = من غير حد (ومش بياخد طلاب في التوزيع التلقائي)';
+
+  @override
+  String setAdvisorCapacityTitle(Object name) {
+    return 'عدد طلاب $name';
+  }
+
+  @override
+  String get advisorCapacitySaved => 'اتحفظ الحد';
+
+  @override
+  String get distributeAdvisees => 'توزيع الطلاب اللي من غير مرشد';
+
+  @override
+  String distributionPreview(Object assigned, Object remaining) {
+    return 'هيتعين $assigned طالب، وهيفضل $remaining من غير مرشد';
+  }
+
+  @override
+  String distributionDone(Object assigned) {
+    return 'اتعين $assigned طالب لمرشدين';
+  }
+
+  @override
+  String get distributionNothing =>
+      'مفيش طلاب من غير مرشد، أو مفيش مرشد عنده مكان';
+
+  @override
+  String studentToAdvisor(Object student, Object advisor) {
+    return '$student ← $advisor';
+  }
+
+  @override
+  String get applyDistribution => 'تطبيق التوزيع';
 }

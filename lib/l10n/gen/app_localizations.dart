@@ -3723,12 +3723,6 @@ abstract class AppLocalizations {
   /// **'مدير النظام'**
   String get roleAdmin;
 
-  /// No description provided for @roleInstructor.
-  ///
-  /// In ar, this message translates to:
-  /// **'عضو هيئة التدريس'**
-  String get roleInstructor;
-
   /// No description provided for @roleSystemManager.
   ///
   /// In ar, this message translates to:
@@ -5148,7 +5142,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleDescAdvisor.
   ///
   /// In ar, this message translates to:
-  /// **'مراجعة طلبات طلابك والموافقة عليها أو رفضها'**
+  /// **'مراجعة طلبات طلابك والموافقة عليها أو رفضها، وشعبك ورصد درجاتها'**
   String get roleDescAdvisor;
 
   /// No description provided for @roleDescCoordinator.
@@ -5162,12 +5156,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تشغيل الفصل: الفصول والشعب والدرجات واللوائح'**
   String get roleDescAdmin;
-
-  /// No description provided for @roleDescInstructor.
-  ///
-  /// In ar, this message translates to:
-  /// **'شعبك وكشوف طلابها ورصد الدرجات'**
-  String get roleDescInstructor;
 
   /// No description provided for @roleDescSystemManager.
   ///
@@ -5660,6 +5648,198 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'متطلبات المادة في برنامج {program}. نفس المادة ممكن متطلباتها تختلف في برنامج تاني.'**
   String prerequisitesOfProgram(Object program);
+
+  /// No description provided for @studentsNoteOnRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الطالب'**
+  String get studentsNoteOnRequest;
+
+  /// No description provided for @notesOnTheRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات على الطلب'**
+  String get notesOnTheRequest;
+
+  /// No description provided for @noNotesOnTheRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ملاحظات: الطلب ماشي مع خطة الطالب'**
+  String get noNotesOnTheRequest;
+
+  /// No description provided for @requestNoteOverLimit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات ({credits}) أكتر من الحد المسموح ({limit})'**
+  String requestNoteOverLimit(Object credits, Object limit);
+
+  /// No description provided for @requestNoteBelowMin.
+  ///
+  /// In ar, this message translates to:
+  /// **'الساعات ({credits}) أقل من الحد الأدنى ({minimum})'**
+  String requestNoteBelowMin(Object credits, Object minimum);
+
+  /// No description provided for @requestNoteImprovement.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحسين لمواد نجح فيها: {codes}'**
+  String requestNoteImprovement(Object codes);
+
+  /// No description provided for @requestNoteRetake.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة لمواد رسب فيها: {codes}'**
+  String requestNoteRetake(Object codes);
+
+  /// No description provided for @requestNoteFailedNotRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسب في مواد متاحة الترم ده ومش في الطلب: {codes}'**
+  String requestNoteFailedNotRegistered(Object codes);
+
+  /// No description provided for @requestNoteSkippedCompulsory.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواد إجبارية من ترم أقدم متاحة ومتطلباتها مستوفاة ومش في الطلب: {codes}'**
+  String requestNoteSkippedCompulsory(Object codes);
+
+  /// No description provided for @requestNoteLowGpa.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعدل ({gpa}) أقل من حد الإنذار ({threshold})'**
+  String requestNoteLowGpa(Object gpa, Object threshold);
+
+  /// No description provided for @requestNoteWarnings.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليه إنذارات أكاديمية: {count}'**
+  String requestNoteWarnings(Object count);
+
+  /// No description provided for @requestNoteMayGraduate.
+  ///
+  /// In ar, this message translates to:
+  /// **'ممكن يتخرج بالطلب ده: {credits} من {total} ساعة'**
+  String requestNoteMayGraduate(Object credits, Object total);
+
+  /// No description provided for @noteToTheAdvisorOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة للمرشد (اختياري)'**
+  String get noteToTheAdvisorOptional;
+
+  /// No description provided for @noteToTheAdvisorHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلًا: محتاج المادة دي عشان التخرج'**
+  String get noteToTheAdvisorHint;
+
+  /// No description provided for @rejectAdvisorFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرشد ده وصل لأقصى عدد طلاب في الإشراف'**
+  String get rejectAdvisorFull;
+
+  /// No description provided for @rejectCapacityBelowAssigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'العدد أقل من عدد الطلاب اللي معاه دلوقتي'**
+  String get rejectCapacityBelowAssigned;
+
+  /// No description provided for @rejectNotAnAdvisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب ده مش مرشد أكاديمي'**
+  String get rejectNotAnAdvisor;
+
+  /// No description provided for @advisingLoad.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشراف الأكاديمي'**
+  String get advisingLoad;
+
+  /// No description provided for @advisingLoadHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدد كل دكتور يشرف على كام طالب. التوزيع التلقائي بيدي الطلاب اللي من غير مرشد للدكاترة اللي ليهم حد وعندهم مكان، والأولوية للي معاه طلاب من نفس البرنامج.'**
+  String get advisingLoadHint;
+
+  /// No description provided for @advisorStudentsOfCapacity.
+  ///
+  /// In ar, this message translates to:
+  /// **'{students} من {capacity}'**
+  String advisorStudentsOfCapacity(Object students, Object capacity);
+
+  /// No description provided for @advisorStudentsNoCapacity.
+  ///
+  /// In ar, this message translates to:
+  /// **'{students} طالب · من غير حد'**
+  String advisorStudentsNoCapacity(Object students);
+
+  /// No description provided for @noAdvisors.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مرشدين لسه'**
+  String get noAdvisors;
+
+  /// No description provided for @advisorCapacity.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى عدد طلاب'**
+  String get advisorCapacity;
+
+  /// No description provided for @advisorCapacityHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضي = من غير حد (ومش بياخد طلاب في التوزيع التلقائي)'**
+  String get advisorCapacityHint;
+
+  /// No description provided for @setAdvisorCapacityTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد طلاب {name}'**
+  String setAdvisorCapacityTitle(Object name);
+
+  /// No description provided for @advisorCapacitySaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحفظ الحد'**
+  String get advisorCapacitySaved;
+
+  /// No description provided for @distributeAdvisees.
+  ///
+  /// In ar, this message translates to:
+  /// **'توزيع الطلاب اللي من غير مرشد'**
+  String get distributeAdvisees;
+
+  /// No description provided for @distributionPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتعين {assigned} طالب، وهيفضل {remaining} من غير مرشد'**
+  String distributionPreview(Object assigned, Object remaining);
+
+  /// No description provided for @distributionDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعين {assigned} طالب لمرشدين'**
+  String distributionDone(Object assigned);
+
+  /// No description provided for @distributionNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طلاب من غير مرشد، أو مفيش مرشد عنده مكان'**
+  String get distributionNothing;
+
+  /// No description provided for @studentToAdvisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{student} ← {advisor}'**
+  String studentToAdvisor(Object student, Object advisor);
+
+  /// No description provided for @applyDistribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق التوزيع'**
+  String get applyDistribution;
 }
 
 class _AppLocalizationsDelegate

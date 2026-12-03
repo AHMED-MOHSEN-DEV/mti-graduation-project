@@ -6,7 +6,6 @@ enum UserRole {
   advisor('advisor', '/advisor'),
   coordinator('coordinator', '/coordinator'),
   admin('admin', '/admin', landing: '/admin/overview'),
-  instructor('instructor', '/instructor'),
 
   /// بيشوف شاشات الأدمن كلها، وزيادة: الحسابات واللوائح ونقل البيانات.
   systemManager(
@@ -26,7 +25,6 @@ enum UserRole {
         advisor => tr.roleAdvisor,
         coordinator => tr.roleCoordinator,
         admin => tr.roleAdmin,
-        instructor => tr.roleInstructor,
         systemManager => tr.roleSystemManager,
       };
 
@@ -44,6 +42,8 @@ enum UserRole {
     for (final role in values) {
       if (role.dbValue == value) return role;
     }
+    // عضو هيئة التدريس اتدمج في المرشد (migration 37): الدكتور بيرشد وبيدرّس
+    if (value == 'instructor') return advisor;
     return null;
   }
 }

@@ -602,7 +602,6 @@
   "roleAdvisor": "المرشد الأكاديمي",
   "roleCoordinator": "منسق البرنامج",
   "roleAdmin": "مدير النظام",
-  "roleInstructor": "عضو هيئة التدريس",
   "roleSystemManager": "مسئول النظام",
   "statusUnavailable": "غير متاحة",
   "statusUnderReview": "قيد المراجعة",
@@ -1157,10 +1156,9 @@
   "semGradesExisting": "مرصود في الفصل ده: {grade}",
   "semGradesNoGrade": "—",
   "roleDescStudent": "تسجيل المواد ومتابعة طلبك وخطتك ودرجاتك",
-  "roleDescAdvisor": "مراجعة طلبات طلابك والموافقة عليها أو رفضها",
+  "roleDescAdvisor": "مراجعة طلبات طلابك والموافقة عليها أو رفضها، وشعبك ورصد درجاتها",
   "roleDescCoordinator": "الاعتماد النهائي للطلبات ومتابعة الشعب والإنذارات",
   "roleDescAdmin": "تشغيل الفصل: الفصول والشعب والدرجات واللوائح",
-  "roleDescInstructor": "شعبك وكشوف طلابها ورصد الدرجات",
   "roleDescSystemManager": "الحسابات واللوائح والخطط ونقل البيانات",
   "youAreSignedInAs": "داخل بحساب",
   "treeNothingLinked": "مفيش مواد مرتبطة ببعض في الخطة دي",
@@ -1309,5 +1307,79 @@
   "createTheProgram": "إنشاء البرنامج",
   "theProgramWasCreatedWithPlan": "اتعمل البرنامج بخطته",
   "sheetIssueSampleTemplate": "الملف ده هو النموذج (مثال بيوضح شكل الأعمدة)، مش ورقة خطة برنامج. ارفع ورقة خطة البرنامج نفسها، زي الملفات الجاهزة في docs/regulations.",
-  "prerequisitesOfProgram": "متطلبات المادة في برنامج {program}. نفس المادة ممكن متطلباتها تختلف في برنامج تاني."
+  "prerequisitesOfProgram": "متطلبات المادة في برنامج {program}. نفس المادة ممكن متطلباتها تختلف في برنامج تاني.",
+  "studentsNoteOnRequest": "ملاحظة الطالب",
+  "notesOnTheRequest": "ملاحظات على الطلب",
+  "noNotesOnTheRequest": "مفيش ملاحظات: الطلب ماشي مع خطة الطالب",
+  "requestNoteOverLimit": "الساعات ({credits}) أكتر من الحد المسموح ({limit})",
+  "@requestNoteOverLimit": {
+    "placeholders": {
+      "credits": {},
+      "limit": {}
+    }
+  },
+  "requestNoteBelowMin": "الساعات ({credits}) أقل من الحد الأدنى ({minimum})",
+  "@requestNoteBelowMin": {
+    "placeholders": {
+      "credits": {},
+      "minimum": {}
+    }
+  },
+  "requestNoteImprovement": "تحسين لمواد نجح فيها: {codes}",
+  "requestNoteRetake": "إعادة لمواد رسب فيها: {codes}",
+  "requestNoteFailedNotRegistered": "راسب في مواد متاحة الترم ده ومش في الطلب: {codes}",
+  "requestNoteSkippedCompulsory": "مواد إجبارية من ترم أقدم متاحة ومتطلباتها مستوفاة ومش في الطلب: {codes}",
+  "requestNoteLowGpa": "المعدل ({gpa}) أقل من حد الإنذار ({threshold})",
+  "@requestNoteLowGpa": {
+    "placeholders": {
+      "gpa": {},
+      "threshold": {}
+    }
+  },
+  "requestNoteWarnings": "عليه إنذارات أكاديمية: {count}",
+  "requestNoteMayGraduate": "ممكن يتخرج بالطلب ده: {credits} من {total} ساعة",
+  "@requestNoteMayGraduate": {
+    "placeholders": {
+      "credits": {},
+      "total": {}
+    }
+  },
+  "noteToTheAdvisorOptional": "ملاحظة للمرشد (اختياري)",
+  "noteToTheAdvisorHint": "مثلًا: محتاج المادة دي عشان التخرج",
+  "rejectAdvisorFull": "المرشد ده وصل لأقصى عدد طلاب في الإشراف",
+  "rejectCapacityBelowAssigned": "العدد أقل من عدد الطلاب اللي معاه دلوقتي",
+  "rejectNotAnAdvisor": "الحساب ده مش مرشد أكاديمي",
+  "advisingLoad": "الإشراف الأكاديمي",
+  "advisingLoadHint": "حدد كل دكتور يشرف على كام طالب. التوزيع التلقائي بيدي الطلاب اللي من غير مرشد للدكاترة اللي ليهم حد وعندهم مكان، والأولوية للي معاه طلاب من نفس البرنامج.",
+  "advisorStudentsOfCapacity": "{students} من {capacity}",
+  "@advisorStudentsOfCapacity": {
+    "placeholders": {
+      "students": {},
+      "capacity": {}
+    }
+  },
+  "advisorStudentsNoCapacity": "{students} طالب · من غير حد",
+  "noAdvisors": "مفيش مرشدين لسه",
+  "advisorCapacity": "أقصى عدد طلاب",
+  "advisorCapacityHint": "فاضي = من غير حد (ومش بياخد طلاب في التوزيع التلقائي)",
+  "setAdvisorCapacityTitle": "عدد طلاب {name}",
+  "advisorCapacitySaved": "اتحفظ الحد",
+  "distributeAdvisees": "توزيع الطلاب اللي من غير مرشد",
+  "distributionPreview": "هيتعين {assigned} طالب، وهيفضل {remaining} من غير مرشد",
+  "@distributionPreview": {
+    "placeholders": {
+      "assigned": {},
+      "remaining": {}
+    }
+  },
+  "distributionDone": "اتعين {assigned} طالب لمرشدين",
+  "distributionNothing": "مفيش طلاب من غير مرشد، أو مفيش مرشد عنده مكان",
+  "studentToAdvisor": "{student} ← {advisor}",
+  "@studentToAdvisor": {
+    "placeholders": {
+      "student": {},
+      "advisor": {}
+    }
+  },
+  "applyDistribution": "تطبيق التوزيع"
 }

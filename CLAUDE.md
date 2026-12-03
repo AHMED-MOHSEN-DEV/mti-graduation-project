@@ -47,7 +47,13 @@
 - أي function جديدة في `public` لازم يتعملها `revoke execute ... from public, anon`، لأن Supabase بيدي الـ anon صلاحية تلقائيًا.
 
 ## الأدوار
-`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` (مدير النظام) · `instructor` (عضو هيئة التدريس) · `system_manager` (مسئول النظام)
+`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` (مدير النظام) · `system_manager` (مسئول النظام)
+
+- **مفيش دور منفصل لعضو هيئة التدريس** (migration 37): الدكتور هو `advisor`، بيرشد طلابه وبيدرّس شعبه من نفس الحساب
+  (تبويبات المرشد: الطلبات، طلابي، شعبي، الجدول تحت `/advisor/...`). قيمة `instructor` لسه في الـ enum بتاع الداتابيز بس مش مستخدمة،
+  والاستيراد وإنشاء الحساب بيحولوها لـ `advisor`، و`UserRole.tryParse('instructor')` بترجع `advisor`. مدرس الشعبة لازم يكون مرشد.
+- **عدد طلاب كل دكتور في الإشراف:** `profiles.advisor_capacity` (فاضي = من غير حد). تعيين طالب لمرشد مليان بيرفض `advisor_full`
+  (`sm_create_user` / `sm_update_user` / الاستيراد)، والطلاب المحسوبين هم الـ `active` و`postponed`. من شاشة الحسابات زرار "الإشراف الأكاديمي".
 
 - **`admin`**: العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات، الدرجات) **وإدارة اللوائح بالكامل**: إضافة لائحة جديدة
   (المعالج أو يدوي)، تعديل حدودها وقواعدها الأكاديمية، البرامج والمواد والخطط والمجموعات الاختيارية والمتطلبات، ونشرها/إخفاؤها.
@@ -73,7 +79,7 @@
 | `add_course(p_section)` | طالب | `ok` أو كود رفض |
 | `remove_course(p_enrollment)` | طالب | `ok` / `dropped` / `withdrawn` / كود رفض |
 | `join_waitlist(p_section)` | طالب | `ok` / `section_not_full` / كود رفض |
-| `submit_request()` | طالب | `ok` / `no_draft_request` / `empty_request` |
+| `submit_request(p_note default null)` | طالب | `ok` / `no_draft_request` / `empty_request`. الملاحظة (500 حرف) بتتحفظ في `registration_requests.student_note` وبتظهر للمرشد والمنسق |
 | `advisor_decide(p_request, p_approve, p_note)` | مرشد | `ok` / `not_allowed` / `wrong_status` |
 | `allow_graduation_extra(p_request)` | مرشد | `ok` / `not_allowed` |
 | `coordinator_decide(p_request, p_approve, p_note)` | منسق/أدمن | `ok` / `not_allowed` / `wrong_status` |
@@ -98,7 +104,7 @@
 | `my_transcript()` | طالب | كشف الدرجات JSON: `student` (بياناته وبرنامجه ولائحته والتحاقه) و`summary` (المعدل والساعات والمستوى) و`semesters[]` (لكل فصل: المواد بتقديرها ونقاطها، المعدل الفصلي والتراكمي بعده، الساعات) |
 | `student_transcript(p_student)` | مرشد الطالب / منسق برنامجه / أدمن / مسئول نظام | نفس الشكل، أو exception `not_allowed` / `student_not_found`. الحساب كله في `_transcript` و`_gpa_until` |
 
-### المنسق والأدمن وعضو هيئة التدريس
+### المنسق والأدمن والدكتور (بشعبه)
 | Function | مين يستخدمها | بترجع |
 |---|---|---|
 | `coordinator_requests()` | منسق / أدمن | الطلبات المنتظرة اعتماده + اللي قرر فيها، بنفس شكل `advisor_requests()` + `advisor_name` |
@@ -109,12 +115,18 @@
 | `admin_save_semester(...)` / `admin_delete_semester(p_id)` | أدمن | `ok` / `invalid_semester` / `invalid_dates` / `semester_exists` / `in_use`. فصل واحد بس بيبقى `is_current` |
 | `admin_save_section(p_id, p_semester, p_course, p_section_no, p_capacity, p_instructor)` / `admin_delete_section` | أدمن | `ok` / `section_exists` / `instructor_not_found` / `capacity_below_enrolled` / `has_enrollments` |
 | `admin_set_section_meetings(p_section, p_meetings)` | أدمن | بيستبدل المواعيد: `ok` / `invalid_meeting` / `instructor_conflict` / `room_conflict` |
-| `instructor_sections()` | مدرس | شعبه في الفصل الحالي |
-| `instructor_roster(p_section)` | مدرس | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
-| `instructor_set_grade(p_section, p_student, p_grade)` | مدرس | `ok` / `not_allowed` / `not_found` / `invalid_grade`. `null` بيمسح الدرجة، و `W` محجوزة للنظام |
+| `instructor_sections()` | مرشد (الدكتور) | شعبه في الفصل الحالي |
+| `instructor_roster(p_section)` | مرشد (الدكتور) | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
+| `instructor_set_grade(p_section, p_student, p_grade)` | مرشد (الدكتور) | `ok` / `not_allowed` / `not_found` / `invalid_grade`. `null` بيمسح الدرجة، و `W` محجوزة للنظام |
 
 الشاشات: المنسق (`/coordinator`): نظرة عامة، الاعتماد، الطلاب، الشعب، الإنذارات. الأدمن (`/admin`): نفس شاشات المنسق + الفصول والشعب
-ومواعيدها + المتطلبات والدرجات. المدرس (`/instructor`): شعبه وكشف طلابها لرصد الدرجات، وجدوله الأسبوعي.
+ومواعيدها + المتطلبات والدرجات. المرشد (`/advisor`): الطلبات بملاحظاتها، طلابه، وشعبه (`/advisor/sections`) وكشف طلابها لرصد الدرجات، وجدوله (`/advisor/schedule`).
+
+**ملاحظات الطلب** (`notes` في `advisor_requests()` و`coordinator_requests()`، من `_request_notes` الداخلية، ومعاها `student_note`):
+مصفوفة `{kind, a, b, codes}`: `over_limit` (a ساعات، b الحد) · `below_min` · `improvement` / `retake` (codes) ·
+`failed_not_registered` (راسب في مواد متاحة ومش في الطلب) · `skipped_compulsory` (إجباري من ترم أقدم متاح ومتطلباته مستوفاة ومش في الطلب) ·
+`low_gpa` (a المعدل، b حد الإنذار) · `warnings` (a العدد) · `may_graduate` (a المنجز + المطلوب، b ساعات البرنامج).
+النص في التطبيق من `requestNoteText` و`RequestNotesCard` (`registration/presentation/widgets/review_request_parts.dart`).
 التبويبات أكتر من 5 على الموبايل بتتجمع في "المزيد" (`AdaptiveScaffold`).
 
 ### الإشعارات
@@ -133,6 +145,9 @@
 | `sm_set_regulation_published(p_id, p_published)` | `ok` / `not_found` / `empty_plan` (النشر محتاج برنامج له خطة). اللائحة غير المنشورة: طلابها مبيشوفوش خطة ولا مواد متاحة، والإضافة بترفض `regulation_not_published` |
 | `sm_create_regulation_package(p_regulation, p_program, p_rows, p_dry_run)` | معالج اللائحة: لائحة + برنامج + ورقة الخطة (مواد، مجموعات اختيارية، مكان كل مادة، متطلبات) في transaction واحدة. نفس شكل `sm_import_rows` + `plan_credits`/`program_credits`. أكواد زيادة: `course_differs` (كود موجود باسم أو ساعات مختلفة) و`credits_mismatch` (مجموع الخطة ≠ ساعات البرنامج) |
 | `sm_add_program_package(p_regulation, p_program, p_rows, p_dry_run)` | برنامج + ورقة خطته تحت **لائحة موجودة** (اللائحة بتضم أكتر من برنامج، وكل ورقة لبرنامج واحد). نفس الفحص والأكواد، من غير إنشاء لائحة ولا `course_count`. `not_found` لو اللائحة مش موجودة (migration 35) |
+| `sm_advisor_loads()` | المرشدين: `advisor_id, university_code, full_name, students, capacity, programs` |
+| `sm_set_advisor_capacity(p_user, p_capacity)` | `ok` / `user_not_found` / `not_an_advisor` / `invalid_value` / `capacity_below_assigned` (`null` = من غير حد) |
+| `sm_distribute_advisees(p_program, p_dry_run)` | JSON `{result, dry_run, assigned, remaining, rows:[{code, name, advisor_code, advisor_name}]}`: الطلاب اللي من غير مرشد للمرشدين اللي ليهم حد وعندهم مكان، الأولوية للي معاه طلاب من نفس البرنامج ثم الأقل نسبة |
 | `sm_set_staff_programs(p_user, p_programs)` | برامج المنسق (فاضية = كل البرامج): `ok` / `not_a_coordinator` / `program_not_found` / `user_not_found` |
 | `sm_save_program` / `sm_delete_program` / `sm_duplicate_program` | برنامج تابع للائحة؛ النسخ بيعمل نسخة بخطتها ومجموعاتها |
 | `sm_save_course` / `sm_delete_course` | مادة (مشتركة بين البرامج)؛ مبتتحذفش لو عليها سكاشن أو درجات (`in_use`) |
@@ -154,7 +169,7 @@
   مسئول النظام بيضيف لائحة كاملة من شاشة اللوائح بزرار "لائحة جديدة بخطتها" (شيت Excel أو CSV بصيغة `templates/regulation_2022_plan.csv`،
   فحص ثم إنشاء)، واللائحة بتبقى مسودة لحد ما ينشرها. المادة المشتركة بين لائحتين بنفس الكود لازم تتطابق في الاسم والساعات.
   مادة ليها `min_earned_credits` (مشروع التخرج 1 = 115 ساعة) بترفض بـ `min_credits_not_met` لو الطالب منجزش العدد ده.
-- **نطاق الأدوار:** الطالب تابع لبرنامجه ولائحته، المرشد لطلابه، المدرس لشعبه، والمنسق للبرامج اللي مسئول النظام يعيّنها له
+- **نطاق الأدوار:** الطالب تابع لبرنامجه ولائحته، المرشد لطلابه ولشعبه اللي بيدرّسها، والمنسق للبرامج اللي مسئول النظام يعيّنها له
   (`staff_programs`؛ من غير تعيين بيشوف الكل). الأدمن ومسئول النظام بيشوفوا كل شيء. `my_scope()` بترجع البرامج واللوائح لأي حساب،
   و`my_regulation()` لبرنامج الطالب وهل لائحته منشورة. دوال المنسق (`coordinator_requests` و`staff_*` و`admin_list_students`
   و`coordinator_decide`) بتفلتر بـ `staff_sees_program` / `staff_sees_course` الداخليتين.
@@ -167,7 +182,7 @@
   `grade_not_in_regulation` / `retake_grade_capped`، والتسجيل بيرفض `improvement_limit_reached`. بتتحفظ بـ `sm_set_regulation_grading`،
   وشرط ساعات المادة بـ `sm_set_course_min_credits`. جدول التقديرات فيه A+ و IP (لائحة 2022).
 - رصد فصل كامل لطالب (migration 30): `admin_set_semester_grades(p_student, p_semester, p_grades)`، كل الصفوف أو ولا صف.
-- الحسابات بأسماء الأدوار (`31_role_accounts_and_first_students.sql`): sysmanager / admin / coordinator / advisor / instructor،
+- الحسابات بأسماء الأدوار (`31_role_accounts_and_first_students.sql`): sysmanager / admin / coordinator / advisor / instructor (بقى مرشد من migration 37)،
   والطالبين 103052 و100640. سكربت بيتشغل مرة واحدة بـ SQL (مش migration)، واتشغل على المشروع 2026-12-03. الأكواد وكلمات السر
   في `accounts.local.md` (محلي، في `.gitignore`)؛ ممنوع تتكتب في أي ملف متضاف للـ git.
 - الترم الحالي (id 1، خريف 2026/2027): الإضافة مفتوحة لحد 2026-12-20 (`add_deadline`) للتجربة.
@@ -267,10 +282,10 @@ lib/
 │   ├── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
 │   ├── notifications/ # جرس الإشعارات في كل الشاشات: القايمة، تعليم كمقروء، تحديث لحظي (Realtime)
 │   ├── transcript/  # كشف الدرجات: الشاشة، والـ PDF (عربي RTL / إنجليزي) للطباعة والحفظ
-│   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
+│   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 36 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 37 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 37 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 38 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```
