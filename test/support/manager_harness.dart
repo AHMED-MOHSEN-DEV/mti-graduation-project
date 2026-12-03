@@ -42,41 +42,83 @@ Map<String, dynamic> userJson({
   int records = 0,
   String? regulationCode,
   List<int> staffPrograms = const [],
-}) =>
-    {
-      'id': id,
-      'university_code': code,
-      'full_name': name,
-      'role': role,
-      'phone': null,
-      'status': role == 'student' ? status : null,
-      'program_id': role == 'student' ? programId : null,
-      'program_code': role == 'student' ? 'COMM' : null,
-      'advisor_id': advisorId,
-      'advisor_name': advisorName,
-      'admission_semester': role == 'student' ? 1 : null,
-      'record_count': records,
-      'regulation_code': regulationCode,
-      'staff_program_ids': staffPrograms,
-    };
+}) => {
+  'id': id,
+  'university_code': code,
+  'full_name': name,
+  'role': role,
+  'phone': null,
+  'status': role == 'student' ? status : null,
+  'program_id': role == 'student' ? programId : null,
+  'program_code': role == 'student' ? 'COMM' : null,
+  'advisor_id': advisorId,
+  'advisor_name': advisorName,
+  'admission_semester': role == 'student' ? 1 : null,
+  'record_count': records,
+  'regulation_code': regulationCode,
+  'staff_program_ids': staffPrograms,
+};
 
 /// نسخة صغيرة بنفس شكل اللي بترجعه `sm_export_data`.
 final samplePackage = <String, List<Map<String, dynamic>>>{
   'courses': [
-    {'code': 'MATH 101', 'title': 'Mathematics (I)', 'credits': 3, 'lecture': 2, 'exercise': 2, 'lab': 0, 'kind': 'regular', 'counts_in_gpa': true},
-    {'code': 'STR 1', 'title': 'Summer, "Training"', 'credits': 5, 'lecture': 0, 'exercise': 0, 'lab': 60, 'kind': 'training', 'counts_in_gpa': false},
+    {
+      'code': 'MATH 101',
+      'title': 'Mathematics (I)',
+      'credits': 3,
+      'lecture': 2,
+      'exercise': 2,
+      'lab': 0,
+      'kind': 'regular',
+      'counts_in_gpa': true,
+    },
+    {
+      'code': 'STR 1',
+      'title': 'Summer, "Training"',
+      'credits': 5,
+      'lecture': 0,
+      'exercise': 0,
+      'lab': 60,
+      'kind': 'training',
+      'counts_in_gpa': false,
+    },
   ],
   'plan': [
-    {'program': 'COMM', 'course': 'MATH 101', 'year': 0, 'term': 1, 'phase': 'preparatory', 'requirement': 'compulsory', 'group': null},
+    {
+      'program': 'COMM',
+      'course': 'MATH 101',
+      'year': 0,
+      'term': 1,
+      'phase': 'preparatory',
+      'requirement': 'compulsory',
+      'group': null,
+    },
   ],
   'prerequisites': [
     {'course': 'MATH 102', 'prerequisite': 'MATH 101', 'min_grade': 'D'},
   ],
   'users': [
-    {'code': '20260001', 'name': 'طالب تجريبي 1', 'role': 'student', 'program': 'COMM', 'advisor': '90001', 'phone': null, 'status': 'active', 'admission_year': '2026/2027', 'admission_term': 'fall'},
+    {
+      'code': '20260001',
+      'name': 'طالب تجريبي 1',
+      'role': 'student',
+      'program': 'COMM',
+      'advisor': '90001',
+      'phone': null,
+      'status': 'active',
+      'admission_year': '2026/2027',
+      'admission_term': 'fall',
+    },
   ],
   'grades': [
-    {'student': '20260001', 'course': 'MATH 101', 'year': '2025/2026', 'term': 'fall', 'grade': 'B+', 'percent': null},
+    {
+      'student': '20260001',
+      'course': 'MATH 101',
+      'year': '2025/2026',
+      'term': 'fall',
+      'grade': 'B+',
+      'percent': null,
+    },
   ],
 };
 
@@ -98,8 +140,9 @@ class FakeManagerRepository implements ManagerRepository {
   ];
 
   @override
-  Future<List<ManagedUser>> fetchUsers() async =>
-      [for (final u in users) ManagedUser.fromJson(u)];
+  Future<List<ManagedUser>> fetchUsers() async => [
+    for (final u in users) ManagedUser.fromJson(u),
+  ];
 
   @override
   Future<AccountResult> createUser({
@@ -111,10 +154,18 @@ class FakeManagerRepository implements ManagerRepository {
     String? phone,
     String? password,
   }) async {
-    calls.add('create($code, $name, ${role.dbValue}, $programId, $advisorId, $phone, $password)');
+    calls.add(
+      'create($code, $name, ${role.dbValue}, $programId, $advisorId, $phone, $password)',
+    );
     if (result != 'ok') return AccountResult(result: result);
-    users.add(userJson(id: 'new-1', code: code, name: name, role: role.dbValue));
-    return const AccountResult(result: 'ok', id: 'new-1', password: 'Zx9mK2pQ7w');
+    users.add(
+      userJson(id: 'new-1', code: code, name: name, role: role.dbValue),
+    );
+    return const AccountResult(
+      result: 'ok',
+      id: 'new-1',
+      password: 'Zx9mK2pQ7w',
+    );
   }
 
   @override
@@ -127,7 +178,9 @@ class FakeManagerRepository implements ManagerRepository {
     bool clearAdvisor = false,
     String? status,
   }) async {
-    calls.add('update($userId, $name, $phone, $programId, $advisorId, $clearAdvisor, $status)');
+    calls.add(
+      'update($userId, $name, $phone, $programId, $advisorId, $clearAdvisor, $status)',
+    );
     return result;
   }
 
@@ -153,8 +206,13 @@ class FakeManagerRepository implements ManagerRepository {
   Future<Map<String, dynamic>> exportData(List<String> sections) async {
     calls.add('export(${sections.join('+')})');
     const catalog = [
-      'regulations', 'programs', 'elective_groups', 'courses', 'plan',
-      'prerequisites', 'semesters',
+      'regulations',
+      'programs',
+      'elective_groups',
+      'courses',
+      'plan',
+      'prerequisites',
+      'semesters',
     ];
     final keys = {
       for (final s in sections) ...(s == 'catalog' ? catalog : [s]),
@@ -197,23 +255,24 @@ class FakeManagerRepository implements ManagerRepository {
           rows: [
             if (!dryRun)
               const ImportRowResult(
-                  row: 1,
-                  code: 'users · 20270001',
-                  name: 'أحمد',
-                  result: 'ok',
-                  password: 'NewPass1234'),
+                row: 1,
+                code: 'users · 20270001',
+                name: 'أحمد',
+                result: 'ok',
+                password: 'NewPass1234',
+              ),
           ],
         );
   }
 
   ImportReport _okReport(int total, bool dryRun) => ImportReport(
-        result: 'ok',
-        applied: !dryRun,
-        dryRun: dryRun,
-        total: total,
-        failed: 0,
-        rows: const [],
-      );
+    result: 'ok',
+    applied: !dryRun,
+    dryRun: dryRun,
+    total: total,
+    failed: 0,
+    rows: const [],
+  );
 
   @override
   Future<ImportReport> importUsers(
@@ -250,8 +309,9 @@ class FakeFileGateway implements FileGateway {
   final saved = <String, String>{};
 
   @override
-  Future<PickedTextFile?> pickTextFile({required List<String> extensions}) async =>
-      picked;
+  Future<PickedTextFile?> pickTextFile({
+    required List<String> extensions,
+  }) async => picked;
 
   @override
   Future<bool> saveTextFile({
@@ -299,48 +359,51 @@ Map<String, dynamic> regulationJson({
   String code = 'R2007',
   String nameAr = 'لائحة 2007',
   bool published = true,
-}) =>
-    {
-      'id': id,
-      'code': code,
-      'name_ar': nameAr,
-      'name_en': null,
-      'effective_year': 2007,
-      'max_credits_default': 18,
-      'max_credits_high': 21,
-      'high_gpa_threshold': 3.0,
-      'max_credits_summer': 9,
-      'is_published': published,
-    };
+}) => {
+  'id': id,
+  'code': code,
+  'name_ar': nameAr,
+  'name_en': null,
+  'effective_year': 2007,
+  'max_credits_default': 18,
+  'max_credits_high': 21,
+  'high_gpa_threshold': 3.0,
+  'max_credits_summer': 9,
+  'is_published': published,
+};
 
 Map<String, dynamic> programJson({
   int id = 1,
   int regulationId = 1,
   String code = 'COMM',
   String nameAr = 'هندسة الاتصالات',
-}) =>
-    {
-      'id': id,
-      'regulation_id': regulationId,
-      'code': code,
-      'name_ar': nameAr,
-      'name_en': 'Communications',
-      'total_credits': 171,
-      'max_main_terms': 20,
-      'min_credits_per_term': null,
-    };
+}) => {
+  'id': id,
+  'regulation_id': regulationId,
+  'code': code,
+  'name_ar': nameAr,
+  'name_en': 'Communications',
+  'total_credits': 171,
+  'max_main_terms': 20,
+  'min_credits_per_term': null,
+};
 
-Map<String, dynamic> courseJson(int id, String code, String title, {int credits = 3}) => {
-      'id': id,
-      'code': code,
-      'title': title,
-      'credits': credits,
-      'lecture_hours': 2,
-      'exercise_hours': 1,
-      'lab_hours': 0,
-      'kind': 'regular',
-      'counts_in_gpa': true,
-    };
+Map<String, dynamic> courseJson(
+  int id,
+  String code,
+  String title, {
+  int credits = 3,
+}) => {
+  'id': id,
+  'code': code,
+  'title': title,
+  'credits': credits,
+  'lecture_hours': 2,
+  'exercise_hours': 1,
+  'lab_hours': 0,
+  'kind': 'regular',
+  'counts_in_gpa': true,
+};
 
 Map<String, dynamic> planEntryJson(
   Map<String, dynamic> course, {
@@ -351,18 +414,17 @@ Map<String, dynamic> planEntryJson(
   String? groupName,
   int? year,
   int? term,
-}) =>
-    {
-      'program_id': programId,
-      'course_id': course['id'],
-      'phase': phase,
-      'requirement': requirement,
-      'elective_group_id': groupId,
-      'plan_year': year,
-      'plan_term': term,
-      'courses': course,
-      'elective_groups': groupName == null ? null : {'name': groupName},
-    };
+}) => {
+  'program_id': programId,
+  'course_id': course['id'],
+  'phase': phase,
+  'requirement': requirement,
+  'elective_group_id': groupId,
+  'plan_year': year,
+  'plan_term': term,
+  'courses': course,
+  'elective_groups': groupName == null ? null : {'name': groupName},
+};
 
 final math101 = courseJson(1, 'MATH 101', 'Mathematics (I)');
 final math102 = courseJson(2, 'MATH 102', 'Mathematics (II)');
@@ -394,37 +456,46 @@ class FakeCatalogRepository implements CatalogRepository {
     planEntryJson(math101, year: 0, term: 1),
     planEntryJson(math102, year: 0, term: 2),
     planEntryJson(elte201, phase: 'basic', year: 1, term: 1),
-    planEntryJson(hum115,
-        requirement: 'elective', groupId: 7, groupName: 'Humanity & Language'),
+    planEntryJson(
+      hum115,
+      requirement: 'elective',
+      groupId: 7,
+      groupName: 'Humanity & Language',
+    ),
   ];
 
   @override
-  Future<List<Regulation>> fetchRegulations() async =>
-      [for (final r in regulations) Regulation.fromJson(r)];
+  Future<List<Regulation>> fetchRegulations() async => [
+    for (final r in regulations) Regulation.fromJson(r),
+  ];
 
   @override
-  Future<List<ProgramOption>> fetchPrograms() async =>
-      [for (final p in programs) ProgramOption.fromJson(p)];
+  Future<List<ProgramOption>> fetchPrograms() async => [
+    for (final p in programs) ProgramOption.fromJson(p),
+  ];
 
   @override
-  Future<List<CourseInfo>> fetchCourses() async =>
-      [for (final c in courses) CourseInfo.fromJson(c)];
+  Future<List<CourseInfo>> fetchCourses() async => [
+    for (final c in courses) CourseInfo.fromJson(c),
+  ];
 
   @override
   Future<List<ElectiveGroup>> fetchGroups(int programId) async => [
-        for (final g in groups)
-          if (g['program_id'] == programId) ElectiveGroup.fromJson(g),
-      ];
+    for (final g in groups)
+      if (g['program_id'] == programId) ElectiveGroup.fromJson(g),
+  ];
 
   @override
   Future<List<PlanEntry>> fetchPlan(int programId) async => [
-        for (final e in plan)
-          if (e['program_id'] == programId) PlanEntry.fromJson(e),
-      ];
+    for (final e in plan)
+      if (e['program_id'] == programId) PlanEntry.fromJson(e),
+  ];
 
   SaveResult _saved(String call, [int id = 99]) {
     calls.add(call);
-    return result == 'ok' ? SaveResult(result: 'ok', id: id) : SaveResult(result: result);
+    return result == 'ok'
+        ? SaveResult(result: 'ok', id: id)
+        : SaveResult(result: result);
   }
 
   @override
@@ -443,32 +514,43 @@ class FakeCatalogRepository implements CatalogRepository {
     int? maxSummerLow,
     double? warningThreshold,
     List<int>? levelThresholds,
-  }) async =>
-      _saved('save_regulation($id, $code, $nameAr, $year, $maxDefault, $maxHigh, $threshold, $maxSummer'
-          '${maxLow != null || maxSummerLow != null ? ', low=$maxLow@$lowThreshold, summerLow=$maxSummerLow' : ''}'
-          '${warningThreshold != null ? ', warning=$warningThreshold' : ''}'
-          '${levelThresholds != null ? ', levels=${levelThresholds.join('/')}' : ''})');
+  }) async => _saved(
+    'save_regulation($id, $code, $nameAr, $year, $maxDefault, $maxHigh, $threshold, $maxSummer'
+    '${maxLow != null || maxSummerLow != null ? ', low=$maxLow@$lowThreshold, summerLow=$maxSummerLow' : ''}'
+    '${warningThreshold != null ? ', warning=$warningThreshold' : ''}'
+    '${levelThresholds != null ? ', levels=${levelThresholds.join('/')}' : ''})',
+  );
 
   @override
-  Future<String> setRegulationGrading(int id,
-      {List<String>? gradeLetters, String? retakeMaxGrade, int? maxImprovements}) async {
-    calls.add('grading($id, ${gradeLetters?.join('/') ?? 'all'}, $retakeMaxGrade, $maxImprovements)');
+  Future<String> setRegulationGrading(
+    int id, {
+    List<String>? gradeLetters,
+    String? retakeMaxGrade,
+    int? maxImprovements,
+  }) async {
+    calls.add(
+      'grading($id, ${gradeLetters?.join('/') ?? 'all'}, $retakeMaxGrade, $maxImprovements)',
+    );
     return result;
   }
 
   @override
-  Future<String> setRegulationProfile(int id, {required String studySystem, int? courseCount}) async {
+  Future<String> setRegulationProfile(
+    int id, {
+    required String studySystem,
+    int? courseCount,
+  }) async {
     calls.add('profile($id, $studySystem, $courseCount)');
     return result;
   }
 
   @override
   Future<List<String>> fetchCoursePrograms(int courseId) async => [
-        for (final e in plan)
-          if (e['course_id'] == courseId)
-            for (final p in programs)
-              if (p['id'] == e['program_id']) p['code'] as String,
-      ]..sort();
+    for (final e in plan)
+      if (e['course_id'] == courseId)
+        for (final p in programs)
+          if (p['id'] == e['program_id']) p['code'] as String,
+  ]..sort();
 
   @override
   Future<String> setCourseMinCredits(int id, int? minCredits) async {
@@ -518,6 +600,32 @@ class FakeCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Future<ImportReport> addProgramPackage({
+    required int regulationId,
+    required Map<String, dynamic> program,
+    required List<Map<String, String>> rows,
+    required bool dryRun,
+  }) async {
+    packageCalls.add({
+      'regulationId': regulationId,
+      'program': program,
+      'rows': rows,
+      'dryRun': dryRun,
+    });
+    if (packageReports.isNotEmpty) return packageReports.removeAt(0);
+    return ImportReport(
+      result: 'ok',
+      applied: !dryRun,
+      dryRun: dryRun,
+      total: rows.length,
+      failed: 0,
+      rows: const [],
+      planCredits: program['total_credits'] as int?,
+      programCredits: program['total_credits'] as int?,
+    );
+  }
+
+  @override
   Future<String> deleteRegulation(int id) async {
     calls.add('delete_regulation($id)');
     return result;
@@ -534,10 +642,18 @@ class FakeCatalogRepository implements CatalogRepository {
     required int maxTerms,
     int? minCredits,
   }) async {
-    final saved = _saved('save_program($id, $regulationId, $code, $nameAr, $totalCredits, $maxTerms, $minCredits)');
+    final saved = _saved(
+      'save_program($id, $regulationId, $code, $nameAr, $totalCredits, $maxTerms, $minCredits)',
+    );
     if (saved.ok && id == null) {
-      programs.add(programJson(
-          id: 99, regulationId: regulationId, code: code, nameAr: nameAr));
+      programs.add(
+        programJson(
+          id: 99,
+          regulationId: regulationId,
+          code: code,
+          nameAr: nameAr,
+        ),
+      );
     }
     return saved;
   }
@@ -556,8 +672,7 @@ class FakeCatalogRepository implements CatalogRepository {
     required String code,
     required String nameAr,
     required String nameEn,
-  }) async =>
-      _saved('duplicate_program($id, $regulationId, $code, $nameAr)');
+  }) async => _saved('duplicate_program($id, $regulationId, $code, $nameAr)');
 
   @override
   Future<SaveResult> saveCourse({
@@ -572,8 +687,9 @@ class FakeCatalogRepository implements CatalogRepository {
     required bool countsInGpa,
   }) async {
     final saved = _saved(
-        'save_course($id, $code, $title, $credits, $lectureHours/$exerciseHours/$labHours, $kind, $countsInGpa)',
-        id ?? 98);
+      'save_course($id, $code, $title, $credits, $lectureHours/$exerciseHours/$labHours, $kind, $countsInGpa)',
+      id ?? 98,
+    );
     if (saved.ok && id == null) {
       courses.add(courseJson(98, code, title, credits: credits));
     }
@@ -613,7 +729,9 @@ class FakeCatalogRepository implements CatalogRepository {
     int? year,
     int? term,
   }) async {
-    calls.add('set_plan($programId, $courseId, $phase, $requirement, $groupId, $year, $term)');
+    calls.add(
+      'set_plan($programId, $courseId, $phase, $requirement, $groupId, $year, $term)',
+    );
     return result;
   }
 
@@ -630,20 +748,19 @@ Map<String, dynamic> semesterJson({
   String term = 'fall',
   bool current = true,
   String starts = '2026-10-10',
-}) =>
-    {
-      'id': id,
-      'academic_year': year,
-      'term': term,
-      'starts_on': starts,
-      'ends_on': '2027-02-13',
-      'registration_opens': '2026-09-19',
-      'late_registration_end': '2026-10-10',
-      'add_deadline': '2026-10-16',
-      'drop_deadline': '2026-10-23',
-      'withdraw_deadline': '2026-12-18',
-      'is_current': current,
-    };
+}) => {
+  'id': id,
+  'academic_year': year,
+  'term': term,
+  'starts_on': starts,
+  'ends_on': '2027-02-13',
+  'registration_opens': '2026-09-19',
+  'late_registration_end': '2026-10-10',
+  'add_deadline': '2026-10-16',
+  'drop_deadline': '2026-10-23',
+  'withdraw_deadline': '2026-12-18',
+  'is_current': current,
+};
 
 class FakeOperationsRepository implements OperationsRepository {
   FakeOperationsRepository({this.result = 'ok', this.meetingsResult = 'ok'});
@@ -655,25 +772,34 @@ class FakeOperationsRepository implements OperationsRepository {
 
   final semesters = [
     semesterJson(),
-    semesterJson(id: 12, year: '2025/2026', term: 'spring', current: false, starts: '2026-02-15'),
+    semesterJson(
+      id: 12,
+      year: '2025/2026',
+      term: 'spring',
+      current: false,
+      starts: '2026-02-15',
+    ),
   ];
 
   @override
-  Future<List<SemesterRow>> fetchSemesters() async =>
-      [for (final s in semesters) SemesterRow.fromJson(s)];
+  Future<List<SemesterRow>> fetchSemesters() async => [
+    for (final s in semesters) SemesterRow.fromJson(s),
+  ];
 
   @override
   Future<List<InstructorOption>> fetchInstructors() async => [
-        InstructorOption.fromJson(const {
-          'id': 'ins-1',
-          'university_code': '90005',
-          'full_name': 'د. أحمد',
-        }),
-      ];
+    InstructorOption.fromJson(const {
+      'id': 'ins-1',
+      'university_code': '90005',
+      'full_name': 'د. أحمد',
+    }),
+  ];
 
   SaveResult _saved(String call, int id) {
     calls.add(call);
-    return result == 'ok' ? SaveResult(result: 'ok', id: id) : SaveResult(result: result);
+    return result == 'ok'
+        ? SaveResult(result: 'ok', id: id)
+        : SaveResult(result: result);
   }
 
   @override
@@ -689,11 +815,11 @@ class FakeOperationsRepository implements OperationsRepository {
     required DateTime dropDeadline,
     required DateTime withdrawDeadline,
     required bool isCurrent,
-  }) async =>
-      _saved(
-          'save_semester($id, $academicYear, $term, ${isoDate(startsOn)}, ${isoDate(registrationOpens)}, '
-          '${isoDate(addDeadline)}, ${isoDate(dropDeadline)}, ${isoDate(withdrawDeadline)}, ${isoDate(endsOn)}, $isCurrent)',
-          id ?? 50);
+  }) async => _saved(
+    'save_semester($id, $academicYear, $term, ${isoDate(startsOn)}, ${isoDate(registrationOpens)}, '
+    '${isoDate(addDeadline)}, ${isoDate(dropDeadline)}, ${isoDate(withdrawDeadline)}, ${isoDate(endsOn)}, $isCurrent)',
+    id ?? 50,
+  );
 
   @override
   Future<String> deleteSemester(int id) async {
@@ -709,8 +835,10 @@ class FakeOperationsRepository implements OperationsRepository {
     required int sectionNo,
     required int capacity,
     String? instructorId,
-  }) async =>
-      _saved('save_section($id, $semesterId, $courseId, $sectionNo, $capacity, $instructorId)', id ?? 77);
+  }) async => _saved(
+    'save_section($id, $semesterId, $courseId, $sectionNo, $capacity, $instructorId)',
+    id ?? 77,
+  );
 
   @override
   Future<String> deleteSection(int id) async {
@@ -719,10 +847,13 @@ class FakeOperationsRepository implements OperationsRepository {
   }
 
   @override
-  Future<String> setSectionMeetings(int sectionId, List<MeetingInput> meetings) async {
-    calls.add('meetings($sectionId, ${[
-      for (final m in meetings) '${m.day} ${m.start}-${m.end} ${m.kind} ${m.room}',
-    ].join(' | ')})');
+  Future<String> setSectionMeetings(
+    int sectionId,
+    List<MeetingInput> meetings,
+  ) async {
+    calls.add(
+      'meetings($sectionId, ${[for (final m in meetings) '${m.day} ${m.start}-${m.end} ${m.kind} ${m.room}'].join(' | ')})',
+    );
     return meetingsResult;
   }
 }
@@ -757,25 +888,34 @@ Future<ManagerEnv> pumpManagerApp(
   final files = FakeFileGateway(picked: picked);
   final coordination = FakeCoordinationRepository();
   final operations = FakeOperationsRepository();
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      sessionProvider.overrideWithValue(_session),
-      userRoleProvider.overrideWith((ref) => role),
-      managerRepositoryProvider.overrideWithValue(repo),
-      catalogRepositoryProvider.overrideWithValue(catalog),
-      adminRepositoryProvider.overrideWithValue(FakeAdminRepository()),
-      coordinationRepositoryProvider.overrideWithValue(coordination),
-      operationsRepositoryProvider.overrideWithValue(operations),
-      fileGatewayProvider.overrideWithValue(files),
-      if (scope != null) accountScopeProvider.overrideWith((ref) => scope),
-      planEditorTreeViewProvider.overrideWith(() => ValueController(planTree)),
-    ],
-    child: const App(),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sessionProvider.overrideWithValue(_session),
+        userRoleProvider.overrideWith((ref) => role),
+        managerRepositoryProvider.overrideWithValue(repo),
+        catalogRepositoryProvider.overrideWithValue(catalog),
+        adminRepositoryProvider.overrideWithValue(FakeAdminRepository()),
+        coordinationRepositoryProvider.overrideWithValue(coordination),
+        operationsRepositoryProvider.overrideWithValue(operations),
+        fileGatewayProvider.overrideWithValue(files),
+        if (scope != null) accountScopeProvider.overrideWith((ref) => scope),
+        planEditorTreeViewProvider.overrideWith(
+          () => ValueController(planTree),
+        ),
+      ],
+      child: const App(),
+    ),
+  );
   await tester.pumpAndSettle();
-  return (repo: repo, catalog: catalog, files: files, coordination: coordination, operations: operations);
+  return (
+    repo: repo,
+    catalog: catalog,
+    files: files,
+    coordination: coordination,
+    operations: operations,
+  );
 }
 
 Finder inDialog(Finder f) =>
     find.descendant(of: find.byType(AlertDialog), matching: f);
-

@@ -3270,4 +3270,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get wizSheetFirstHint =>
       'ابدأ بورقة الخطة (Excel أو CSV). هنراجعها على طول ونملالك منها عدد المواد وساعات التخرج، وبعدها تكمل بيانات اللائحة.';
+
+  @override
+  String get newProgramWithAPlan => 'برنامج جديد بخطته';
+
+  @override
+  String wizUnderRegulation(Object regulation) {
+    return 'تحت لائحة $regulation';
+  }
+
+  @override
+  String get wizProgramSheetHint =>
+      'ارفع ورقة خطة البرنامج ده (Excel أو CSV). هنراجعها على طول ونملالك منها ساعات التخرج، وبعدها تكمل بيانات البرنامج. المواد الموجودة قبل كده بنفس الكود (في برنامج أو لائحة تانية) بتتعاد استخدامها.';
+
+  @override
+  String wizProgramUnderHint(Object regulation) {
+    return 'البرنامج هيتضاف للائحة $regulation ويمشي على حدود ساعاتها وقواعدها. كل برنامج له خطته وساعات تخرجه.';
+  }
+
+  @override
+  String get createTheProgram => 'إنشاء البرنامج';
+
+  @override
+  String get theProgramWasCreatedWithPlan => 'اتعمل البرنامج بخطته';
 }

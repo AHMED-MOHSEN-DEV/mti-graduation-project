@@ -756,6 +756,53 @@ void main() {
       expect(find.text('الخطوة 1 من 5'), findsOneWidget);
     });
 
+    testWidgets(
+      'a program with its plan under an existing regulation: sheet, program, review',
+      (tester) async {
+        final env = await pumpManagerApp(
+          tester,
+          size: desktop,
+          picked: PickedTextFile(name: 'plan.csv', content: sheet),
+        );
+        await openNavTab(tester, 'اللوائح');
+        await tapVisible(tester, find.byKey(const Key('program-wizard-1')));
+
+        // 3 خطوات بس: الورقة ← البرنامج ← المراجعة، واسم اللائحة فوق
+        expect(find.text('برنامج جديد بخطته'), findsWidgets);
+        expect(find.textContaining('الخطوة 1 من 3'), findsOneWidget);
+        expect(find.textContaining('تحت لائحة'), findsOneWidget);
+
+        await pickSheet(tester);
+        await next(tester);
+        // مفيش خطوات اللائحة: على طول بيانات البرنامج، والساعات من الورقة
+        expect(find.byKey(const Key('wiz-reg-code')), findsNothing);
+        expect(find.byKey(const Key('wiz-prog-code')), findsOneWidget);
+        await tester.enterText(find.byKey(const Key('wiz-prog-code')), 'ELEC');
+        await tester.enterText(
+          find.byKey(const Key('wiz-prog-name-ar')),
+          'إلكترونيات',
+        );
+        await tester.enterText(
+          find.byKey(const Key('wiz-prog-name-en')),
+          'Electronics',
+        );
+        await next(tester);
+        expect(find.textContaining('الخطوة 3 من 3'), findsOneWidget);
+
+        await tapVisible(tester, find.byKey(const Key('wiz-check')));
+        await tapVisible(tester, find.byKey(const Key('wiz-create')));
+        expect(env.catalog.packageCalls, hasLength(2));
+        final call = env.catalog.packageCalls.last;
+        expect(call['regulationId'], 1);
+        expect(call.containsKey('regulation'), isFalse);
+        expect(call['dryRun'], isFalse);
+        expect((call['program'] as Map)['code'], 'ELEC');
+        expect((call['program'] as Map)['total_credits'], 8);
+        expect(find.byType(NewRegulationWizard), findsNothing);
+        expect(find.text('اتعمل البرنامج بخطته'), findsOneWidget);
+      },
+    );
+
     testWidgets('a sheet missing required columns is rejected on pick', (
       tester,
     ) async {

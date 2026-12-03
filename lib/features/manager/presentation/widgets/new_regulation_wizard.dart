@@ -18,22 +18,37 @@ import 'sheet_mapping.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// معالج لائحة جديدة، خطوة ورا خطوة:
-///   1) اللائحة  2) حدود الساعات  3) البرنامج  4) ورقة الخطة (Excel أو CSV)  5) المراجعة والإنشاء
+///   1) ورقة الخطة (Excel أو CSV)  2) اللائحة  3) حدود الساعات  4) البرنامج  5) المراجعة والإنشاء
 /// كل خطوة بتتراجع قبل اللي بعدها. في الآخر بيفحص الورقة (من غير ما يضيف حاجة)،
 /// وبعدين ينشئ كل حاجة مرة واحدة. اللائحة بتتعمل مسودة، ومسئول النظام ينشرها لما يبقى جاهز.
-/// بيرجّع true لو اتعملت اللائحة.
-Future<bool> showNewRegulationWizard(BuildContext context) async =>
+///
+/// مع [regulation]: برنامج جديد بخطته تحت لائحة موجودة (اللائحة بتضم أكتر من برنامج، وكل
+/// ورقة خطة لبرنامج واحد): الورقة ← البرنامج ← المراجعة، من غير خطوات اللائحة وحدودها.
+/// بيرجّع true لو اتعملت اللائحة (أو البرنامج).
+Future<bool> showNewRegulationWizard(
+  BuildContext context, {
+  Regulation? regulation,
+}) async =>
     await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (context) => const NewRegulationWizard(),
+      builder: (context) => NewRegulationWizard(regulation: regulation),
     ) ??
     false;
+
+/// برنامج جديد بخطته تحت [regulation]، بنفس طريقة المعالج: الورقة الأول ثم البيانات.
+Future<bool> showAddProgramWizard(
+  BuildContext context,
+  Regulation regulation,
+) => showNewRegulationWizard(context, regulation: regulation);
 
 enum _Step { sheet, regulation, limits, program, review }
 
 class NewRegulationWizard extends ConsumerStatefulWidget {
-  const NewRegulationWizard({super.key});
+  const NewRegulationWizard({super.key, this.regulation});
+
+  /// لو موجودة: البرنامج بيتضاف تحتها بدل ما تتعمل لائحة جديدة.
+  final Regulation? regulation;
 
   @override
   ConsumerState<NewRegulationWizard> createState() =>
@@ -59,6 +74,16 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
   final _progNameAr = TextEditingController();
   final _progNameEn = TextEditingController();
   final _credits = TextEditingController();
+
+  /// برنامج تحت لائحة موجودة؟
+  bool get _addingProgram => widget.regulation != null;
+
+  /// خطوات الوضع الحالي بالترتيب.
+  List<_Step> get _steps => _addingProgram
+      ? const [_Step.sheet, _Step.program, _Step.review]
+      : _Step.values;
+
+  int _indexOf(_Step s) => _steps.indexOf(s);
 
   _Step _step = _Step.sheet;
 
@@ -166,16 +191,16 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
   }
 
   void _goTo(_Step target) {
-    if (target.index > _step.index && !_validateCurrent()) return;
+    if (_indexOf(target) > _indexOf(_step) && !_validateCurrent()) return;
     setState(() {
       _error = null;
       _step = target;
-      if (target.index > _reached.index) _reached = target;
+      if (_indexOf(target) > _indexOf(_reached)) _reached = target;
     });
   }
 
-  void _next() => _goTo(_Step.values[_step.index + 1]);
-  void _back() => _goTo(_Step.values[_step.index - 1]);
+  void _next() => _goTo(_steps[_indexOf(_step) + 1]);
+  void _back() => _goTo(_steps[_indexOf(_step) - 1]);
 
   // ---------- الملف ----------
 
@@ -272,14 +297,21 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
       _notice = null;
     });
     try {
-      final report = await ref
-          .read(catalogActionsProvider)
-          .createRegulationPackage(
-            regulation: _regulation,
-            program: _program,
-            rows: _rows,
-            dryRun: dryRun,
-          );
+      final actions = ref.read(catalogActionsProvider);
+      final existing = widget.regulation;
+      final report = existing != null
+          ? await actions.addProgramPackage(
+              regulationId: existing.id,
+              program: _program,
+              rows: _rows,
+              dryRun: dryRun,
+            )
+          : await actions.createRegulationPackage(
+              regulation: _regulation,
+              program: _program,
+              rows: _rows,
+              dryRun: dryRun,
+            );
       if (!mounted) return;
       if (report.result != 'ok') {
         setState(() => _error = rejectionMessage(report.result));
@@ -310,8 +342,14 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
   String _hint(_Step s) => switch (s) {
     _Step.regulation => context.l10n.wizRegulationHint,
     _Step.limits => context.l10n.wizLimitsHint,
-    _Step.program => context.l10n.wizProgramHint,
-    _Step.sheet => context.l10n.wizSheetFirstHint,
+    _Step.program =>
+      _addingProgram
+          ? context.l10n.wizProgramUnderHint(widget.regulation!.displayName)
+          : context.l10n.wizProgramHint,
+    _Step.sheet =>
+      _addingProgram
+          ? context.l10n.wizProgramSheetHint
+          : context.l10n.wizSheetFirstHint,
     _Step.review => context.l10n.wizReviewHint,
   };
 
@@ -331,10 +369,10 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
       children: [
         _header(context),
         _StepsBar(
-          steps: [for (final s in _Step.values) (_title(s), _icon(s))],
-          current: _step.index,
-          reached: _reached.index,
-          onTap: _busy ? null : (i) => _goTo(_Step.values[i]),
+          steps: [for (final s in _steps) (_title(s), _icon(s))],
+          current: _indexOf(_step),
+          reached: _indexOf(_reached),
+          onTap: _busy ? null : (i) => _goTo(_steps[i]),
         ),
         const Divider(),
         Expanded(
@@ -379,11 +417,19 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.l10n.newRegulationWithAPlan,
+                  _addingProgram
+                      ? context.l10n.newProgramWithAPlan
+                      : context.l10n.newRegulationWithAPlan,
                   style: theme.textTheme.titleLarge,
                 ),
                 Text(
-                  context.l10n.wizStepOf(_step.index + 1, _Step.values.length),
+                  [
+                    if (_addingProgram)
+                      context.l10n.wizUnderRegulation(
+                        widget.regulation!.displayName,
+                      ),
+                    context.l10n.wizStepOf(_indexOf(_step) + 1, _steps.length),
+                  ].join(' · '),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -408,7 +454,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: Row(
         children: [
-          if (_step != _Step.values.first)
+          if (_step != _steps.first)
             OutlinedButton.icon(
               key: const Key('wiz-back'),
               onPressed: _busy ? null : _back,
@@ -430,7 +476,11 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
               style: AppTheme.primaryAction(context),
               onPressed: _busy ? null : () => _run(dryRun: false),
               icon: const Icon(Icons.check),
-              label: Text(context.l10n.createTheRegulation),
+              label: Text(
+                _addingProgram
+                    ? context.l10n.createTheProgram
+                    : context.l10n.createTheRegulation,
+              ),
             )
           else
             FilledButton.icon(
@@ -708,38 +758,55 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     final report = _report;
     String or(String v) => v.trim().isEmpty ? '—' : v.trim();
 
+    final existing = widget.regulation;
     final cards = [
-      _ReviewCard(
-        title: context.l10n.regulation,
-        icon: _icon(_Step.regulation),
-        onEdit: _busy ? null : () => _goTo(_Step.regulation),
-        lines: [
-          (context.l10n.regulationCode, or(_regCode.text)),
-          (context.l10n.regulationName, or(_regNameAr.text)),
-          (context.l10n.englishNameOptional, or(_regNameEn.text)),
-          (context.l10n.studySystem, studySystemLabel(_system)),
-          (context.l10n.regulationCourseCount, or(_courseCount.text)),
-          (context.l10n.yearOfEffectOptional, or(_year.text)),
-        ],
-      ),
-      _ReviewCard(
-        title: context.l10n.creditLimitsPerTerm,
-        icon: _icon(_Step.limits),
-        onEdit: _busy ? null : () => _goTo(_Step.limits),
-        lines: [
-          (context.l10n.normalMaximum, or(_default.text)),
-          (
-            context.l10n.maximumForHighGpaStudents,
-            '${or(_high.text)} (≥ ${or(_threshold.text)})',
-          ),
-          (context.l10n.maximumInTheSummerSemester, or(_summer.text)),
-          (
-            context.l10n.maximumForLowGpaOptional,
-            '${or(_low.text)} (< ${or(_lowThreshold.text)})',
-          ),
-          (context.l10n.summerMaximumForAGpa, or(_summerLow.text)),
-        ],
-      ),
+      if (existing != null)
+        // اللائحة موجودة: بتتعرض للتأكيد بس، من غير تعديل من هنا
+        _ReviewCard(
+          title: context.l10n.regulation,
+          icon: _icon(_Step.regulation),
+          onEdit: null,
+          editable: false,
+          lines: [
+            (context.l10n.regulationCode, existing.code),
+            (context.l10n.regulationName, existing.displayName),
+            (context.l10n.studySystem, studySystemLabel(existing.studySystem)),
+            (context.l10n.creditLimitsPerTerm, existing.limitsLabel),
+          ],
+        )
+      else
+        _ReviewCard(
+          title: context.l10n.regulation,
+          icon: _icon(_Step.regulation),
+          onEdit: _busy ? null : () => _goTo(_Step.regulation),
+          lines: [
+            (context.l10n.regulationCode, or(_regCode.text)),
+            (context.l10n.regulationName, or(_regNameAr.text)),
+            (context.l10n.englishNameOptional, or(_regNameEn.text)),
+            (context.l10n.studySystem, studySystemLabel(_system)),
+            (context.l10n.regulationCourseCount, or(_courseCount.text)),
+            (context.l10n.yearOfEffectOptional, or(_year.text)),
+          ],
+        ),
+      if (existing == null)
+        _ReviewCard(
+          title: context.l10n.creditLimitsPerTerm,
+          icon: _icon(_Step.limits),
+          onEdit: _busy ? null : () => _goTo(_Step.limits),
+          lines: [
+            (context.l10n.normalMaximum, or(_default.text)),
+            (
+              context.l10n.maximumForHighGpaStudents,
+              '${or(_high.text)} (≥ ${or(_threshold.text)})',
+            ),
+            (context.l10n.maximumInTheSummerSemester, or(_summer.text)),
+            (
+              context.l10n.maximumForLowGpaOptional,
+              '${or(_low.text)} (< ${or(_lowThreshold.text)})',
+            ),
+            (context.l10n.summerMaximumForAGpa, or(_summerLow.text)),
+          ],
+        ),
       _ReviewCard(
         title: context.l10n.program,
         icon: _icon(_Step.program),
@@ -1012,12 +1079,16 @@ class _ReviewCard extends StatelessWidget {
     required this.icon,
     required this.lines,
     required this.onEdit,
+    this.editable = true,
   });
 
   final String title;
   final IconData icon;
   final List<(String, String)> lines;
   final VoidCallback? onEdit;
+
+  /// false: من غير زرار "تعديل" (زي اللائحة الموجودة لما بنضيف برنامج تحتها).
+  final bool editable;
 
   @override
   Widget build(BuildContext context) {
@@ -1036,11 +1107,14 @@ class _ReviewCard extends StatelessWidget {
                 Icon(icon, size: 20, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(child: Text(title, style: theme.textTheme.titleSmall)),
-                TextButton.icon(
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: Text(context.l10n.wizEdit),
-                ),
+                if (editable)
+                  TextButton.icon(
+                    onPressed: onEdit,
+                    icon: const Icon(Icons.edit_outlined, size: 18),
+                    label: Text(context.l10n.wizEdit),
+                  )
+                else
+                  const SizedBox(height: 40),
               ],
             ),
             const SizedBox(height: 4),

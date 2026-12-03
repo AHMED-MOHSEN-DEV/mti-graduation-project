@@ -235,15 +235,46 @@ class _RegulationCard extends ConsumerWidget {
               alignment: AlignmentDirectional.centerStart,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: TextButton.icon(
-                  onPressed: () => showProgramFormDialog(
-                    context,
-                    regulationId: regulation.id,
-                    onSaved: (id) =>
-                        ref.read(selectedProgramIdProvider.notifier).set(id),
-                  ),
-                  icon: const Icon(Icons.add),
-                  label: Text(context.l10n.newProgram),
+                child: Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    // برنامج بخطته من ورقة Excel/CSV: الورقة الأول ثم بيانات البرنامج
+                    TextButton.icon(
+                      key: Key('program-wizard-${regulation.id}'),
+                      onPressed: () async {
+                        final created = await showAddProgramWizard(
+                          context,
+                          regulation,
+                        );
+                        if (created && context.mounted) {
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  context.l10n.theProgramWasCreatedWithPlan,
+                                ),
+                              ),
+                            );
+                        }
+                      },
+                      icon: const Icon(Icons.upload_file),
+                      label: Text(context.l10n.newProgramWithAPlan),
+                    ),
+                    TextButton.icon(
+                      key: Key('program-empty-${regulation.id}'),
+                      onPressed: () => showProgramFormDialog(
+                        context,
+                        regulationId: regulation.id,
+                        onSaved: (id) => ref
+                            .read(selectedProgramIdProvider.notifier)
+                            .set(id),
+                      ),
+                      icon: const Icon(Icons.add),
+                      label: Text(context.l10n.newProgram),
+                    ),
+                  ],
                 ),
               ),
             ),

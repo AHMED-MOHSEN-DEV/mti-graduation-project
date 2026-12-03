@@ -5612,6 +5612,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ابدأ بورقة الخطة (Excel أو CSV). هنراجعها على طول ونملالك منها عدد المواد وساعات التخرج، وبعدها تكمل بيانات اللائحة.'**
   String get wizSheetFirstHint;
+
+  /// No description provided for @newProgramWithAPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'برنامج جديد بخطته'**
+  String get newProgramWithAPlan;
+
+  /// No description provided for @wizUnderRegulation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحت لائحة {regulation}'**
+  String wizUnderRegulation(Object regulation);
+
+  /// No description provided for @wizProgramSheetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارفع ورقة خطة البرنامج ده (Excel أو CSV). هنراجعها على طول ونملالك منها ساعات التخرج، وبعدها تكمل بيانات البرنامج. المواد الموجودة قبل كده بنفس الكود (في برنامج أو لائحة تانية) بتتعاد استخدامها.'**
+  String get wizProgramSheetHint;
+
+  /// No description provided for @wizProgramUnderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'البرنامج هيتضاف للائحة {regulation} ويمشي على حدود ساعاتها وقواعدها. كل برنامج له خطته وساعات تخرجه.'**
+  String wizProgramUnderHint(Object regulation);
+
+  /// No description provided for @createTheProgram.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء البرنامج'**
+  String get createTheProgram;
+
+  /// No description provided for @theProgramWasCreatedWithPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعمل البرنامج بخطته'**
+  String get theProgramWasCreatedWithPlan;
 }
 
 class _AppLocalizationsDelegate

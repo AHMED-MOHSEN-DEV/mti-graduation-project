@@ -3313,4 +3313,28 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get wizSheetFirstHint =>
       'Start with the plan sheet (Excel or CSV). We review it right away and fill in the course count and graduation credits from it, then you complete the regulation details.';
+
+  @override
+  String get newProgramWithAPlan => 'New program with its plan';
+
+  @override
+  String wizUnderRegulation(Object regulation) {
+    return 'Under the $regulation regulation';
+  }
+
+  @override
+  String get wizProgramSheetHint =>
+      'Upload this program\'s plan sheet (Excel or CSV). We review it right away and fill in the graduation credits from it, then you complete the program details. Courses that already exist with the same code (in another program or regulation) are reused.';
+
+  @override
+  String wizProgramUnderHint(Object regulation) {
+    return 'The program is added to the $regulation regulation and follows its credit limits and rules. Each program has its own plan and graduation credits.';
+  }
+
+  @override
+  String get createTheProgram => 'Create the program';
+
+  @override
+  String get theProgramWasCreatedWithPlan =>
+      'The program was created with its plan';
 }

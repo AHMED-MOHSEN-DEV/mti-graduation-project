@@ -138,6 +138,25 @@ class CatalogRepository {
     return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
   }
 
+  /// برنامج + ورقة خطته تحت لائحة موجودة (اللائحة بتضم أكتر من برنامج).
+  Future<ImportReport> addProgramPackage({
+    required int regulationId,
+    required Map<String, dynamic> program,
+    required List<Map<String, String>> rows,
+    required bool dryRun,
+  }) async {
+    final json = await _client.rpc(
+      'sm_add_program_package',
+      params: {
+        'p_regulation': regulationId,
+        'p_program': program,
+        'p_rows': rows,
+        'p_dry_run': dryRun,
+      },
+    );
+    return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
   Future<SaveResult> saveProgram({
     int? id,
     required int regulationId,

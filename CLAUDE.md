@@ -132,6 +132,7 @@
 | `sm_save_regulation(..., p_max_low, p_low_threshold, p_max_summer_low)` / `sm_delete_regulation` | لائحة + حدود الساعات (`max_credits_default` 18، `max_credits_high` 21، `high_gpa_threshold` 3.0، `max_credits_summer` 9). اختياري (لائحة 2022): `max_credits_low` 14 لمعدل أقل من `low_gpa_threshold` (2.0)، و`max_credits_summer_low` 8 صيفًا لمعدل أقل من الحد العالي؛ فاضيين = الحدود العادية. اللائحة الجديدة بتبدأ **مسودة** |
 | `sm_set_regulation_published(p_id, p_published)` | `ok` / `not_found` / `empty_plan` (النشر محتاج برنامج له خطة). اللائحة غير المنشورة: طلابها مبيشوفوش خطة ولا مواد متاحة، والإضافة بترفض `regulation_not_published` |
 | `sm_create_regulation_package(p_regulation, p_program, p_rows, p_dry_run)` | معالج اللائحة: لائحة + برنامج + ورقة الخطة (مواد، مجموعات اختيارية، مكان كل مادة، متطلبات) في transaction واحدة. نفس شكل `sm_import_rows` + `plan_credits`/`program_credits`. أكواد زيادة: `course_differs` (كود موجود باسم أو ساعات مختلفة) و`credits_mismatch` (مجموع الخطة ≠ ساعات البرنامج) |
+| `sm_add_program_package(p_regulation, p_program, p_rows, p_dry_run)` | برنامج + ورقة خطته تحت **لائحة موجودة** (اللائحة بتضم أكتر من برنامج، وكل ورقة لبرنامج واحد). نفس الفحص والأكواد، من غير إنشاء لائحة ولا `course_count`. `not_found` لو اللائحة مش موجودة (migration 35) |
 | `sm_set_staff_programs(p_user, p_programs)` | برامج المنسق (فاضية = كل البرامج): `ok` / `not_a_coordinator` / `program_not_found` / `user_not_found` |
 | `sm_save_program` / `sm_delete_program` / `sm_duplicate_program` | برنامج تابع للائحة؛ النسخ بيعمل نسخة بخطتها ومجموعاتها |
 | `sm_save_course` / `sm_delete_course` | مادة (مشتركة بين البرامج)؛ مبتتحذفش لو عليها سكاشن أو درجات (`in_use`) |
@@ -190,6 +191,8 @@
   بتتعرض بـ `PlanCoursesView` (`courses/presentation/widgets/plan_courses_view.dart`) بمفتاح شجرة/جدول، والشجرة الافتراضي.
   شاشة المواد عند الأدمن فيها قائمة/شجرة، والشجرة لبرنامج تختاره (`admin_prerequisite_map(p_program)`) و"إدارة المتطلبات" بتفتح جنبها على الديسكتوب.
 - معالج "لائحة جديدة بخطتها" خطوات (`new_regulation_wizard.dart`): **ورقة الخطة الأول** ← اللائحة ← حدود الساعات ← البرنامج ← المراجعة والإنشاء.
+  ونفس المعالج لبرنامج تاني تحت لائحة موجودة (`showAddProgramWizard`، زرار "برنامج جديد بخطته" في كارت كل لائحة): الورقة ← البرنامج ← المراجعة،
+  وبينادي `sm_add_program_package`. المواد الموجودة بنفس الكود بتتعاد استخدامها.
   أول ما الورقة تترفع بتتراجع على الجهاز (`manager/data/plan_sheet_review.dart`): أخطاء بتمنع تكمل (كود متكرر، مجموعة مش متعرّفة، متطلب دائري،
   مجموعة موادها أقل من المطلوب، سنة/ترم/ساعات غلط) وملاحظات (متطلب برا الورقة، متطلب في نفس الترم أو بعده، كود مؤقت زي `TRN X11`، مجموعة فاضية)،
   وبتملى عدد المواد وساعات التخرج (من غير التدريب) والسنة وكود اللائحة من اسم الملف. ورقتين جاهزين في `docs/regulations/` (اتصالات 2007 و2022).
@@ -263,7 +266,7 @@ lib/
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 34 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 35 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 35 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 36 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

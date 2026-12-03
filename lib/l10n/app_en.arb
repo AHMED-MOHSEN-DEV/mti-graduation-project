@@ -916,5 +916,11 @@
   "sheetIssuePlaceholderCode": "{code}: the code looks like a placeholder; check the real code",
   "sheetIssueNoPlace": "{count} compulsory courses have no year in the plan (e.g. {examples})",
   "wizFilledFromSheet": "Filled from the sheet; please check",
-  "wizSheetFirstHint": "Start with the plan sheet (Excel or CSV). We review it right away and fill in the course count and graduation credits from it, then you complete the regulation details."
+  "wizSheetFirstHint": "Start with the plan sheet (Excel or CSV). We review it right away and fill in the course count and graduation credits from it, then you complete the regulation details.",
+  "newProgramWithAPlan": "New program with its plan",
+  "wizUnderRegulation": "Under the {regulation} regulation",
+  "wizProgramSheetHint": "Upload this program's plan sheet (Excel or CSV). We review it right away and fill in the graduation credits from it, then you complete the program details. Courses that already exist with the same code (in another program or regulation) are reused.",
+  "wizProgramUnderHint": "The program is added to the {regulation} regulation and follows its credit limits and rules. Each program has its own plan and graduation credits.",
+  "createTheProgram": "Create the program",
+  "theProgramWasCreatedWithPlan": "The program was created with its plan"
 }

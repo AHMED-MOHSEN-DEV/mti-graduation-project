@@ -51,9 +51,8 @@ final courseProgramsProvider = FutureProvider.family<List<String>, int>((
 
 /// البرنامج المختار في عرض الديسكتوب (القوائم والتفاصيل جنب بعض).
 /// خطة البرنامج في شاشة اللوائح: شجرة (الافتراضي) أو جدول.
-final planEditorTreeViewProvider = NotifierProvider<ValueController<bool>, bool>(
-  () => ValueController(true),
-);
+final planEditorTreeViewProvider =
+    NotifierProvider<ValueController<bool>, bool>(() => ValueController(true));
 
 final selectedProgramIdProvider = NotifierProvider<ValueController<int?>, int?>(
   () => ValueController(null),
@@ -135,6 +134,22 @@ class CatalogActions {
   }) async {
     final report = await _repo.createRegulationPackage(
       regulation: regulation,
+      program: program,
+      rows: rows,
+      dryRun: dryRun,
+    );
+    if (report.applied) await refresh();
+    return report;
+  }
+
+  Future<ImportReport> addProgramPackage({
+    required int regulationId,
+    required Map<String, dynamic> program,
+    required List<Map<String, String>> rows,
+    required bool dryRun,
+  }) async {
+    final report = await _repo.addProgramPackage(
+      regulationId: regulationId,
       program: program,
       rows: rows,
       dryRun: dryRun,
