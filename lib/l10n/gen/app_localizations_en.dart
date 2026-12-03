@@ -3191,4 +3191,126 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planTreeNoPlace => 'No year in the plan';
+
+  @override
+  String get sheetReviewTitle => 'Sheet review';
+
+  @override
+  String get sheetReviewClean =>
+      'The sheet looks clean: no errors or ambiguities';
+
+  @override
+  String sheetReviewErrors(Object count) {
+    return '$count errors to fix in the file before you continue';
+  }
+
+  @override
+  String sheetReviewWarnings(Object count) {
+    return '$count notes to check (they don\'t block you)';
+  }
+
+  @override
+  String sheetReviewSummary(Object courses, Object groups, Object credits) {
+    return '$courses courses · $groups elective groups · $credits graduation credits';
+  }
+
+  @override
+  String sheetReviewTrainings(Object count) {
+    return '$count training/zero-credit courses (outside graduation credits)';
+  }
+
+  @override
+  String sheetReviewRow(Object row) {
+    return 'Row $row';
+  }
+
+  @override
+  String get sheetIssueMissingCode => 'A row has no code';
+
+  @override
+  String sheetIssueMissingTitle(Object code) {
+    return '$code: missing title';
+  }
+
+  @override
+  String sheetIssueDuplicateCode(Object code, Object first) {
+    return '$code is repeated (first in row $first)';
+  }
+
+  @override
+  String sheetIssueDuplicateGroup(Object code) {
+    return 'Group $code is repeated';
+  }
+
+  @override
+  String sheetIssueBadCredits(Object code) {
+    return '$code: credits are not a valid number';
+  }
+
+  @override
+  String sheetIssueBadYear(Object code) {
+    return '$code: year must be 0 (preparatory) to 4';
+  }
+
+  @override
+  String sheetIssueBadTerm(Object code) {
+    return '$code: term must be 1 or 2 (or 3 for summer)';
+  }
+
+  @override
+  String sheetIssueBadPhase(Object code) {
+    return '$code: phase must be preparatory, basic or specialized';
+  }
+
+  @override
+  String sheetIssueUnknownGroup(Object code, Object group) {
+    return '$code: group $group is not defined in the sheet';
+  }
+
+  @override
+  String sheetIssueSelfPrerequisite(Object code) {
+    return '$code is its own prerequisite';
+  }
+
+  @override
+  String sheetIssueCycle(Object chain) {
+    return 'Circular prerequisites: $chain';
+  }
+
+  @override
+  String sheetIssuePrerequisiteOutside(Object code, Object prerequisite) {
+    return '$code: prerequisite $prerequisite is not in the sheet (it must already exist in the system)';
+  }
+
+  @override
+  String sheetIssuePrerequisiteNotEarlier(Object code, Object prerequisite) {
+    return '$code: its prerequisite $prerequisite is in the same term or later in the plan';
+  }
+
+  @override
+  String sheetIssueEmptyGroup(Object code) {
+    return 'Group $code has no courses yet';
+  }
+
+  @override
+  String sheetIssueGroupShort(Object code, Object available, Object required) {
+    return 'Group $code: its courses total $available credits, but $required are required';
+  }
+
+  @override
+  String sheetIssuePlaceholderCode(Object code) {
+    return '$code: the code looks like a placeholder; check the real code';
+  }
+
+  @override
+  String sheetIssueNoPlace(Object count, Object examples) {
+    return '$count compulsory courses have no year in the plan (e.g. $examples)';
+  }
+
+  @override
+  String get wizFilledFromSheet => 'Filled from the sheet; please check';
+
+  @override
+  String get wizSheetFirstHint =>
+      'Start with the plan sheet (Excel or CSV). We review it right away and fill in the course count and graduation credits from it, then you complete the regulation details.';
 }

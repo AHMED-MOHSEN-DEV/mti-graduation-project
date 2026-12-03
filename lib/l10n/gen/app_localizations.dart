@@ -5456,6 +5456,162 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'من غير سنة في الخطة'**
   String get planTreeNoPlace;
+
+  /// No description provided for @sheetReviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة الورقة'**
+  String get sheetReviewTitle;
+
+  /// No description provided for @sheetReviewClean.
+  ///
+  /// In ar, this message translates to:
+  /// **'الورقة سليمة، مفيش أخطاء ولا لبس'**
+  String get sheetReviewClean;
+
+  /// No description provided for @sheetReviewErrors.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أخطاء لازم تتصلح في الملف قبل ما تكمل'**
+  String sheetReviewErrors(Object count);
+
+  /// No description provided for @sheetReviewWarnings.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} ملاحظات راجعها (مش بتمنعك تكمل)'**
+  String sheetReviewWarnings(Object count);
+
+  /// No description provided for @sheetReviewSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{courses} مادة · {groups} مجموعة اختيارية · {credits} ساعة تخرج'**
+  String sheetReviewSummary(Object courses, Object groups, Object credits);
+
+  /// No description provided for @sheetReviewTrainings.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} تدريب/مادة صفر ساعات (برا ساعات التخرج)'**
+  String sheetReviewTrainings(Object count);
+
+  /// No description provided for @sheetReviewRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'صف {row}'**
+  String sheetReviewRow(Object row);
+
+  /// No description provided for @sheetIssueMissingCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'صف من غير كود'**
+  String get sheetIssueMissingCode;
+
+  /// No description provided for @sheetIssueMissingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: من غير اسم'**
+  String sheetIssueMissingTitle(Object code);
+
+  /// No description provided for @sheetIssueDuplicateCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code} متكرر (أول مرة في صف {first})'**
+  String sheetIssueDuplicateCode(Object code, Object first);
+
+  /// No description provided for @sheetIssueDuplicateGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة {code} متكررة'**
+  String sheetIssueDuplicateGroup(Object code);
+
+  /// No description provided for @sheetIssueBadCredits.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: الساعات مش رقم صحيح'**
+  String sheetIssueBadCredits(Object code);
+
+  /// No description provided for @sheetIssueBadYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: السنة لازم تبقى من 0 (إعدادي) لـ 4'**
+  String sheetIssueBadYear(Object code);
+
+  /// No description provided for @sheetIssueBadTerm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: الترم لازم يبقى 1 أو 2 (أو 3 للصيفي)'**
+  String sheetIssueBadTerm(Object code);
+
+  /// No description provided for @sheetIssueBadPhase.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: المرحلة لازم تبقى إعدادي أو أساسي أو تخصصي'**
+  String sheetIssueBadPhase(Object code);
+
+  /// No description provided for @sheetIssueUnknownGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: المجموعة {group} مش متعرّفة في الورقة'**
+  String sheetIssueUnknownGroup(Object code, Object group);
+
+  /// No description provided for @sheetIssueSelfPrerequisite.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code} متطلب لنفسه'**
+  String sheetIssueSelfPrerequisite(Object code);
+
+  /// No description provided for @sheetIssueCycle.
+  ///
+  /// In ar, this message translates to:
+  /// **'متطلبات دائرية: {chain}'**
+  String sheetIssueCycle(Object chain);
+
+  /// No description provided for @sheetIssuePrerequisiteOutside.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: المتطلب {prerequisite} مش في الورقة (لازم يكون موجود قبل كده في النظام)'**
+  String sheetIssuePrerequisiteOutside(Object code, Object prerequisite);
+
+  /// No description provided for @sheetIssuePrerequisiteNotEarlier.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: متطلبها {prerequisite} في نفس الترم أو بعدها في الخطة'**
+  String sheetIssuePrerequisiteNotEarlier(Object code, Object prerequisite);
+
+  /// No description provided for @sheetIssueEmptyGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة {code} مفيهاش مواد لسه'**
+  String sheetIssueEmptyGroup(Object code);
+
+  /// No description provided for @sheetIssueGroupShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة {code}: موادها {available} ساعة بس، والمطلوب {required}'**
+  String sheetIssueGroupShort(Object code, Object available, Object required);
+
+  /// No description provided for @sheetIssuePlaceholderCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code}: الكود شكله مؤقت، اتأكد من الكود الحقيقي'**
+  String sheetIssuePlaceholderCode(Object code);
+
+  /// No description provided for @sheetIssueNoPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مادة إجبارية من غير سنة في الخطة (زي {examples})'**
+  String sheetIssueNoPlace(Object count, Object examples);
+
+  /// No description provided for @wizFilledFromSheet.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتملى من الورقة، راجعه'**
+  String get wizFilledFromSheet;
+
+  /// No description provided for @wizSheetFirstHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بورقة الخطة (Excel أو CSV). هنراجعها على طول ونملالك منها عدد المواد وساعات التخرج، وبعدها تكمل بيانات اللائحة.'**
+  String get wizSheetFirstHint;
 }
 
 class _AppLocalizationsDelegate

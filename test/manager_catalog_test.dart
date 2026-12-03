@@ -33,7 +33,11 @@ Future<void> openPlanCourse(WidgetTester tester, String code) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> pickFromDropdown(WidgetTester tester, Key key, String label) async {
+Future<void> pickFromDropdown(
+  WidgetTester tester,
+  Key key,
+  String label,
+) async {
   await tester.tap(find.byKey(key));
   await tester.pumpAndSettle();
   await tester.tap(find.text(label).last);
@@ -47,8 +51,14 @@ void main() {
     expect(regulation.limitsLabel, contains('21'));
     expect(regulation.highGpaThreshold, 3.0);
 
-    final entry = PlanEntry.fromJson(planEntryJson(hum115,
-        requirement: 'elective', groupId: 7, groupName: 'Humanity & Language'));
+    final entry = PlanEntry.fromJson(
+      planEntryJson(
+        hum115,
+        requirement: 'elective',
+        groupId: 7,
+        groupName: 'Humanity & Language',
+      ),
+    );
     expect(entry.course.code, 'HUM 115');
     expect(entry.isElective, isTrue);
     expect(entry.groupName, 'Humanity & Language');
@@ -59,13 +69,14 @@ void main() {
     expect(program.minCreditsPerTerm, isNull);
     // الصف القديم من غير الأعمدة الجديدة لسه بيتقرا
     expect(
-        ProgramOption.fromJson(const {
-          'id': 2,
-          'code': 'X',
-          'name_ar': 'x',
-          'total_credits': 10,
-        }).maxMainTerms,
-        20);
+      ProgramOption.fromJson(const {
+        'id': 2,
+        'code': 'X',
+        'name_ar': 'x',
+        'total_credits': 10,
+      }).maxMainTerms,
+      20,
+    );
 
     expect(CourseInfo.fromJson(math101).matches('math101'), isTrue);
     expect(CourseInfo.fromJson(math101).matches('physics'), isFalse);
@@ -73,18 +84,32 @@ void main() {
 
   test('every code returned by the catalog functions has a message', () {
     for (final code in [
-      'invalid_code', 'invalid_name', 'invalid_value', 'invalid_kind',
-      'invalid_phase', 'invalid_requirement', 'invalid_slot', 'group_required',
-      'group_not_found', 'regulation_not_found', 'program_not_found',
-      'has_programs', 'has_students', 'has_courses', 'has_enrollments',
-      'in_use', 'code_exists', 'not_allowed',
+      'invalid_code',
+      'invalid_name',
+      'invalid_value',
+      'invalid_kind',
+      'invalid_phase',
+      'invalid_requirement',
+      'invalid_slot',
+      'group_required',
+      'group_not_found',
+      'regulation_not_found',
+      'program_not_found',
+      'has_programs',
+      'has_students',
+      'has_courses',
+      'has_enrollments',
+      'in_use',
+      'code_exists',
+      'not_allowed',
     ]) {
       expect(rejectionMessages[code], isNotNull, reason: code);
     }
   });
 
-  testWidgets('desktop: regulations list with programs, plan opens beside it',
-      (tester) async {
+  testWidgets('desktop: regulations list with programs, plan opens beside it', (
+    tester,
+  ) async {
     await openRegulations(tester);
 
     expect(find.text('لائحة 2007'), findsOneWidget);
@@ -118,8 +143,9 @@ void main() {
     expect(find.text('ELTE 201'), findsOneWidget);
   });
 
-  testWidgets('adding a course to the plan picks it and places it',
-      (tester) async {
+  testWidgets('adding a course to the plan picks it and places it', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
     await selectProgram(tester);
 
@@ -137,13 +163,15 @@ void main() {
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
 
-    expect(env.catalog.calls,
-        ['set_plan(1, 5, preparatory, compulsory, null, 2, 1)']);
+    expect(env.catalog.calls, [
+      'set_plan(1, 5, preparatory, compulsory, null, 2, 1)',
+    ]);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('an elective course needs a group before it can be saved',
-      (tester) async {
+  testWidgets('an elective course needs a group before it can be saved', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
     await selectProgram(tester);
 
@@ -163,8 +191,9 @@ void main() {
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
 
-    expect(env.catalog.calls,
-        ['set_plan(1, 1, preparatory, elective, 7, 0, 1)']);
+    expect(env.catalog.calls, [
+      'set_plan(1, 1, preparatory, elective, 7, 0, 1)',
+    ]);
   });
 
   testWidgets('removing a course from the plan asks first', (tester) async {
@@ -182,8 +211,9 @@ void main() {
     expect(env.catalog.calls, ['remove_plan(1, 2)']);
   });
 
-  testWidgets('a rejection from the database is shown inside the dialog',
-      (tester) async {
+  testWidgets('a rejection from the database is shown inside the dialog', (
+    tester,
+  ) async {
     await openRegulations(tester, result: 'has_enrollments');
     await selectProgram(tester);
 
@@ -198,14 +228,18 @@ void main() {
     expect(find.text('مكان المادة في الخطة'), findsOneWidget);
   });
 
-  testWidgets('creating a regulation sends the limits, and validates them',
-      (tester) async {
+  testWidgets('creating a regulation sends the limits, and validates them', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
 
     await tester.tap(find.text('لائحة فاضية'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('reg-code')), 'R2');
-    await tester.enterText(find.byKey(const Key('reg-name-ar')), 'لائحة جديدة 2030');
+    await tester.enterText(
+      find.byKey(const Key('reg-name-ar')),
+      'لائحة جديدة 2030',
+    );
     await tester.enterText(find.byKey(const Key('reg-default')), '15');
     await tester.enterText(find.byKey(const Key('reg-threshold')), '5');
     await tester.tap(inDialog(find.text('حفظ')));
@@ -216,32 +250,39 @@ void main() {
     await tester.enterText(find.byKey(const Key('reg-threshold')), '3.5');
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
-    expect(env.catalog.calls,
-        [
-          'save_regulation(null, R2, لائحة جديدة 2030, null, 15, 21, 3.5, 9, warning=2.0, levels=20/40/60/80)',
-          'profile(99, credit_hours, null)',
-          'grading(99, all, null, null)',
-        ]);
+    expect(env.catalog.calls, [
+      'save_regulation(null, R2, لائحة جديدة 2030, null, 15, 21, 3.5, 9, warning=2.0, levels=20/40/60/80)',
+      'profile(99, credit_hours, null)',
+      'grading(99, all, null, null)',
+    ]);
   });
 
-  testWidgets('a program can be created under a regulation and is selected',
-      (tester) async {
+  testWidgets('a program can be created under a regulation and is selected', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
 
     await tester.tap(find.text('برنامج جديد'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('program-code')), 'ELEC');
-    await tester.enterText(find.byKey(const Key('program-name-ar')), 'هندسة القوى');
+    await tester.enterText(
+      find.byKey(const Key('program-name-ar')),
+      'هندسة القوى',
+    );
     await tester.enterText(find.byKey(const Key('program-name-en')), 'Power');
     await tester.enterText(find.byKey(const Key('program-total')), '165');
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
 
-    expect(env.catalog.calls, ['save_program(null, 1, ELEC, هندسة القوى, 165, 20, null)']);
+    expect(env.catalog.calls, [
+      'save_program(null, 1, ELEC, هندسة القوى, 165, 20, null)',
+    ]);
     expect(find.text('هندسة القوى'), findsWidgets);
   });
 
-  testWidgets('duplicating a program copies it into a regulation', (tester) async {
+  testWidgets('duplicating a program copies it into a regulation', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
     await selectProgram(tester);
 
@@ -251,11 +292,14 @@ void main() {
     await tester.tap(inDialog(find.text('نسخ')));
     await tester.pumpAndSettle();
 
-    expect(env.catalog.calls, ['duplicate_program(1, 1, COMM2, هندسة الاتصالات)']);
+    expect(env.catalog.calls, [
+      'duplicate_program(1, 1, COMM2, هندسة الاتصالات)',
+    ]);
   });
 
-  testWidgets('deleting the selected program clears the detail pane',
-      (tester) async {
+  testWidgets('deleting the selected program clears the detail pane', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
     await selectProgram(tester);
 
@@ -288,11 +332,14 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'حفظ'));
     await tester.pumpAndSettle();
 
-    expect(env.catalog.calls, ['save_group(null, 1, NEW_G, مجموعة جديدة, basic, 6)']);
+    expect(env.catalog.calls, [
+      'save_group(null, 1, NEW_G, مجموعة جديدة, basic, 6)',
+    ]);
   });
 
-  testWidgets('manager can add and edit courses from the courses tab',
-      (tester) async {
+  testWidgets('manager can add and edit courses from the courses tab', (
+    tester,
+  ) async {
     final env = await pumpManagerApp(tester, size: desktop);
     await openNavTab(tester, 'المواد');
 
@@ -303,7 +350,9 @@ void main() {
     await tester.enterText(find.byKey(const Key('course-credits')), '3');
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
-    expect(env.catalog.calls, ['save_course(null, zz 1, New Course, 3, 0/0/0, regular, true)']);
+    expect(env.catalog.calls, [
+      'save_course(null, zz 1, New Course, 3, 0/0/0, regular, true)',
+    ]);
 
     await tester.tap(find.text('MATH 102').first);
     await tester.pumpAndSettle();
@@ -313,8 +362,10 @@ void main() {
     await tester.enterText(find.byKey(const Key('course-title')), 'Maths 2');
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
-    expect(env.catalog.calls.last,
-        'save_course(2, MATH 102, Maths 2, 3, 2/1/0, regular, true)');
+    expect(
+      env.catalog.calls.last,
+      'save_course(2, MATH 102, Maths 2, 3, 2/1/0, regular, true)',
+    );
 
     // شرط الساعات المنجزة بيتحفظ بس لما يتغير
     await tester.tap(find.text('MATH 102').first);
@@ -330,7 +381,9 @@ void main() {
     ]);
   });
 
-  testWidgets('the grading rules of a regulation are saved with it', (tester) async {
+  testWidgets('the grading rules of a regulation are saved with it', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
     await tester.tap(find.text('لائحة فاضية'));
     await tester.pumpAndSettle();
@@ -343,10 +396,12 @@ void main() {
   });
 
   test('a regulation reads its grading rules', () {
-    final regulation = Regulation.fromJson(regulationJson()
-      ..['grade_letters'] = ['A', 'B', 'F']
-      ..['retake_max_grade'] = 'B+'
-      ..['max_improvements'] = 5);
+    final regulation = Regulation.fromJson(
+      regulationJson()
+        ..['grade_letters'] = ['A', 'B', 'F']
+        ..['retake_max_grade'] = 'B+'
+        ..['max_improvements'] = 5,
+    );
     expect(regulation.gradeLetters, ['A', 'B', 'F']);
     expect(regulation.retakeMaxGrade, 'B+');
     expect(regulation.maxImprovements, 5);
@@ -354,34 +409,57 @@ void main() {
     expect(Regulation.fromJson(regulationJson()).gradeLetters, isNull);
   });
 
-  testWidgets('admin manages regulations and courses, but not accounts or data',
-      (tester) async {
-    final env = await pumpManagerApp(tester, size: desktop, role: UserRole.admin);
+  testWidgets(
+    'admin manages regulations and courses, but not accounts or data',
+    (tester) async {
+      final env = await pumpManagerApp(
+        tester,
+        size: desktop,
+        role: UserRole.admin,
+      );
 
-    // اللوائح والمواد للأدمن، والحسابات ونقل البيانات لمسئول النظام بس
-    expect(find.descendant(of: find.byType(NavigationRail), matching: find.text('اللوائح')),
-        findsOneWidget);
-    expect(find.descendant(of: find.byType(NavigationRail), matching: find.text('الحسابات')),
-        findsNothing);
-    expect(find.descendant(of: find.byType(NavigationRail), matching: find.text('البيانات')),
-        findsNothing);
+      // اللوائح والمواد للأدمن، والحسابات ونقل البيانات لمسئول النظام بس
+      expect(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('اللوائح'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('الحسابات'),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(NavigationRail),
+          matching: find.text('البيانات'),
+        ),
+        findsNothing,
+      );
 
-    await openNavTab(tester, 'المواد');
-    expect(find.byTooltip('مادة جديدة'), findsOneWidget);
-    await tester.tap(find.text('MATH 102').first);
-    await tester.pumpAndSettle();
-    expect(find.text('تعديل المادة'), findsOneWidget);
+      await openNavTab(tester, 'المواد');
+      expect(find.byTooltip('مادة جديدة'), findsOneWidget);
+      await tester.tap(find.text('MATH 102').first);
+      await tester.pumpAndSettle();
+      expect(find.text('تعديل المادة'), findsOneWidget);
 
-    await openNavTab(tester, 'اللوائح');
-    expect(find.byKey(const Key('new-regulation-wizard')), findsOneWidget);
-    await tester.tap(find.byKey(const Key('publish-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'إخفاء'));
-    await tester.pumpAndSettle();
-    expect(env.catalog.calls, ['publish(1, false)']);
-  });
+      await openNavTab(tester, 'اللوائح');
+      expect(find.byKey(const Key('new-regulation-wizard')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('publish-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'إخفاء'));
+      await tester.pumpAndSettle();
+      expect(env.catalog.calls, ['publish(1, false)']);
+    },
+  );
 
-  testWidgets('admin is sent away from the accounts and data screens', (tester) async {
+  testWidgets('admin is sent away from the accounts and data screens', (
+    tester,
+  ) async {
     await pumpManagerApp(tester, size: desktop, role: UserRole.admin);
     final router = GoRouter.of(tester.element(find.byType(NavigationRail)));
     for (final path in ['/admin/manage/accounts', '/admin/manage/data']) {
@@ -394,7 +472,9 @@ void main() {
     expect(router.state.uri.path, '/admin/manage/regulations');
   });
 
-  testWidgets('the academic rules of a regulation are sent and checked', (tester) async {
+  testWidgets('the academic rules of a regulation are sent and checked', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
     await tester.tap(find.text('لائحة فاضية'));
     await tester.pumpAndSettle();
@@ -425,9 +505,11 @@ void main() {
   });
 
   test('a regulation reads its academic rules, with defaults for old rows', () {
-    final regulation = Regulation.fromJson(regulationJson()
-      ..['warning_gpa_threshold'] = 1.5
-      ..['level_thresholds'] = [25, 50, 70, 85]);
+    final regulation = Regulation.fromJson(
+      regulationJson()
+        ..['warning_gpa_threshold'] = 1.5
+        ..['level_thresholds'] = [25, 50, 70, 85],
+    );
     expect(regulation.warningGpaThreshold, 1.5);
     expect(regulation.levelThresholds, [25, 50, 70, 85]);
     expect(regulation.rulesLabel, contains('25/50/70/85'));
@@ -451,8 +533,9 @@ void main() {
     expect(old.maxCreditsLow, isNull);
   });
 
-  testWidgets('a regulation can be hidden from students and published again',
-      (tester) async {
+  testWidgets('a regulation can be hidden from students and published again', (
+    tester,
+  ) async {
     final env = await openRegulations(tester);
     expect(find.byKey(const Key('chip-published')), findsOneWidget);
 
@@ -472,8 +555,9 @@ void main() {
     expect(find.byKey(const Key('chip-published')), findsOneWidget);
   });
 
-  testWidgets('publishing is refused for a regulation without a plan',
-      (tester) async {
+  testWidgets('publishing is refused for a regulation without a plan', (
+    tester,
+  ) async {
     await openRegulations(tester, result: 'empty_plan');
     await tester.tap(find.byKey(const Key('publish-1')));
     await tester.pumpAndSettle();
@@ -483,16 +567,21 @@ void main() {
   });
 
   group('new regulation wizard', () {
-    const sheet = 'type,code,title,credits,year,term,prerequisites\n'
+    const sheet =
+        'type,code,title,credits,year,term,prerequisites\n'
         'group,UR_EL,Electives,2,3,,\n'
         'course,ZZ 1,First,3,0,1,\n'
         'course,ZZ 2,Second,3,0,2,ZZ 1:C\n';
 
-    Future<ManagerEnv> openWizard(WidgetTester tester,
-        {String content = sheet}) async {
-      final env = await pumpManagerApp(tester,
-          size: desktop,
-          picked: PickedTextFile(name: 'plan.csv', content: content));
+    Future<ManagerEnv> openWizard(
+      WidgetTester tester, {
+      String content = sheet,
+    }) async {
+      final env = await pumpManagerApp(
+        tester,
+        size: desktop,
+        picked: PickedTextFile(name: 'plan.csv', content: content),
+      );
       await openNavTab(tester, 'اللوائح');
       await tester.tap(find.byKey(const Key('new-regulation-wizard')));
       await tester.pumpAndSettle();
@@ -509,34 +598,53 @@ void main() {
     Future<void> next(WidgetTester tester) =>
         tapVisible(tester, find.byKey(const Key('wiz-next')));
 
-    /// الخطوات 1 لـ 3 (اللائحة، الحدود بقيمها الجاهزة، البرنامج)، والوقوف عند خطوة ورقة الخطة.
-    Future<void> fillToSheet(WidgetTester tester) async {
+    /// الخطوة الأولى: رفع ورقة الخطة (بتتراجع على طول).
+    Future<void> pickSheet(WidgetTester tester) =>
+        tapVisible(tester, find.byKey(const Key('wiz-pick')));
+
+    /// بعد الورقة: اللائحة (عدد المواد اتملى من الورقة)، الحدود بقيمها الجاهزة،
+    /// البرنامج (الساعات اتملت من الورقة)، والوقوف عند المراجعة.
+    Future<void> fillAfterSheet(WidgetTester tester) async {
+      await next(tester);
       await tester.enterText(find.byKey(const Key('wiz-reg-code')), 'R2022');
-      await tester.enterText(find.byKey(const Key('wiz-reg-name')), 'لائحة 2022');
-      await tester.enterText(find.byKey(const Key('wiz-course-count')), '2');
+      await tester.enterText(
+        find.byKey(const Key('wiz-reg-name')),
+        'لائحة 2022',
+      );
       await next(tester);
       await next(tester);
       await tester.enterText(find.byKey(const Key('wiz-prog-code')), 'COMM22');
-      await tester.enterText(find.byKey(const Key('wiz-prog-name-ar')), 'اتصالات 2022');
-      await tester.enterText(find.byKey(const Key('wiz-prog-name-en')), 'Comm 2022');
-      await tester.enterText(find.byKey(const Key('wiz-credits')), '8');
+      await tester.enterText(
+        find.byKey(const Key('wiz-prog-name-ar')),
+        'اتصالات 2022',
+      );
+      await tester.enterText(
+        find.byKey(const Key('wiz-prog-name-en')),
+        'Comm 2022',
+      );
       await next(tester);
     }
 
     /// كل الخطوات لحد المراجعة، بالملف.
     Future<void> fillToReview(WidgetTester tester) async {
-      await fillToSheet(tester);
-      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
-      await next(tester);
+      await pickSheet(tester);
+      await fillAfterSheet(tester);
     }
 
-    testWidgets('checks first, then creates the regulation, program and plan',
-        (tester) async {
+    testWidgets('checks first, then creates the regulation, program and plan', (
+      tester,
+    ) async {
       final env = await openWizard(tester);
-      await fillToSheet(tester);
-      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
-      expect(find.text('3 صف'), findsOneWidget);
-      await next(tester);
+      await pickSheet(tester);
+      // المراجعة على الجهاز: ملخص الورقة، والمجموعة الفاضية ملاحظة مش خطأ
+      expect(find.byKey(const Key('wiz-sheet-review')), findsOneWidget);
+      expect(
+        find.textContaining('2 مادة · 1 مجموعة اختيارية · 8 ساعة تخرج'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('wiz-sheet-errors')), findsNothing);
+      expect(find.byKey(const Key('wiz-sheet-warnings')), findsOneWidget);
+      await fillAfterSheet(tester);
 
       await tapVisible(tester, find.byKey(const Key('wiz-check')));
       expect(env.catalog.packageCalls, hasLength(1));
@@ -562,22 +670,35 @@ void main() {
       expect(find.textContaining('تم إنشاء اللائحة كمسودة'), findsOneWidget);
     });
 
-    testWidgets('a bad sheet shows the problems and cannot be created',
-        (tester) async {
+    testWidgets('a bad sheet shows the problems and cannot be created', (
+      tester,
+    ) async {
       final env = await openWizard(tester);
-      env.catalog.packageReports.add(const ImportReport(
-        result: 'ok',
-        applied: false,
-        dryRun: true,
-        total: 3,
-        failed: 2,
-        planCredits: 6,
-        programCredits: 8,
-        rows: [
-          ImportRowResult(row: 2, code: 'ZZ 1', name: 'First', result: 'course_differs'),
-          ImportRowResult(row: 0, code: 'COMM22', name: '6 / 8', result: 'credits_mismatch'),
-        ],
-      ));
+      env.catalog.packageReports.add(
+        const ImportReport(
+          result: 'ok',
+          applied: false,
+          dryRun: true,
+          total: 3,
+          failed: 2,
+          planCredits: 6,
+          programCredits: 8,
+          rows: [
+            ImportRowResult(
+              row: 2,
+              code: 'ZZ 1',
+              name: 'First',
+              result: 'course_differs',
+            ),
+            ImportRowResult(
+              row: 0,
+              code: 'COMM22',
+              name: '6 / 8',
+              result: 'credits_mismatch',
+            ),
+          ],
+        ),
+      );
       await fillToReview(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-check')));
 
@@ -588,15 +709,16 @@ void main() {
       expect(env.catalog.packageCalls, hasLength(1));
     });
 
-    testWidgets('editing a field after the check asks for a new check',
-        (tester) async {
+    testWidgets('editing a field after the check asks for a new check', (
+      tester,
+    ) async {
       await openWizard(tester);
       await fillToReview(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-check')));
       expect(find.byKey(const Key('wiz-create')), findsOneWidget);
 
       // رجوع لخطوة البرنامج من الشريط فوق، وتعديل، وبعدين للمراجعة تاني
-      await tapVisible(tester, find.byKey(const Key('wiz-step-2')));
+      await tapVisible(tester, find.byKey(const Key('wiz-step-3')));
       await tester.enterText(find.byKey(const Key('wiz-credits')), '9');
       await tester.pumpAndSettle();
       await tapVisible(tester, find.byKey(const Key('wiz-step-4')));
@@ -604,45 +726,77 @@ void main() {
       expect(find.byKey(const Key('wiz-check')), findsOneWidget);
     });
 
-    testWidgets('each step stops on missing fields or file before the server',
-        (tester) async {
+    testWidgets('each step stops on missing fields or file before the server', (
+      tester,
+    ) async {
       final env = await openWizard(tester);
+      // من غير ورقة مفيش تقدم
+      await next(tester);
+      expect(find.text('اختر ملف ورقة الخطة أولًا'), findsOneWidget);
+      expect(find.byKey(const Key('wiz-reg-code')), findsNothing);
+
+      await pickSheet(tester);
+      await next(tester);
       await next(tester);
       expect(find.text('مطلوب'), findsWidgets);
       expect(find.byKey(const Key('wiz-reg-code')), findsOneWidget);
-
-      await fillToSheet(tester);
-      await next(tester);
-      expect(find.text('اختر ملف ورقة الخطة أولًا'), findsOneWidget);
+      // عدد المواد اتملى من الورقة
+      expect(find.text('اتملى من الورقة، راجعه'), findsWidgets);
       expect(find.byKey(const Key('wiz-check')), findsNothing);
       expect(env.catalog.packageCalls, isEmpty);
     });
 
-    testWidgets('the steps bar opens only steps already reached',
-        (tester) async {
+    testWidgets('the steps bar opens only steps already reached', (
+      tester,
+    ) async {
       await openWizard(tester);
       await tester.tap(find.byKey(const Key('wiz-step-3')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('wiz-reg-code')), findsOneWidget);
+      expect(find.byKey(const Key('wiz-pick')), findsOneWidget);
       expect(find.text('الخطوة 1 من 5'), findsOneWidget);
     });
 
-    testWidgets('a sheet missing required columns is rejected on pick',
-        (tester) async {
+    testWidgets('a sheet missing required columns is rejected on pick', (
+      tester,
+    ) async {
       await openWizard(tester, content: 'code,title\nZZ 1,First\n');
-      await fillToSheet(tester);
-      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      await pickSheet(tester);
       expect(find.byKey(const Key('wiz-file-error')), findsOneWidget);
       expect(find.textContaining('credits'), findsWidgets);
     });
 
-    testWidgets('the template can be downloaded and parses back', (tester) async {
+    testWidgets(
+      'sheet errors are listed with their rows and block the next step',
+      (tester) async {
+        await openWizard(
+          tester,
+          content:
+              'type,code,title,credits,year,term,group,prerequisites\n'
+              'course,ZZ 1,First,3,0,1,,ZZ 2\n'
+              'course,ZZ 2,Second,3,0,2,,ZZ 1\n'
+              'course,ZZ 1,Again,3,0,2,NOPE,\n',
+        );
+        await pickSheet(tester);
+        expect(find.byKey(const Key('wiz-sheet-errors')), findsOneWidget);
+        expect(find.textContaining('متطلبات دائرية'), findsOneWidget);
+        expect(find.textContaining('ZZ 1 متكرر'), findsOneWidget);
+        expect(find.text('صف 4'), findsWidgets);
+        await next(tester);
+        expect(find.byKey(const Key('wiz-reg-code')), findsNothing);
+      },
+    );
+
+    testWidgets('the template can be downloaded and parses back', (
+      tester,
+    ) async {
       final env = await openWizard(tester);
-      await fillToSheet(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-template')));
       final saved = env.files.savedBytes['regulation-plan-template.xlsx'];
       expect(saved, isNotNull);
-      expect(parseTableWithSpec(planSheetSpec, readXlsx(saved!).single.rows).ok, isTrue);
+      expect(
+        parseTableWithSpec(planSheetSpec, readXlsx(saved!).single.rows).ok,
+        isTrue,
+      );
     });
   });
 }

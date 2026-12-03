@@ -13,6 +13,7 @@ import '../../data/catalog_models.dart';
 import '../../data/import_file.dart';
 import '../../data/manager_models.dart';
 import '../../providers/catalog_providers.dart';
+import '../../data/plan_sheet_review.dart';
 import 'sheet_mapping.dart';
 import '../../../../core/l10n/l10n.dart';
 
@@ -29,7 +30,7 @@ Future<bool> showNewRegulationWizard(BuildContext context) async =>
     ) ??
     false;
 
-enum _Step { regulation, limits, program, sheet, review }
+enum _Step { sheet, regulation, limits, program, review }
 
 class NewRegulationWizard extends ConsumerStatefulWidget {
   const NewRegulationWizard({super.key});
@@ -59,14 +60,20 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
   final _progNameEn = TextEditingController();
   final _credits = TextEditingController();
 
-  _Step _step = _Step.regulation;
+  _Step _step = _Step.sheet;
 
   /// أبعد خطوة وصلها (الخطوات اللي قبلها بتتفتح من الشريط فوق).
-  _Step _reached = _Step.regulation;
+  _Step _reached = _Step.sheet;
 
   String? _fileName;
   SheetSelection? _sheets;
   List<Map<String, String>> _rows = const [];
+
+  /// مراجعة الورقة على الجهاز أول ما تترفع (أخطاء، لبس، وأرقام بتتملى في باقي الخطوات).
+  PlanSheetReview? _review;
+
+  /// الحقول اللي اتملت من الورقة (بتتحدث لو الورقة اتغيرت، طول ما المسئول معدّلهاش).
+  final Map<TextEditingController, String> _autoFilled = {};
   String? _fileError;
   ImportReport? _report;
   bool _busy = false;
@@ -141,9 +148,15 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
   /// الخطوة الحالية سليمة؟ (الحقول، أو الملف في خطوة الورقة)
   bool _validateCurrent() {
     if (_step == _Step.sheet) {
-      if (_rows.isEmpty || _fileError != null) {
+      if (_rows.isEmpty ||
+          _fileError != null ||
+          (_review?.hasErrors ?? false)) {
         setState(
-          () => _error = _fileError ?? context.l10n.chooseThePlanSheetFile,
+          () => _error =
+              _fileError ??
+              (_rows.isEmpty
+                  ? context.l10n.chooseThePlanSheetFile
+                  : context.l10n.sheetReviewErrors(_review!.errors.length)),
         );
         return false;
       }
@@ -195,7 +208,35 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     final parsed = _sheets!.parsed;
     _rows = parsed.rows;
     _fileError = parsed.error;
+    _review = _fileError == null && _rows.isNotEmpty
+        ? reviewPlanSheet(_rows, fileName: _fileName)
+        : null;
+    _prefill();
   }
+
+  /// بيملى من الورقة الحقول الفاضية (أو اللي اتملت قبل كده من ورقة تانية ومتعدلتش).
+  void _prefill() {
+    final r = _review;
+    if (r == null) return;
+    void fill(TextEditingController c, String? value) {
+      if (value == null) return;
+      final current = c.text.trim();
+      if (current.isEmpty || current == _autoFilled[c]) {
+        c.text = value;
+        _autoFilled[c] = value;
+      }
+    }
+
+    fill(_courseCount, '${r.courses}');
+    fill(_credits, '${r.planCredits}');
+    if (r.guessedYear != null) {
+      fill(_year, '${r.guessedYear}');
+      fill(_regCode, 'R${r.guessedYear}');
+    }
+  }
+
+  bool _isAuto(TextEditingController c) =>
+      _autoFilled[c] != null && c.text.trim() == _autoFilled[c];
 
   void _sheetsChanged() => setState(() {
     _readRows();
@@ -270,7 +311,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
     _Step.regulation => context.l10n.wizRegulationHint,
     _Step.limits => context.l10n.wizLimitsHint,
     _Step.program => context.l10n.wizProgramHint,
-    _Step.sheet => planSheetSpec.help,
+    _Step.sheet => context.l10n.wizSheetFirstHint,
     _Step.review => context.l10n.wizReviewHint,
   };
 
@@ -367,7 +408,7 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: Row(
         children: [
-          if (_step != _Step.regulation)
+          if (_step != _Step.values.first)
             OutlinedButton.icon(
               key: const Key('wiz-back'),
               onPressed: _busy ? null : _back,
@@ -431,7 +472,9 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
           context.l10n.regulationCode,
           key: 'wiz-reg-code',
           ltr: true,
-          helper: context.l10n.exampleR2022,
+          helper: _isAuto(_regCode)
+              ? context.l10n.wizFilledFromSheet
+              : context.l10n.exampleR2022,
         ),
         _text(_regNameAr, context.l10n.regulationName, key: 'wiz-reg-name'),
         _text(
@@ -458,7 +501,9 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
           key: const Key('wiz-course-count'),
           controller: _courseCount,
           label: context.l10n.regulationCourseCount,
-          helper: context.l10n.regulationCourseCountHelp,
+          helper: _isAuto(_courseCount)
+              ? context.l10n.wizFilledFromSheet
+              : context.l10n.regulationCourseCountHelp,
         ),
         IntField(
           controller: _year,
@@ -508,7 +553,9 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
           key: const Key('wiz-credits'),
           controller: _credits,
           label: context.l10n.totalGraduationCredits,
-          helper: context.l10n.mustEqualTheTotalCredits,
+          helper: _isAuto(_credits)
+              ? context.l10n.wizFilledFromSheet
+              : context.l10n.mustEqualTheTotalCredits,
         ),
       ]),
       _Step.sheet => _sheetStep(context),
@@ -643,11 +690,15 @@ class _NewRegulationWizardState extends ConsumerState<NewRegulationWizard> {
               status: UiStatus.rejected,
               text: _fileError!,
             )
+          else if (_review != null)
+            _SheetReviewPanel(review: _review!)
           else
             Text(
               '${_rows.length} ${planSheetSpec.unit}',
               style: theme.textTheme.titleSmall,
             ),
+          const SizedBox(height: 8),
+          Text(planSheetSpec.help, style: muted),
         ],
       ],
     );
@@ -1046,4 +1097,138 @@ class _Banner extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// نتيجة مراجعة الورقة: ملخص بالأرقام، وبعده الأخطاء (بتمنع تكمل) والملاحظات (لبس محتمل).
+class _SheetReviewPanel extends StatelessWidget {
+  const _SheetReviewPanel({required this.review});
+
+  final PlanSheetReview review;
+
+  static String message(BuildContext context, SheetIssue i) {
+    final l = context.l10n;
+    final code = i.code ?? '';
+    final other = i.other ?? '';
+    return switch (i.kind) {
+      SheetIssueKind.missingCode => l.sheetIssueMissingCode,
+      SheetIssueKind.missingTitle => l.sheetIssueMissingTitle(code),
+      SheetIssueKind.duplicateCode => l.sheetIssueDuplicateCode(
+        code,
+        i.a ?? '',
+      ),
+      SheetIssueKind.duplicateGroup => l.sheetIssueDuplicateGroup(code),
+      SheetIssueKind.badCredits => l.sheetIssueBadCredits(code),
+      SheetIssueKind.badYear => l.sheetIssueBadYear(code),
+      SheetIssueKind.badTerm => l.sheetIssueBadTerm(code),
+      SheetIssueKind.badPhase => l.sheetIssueBadPhase(code),
+      SheetIssueKind.unknownGroup => l.sheetIssueUnknownGroup(code, other),
+      SheetIssueKind.selfPrerequisite => l.sheetIssueSelfPrerequisite(code),
+      SheetIssueKind.cycle => l.sheetIssueCycle(other),
+      SheetIssueKind.prerequisiteOutside => l.sheetIssuePrerequisiteOutside(
+        code,
+        other,
+      ),
+      SheetIssueKind.prerequisiteNotEarlier =>
+        l.sheetIssuePrerequisiteNotEarlier(code, other),
+      SheetIssueKind.emptyGroup => l.sheetIssueEmptyGroup(code),
+      SheetIssueKind.groupShort => l.sheetIssueGroupShort(
+        code,
+        i.a ?? 0,
+        i.b ?? 0,
+      ),
+      SheetIssueKind.placeholderCode => l.sheetIssuePlaceholderCode(code),
+      SheetIssueKind.noPlace => l.sheetIssueNoPlace(i.a ?? 0, other),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final brand = context.brand;
+    final errors = review.errors;
+    final warnings = review.warnings;
+
+    Widget issue(SheetIssue i) {
+      final status = i.level == SheetIssueLevel.error
+          ? UiStatus.rejected
+          : UiStatus.pending;
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(status.icon, size: 18, color: status.color(context)),
+            const SizedBox(width: 8),
+            if (i.row != null)
+              SizedBox(
+                width: 64,
+                child: Text(
+                  context.l10n.sheetReviewRow(i.row!),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: brand.muted,
+                  ),
+                ),
+              ),
+            Expanded(
+              child: Text(
+                message(context, i),
+                style: theme.textTheme.bodyMedium,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      key: const Key('wiz-sheet-review'),
+      padding: const EdgeInsets.all(Brand.space4),
+      decoration: Brand.panel(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BrandSectionTitle(context.l10n.sheetReviewTitle),
+          const SizedBox(height: Brand.space2),
+          Text(
+            context.l10n.sheetReviewSummary(
+              review.courses,
+              review.groups,
+              review.planCredits,
+            ),
+            style: theme.textTheme.titleSmall,
+          ),
+          if (review.trainings > 0)
+            Text(
+              context.l10n.sheetReviewTrainings(review.trainings),
+              style: theme.textTheme.bodySmall?.copyWith(color: brand.muted),
+            ),
+          const SizedBox(height: Brand.space3),
+          if (errors.isEmpty && warnings.isEmpty)
+            _Banner(
+              status: UiStatus.available,
+              text: context.l10n.sheetReviewClean,
+            ),
+          if (errors.isNotEmpty) ...[
+            _Banner(
+              key: const Key('wiz-sheet-errors'),
+              status: UiStatus.rejected,
+              text: context.l10n.sheetReviewErrors(errors.length),
+            ),
+            const SizedBox(height: Brand.space2),
+            for (final i in errors.take(40)) issue(i),
+          ],
+          if (warnings.isNotEmpty) ...[
+            const SizedBox(height: Brand.space3),
+            _Banner(
+              key: const Key('wiz-sheet-warnings'),
+              status: UiStatus.pending,
+              text: context.l10n.sheetReviewWarnings(warnings.length),
+            ),
+            const SizedBox(height: Brand.space2),
+            for (final i in warnings.take(40)) issue(i),
+          ],
+        ],
+      ),
+    );
+  }
 }

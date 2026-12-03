@@ -3149,4 +3149,125 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planTreeNoPlace => 'من غير سنة في الخطة';
+
+  @override
+  String get sheetReviewTitle => 'مراجعة الورقة';
+
+  @override
+  String get sheetReviewClean => 'الورقة سليمة، مفيش أخطاء ولا لبس';
+
+  @override
+  String sheetReviewErrors(Object count) {
+    return '$count أخطاء لازم تتصلح في الملف قبل ما تكمل';
+  }
+
+  @override
+  String sheetReviewWarnings(Object count) {
+    return '$count ملاحظات راجعها (مش بتمنعك تكمل)';
+  }
+
+  @override
+  String sheetReviewSummary(Object courses, Object groups, Object credits) {
+    return '$courses مادة · $groups مجموعة اختيارية · $credits ساعة تخرج';
+  }
+
+  @override
+  String sheetReviewTrainings(Object count) {
+    return '$count تدريب/مادة صفر ساعات (برا ساعات التخرج)';
+  }
+
+  @override
+  String sheetReviewRow(Object row) {
+    return 'صف $row';
+  }
+
+  @override
+  String get sheetIssueMissingCode => 'صف من غير كود';
+
+  @override
+  String sheetIssueMissingTitle(Object code) {
+    return '$code: من غير اسم';
+  }
+
+  @override
+  String sheetIssueDuplicateCode(Object code, Object first) {
+    return '$code متكرر (أول مرة في صف $first)';
+  }
+
+  @override
+  String sheetIssueDuplicateGroup(Object code) {
+    return 'المجموعة $code متكررة';
+  }
+
+  @override
+  String sheetIssueBadCredits(Object code) {
+    return '$code: الساعات مش رقم صحيح';
+  }
+
+  @override
+  String sheetIssueBadYear(Object code) {
+    return '$code: السنة لازم تبقى من 0 (إعدادي) لـ 4';
+  }
+
+  @override
+  String sheetIssueBadTerm(Object code) {
+    return '$code: الترم لازم يبقى 1 أو 2 (أو 3 للصيفي)';
+  }
+
+  @override
+  String sheetIssueBadPhase(Object code) {
+    return '$code: المرحلة لازم تبقى إعدادي أو أساسي أو تخصصي';
+  }
+
+  @override
+  String sheetIssueUnknownGroup(Object code, Object group) {
+    return '$code: المجموعة $group مش متعرّفة في الورقة';
+  }
+
+  @override
+  String sheetIssueSelfPrerequisite(Object code) {
+    return '$code متطلب لنفسه';
+  }
+
+  @override
+  String sheetIssueCycle(Object chain) {
+    return 'متطلبات دائرية: $chain';
+  }
+
+  @override
+  String sheetIssuePrerequisiteOutside(Object code, Object prerequisite) {
+    return '$code: المتطلب $prerequisite مش في الورقة (لازم يكون موجود قبل كده في النظام)';
+  }
+
+  @override
+  String sheetIssuePrerequisiteNotEarlier(Object code, Object prerequisite) {
+    return '$code: متطلبها $prerequisite في نفس الترم أو بعدها في الخطة';
+  }
+
+  @override
+  String sheetIssueEmptyGroup(Object code) {
+    return 'المجموعة $code مفيهاش مواد لسه';
+  }
+
+  @override
+  String sheetIssueGroupShort(Object code, Object available, Object required) {
+    return 'المجموعة $code: موادها $available ساعة بس، والمطلوب $required';
+  }
+
+  @override
+  String sheetIssuePlaceholderCode(Object code) {
+    return '$code: الكود شكله مؤقت، اتأكد من الكود الحقيقي';
+  }
+
+  @override
+  String sheetIssueNoPlace(Object count, Object examples) {
+    return '$count مادة إجبارية من غير سنة في الخطة (زي $examples)';
+  }
+
+  @override
+  String get wizFilledFromSheet => 'اتملى من الورقة، راجعه';
+
+  @override
+  String get wizSheetFirstHint =>
+      'ابدأ بورقة الخطة (Excel أو CSV). هنراجعها على طول ونملالك منها عدد المواد وساعات التخرج، وبعدها تكمل بيانات اللائحة.';
 }

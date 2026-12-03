@@ -1231,5 +1231,75 @@
   "treeEditPlacement": "تعديل مكانها في الخطة",
   "planTreeCompulsory": "إجباري",
   "planTreeElectiveIn": "اختياري · {group}",
-  "planTreeNoPlace": "من غير سنة في الخطة"
+  "planTreeNoPlace": "من غير سنة في الخطة",
+  "sheetReviewTitle": "مراجعة الورقة",
+  "sheetReviewClean": "الورقة سليمة، مفيش أخطاء ولا لبس",
+  "sheetReviewErrors": "{count} أخطاء لازم تتصلح في الملف قبل ما تكمل",
+  "sheetReviewWarnings": "{count} ملاحظات راجعها (مش بتمنعك تكمل)",
+  "sheetReviewSummary": "{courses} مادة · {groups} مجموعة اختيارية · {credits} ساعة تخرج",
+  "@sheetReviewSummary": {
+    "placeholders": {
+      "courses": {},
+      "groups": {},
+      "credits": {}
+    }
+  },
+  "sheetReviewTrainings": "{count} تدريب/مادة صفر ساعات (برا ساعات التخرج)",
+  "sheetReviewRow": "صف {row}",
+  "sheetIssueMissingCode": "صف من غير كود",
+  "sheetIssueMissingTitle": "{code}: من غير اسم",
+  "sheetIssueDuplicateCode": "{code} متكرر (أول مرة في صف {first})",
+  "@sheetIssueDuplicateCode": {
+    "placeholders": {
+      "code": {},
+      "first": {}
+    }
+  },
+  "sheetIssueDuplicateGroup": "المجموعة {code} متكررة",
+  "sheetIssueBadCredits": "{code}: الساعات مش رقم صحيح",
+  "sheetIssueBadYear": "{code}: السنة لازم تبقى من 0 (إعدادي) لـ 4",
+  "sheetIssueBadTerm": "{code}: الترم لازم يبقى 1 أو 2 (أو 3 للصيفي)",
+  "sheetIssueBadPhase": "{code}: المرحلة لازم تبقى إعدادي أو أساسي أو تخصصي",
+  "sheetIssueUnknownGroup": "{code}: المجموعة {group} مش متعرّفة في الورقة",
+  "@sheetIssueUnknownGroup": {
+    "placeholders": {
+      "code": {},
+      "group": {}
+    }
+  },
+  "sheetIssueSelfPrerequisite": "{code} متطلب لنفسه",
+  "sheetIssueCycle": "متطلبات دائرية: {chain}",
+  "sheetIssuePrerequisiteOutside": "{code}: المتطلب {prerequisite} مش في الورقة (لازم يكون موجود قبل كده في النظام)",
+  "@sheetIssuePrerequisiteOutside": {
+    "placeholders": {
+      "code": {},
+      "prerequisite": {}
+    }
+  },
+  "sheetIssuePrerequisiteNotEarlier": "{code}: متطلبها {prerequisite} في نفس الترم أو بعدها في الخطة",
+  "@sheetIssuePrerequisiteNotEarlier": {
+    "placeholders": {
+      "code": {},
+      "prerequisite": {}
+    }
+  },
+  "sheetIssueEmptyGroup": "المجموعة {code} مفيهاش مواد لسه",
+  "sheetIssueGroupShort": "المجموعة {code}: موادها {available} ساعة بس، والمطلوب {required}",
+  "@sheetIssueGroupShort": {
+    "placeholders": {
+      "code": {},
+      "available": {},
+      "required": {}
+    }
+  },
+  "sheetIssuePlaceholderCode": "{code}: الكود شكله مؤقت، اتأكد من الكود الحقيقي",
+  "sheetIssueNoPlace": "{count} مادة إجبارية من غير سنة في الخطة (زي {examples})",
+  "@sheetIssueNoPlace": {
+    "placeholders": {
+      "count": {},
+      "examples": {}
+    }
+  },
+  "wizFilledFromSheet": "اتملى من الورقة، راجعه",
+  "wizSheetFirstHint": "ابدأ بورقة الخطة (Excel أو CSV). هنراجعها على طول ونملالك منها عدد المواد وساعات التخرج، وبعدها تكمل بيانات اللائحة."
 }
