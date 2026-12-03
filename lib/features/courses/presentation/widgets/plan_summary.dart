@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
@@ -17,7 +18,21 @@ class PlanSummary extends StatelessWidget {
     this.totalCredits,
     this.gpa,
     this.onTranscript,
+    this.dense = false,
   });
+
+  /// سطر واحد من غير شريط التقدم (فوق الشجرة، عشان تاخد أكبر مساحة).
+  final bool dense;
+
+  /// نفس الملخص بشكل مضغوط.
+  PlanSummary get compact => PlanSummary(
+    courses: courses,
+    earnedCredits: earnedCredits,
+    totalCredits: totalCredits,
+    gpa: gpa,
+    onTranscript: onTranscript,
+    dense: true,
+  );
 
   final List<PlanCourse> courses;
   final int earnedCredits;
@@ -33,85 +48,211 @@ class PlanSummary extends StatelessWidget {
     final scheme = theme.colorScheme;
     final progress = PlanProgress(courses);
     final total = totalCredits;
+    final percent = total == null || total == 0
+        ? null
+        : (earnedCredits / total).clamp(0, 1).toDouble();
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Wrap(
-            spacing: 24,
-            runSpacing: 10,
-            children: [
-              _Stat(
-                context.l10n.creditsEarned,
-                total == null ? '$earnedCredits' : context.l10n.of3(earnedCredits, total),
-              ),
-              if (total != null)
-                _Stat(context.l10n.creditsRemaining,
-                    '${(total - earnedCredits).clamp(0, total)}'),
-              _Stat(context.l10n.cumulativeGpa, gpa?.toStringAsFixed(2) ?? '—'),
-              _Stat(context.l10n.coursesPassed, '${progress.passedCourses}'),
-              if (progress.registeredCourses > 0)
-                _Stat(context.l10n.coursesRegisteredNow, '${progress.registeredCourses}'),
-              if (progress.failedCourses > 0)
-                _Stat(context.l10n.coursesFailed, '${progress.failedCourses}',
-                    color: UiStatus.rejected.color(context)),
+    final stats = [
+      _Stat(
+        context.l10n.creditsEarned,
+        total == null
+            ? '$earnedCredits'
+            : context.l10n.of3(earnedCredits, total),
+        icon: Icons.task_alt,
+        color: UiStatus.approved.color(context),
+      ),
+      if (total != null)
+        _Stat(
+          context.l10n.creditsRemaining,
+          '${(total - earnedCredits).clamp(0, total)}',
+          icon: Icons.flag_outlined,
+          color: scheme.primary,
+        ),
+      _Stat(
+        context.l10n.cumulativeGpa,
+        gpa?.toStringAsFixed(2) ?? '—',
+        icon: Icons.insights,
+        color: AppTheme.brandOrange,
+      ),
+      _Stat(
+        context.l10n.coursesPassed,
+        '${progress.passedCourses}',
+        icon: Icons.menu_book_outlined,
+        color: scheme.tertiary,
+      ),
+      if (progress.registeredCourses > 0)
+        _Stat(
+          context.l10n.coursesRegisteredNow,
+          '${progress.registeredCourses}',
+          icon: Icons.assignment_outlined,
+          color: UiStatus.inCart.color(context),
+        ),
+      if (progress.failedCourses > 0)
+        _Stat(
+          context.l10n.coursesFailed,
+          '${progress.failedCourses}',
+          icon: Icons.error_outline,
+          color: UiStatus.rejected.color(context),
+        ),
+    ];
+
+    if (dense) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+        child: Row(
+          children: [
+            for (final (i, s) in stats.indexed) ...[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(child: s),
             ],
-          ),
-          if (total != null && total > 0) ...[
-            const SizedBox(height: 10),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: LinearProgressIndicator(
-                value: (earnedCredits / total).clamp(0, 1).toDouble(),
-                minHeight: 8,
-                color: UiStatus.approved.color(context),
-                backgroundColor: scheme.surfaceContainerHighest,
-              ),
-            ),
-          ],
-          if (onTranscript != null) ...[
-            const SizedBox(height: 10),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
+            if (onTranscript != null) ...[
+              const SizedBox(width: 12),
+              OutlinedButton.icon(
                 key: const Key('open-transcript'),
                 onPressed: onTranscript,
                 icon: const Icon(Icons.description_outlined),
                 label: Text(context.l10n.transcriptOpen),
               ),
-            ),
+            ],
           ],
-        ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // الأرقام جنب بعض على الشاشات العريضة، وبتلف على الموبايل
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final perRow = constraints.maxWidth >= 900
+                      ? stats.length
+                      : constraints.maxWidth >= 520
+                      ? 3
+                      : 2;
+                  final width =
+                      (constraints.maxWidth - (perRow - 1) * 12) / perRow;
+                  return Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: [
+                      for (final s in stats) SizedBox(width: width, child: s),
+                    ],
+                  );
+                },
+              ),
+              if (percent != null || onTranscript != null) ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    if (percent != null) ...[
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: LinearProgressIndicator(
+                            value: percent,
+                            minHeight: 10,
+                            color: UiStatus.approved.color(context),
+                            backgroundColor: scheme.surfaceContainerHighest,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        '${(percent * 100).round()}%',
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    ] else
+                      const Spacer(),
+                    if (onTranscript != null) ...[
+                      const SizedBox(width: 16),
+                      OutlinedButton.icon(
+                        key: const Key('open-transcript'),
+                        onPressed: onTranscript,
+                        icon: const Icon(Icons.description_outlined),
+                        label: Text(context.l10n.transcriptOpen),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat(this.label, this.value, {this.color});
+  const _Stat(
+    this.label,
+    this.value, {
+    required this.icon,
+    required this.color,
+  });
 
   final String label;
   final String value;
-  final Color? color;
+  final IconData icon;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          label,
-          style: theme.textTheme.labelMedium
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
+      ),
+      // في المساحة الضيقة الأيقونة بتختفي والرقم والعنوان ياخدوا العرض كله
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            if (constraints.maxWidth >= 140) ...[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, size: 20, color: color),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleLarge?.copyWith(height: 1.1),
+                  ),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-        Text(value,
-            style: theme.textTheme.titleLarge?.copyWith(color: color)),
-      ],
+      ),
     );
   }
 }
@@ -125,8 +266,9 @@ class PlanPrerequisitesList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
     if (course.prerequisites.isEmpty) {
       return Text(context.l10n.noPrerequisites2, style: muted);
@@ -144,12 +286,18 @@ class PlanPrerequisitesList extends StatelessWidget {
                   size: 20,
                   color: (p.passed ? UiStatus.available : UiStatus.rejected)
                       .color(context),
-                  semanticLabel: p.passed ? context.l10n.passed2 : context.l10n.notPassed,
+                  semanticLabel: p.passed
+                      ? context.l10n.passed2
+                      : context.l10n.notPassed,
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: CourseHeading(code: p.code, title: p.title)),
-                Text(context.l10n.orHigher(p.minGrade),
-                    style: theme.textTheme.labelSmall),
+                Expanded(
+                  child: CourseHeading(code: p.code, title: p.title),
+                ),
+                Text(
+                  context.l10n.orHigher(p.minGrade),
+                  style: theme.textTheme.labelSmall,
+                ),
               ],
             ),
           ),
@@ -164,8 +312,9 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
       context: context,
       builder: (context) {
         final theme = Theme.of(context);
-        final muted = theme.textTheme.bodyMedium
-            ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+        final muted = theme.textTheme.bodyMedium?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        );
 
         return AlertDialog(
           title: CourseHeading(code: course.code, title: course.title),
@@ -180,9 +329,14 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
                     [
                       planStatusLabel(course),
                       creditsLabel(course.credits),
-                      course.isElective ? context.l10n.elective : context.l10n.compulsory,
+                      course.isElective
+                          ? context.l10n.elective
+                          : context.l10n.compulsory,
                       planGroupLabel(
-                          course.planYear, course.planTerm, course.phase),
+                        course.planYear,
+                        course.planTerm,
+                        course.phase,
+                      ),
                     ].join(' · '),
                     style: muted,
                   ),
@@ -193,12 +347,18 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
                     Text(context.l10n.notOfferedThisTerm, style: muted),
                   ],
                   const SizedBox(height: 16),
-                  Text(context.l10n.prerequisites2, style: theme.textTheme.titleSmall),
+                  Text(
+                    context.l10n.prerequisites2,
+                    style: theme.textTheme.titleSmall,
+                  ),
                   const SizedBox(height: 8),
                   PlanPrerequisitesList(course),
                   if (course.attempts.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    Text(context.l10n.yourAttempts, style: theme.textTheme.titleSmall),
+                    Text(
+                      context.l10n.yourAttempts,
+                      style: theme.textTheme.titleSmall,
+                    ),
                     const SizedBox(height: 8),
                     for (final a in course.attempts)
                       Padding(
@@ -206,8 +366,10 @@ Future<void> showPlanCourseDetails(BuildContext context, PlanCourse course) =>
                         child: Row(
                           children: [
                             Expanded(child: Text(a.semester)),
-                            Text(a.grade ?? context.l10n.notRecorded,
-                                style: theme.textTheme.titleSmall),
+                            Text(
+                              a.grade ?? context.l10n.notRecorded,
+                              style: theme.textTheme.titleSmall,
+                            ),
                           ],
                         ),
                       ),

@@ -2,11 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/list_detail_layout.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/course_heading.dart';
+import '../../../core/widgets/prerequisite_tree.dart';
 import '../../auth/providers/auth_providers.dart';
+import '../../manager/data/manager_models.dart';
 import '../../manager/presentation/widgets/course_form_dialog.dart';
+import '../../manager/providers/catalog_providers.dart';
 import '../data/prerequisite_models.dart';
 import '../providers/admin_providers.dart';
 import 'widgets/course_prerequisites_view.dart';
@@ -18,21 +22,162 @@ class AdminPrerequisitesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AsyncValueView<List<CoursePrerequisites>>(
-      value: ref.watch(prerequisiteMapProvider),
-      onRetry: () => ref.invalidate(prerequisiteMapProvider),
-      loading: const SkeletonList(itemHeight: 64),
-      data: (courses) {
-        if (courses.isEmpty) {
+    final tree = ref.watch(adminCoursesTreeViewProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SegmentedButton<bool>(
+              key: const Key('courses-view-mode'),
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.view_list_outlined),
+                  label: Text(context.l10n.viewList),
+                ),
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.account_tree_outlined),
+                  label: Text(context.l10n.viewTree),
+                ),
+              ],
+              selected: {tree},
+              onSelectionChanged: (s) =>
+                  ref.read(adminCoursesTreeViewProvider.notifier).set(s.first),
+            ),
+          ),
+        ),
+        Expanded(
+          child: tree
+              ? const _ProgramTree()
+              : AsyncValueView<List<CoursePrerequisites>>(
+                  value: ref.watch(prerequisiteMapProvider),
+                  onRetry: () => ref.invalidate(prerequisiteMapProvider),
+                  loading: const SkeletonList(itemHeight: 64),
+                  data: (courses) {
+                    if (courses.isEmpty) {
+                      return EmptyView(
+                        icon: Icons.account_tree_outlined,
+                        title: context.l10n.noCourses,
+                        message: context.l10n.noCoursesHaveBeenAdded,
+                      );
+                    }
+                    return ListDetailLayout(
+                      list: _CoursesPane(courses),
+                      detail: _DetailPane(courses),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// شجرة مواد برنامج واحد: الضغط على مادة بيعلّم سلسلتها، و"إدارة المتطلبات"
+/// بيفتح المتطلبات جنب الشجرة على الديسكتوب، أو كصفحة على الموبايل والتابلت.
+class _ProgramTree extends ConsumerWidget {
+  const _ProgramTree();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final programs = ref.watch(programsProvider);
+    return AsyncValueView<List<ProgramOption>>(
+      value: programs,
+      onRetry: () => ref.invalidate(programsProvider),
+      loading: const SkeletonList(itemHeight: 96),
+      data: (all) {
+        if (all.isEmpty) {
           return EmptyView(
-            icon: Icons.account_tree_outlined,
+            icon: Icons.school_outlined,
             title: context.l10n.noCourses,
             message: context.l10n.noCoursesHaveBeenAdded,
           );
         }
-        return ListDetailLayout(
-          list: _CoursesPane(courses),
-          detail: _DetailPane(courses),
+        final picked = ref.watch(treeProgramIdProvider);
+        final program = all.where((p) => p.id == picked).firstOrNull ?? all.first;
+        final selectedId = ref.watch(selectedAdminCourseIdProvider);
+        final sideBySide = context.isDesktop;
+
+        final picker = DropdownMenu<int>(
+          key: const Key('tree-program'),
+          initialSelection: program.id,
+          label: Text(context.l10n.program),
+          width: context.isMobile ? 150 : 280,
+          dropdownMenuEntries: [
+            for (final p in all)
+              DropdownMenuEntry(value: p.id, label: '${p.code} · ${p.displayName}'),
+          ],
+          onSelected: (id) => ref.read(treeProgramIdProvider.notifier).set(id),
+        );
+
+        return AsyncValueView<List<CoursePrerequisites>>(
+          value: ref.watch(programPrerequisiteMapProvider(program.id)),
+          onRetry: () => ref.invalidate(programPrerequisiteMapProvider(program.id)),
+          loading: const SkeletonList(itemHeight: 96),
+          data: (courses) {
+            final selected =
+                courses.where((c) => c.courseId == selectedId).firstOrNull;
+            final tree = PrerequisiteTree(
+              key: ValueKey(program.id),
+              toolbarLeading: picker,
+              onlyLinkedByDefault: true,
+              openLabel: context.l10n.treeManage,
+              onOpen: (c) => sideBySide
+                  ? ref.read(selectedAdminCourseIdProvider.notifier).set(c.id)
+                  : context.push('/admin/course/${c.id}'),
+              courses: [
+                for (final c in courses)
+                  TreeCourse(
+                    id: c.courseId,
+                    code: c.code,
+                    title: c.title,
+                    credits: c.credits,
+                    year: c.planYear,
+                    term: c.planTerm,
+                    elective: c.requirement == 'elective',
+                    statusLabel: c.prerequisites.isEmpty
+                        ? context.l10n.noPrerequisites
+                        : context.l10n.prerequisites(c.prerequisites.length),
+                    prerequisites: [for (final p in c.prerequisites) p.code],
+                  ),
+              ],
+            );
+            if (!sideBySide || selected == null) return tree;
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tree),
+                const VerticalDivider(width: 1),
+                SizedBox(
+                  width: 420,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: IconButton(
+                          tooltip: context.l10n.close,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => ref
+                              .read(selectedAdminCourseIdProvider.notifier)
+                              .set(null),
+                        ),
+                      ),
+                      Expanded(
+                        child: CoursePrerequisitesView(
+                            key: ValueKey(selected.courseId), course: selected),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );

@@ -2988,4 +2988,107 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get youAreSignedInAs => 'داخل بحساب';
+
+  @override
+  String get treeNothingLinked => 'مفيش مواد مرتبطة ببعض في الخطة دي';
+
+  @override
+  String get treeTapHint => 'اضغط على أي مادة عشان تشوف سلسلتها';
+
+  @override
+  String treeUnlocksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بتفتح $count مادة',
+      few: 'بتفتح $count مواد',
+      two: 'بتفتح مادتين',
+      one: 'بتفتح مادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get treeSearchHint => 'دوّر على مادة بالكود أو الاسم';
+
+  @override
+  String get treeZoomOut => 'تصغير';
+
+  @override
+  String get treeZoomIn => 'تكبير';
+
+  @override
+  String get treeFit => 'الشجرة كلها في الشاشة';
+
+  @override
+  String get treeOnlyLinked => 'المواد المرتبطة بس';
+
+  @override
+  String get treeLegendBefore => 'لازم تتنجح قبلها';
+
+  @override
+  String get treeLegendAfter => 'بتفتحها';
+
+  @override
+  String get treeRequires => 'محتاجة قبلها';
+
+  @override
+  String get treeUnlocks => 'بتفتح المواد دي';
+
+  @override
+  String get treeDetails => 'التفاصيل';
+
+  @override
+  String get treeManage => 'إدارة المتطلبات';
+
+  @override
+  String get viewTree => 'شجرة المواد';
+
+  @override
+  String get viewGrid => 'جدول الخطة';
+
+  @override
+  String get viewList => 'قائمة';
+
+  @override
+  String get legendPassed => 'نجحت فيها';
+
+  @override
+  String get legendFailed => 'راسب';
+
+  @override
+  String get wizStepReview => 'المراجعة والإنشاء';
+
+  @override
+  String get wizRegulationHint =>
+      'كود اللائحة واسمها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.';
+
+  @override
+  String get wizLimitsHint =>
+      'أقصى ساعات يسجلها الطالب في الترم حسب معدله. القيم جاهزة بالحدود المعتادة، والحقول الاختيارية الفاضية معناها الحد العادي.';
+
+  @override
+  String get wizProgramHint =>
+      'أول برنامج في اللائحة، وإجمالي ساعات التخرج بتاعه. تقدر تضيف برامج تانية بعدين.';
+
+  @override
+  String get wizReviewHint =>
+      'راجع البيانات، وبعدين اعمل فحص. الفحص مبيضيفش حاجة، والإنشاء بيحصل بعد ما الفحص ينجح.';
+
+  @override
+  String wizStepOf(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get wizBack => 'السابق';
+
+  @override
+  String get wizNext => 'التالي';
+
+  @override
+  String get wizNoFile => 'لسه مختارتش ملف الخطة';
+
+  @override
+  String get wizEdit => 'تعديل';
 }

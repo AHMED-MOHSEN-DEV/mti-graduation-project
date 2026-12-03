@@ -3030,4 +3030,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get youAreSignedInAs => 'Signed in as';
+
+  @override
+  String get treeNothingLinked => 'No linked courses in this plan';
+
+  @override
+  String get treeTapHint => 'Tap a course to see its chain';
+
+  @override
+  String treeUnlocksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Unlocks $count courses',
+      one: 'Unlocks 1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get treeSearchHint => 'Find a course by code or name';
+
+  @override
+  String get treeZoomOut => 'Zoom out';
+
+  @override
+  String get treeZoomIn => 'Zoom in';
+
+  @override
+  String get treeFit => 'Fit to screen';
+
+  @override
+  String get treeOnlyLinked => 'Linked courses only';
+
+  @override
+  String get treeLegendBefore => 'Required before';
+
+  @override
+  String get treeLegendAfter => 'Unlocks';
+
+  @override
+  String get treeRequires => 'Requires';
+
+  @override
+  String get treeUnlocks => 'Unlocks these courses';
+
+  @override
+  String get treeDetails => 'Details';
+
+  @override
+  String get treeManage => 'Manage prerequisites';
+
+  @override
+  String get viewTree => 'Course tree';
+
+  @override
+  String get viewGrid => 'Plan grid';
+
+  @override
+  String get viewList => 'List';
+
+  @override
+  String get legendPassed => 'Passed';
+
+  @override
+  String get legendFailed => 'Failed';
+
+  @override
+  String get wizStepReview => 'Review & create';
+
+  @override
+  String get wizRegulationHint =>
+      'The regulation\'s code and name. It is created as a draft, hidden from students until you publish it.';
+
+  @override
+  String get wizLimitsHint =>
+      'The most credits a student may take per term by GPA. Usual limits are filled in; empty optional fields mean the normal limit.';
+
+  @override
+  String get wizProgramHint =>
+      'The regulation\'s first program and its graduation credits. You can add more programs later.';
+
+  @override
+  String get wizReviewHint =>
+      'Review the details, then run the check. Checking adds nothing; creating is available once the check passes.';
+
+  @override
+  String wizStepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get wizBack => 'Back';
+
+  @override
+  String get wizNext => 'Next';
+
+  @override
+  String get wizNoFile => 'No plan file chosen yet';
+
+  @override
+  String get wizEdit => 'Edit';
 }

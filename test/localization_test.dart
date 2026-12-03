@@ -371,7 +371,7 @@ void main() {
       final found = <String>{};
       Future<void> scanAndClose() async {
         found.addAll(_arabicOnScreen(tester));
-        final dialog = find.byType(AlertDialog);
+        final dialog = find.byWidgetPredicate((w) => w is AlertDialog || w is Dialog);
         if (dialog.evaluate().isNotEmpty) {
           Navigator.of(tester.element(dialog.first)).pop();
           await tester.pumpAndSettle();
@@ -400,6 +400,21 @@ void main() {
       await openNavTab(tester, 'Regulations');
       await tester.tap(find.byKey(const Key('new-regulation-wizard')));
       await tester.pumpAndSettle();
+      // كل خطوات المعالج
+      await tester.enterText(find.byKey(const Key('wiz-reg-code')), 'R1');
+      await tester.enterText(find.byKey(const Key('wiz-reg-name')), 'R');
+      for (var step = 0; step < 4; step++) {
+        found.addAll(_arabicOnScreen(tester));
+        if (step == 2) {
+          await tester.enterText(find.byKey(const Key('wiz-prog-code')), 'P1');
+          await tester.enterText(find.byKey(const Key('wiz-prog-name-ar')), 'P');
+          await tester.enterText(find.byKey(const Key('wiz-prog-name-en')), 'P');
+          await tester.enterText(find.byKey(const Key('wiz-credits')), '8');
+        }
+        if (step == 3) break;
+        await tester.tap(find.byKey(const Key('wiz-next')));
+        await tester.pumpAndSettle();
+      }
       await scanAndClose();
       await tester.tap(find.byKey(const Key('new-regulation-empty')));
       await tester.pumpAndSettle();

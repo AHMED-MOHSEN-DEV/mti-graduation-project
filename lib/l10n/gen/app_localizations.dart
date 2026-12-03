@@ -5180,6 +5180,180 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'داخل بحساب'**
   String get youAreSignedInAs;
+
+  /// No description provided for @treeNothingLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواد مرتبطة ببعض في الخطة دي'**
+  String get treeNothingLinked;
+
+  /// No description provided for @treeTapHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي مادة عشان تشوف سلسلتها'**
+  String get treeTapHint;
+
+  /// No description provided for @treeUnlocksCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{بتفتح مادة واحدة} =2{بتفتح مادتين} few{بتفتح {count} مواد} other{بتفتح {count} مادة}}'**
+  String treeUnlocksCount(int count);
+
+  /// No description provided for @treeSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوّر على مادة بالكود أو الاسم'**
+  String get treeSearchHint;
+
+  /// No description provided for @treeZoomOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصغير'**
+  String get treeZoomOut;
+
+  /// No description provided for @treeZoomIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تكبير'**
+  String get treeZoomIn;
+
+  /// No description provided for @treeFit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشجرة كلها في الشاشة'**
+  String get treeFit;
+
+  /// No description provided for @treeOnlyLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواد المرتبطة بس'**
+  String get treeOnlyLinked;
+
+  /// No description provided for @treeLegendBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تتنجح قبلها'**
+  String get treeLegendBefore;
+
+  /// No description provided for @treeLegendAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتفتحها'**
+  String get treeLegendAfter;
+
+  /// No description provided for @treeRequires.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاجة قبلها'**
+  String get treeRequires;
+
+  /// No description provided for @treeUnlocks.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتفتح المواد دي'**
+  String get treeUnlocks;
+
+  /// No description provided for @treeDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get treeDetails;
+
+  /// No description provided for @treeManage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة المتطلبات'**
+  String get treeManage;
+
+  /// No description provided for @viewTree.
+  ///
+  /// In ar, this message translates to:
+  /// **'شجرة المواد'**
+  String get viewTree;
+
+  /// No description provided for @viewGrid.
+  ///
+  /// In ar, this message translates to:
+  /// **'جدول الخطة'**
+  String get viewGrid;
+
+  /// No description provided for @viewList.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة'**
+  String get viewList;
+
+  /// No description provided for @legendPassed.
+  ///
+  /// In ar, this message translates to:
+  /// **'نجحت فيها'**
+  String get legendPassed;
+
+  /// No description provided for @legendFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'راسب'**
+  String get legendFailed;
+
+  /// No description provided for @wizStepReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المراجعة والإنشاء'**
+  String get wizStepReview;
+
+  /// No description provided for @wizRegulationHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود اللائحة واسمها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.'**
+  String get wizRegulationHint;
+
+  /// No description provided for @wizLimitsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى ساعات يسجلها الطالب في الترم حسب معدله. القيم جاهزة بالحدود المعتادة، والحقول الاختيارية الفاضية معناها الحد العادي.'**
+  String get wizLimitsHint;
+
+  /// No description provided for @wizProgramHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول برنامج في اللائحة، وإجمالي ساعات التخرج بتاعه. تقدر تضيف برامج تانية بعدين.'**
+  String get wizProgramHint;
+
+  /// No description provided for @wizReviewHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع البيانات، وبعدين اعمل فحص. الفحص مبيضيفش حاجة، والإنشاء بيحصل بعد ما الفحص ينجح.'**
+  String get wizReviewHint;
+
+  /// No description provided for @wizStepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {step} من {total}'**
+  String wizStepOf(int step, int total);
+
+  /// No description provided for @wizBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get wizBack;
+
+  /// No description provided for @wizNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get wizNext;
+
+  /// No description provided for @wizNoFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مختارتش ملف الخطة'**
+  String get wizNoFile;
+
+  /// No description provided for @wizEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get wizEdit;
 }
 
 class _AppLocalizationsDelegate

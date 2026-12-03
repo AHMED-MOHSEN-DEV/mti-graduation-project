@@ -5,10 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/async_views.dart';
-import '../../../core/widgets/study_plan_grid.dart';
 import '../../admin/data/grade_models.dart';
 import '../../courses/data/plan_course.dart';
-import '../../courses/presentation/widgets/plan_course_tile.dart';
+import '../../courses/presentation/widgets/plan_courses_view.dart';
 import '../../courses/presentation/widgets/plan_summary.dart';
 import '../providers/coordination_providers.dart';
 import '../../../core/l10n/l10n.dart';
@@ -152,21 +151,14 @@ class StaffStudentPlanScreen extends ConsumerWidget {
                 title: context.l10n.thisStudentHasNoStudy,
               );
             }
-            return StudyPlanGrid<PlanCourse>(
-              items: courses,
-              yearOf: (c) => c.planYear,
-              termOf: (c) => c.planTerm,
-              creditsOf: (c) => c.credits,
-              header: PlanSummary(
+            return PlanCoursesView(
+              courses: courses,
+              summary: PlanSummary(
                 courses: courses,
                 earnedCredits: student?.earnedCredits ?? 0,
                 totalCredits: student?.totalCredits,
                 gpa: student?.gpa,
                 onTranscript: () => openTranscript(context, studentId: studentId),
-              ),
-              itemBuilder: (context, course) => PlanCourseTile(
-                course: course,
-                onTap: () => showPlanCourseDetails(context, course),
               ),
             );
           },

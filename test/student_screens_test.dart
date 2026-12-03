@@ -162,6 +162,10 @@ void main() {
           (tester) async {
         await pumpStudentApp(tester, size: size);
         await openTab(tester, 'خطتي');
+        // الشجرة هي العرض الافتراضي، والجدول من المفتاح فوق
+        expect(find.byKey(const Key('prerequisite-tree')), findsOneWidget);
+        await tester.tap(find.byIcon(Icons.view_week_outlined));
+        await tester.pumpAndSettle();
 
         expect(find.text('36 من 171'), findsOneWidget);
         expect(find.text('الإعدادي'), findsOneWidget);
@@ -283,7 +287,11 @@ void main() {
     await pumpStudentApp(tester, size: desktop);
     await openTab(tester, 'خطتي');
 
-    await tester.tap(find.text('MATH 101'));
+    // الضغط على مادة في الشجرة بيفتح كارتها (متطلباتها واللي بتفتحه)، و"التفاصيل" بيفتح المحاولات
+    await tester.tap(find.byKey(const Key('tree-node-MATH 101')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tree-selection')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tree-open')));
     await tester.pumpAndSettle();
     final dialog = find.byType(AlertDialog);
     expect(find.descendant(of: dialog, matching: find.text('محاولاتك')),
@@ -294,6 +302,33 @@ void main() {
         findsOneWidget);
     expect(find.descendant(of: dialog, matching: find.text('F')),
         findsOneWidget);
+  });
+
+  testWidgets('plan tree: a course shows its chain and jumps along it',
+      (tester) async {
+    await pumpStudentApp(tester, size: desktop);
+    await openTab(tester, 'خطتي');
+
+    // MATH 101 ← MATH 102 ← ELTE 201
+    await tester.tap(find.byKey(const Key('tree-node-MATH 102')));
+    await tester.pumpAndSettle();
+    final card = find.byKey(const Key('tree-selection'));
+    expect(find.descendant(of: card, matching: find.byKey(const Key('tree-jump-MATH 101'))),
+        findsOneWidget);
+    expect(find.descendant(of: card, matching: find.byKey(const Key('tree-jump-ELTE 201'))),
+        findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tree-jump-ELTE 201')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: card, matching: find.text('Mathematics (III)')),
+        findsOneWidget);
+
+    // "المواد المرتبطة بس" بيخفي المواد اللي ملهاش متطلبات ومش بتفتح حاجة
+    expect(find.byKey(const Key('tree-node-PHY 108')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tree-only-linked')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tree-node-PHY 108')), findsNothing);
+    expect(find.byKey(const Key('tree-node-MATH 101')), findsOneWidget);
   });
 
   testWidgets('courses are grouped by plan year and term', (tester) async {

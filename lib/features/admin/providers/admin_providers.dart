@@ -19,6 +19,24 @@ final prerequisiteMapProvider =
   return ref.watch(adminRepositoryProvider).fetchPrerequisiteMap();
 });
 
+/// خريطة متطلبات برنامج واحد (لشجرة المواد).
+final programPrerequisiteMapProvider =
+    FutureProvider.family<List<CoursePrerequisites>, int>((ref, programId) {
+  ref.watch(dataScopeProvider);
+  ref.watch(prerequisiteMapProvider);
+  return ref
+      .watch(adminRepositoryProvider)
+      .fetchPrerequisiteMap(programId: programId);
+});
+
+/// البرنامج المعروض في شجرة المواد. null = أول برنامج.
+final treeProgramIdProvider =
+    NotifierProvider<ValueController<int?>, int?>(() => ValueController(null));
+
+/// عرض شاشة المواد: قائمة (لإدارة المتطلبات) أو شجرة.
+final adminCoursesTreeViewProvider =
+    NotifierProvider<ValueController<bool>, bool>(() => ValueController(false));
+
 final prerequisiteCandidatesProvider = FutureProvider.autoDispose
     .family<List<PrerequisiteCandidate>, int>(
   (ref, courseId) =>

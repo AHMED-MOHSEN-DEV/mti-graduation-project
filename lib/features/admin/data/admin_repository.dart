@@ -10,8 +10,12 @@ class AdminRepository {
   final SupabaseClient _client;
 
   /// كل المواد ومعاها متطلباتها والمواد اللي بتفتحها.
-  Future<List<CoursePrerequisites>> fetchPrerequisiteMap() async {
-    final rows = await _client.rpc('admin_prerequisite_map') as List;
+  /// [programId] = null: كل المواد. غير كده: مواد خطة البرنامج ده بس، بمكانها فيه.
+  Future<List<CoursePrerequisites>> fetchPrerequisiteMap({int? programId}) async {
+    final rows = await (programId == null
+        ? _client.rpc('admin_prerequisite_map')
+        : _client.rpc('admin_prerequisite_map',
+            params: {'p_program': programId})) as List;
     return [
       for (final row in rows)
         CoursePrerequisites.fromJson(Map<String, dynamic>.from(row as Map)),

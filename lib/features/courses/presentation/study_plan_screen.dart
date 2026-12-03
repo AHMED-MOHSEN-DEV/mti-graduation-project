@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/widgets/async_views.dart';
-import '../../../core/widgets/study_plan_grid.dart';
 import '../../registration/providers/registration_providers.dart';
 import '../data/plan_course.dart';
 import '../providers/courses_providers.dart';
-import 'widgets/plan_course_tile.dart';
+import 'widgets/plan_courses_view.dart';
 import 'widgets/plan_summary.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../transcript/presentation/transcript_screen.dart';
@@ -37,21 +36,14 @@ class StudyPlanScreen extends ConsumerWidget {
             ref.invalidate(academicSummaryProvider);
             return ref.refresh(myStudyPlanProvider.future);
           },
-          child: StudyPlanGrid<PlanCourse>(
-            items: courses,
-            yearOf: (c) => c.planYear,
-            termOf: (c) => c.planTerm,
-            creditsOf: (c) => c.credits,
-            header: PlanSummary(
+          child: PlanCoursesView(
+            courses: courses,
+            summary: PlanSummary(
               courses: courses,
               earnedCredits: summary?.earnedCredits ?? 0,
               totalCredits: summary?.programTotalCredits,
               gpa: summary?.gpa,
               onTranscript: () => openTranscript(context),
-            ),
-            itemBuilder: (context, course) => PlanCourseTile(
-              course: course,
-              onTap: () => showPlanCourseDetails(context, course),
             ),
           ),
         );

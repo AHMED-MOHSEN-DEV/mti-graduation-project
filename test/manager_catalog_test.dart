@@ -497,15 +497,6 @@ void main() {
       return env;
     }
 
-    Future<void> fillForm(WidgetTester tester) async {
-      await tester.enterText(find.byKey(const Key('wiz-reg-code')), 'R2022');
-      await tester.enterText(find.byKey(const Key('wiz-reg-name')), 'لائحة 2022');
-      await tester.enterText(find.byKey(const Key('wiz-prog-code')), 'COMM22');
-      await tester.enterText(find.byKey(const Key('wiz-prog-name-ar')), 'اتصالات 2022');
-      await tester.enterText(find.byKey(const Key('wiz-prog-name-en')), 'Comm 2022');
-      await tester.enterText(find.byKey(const Key('wiz-credits')), '8');
-    }
-
     Future<void> tapVisible(WidgetTester tester, Finder f) async {
       await tester.ensureVisible(f);
       await tester.pumpAndSettle();
@@ -513,12 +504,36 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> next(WidgetTester tester) =>
+        tapVisible(tester, find.byKey(const Key('wiz-next')));
+
+    /// الخطوات 1 لـ 3 (اللائحة، الحدود بقيمها الجاهزة، البرنامج)، والوقوف عند خطوة ورقة الخطة.
+    Future<void> fillToSheet(WidgetTester tester) async {
+      await tester.enterText(find.byKey(const Key('wiz-reg-code')), 'R2022');
+      await tester.enterText(find.byKey(const Key('wiz-reg-name')), 'لائحة 2022');
+      await next(tester);
+      await next(tester);
+      await tester.enterText(find.byKey(const Key('wiz-prog-code')), 'COMM22');
+      await tester.enterText(find.byKey(const Key('wiz-prog-name-ar')), 'اتصالات 2022');
+      await tester.enterText(find.byKey(const Key('wiz-prog-name-en')), 'Comm 2022');
+      await tester.enterText(find.byKey(const Key('wiz-credits')), '8');
+      await next(tester);
+    }
+
+    /// كل الخطوات لحد المراجعة، بالملف.
+    Future<void> fillToReview(WidgetTester tester) async {
+      await fillToSheet(tester);
+      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      await next(tester);
+    }
+
     testWidgets('checks first, then creates the regulation, program and plan',
         (tester) async {
       final env = await openWizard(tester);
-      await fillForm(tester);
+      await fillToSheet(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-pick')));
       expect(find.text('3 صف'), findsOneWidget);
+      await next(tester);
 
       await tapVisible(tester, find.byKey(const Key('wiz-check')));
       expect(env.catalog.packageCalls, hasLength(1));
@@ -558,8 +573,7 @@ void main() {
           ImportRowResult(row: 0, code: 'COMM22', name: '6 / 8', result: 'credits_mismatch'),
         ],
       ));
-      await fillForm(tester);
-      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      await fillToReview(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-check')));
 
       expect(find.byKey(const Key('wiz-invalid')), findsOneWidget);
@@ -572,33 +586,46 @@ void main() {
     testWidgets('editing a field after the check asks for a new check',
         (tester) async {
       await openWizard(tester);
-      await fillForm(tester);
-      await tapVisible(tester, find.byKey(const Key('wiz-pick')));
+      await fillToReview(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-check')));
       expect(find.byKey(const Key('wiz-create')), findsOneWidget);
 
+      // رجوع لخطوة البرنامج من الشريط فوق، وتعديل، وبعدين للمراجعة تاني
+      await tapVisible(tester, find.byKey(const Key('wiz-step-2')));
       await tester.enterText(find.byKey(const Key('wiz-credits')), '9');
       await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('wiz-step-4')));
       expect(find.byKey(const Key('wiz-create')), findsNothing);
       expect(find.byKey(const Key('wiz-check')), findsOneWidget);
     });
 
-    testWidgets('missing fields or file stop the check before the server',
+    testWidgets('each step stops on missing fields or file before the server',
         (tester) async {
       final env = await openWizard(tester);
-      await tapVisible(tester, find.byKey(const Key('wiz-check')));
+      await next(tester);
       expect(find.text('مطلوب'), findsWidgets);
-      expect(env.catalog.packageCalls, isEmpty);
+      expect(find.byKey(const Key('wiz-reg-code')), findsOneWidget);
 
-      await fillForm(tester);
-      await tapVisible(tester, find.byKey(const Key('wiz-check')));
+      await fillToSheet(tester);
+      await next(tester);
       expect(find.text('اختر ملف ورقة الخطة أولًا'), findsOneWidget);
+      expect(find.byKey(const Key('wiz-check')), findsNothing);
       expect(env.catalog.packageCalls, isEmpty);
+    });
+
+    testWidgets('the steps bar opens only steps already reached',
+        (tester) async {
+      await openWizard(tester);
+      await tester.tap(find.byKey(const Key('wiz-step-3')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('wiz-reg-code')), findsOneWidget);
+      expect(find.text('الخطوة 1 من 5'), findsOneWidget);
     });
 
     testWidgets('a sheet missing required columns is rejected on pick',
         (tester) async {
       await openWizard(tester, content: 'code,title\nZZ 1,First\n');
+      await fillToSheet(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-pick')));
       expect(find.byKey(const Key('wiz-file-error')), findsOneWidget);
       expect(find.textContaining('credits'), findsWidgets);
@@ -606,6 +633,7 @@ void main() {
 
     testWidgets('the template can be downloaded and parses back', (tester) async {
       final env = await openWizard(tester);
+      await fillToSheet(tester);
       await tapVisible(tester, find.byKey(const Key('wiz-template')));
       final saved = env.files.savedBytes['regulation-plan-template.xlsx'];
       expect(saved, isNotNull);

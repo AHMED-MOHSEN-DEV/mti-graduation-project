@@ -12,7 +12,7 @@ abstract final class Breakpoints {
   static const double tabletMax = 1024;
 
   /// أقصى عرض للمحتوى على الشاشات الكبيرة
-  static const double maxContentWidth = 1200;
+  static const double maxContentWidth = 1440;
 
   static ScreenSize fromWidth(double width) {
     if (width < mobileMax) return ScreenSize.mobile;

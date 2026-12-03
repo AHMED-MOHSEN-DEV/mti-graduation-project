@@ -1162,5 +1162,51 @@
   "roleDescAdmin": "تشغيل الفصل: الفصول والشعب والدرجات واللوائح",
   "roleDescInstructor": "شعبك وكشوف طلابها ورصد الدرجات",
   "roleDescSystemManager": "كل صلاحيات الأدمن، وزيادة الحسابات ونقل البيانات",
-  "youAreSignedInAs": "داخل بحساب"
+  "youAreSignedInAs": "داخل بحساب",
+  "treeNothingLinked": "مفيش مواد مرتبطة ببعض في الخطة دي",
+  "treeTapHint": "اضغط على أي مادة عشان تشوف سلسلتها",
+  "treeUnlocksCount": "{count, plural, =1{بتفتح مادة واحدة} =2{بتفتح مادتين} few{بتفتح {count} مواد} other{بتفتح {count} مادة}}",
+  "@treeUnlocksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "treeSearchHint": "دوّر على مادة بالكود أو الاسم",
+  "treeZoomOut": "تصغير",
+  "treeZoomIn": "تكبير",
+  "treeFit": "الشجرة كلها في الشاشة",
+  "treeOnlyLinked": "المواد المرتبطة بس",
+  "treeLegendBefore": "لازم تتنجح قبلها",
+  "treeLegendAfter": "بتفتحها",
+  "treeRequires": "محتاجة قبلها",
+  "treeUnlocks": "بتفتح المواد دي",
+  "treeDetails": "التفاصيل",
+  "treeManage": "إدارة المتطلبات",
+  "viewTree": "شجرة المواد",
+  "viewGrid": "جدول الخطة",
+  "viewList": "قائمة",
+  "legendPassed": "نجحت فيها",
+  "legendFailed": "راسب",
+  "wizStepReview": "المراجعة والإنشاء",
+  "wizRegulationHint": "كود اللائحة واسمها. اللائحة بتتعمل مسودة ومش بتظهر للطلاب لحد ما تنشرها.",
+  "wizLimitsHint": "أقصى ساعات يسجلها الطالب في الترم حسب معدله. القيم جاهزة بالحدود المعتادة، والحقول الاختيارية الفاضية معناها الحد العادي.",
+  "wizProgramHint": "أول برنامج في اللائحة، وإجمالي ساعات التخرج بتاعه. تقدر تضيف برامج تانية بعدين.",
+  "wizReviewHint": "راجع البيانات، وبعدين اعمل فحص. الفحص مبيضيفش حاجة، والإنشاء بيحصل بعد ما الفحص ينجح.",
+  "wizStepOf": "الخطوة {step} من {total}",
+  "@wizStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "wizBack": "السابق",
+  "wizNext": "التالي",
+  "wizNoFile": "لسه مختارتش ملف الخطة",
+  "wizEdit": "تعديل"
 }

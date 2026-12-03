@@ -10,6 +10,8 @@ import 'package:course_registration/features/admin/providers/admin_providers.dar
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
 import 'package:course_registration/features/coordination/providers/coordination_providers.dart';
+import 'package:course_registration/features/manager/data/manager_models.dart';
+import 'package:course_registration/features/manager/providers/catalog_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,7 +88,8 @@ class FakeAdminRepository implements AdminRepository {
   }
 
   @override
-  Future<List<CoursePrerequisites>> fetchPrerequisiteMap() async => sampleMap;
+  Future<List<CoursePrerequisites>> fetchPrerequisiteMap({int? programId}) async =>
+      sampleMap;
 
   @override
   Future<List<PrerequisiteCandidate>> fetchCandidates(int courseId) async =>
@@ -186,6 +189,9 @@ Future<FakeAdminRepository> pumpAdminApp(
       userRoleProvider.overrideWith((ref) => UserRole.admin),
       adminRepositoryProvider.overrideWithValue(repo),
       coordinationRepositoryProvider.overrideWithValue(FakeCoordinationRepository()),
+      programsProvider.overrideWith((ref) async => const [
+            ProgramOption(id: 1, code: 'COMM', nameAr: 'هندسة الاتصالات', totalCredits: 171),
+          ]),
     ],
     child: const App(),
   ));
@@ -490,5 +496,23 @@ void main() {
     await tester.tap(find.text('حذف'));
     await tester.pumpAndSettle();
     expect(repo.calls, ['remove(2, 1)']);
+  });
+
+  testWidgets('desktop: the course tree links courses and opens a course to manage',
+      (tester) async {
+    await pumpAdminApp(tester, size: desktop);
+    await tester.tap(find.text('شجرة المواد'));
+    await tester.pumpAndSettle();
+
+    // "المواد المرتبطة بس" شغال من الأول عند الأدمن: ELTE 201 ملهاش علاقات
+    expect(find.byKey(const Key('tree-node-MATH 101')), findsOneWidget);
+    expect(find.byKey(const Key('tree-node-ELTE 201')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('tree-node-MATH 102')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tree-open')));
+    await tester.pumpAndSettle();
+    expect(find.byType(CoursePrerequisitesView), findsOneWidget);
+    expect(inDetails(find.text('Mathematics (II)')), findsOneWidget);
   });
 }
