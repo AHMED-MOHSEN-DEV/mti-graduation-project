@@ -129,7 +129,7 @@ List<_AdminTab> get _adminTabs => [
     ];
 List<_AdminTab> get _managerTabs => [
   _overview, _approvals, _semesters, _sections, _warnings,
-  _accounts, _regulations, _courses, _grades, _data,
+  _regulations, _courses, _grades, _accounts, _data,
 ];
 
 /// الإطار الثابت لشاشات الأدمن ومسئول النظام: الـ navigation + العنوان + تسجيل الخروج.
@@ -147,6 +147,8 @@ class AdminShell extends ConsumerWidget {
     final current = tabs[index < 0 ? 0 : index];
 
     return AdaptiveScaffold(
+      accent: roleColorFor(context, isManager ? UserRole.systemManager : UserRole.admin),
+      sidebarHeader: const RoleSidebarHeader(),
       title: current.title,
       selectedIndex: index < 0 ? 0 : index,
       onDestinationSelected: (i) => navigationShell.goBranch(
@@ -155,14 +157,14 @@ class AdminShell extends ConsumerWidget {
       ),
       destinations: [
         for (final t in tabs)
-          t.branch == _approvals.branch
-              ? AdaptiveDestination(
-                  icon: t.destination.icon,
-                  selectedIcon: t.destination.selectedIcon,
-                  label: t.destination.label,
-                  badge: pending,
-                )
-              : t.destination,
+          AdaptiveDestination(
+            icon: t.destination.icon,
+            selectedIcon: t.destination.selectedIcon,
+            label: t.destination.label,
+            badge: t.branch == _approvals.branch ? pending : 0,
+            // المجموعات: العمليات اليومية، ثم الشئون الأكاديمية، ثم إدارة النظام
+            startsGroup: t.branch == _regulations.branch || t.branch == _accounts.branch,
+          ),
       ],
       actions: [
         const LanguageButton(),

@@ -9,6 +9,7 @@ class AdaptiveDestination {
     required this.label,
     this.selectedIcon,
     this.badge = 0,
+    this.startsGroup = false,
   });
 
   final IconData icon;
@@ -17,6 +18,9 @@ class AdaptiveDestination {
 
   /// عدد بيظهر فوق الأيقونة (زي عدد المواد مختارة). 0 = مفيش.
   final int badge;
+
+  /// أول تبويب في مجموعة جديدة: بيتساب قبله مسافة على الجنب عشان المجموعات تبان منفصلة.
+  final bool startsGroup;
 
   Widget _icon(bool selected) {
     final child = Icon(selected ? selectedIcon ?? icon : icon);
@@ -40,6 +44,8 @@ class AdaptiveScaffold extends StatelessWidget {
     this.onDestinationSelected,
     this.actions,
     this.floatingActionButton,
+    this.accent,
+    this.sidebarHeader,
   });
 
   final String title;
@@ -49,6 +55,23 @@ class AdaptiveScaffold extends StatelessWidget {
   final ValueChanged<int>? onDestinationSelected;
   final List<Widget>? actions;
   final Widget? floatingActionButton;
+
+  /// لون الدور: شريط رفيع تحت شريط العنوان في كل الشاشات، عشان تعرف انت داخل بأنهي حساب.
+  final Color? accent;
+
+  /// كارت فوق التبويبات على الديسكتوب (دور الحساب واسمه وشغله).
+  final Widget? sidebarHeader;
+
+  PreferredSizeWidget? get _accentStrip => accent == null
+      ? null
+      : PreferredSize(
+          preferredSize: const Size.fromHeight(3),
+          child: SizedBox(
+            height: 3,
+            width: double.infinity,
+            child: ColoredBox(color: accent!),
+          ),
+        );
 
   bool get _hasNavigation => destinations.length >= 2;
 
@@ -104,12 +127,17 @@ class AdaptiveScaffold extends StatelessWidget {
     if (!_hasNavigation || size == ScreenSize.mobile) {
       // أكتر من 5 تبويبات مبتتحطش كلها تحت: أول 4 + "المزيد" بيفتح الباقي
       final overflow = destinations.length > _maxBarItems;
-      final inBar =
-          overflow ? destinations.take(_maxBarItems - 1).toList() : destinations;
+      final inBar = overflow
+          ? destinations.take(_maxBarItems - 1).toList()
+          : destinations;
       final moreIndex = inBar.length;
 
       return Scaffold(
-        appBar: AppBar(title: Text(title), actions: _compact(actions)),
+        appBar: AppBar(
+          title: Text(title),
+          actions: _compact(actions),
+          bottom: _accentStrip,
+        ),
         body: SafeArea(child: content),
         floatingActionButton: floatingActionButton,
         bottomNavigationBar: _hasNavigation
@@ -145,36 +173,52 @@ class AdaptiveScaffold extends StatelessWidget {
 
     final extended = size == ScreenSize.desktop;
     return Scaffold(
-      appBar: AppBar(title: Text(title), actions: actions),
+      appBar: AppBar(
+        title: Text(title),
+        actions: actions,
+        bottom: _accentStrip,
+      ),
       floatingActionButton: floatingActionButton,
       body: SafeArea(
         child: Row(
           children: [
-            // الـ rail بيتحرك رأسيًا لو التبويبات أكتر من طول الشاشة
-            LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: IntrinsicHeight(
-                    child: NavigationRail(
-                      extended: extended,
-                      labelType: extended
-                          ? NavigationRailLabelType.none
-                          : NavigationRailLabelType.all,
-                      selectedIndex: selectedIndex,
-                      onDestinationSelected: onDestinationSelected,
-                      destinations: [
-                        for (final d in destinations)
-                          NavigationRailDestination(
-                            icon: d._icon(false),
-                            selectedIcon: d._icon(true),
-                            label: Text(d.label),
+            // كارت الحساب ثابت فوق، والـ rail تحته بيتحرك رأسيًا لو التبويبات أكتر من طول الشاشة
+            Column(
+              children: [
+                if (extended && sidebarHeader != null) sidebarHeader!,
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: NavigationRail(
+                            extended: extended,
+                            labelType: extended
+                                ? NavigationRailLabelType.none
+                                : NavigationRailLabelType.all,
+                            selectedIndex: selectedIndex,
+                            onDestinationSelected: onDestinationSelected,
+                            destinations: [
+                              for (final d in destinations)
+                                NavigationRailDestination(
+                                  padding: d.startsGroup
+                                      ? const EdgeInsets.only(top: 20)
+                                      : null,
+                                  icon: d._icon(false),
+                                  selectedIcon: d._icon(true),
+                                  label: Text(d.label),
+                                ),
+                            ],
                           ),
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
             const VerticalDivider(width: 1),
             Expanded(child: content),
@@ -185,11 +229,10 @@ class AdaptiveScaffold extends StatelessWidget {
   }
 
   Widget _constrained(Widget child) => Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: Breakpoints.maxContentWidth),
-          child: child,
-        ),
-      );
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: Breakpoints.maxContentWidth),
+      child: child,
+    ),
+  );
 }

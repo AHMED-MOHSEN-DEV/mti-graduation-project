@@ -2965,4 +2965,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get semGradesNoGrade => '—';
+
+  @override
+  String get roleDescStudent => 'تسجيل المواد ومتابعة طلبك وخطتك ودرجاتك';
+
+  @override
+  String get roleDescAdvisor => 'مراجعة طلبات طلابك والموافقة عليها أو رفضها';
+
+  @override
+  String get roleDescCoordinator =>
+      'الاعتماد النهائي للطلبات ومتابعة الشعب والإنذارات';
+
+  @override
+  String get roleDescAdmin => 'تشغيل الفصل: الفصول والشعب والدرجات واللوائح';
+
+  @override
+  String get roleDescInstructor => 'شعبك وكشوف طلابها ورصد الدرجات';
+
+  @override
+  String get roleDescSystemManager =>
+      'كل صلاحيات الأدمن، وزيادة الحسابات ونقل البيانات';
+
+  @override
+  String get youAreSignedInAs => 'داخل بحساب';
 }

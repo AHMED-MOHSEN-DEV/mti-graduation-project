@@ -3003,4 +3003,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get semGradesNoGrade => '—';
+
+  @override
+  String get roleDescStudent =>
+      'Register courses and follow your request, plan and grades';
+
+  @override
+  String get roleDescAdvisor =>
+      'Review your students\' requests and approve or reject them';
+
+  @override
+  String get roleDescCoordinator =>
+      'Give final approval and follow sections and warnings';
+
+  @override
+  String get roleDescAdmin =>
+      'Run the semester: semesters, sections, grades and regulations';
+
+  @override
+  String get roleDescInstructor =>
+      'Your sections, their rosters and grade entry';
+
+  @override
+  String get roleDescSystemManager =>
+      'Everything the admin does, plus accounts and data transfer';
+
+  @override
+  String get youAreSignedInAs => 'Signed in as';
 }

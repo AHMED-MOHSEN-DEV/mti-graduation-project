@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/layout/breakpoints.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../data/user_role.dart';
 import '../../providers/auth_providers.dart';
 
@@ -87,6 +88,86 @@ class AccountBadge extends ConsumerWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// شغل كل دور في سطر واحد، عشان تعرف انت فين ومطلوب منك إيه.
+extension UserRoleDescription on UserRole {
+  String get description => switch (this) {
+        UserRole.student => tr.roleDescStudent,
+        UserRole.advisor => tr.roleDescAdvisor,
+        UserRole.coordinator => tr.roleDescCoordinator,
+        UserRole.admin => tr.roleDescAdmin,
+        UserRole.instructor => tr.roleDescInstructor,
+        UserRole.systemManager => tr.roleDescSystemManager,
+      };
+}
+
+/// لون الدور زي ما بيتعرض فوق خلفية التطبيق (أفتح في الليلي عشان يتقري).
+Color roleColorFor(BuildContext context, UserRole role) =>
+    Theme.of(context).brightness == Brightness.dark
+        ? Color.lerp(role.color, Colors.white, 0.55)!
+        : role.color;
+
+/// كارت الحساب فوق التبويبات على الديسكتوب: الدور بلونه، واسم صاحب الحساب، وشغل الدور.
+class RoleSidebarHeader extends ConsumerWidget {
+  const RoleSidebarHeader({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final role = ref.watch(userRoleProvider).value;
+    if (role == null) return const SizedBox.shrink();
+    final name = ref.watch(currentUserNameProvider).value;
+    final theme = Theme.of(context);
+    final color = roleColorFor(context, role);
+
+    return Container(
+      key: const Key('role-sidebar-header'),
+      width: 232,
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: BorderDirectional(start: BorderSide(color: color, width: 4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 18,
+                backgroundColor: color.withValues(alpha: 0.18),
+                child: Icon(role.icon, color: color, size: 20),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(tr.youAreSignedInAs,
+                        style: theme.textTheme.labelSmall
+                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                    Text(role.labelAr,
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(color: color, fontWeight: FontWeight.w700)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (name != null && name.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(name, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodyMedium),
+          ],
+          const SizedBox(height: 4),
+          Text(role.description,
+              style: theme.textTheme.bodySmall
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        ],
       ),
     );
   }

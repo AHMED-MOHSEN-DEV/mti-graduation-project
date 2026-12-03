@@ -1155,5 +1155,12 @@
   "semGradesSaved": "{count, plural, =1{اترصدت مادة واحدة} =2{اترصدت مادتين} few{اترصدت {count} مواد} other{اترصدت {count} مادة}}",
   "semGradesFailed": "مفيش ولا درجة اتسجلت: صحح المواد اللي باللون الأحمر وجرب تاني",
   "semGradesExisting": "مرصود في الفصل ده: {grade}",
-  "semGradesNoGrade": "—"
+  "semGradesNoGrade": "—",
+  "roleDescStudent": "تسجيل المواد ومتابعة طلبك وخطتك ودرجاتك",
+  "roleDescAdvisor": "مراجعة طلبات طلابك والموافقة عليها أو رفضها",
+  "roleDescCoordinator": "الاعتماد النهائي للطلبات ومتابعة الشعب والإنذارات",
+  "roleDescAdmin": "تشغيل الفصل: الفصول والشعب والدرجات واللوائح",
+  "roleDescInstructor": "شعبك وكشوف طلابها ورصد الدرجات",
+  "roleDescSystemManager": "كل صلاحيات الأدمن، وزيادة الحسابات ونقل البيانات",
+  "youAreSignedInAs": "داخل بحساب"
 }

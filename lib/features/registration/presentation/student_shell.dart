@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/adaptive_scaffold.dart';
 import '../../auth/presentation/widgets/account_badge.dart';
+import '../../auth/data/user_role.dart';
 import '../../notifications/presentation/notifications_bell.dart';
 import '../../../core/widgets/language_button.dart';
 import '../../auth/providers/auth_providers.dart';
@@ -23,6 +24,8 @@ class StudentShell extends ConsumerWidget {
     final cartCount = ref.watch(registrationProvider).value?.items.length ?? 0;
 
     return AdaptiveScaffold(
+      accent: roleColorFor(context, UserRole.student),
+      sidebarHeader: const RoleSidebarHeader(),
       title: _titles[navigationShell.currentIndex],
       selectedIndex: navigationShell.currentIndex,
       onDestinationSelected: (index) => navigationShell.goBranch(

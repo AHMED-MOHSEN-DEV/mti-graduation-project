@@ -217,7 +217,7 @@ void main() {
 
       expect(find.text('Overview'), findsWidgets);
       expect(find.text('نظرة عامة'), findsNothing);
-      expect(find.text('Coordinator'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('account-badge')), matching: find.text('Coordinator')), findsOneWidget);
       expect(Directionality.of(tester.element(find.byType(Scaffold).first)),
           TextDirection.ltr);
       expect(tester.takeException(), isNull);
@@ -227,7 +227,7 @@ void main() {
       await tester.tap(find.byKey(const Key('language-ar')));
       await tester.pumpAndSettle();
       expect(find.text('نظرة عامة'), findsWidgets);
-      expect(find.text('منسق البرنامج'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('account-badge')), matching: find.text('منسق البرنامج')), findsOneWidget);
     });
 
     testWidgets('the choice is saved and restored on the next start', (tester) async {

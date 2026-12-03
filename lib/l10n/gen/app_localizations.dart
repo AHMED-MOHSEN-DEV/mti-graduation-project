@@ -5138,6 +5138,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'—'**
   String get semGradesNoGrade;
+
+  /// No description provided for @roleDescStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل المواد ومتابعة طلبك وخطتك ودرجاتك'**
+  String get roleDescStudent;
+
+  /// No description provided for @roleDescAdvisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة طلبات طلابك والموافقة عليها أو رفضها'**
+  String get roleDescAdvisor;
+
+  /// No description provided for @roleDescCoordinator.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاعتماد النهائي للطلبات ومتابعة الشعب والإنذارات'**
+  String get roleDescCoordinator;
+
+  /// No description provided for @roleDescAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشغيل الفصل: الفصول والشعب والدرجات واللوائح'**
+  String get roleDescAdmin;
+
+  /// No description provided for @roleDescInstructor.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعبك وكشوف طلابها ورصد الدرجات'**
+  String get roleDescInstructor;
+
+  /// No description provided for @roleDescSystemManager.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل صلاحيات الأدمن، وزيادة الحسابات ونقل البيانات'**
+  String get roleDescSystemManager;
+
+  /// No description provided for @youAreSignedInAs.
+  ///
+  /// In ar, this message translates to:
+  /// **'داخل بحساب'**
+  String get youAreSignedInAs;
 }
 
 class _AppLocalizationsDelegate

@@ -837,5 +837,12 @@
   "semGradesSaved": "{count, plural, =1{1 grade recorded} other{{count} grades recorded}}",
   "semGradesFailed": "No grade was recorded: fix the courses marked in red and try again",
   "semGradesExisting": "Recorded in this semester: {grade}",
-  "semGradesNoGrade": "—"
+  "semGradesNoGrade": "—",
+  "roleDescStudent": "Register courses and follow your request, plan and grades",
+  "roleDescAdvisor": "Review your students' requests and approve or reject them",
+  "roleDescCoordinator": "Give final approval and follow sections and warnings",
+  "roleDescAdmin": "Run the semester: semesters, sections, grades and regulations",
+  "roleDescInstructor": "Your sections, their rosters and grade entry",
+  "roleDescSystemManager": "Everything the admin does, plus accounts and data transfer",
+  "youAreSignedInAs": "Signed in as"
 }
