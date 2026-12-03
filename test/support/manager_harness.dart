@@ -213,6 +213,53 @@ class FakeManagerRepository implements ManagerRepository {
   }
 
   @override
+  Future<AssignReport> assignAdvisees(
+    String? advisorId,
+    List<String> codes, {
+    required bool dryRun,
+  }) async {
+    calls.add('assign($advisorId, ${codes.join('+')}, $dryRun)');
+    final rows = [
+      for (final c in codes)
+        users.where((u) => u['university_code'] == c).firstOrNull,
+    ];
+    final unknown = [
+      for (var i = 0; i < codes.length; i++)
+        if (rows[i] == null) codes[i],
+    ];
+    if (unknown.isNotEmpty) {
+      return AssignReport(result: 'unknown_codes', unknown: unknown);
+    }
+    final fresh = rows.where((u) => u!['advisor_id'] != advisorId).toList();
+    final load = advisorStudents + (advisorId == null ? 0 : fresh.length);
+    if (advisorId != null &&
+        advisorCapacity != null &&
+        load > advisorCapacity!) {
+      return AssignReport(
+        result: 'advisor_full',
+        assigned: fresh.length,
+        load: load,
+        capacity: advisorCapacity,
+      );
+    }
+    if (!dryRun) {
+      for (final u in fresh) {
+        if (u!['advisor_id'] == 'adv-1') advisorStudents--;
+        u['advisor_id'] = advisorId;
+        u['advisor_name'] = advisorId == null ? null : 'مرشد تجريبي';
+      }
+      if (advisorId == 'adv-1') advisorStudents += fresh.length;
+    }
+    return AssignReport(
+      result: 'ok',
+      assigned: fresh.length,
+      already: rows.length - fresh.length,
+      load: load,
+      capacity: advisorCapacity,
+    );
+  }
+
+  @override
   Future<DistributionReport> distributeAdvisees({
     int? programId,
     required bool dryRun,

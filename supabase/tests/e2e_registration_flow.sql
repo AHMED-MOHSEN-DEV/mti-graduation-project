@@ -114,6 +114,16 @@ begin
     v_j := sm_distribute_advisees(v_prog, false);
     v_log := v_log || E'\n8e after raising the cap by one (assigned 1 to advisor): '
           || (v_j->>'assigned') || ' ' || (v_j->'rows'->0->>'advisor_code');
+    -- لستة طلاب بعينهم لدكتور (migration 38): كود غلط = ولا حاجة، والمرشد المليان بيرفض
+    v_j := sm_assign_advisees(v_adv, array['99990001', 'zz-none'], false);
+    v_log := v_log || E'\n8g a list with an unknown code (unknown_codes zz-none): '
+          || (v_j->>'result') || ' ' || (v_j->'unknown'->>0);
+    v_j := sm_assign_advisees(v_adv, array['99990001'], false);
+    v_log := v_log || E'\n8h a student already with him (ok, already 1): '
+          || (v_j->>'result') || ', ' || (v_j->>'already')
+          || E'\n8i a new student to the full advisor (advisor_full): ';
+    perform sm_create_user('99990005', 'طالب لستة', 'student', v_prog, null, null, 'Test#2026pass');
+    v_log := v_log || (sm_assign_advisees(v_adv, array['99990005'], false)->>'result');
     perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
     v_log := v_log || E'\n8f admin sets a capacity (not_allowed): ' || sm_set_advisor_capacity(v_adv, 5);
 

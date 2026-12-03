@@ -3427,4 +3427,105 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get applyDistribution => 'تطبيق التوزيع';
+
+  @override
+  String adviseesOf(Object name) {
+    return 'طلاب $name في الإشراف';
+  }
+
+  @override
+  String get noAdvisees => 'مفيش طلاب مع الدكتور ده لسه';
+
+  @override
+  String get addStudents => 'إضافة طلاب';
+
+  @override
+  String get removeFromAdvising => 'شيل من إشرافه';
+
+  @override
+  String removeAdviseeTitle(Object name) {
+    return 'شيل $name من الإشراف؟';
+  }
+
+  @override
+  String get removeAdviseeMessage =>
+      'الطالب هيبقى من غير مرشد لحد ما تعيّنه لدكتور تاني، ومش هيقدر يبعت طلب تسجيل يتراجع.';
+
+  @override
+  String get remove => 'شيل';
+
+  @override
+  String adviseeRemoved(Object code) {
+    return '$code بقى من غير مرشد';
+  }
+
+  @override
+  String pickStudents(Object name) {
+    return 'اختيار طلاب لـ $name';
+  }
+
+  @override
+  String get onlyWithoutAdvisor => 'اللي من غير مرشد بس';
+
+  @override
+  String get withoutAdvisor => 'من غير مرشد';
+
+  @override
+  String get pasteCodes => 'لصق أكواد';
+
+  @override
+  String get pasteCodesHint =>
+      'الصق عمود الأكواد من Excel: كود في كل سطر، أو مفصولة بفاصلة أو مسافة';
+
+  @override
+  String get selectPastedCodes => 'تحديد الأكواد دي';
+
+  @override
+  String pastedCodesSelected(Object count) {
+    return 'اتحدد $count كود';
+  }
+
+  @override
+  String addSelectedCount(Object count) {
+    return 'إضافة ($count)';
+  }
+
+  @override
+  String assignPreview(Object assigned, Object moved, Object already) {
+    return 'هيتعين $assigned طالب جديد (منهم $moved كانوا مع دكتور تاني)، و$already معاه بالفعل.';
+  }
+
+  @override
+  String assignLoadAfter(Object load, Object capacity) {
+    return 'عدد طلابه بعدها: $load من $capacity';
+  }
+
+  @override
+  String assignDone(Object count) {
+    return 'اتعين $count طالب للدكتور';
+  }
+
+  @override
+  String assignUnknownCodes(Object codes) {
+    return 'أكواد مش موجودة: $codes';
+  }
+
+  @override
+  String assignNotStudents(Object codes) {
+    return 'أكواد مش لطلاب: $codes';
+  }
+
+  @override
+  String assignAdvisorFull(Object load, Object capacity) {
+    return 'عدد طلابه هيبقى $load وحده $capacity. زوّد الحد أو قلّل الطلاب.';
+  }
+
+  @override
+  String get assignNothingNew => 'كل الطلاب دول معاه بالفعل';
+
+  @override
+  String get assignAction => 'تعيين';
+
+  @override
+  String get editCapacity => 'تعديل الحد';
 }

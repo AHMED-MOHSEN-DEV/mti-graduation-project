@@ -129,6 +129,20 @@ class ManagerRepository {
     return DistributionReport.fromJson(Map<String, dynamic>.from(json as Map));
   }
 
+  /// لستة طلاب بأكوادهم لدكتور معين ([advisorId] = null بيشيل مرشدهم). كله أو ولا حاجة.
+  Future<AssignReport> assignAdvisees(
+    String? advisorId,
+    List<String> codes, {
+    required bool dryRun,
+  }) async {
+    final json = await _client.rpc('sm_assign_advisees', params: {
+      'p_advisor': advisorId,
+      'p_codes': codes,
+      'p_dry_run': dryRun,
+    });
+    return AssignReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
   AccountResult _account(List rows) {
     final row = Map<String, dynamic>.from(rows.first as Map);
     return AccountResult(

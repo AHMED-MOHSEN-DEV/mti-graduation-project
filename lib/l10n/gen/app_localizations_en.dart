@@ -3471,4 +3471,106 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get applyDistribution => 'Apply distribution';
+
+  @override
+  String adviseesOf(Object name) {
+    return '$name\'s advisees';
+  }
+
+  @override
+  String get noAdvisees => 'This doctor has no advisees yet';
+
+  @override
+  String get addStudents => 'Add students';
+
+  @override
+  String get removeFromAdvising => 'Remove from advising';
+
+  @override
+  String removeAdviseeTitle(Object name) {
+    return 'Remove $name from advising?';
+  }
+
+  @override
+  String get removeAdviseeMessage =>
+      'The student will have no advisor until you assign another doctor, so their registration request cannot be reviewed.';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String adviseeRemoved(Object code) {
+    return '$code now has no advisor';
+  }
+
+  @override
+  String pickStudents(Object name) {
+    return 'Choose students for $name';
+  }
+
+  @override
+  String get onlyWithoutAdvisor => 'Without an advisor only';
+
+  @override
+  String get withoutAdvisor => 'No advisor';
+
+  @override
+  String get pasteCodes => 'Paste codes';
+
+  @override
+  String get pasteCodesHint =>
+      'Paste the codes column from Excel: one per line, or separated by commas or spaces';
+
+  @override
+  String get selectPastedCodes => 'Select these codes';
+
+  @override
+  String pastedCodesSelected(Object count) {
+    return '$count codes selected';
+  }
+
+  @override
+  String addSelectedCount(Object count) {
+    return 'Add ($count)';
+  }
+
+  @override
+  String assignPreview(Object assigned, Object moved, Object already) {
+    return '$assigned new students will be assigned ($moved of them move from another doctor), and $already are already with this doctor.';
+  }
+
+  @override
+  String assignLoadAfter(Object load, Object capacity) {
+    return 'Advisees afterwards: $load of $capacity';
+  }
+
+  @override
+  String assignDone(Object count) {
+    return '$count students assigned to the doctor';
+  }
+
+  @override
+  String assignUnknownCodes(Object codes) {
+    return 'Codes not found: $codes';
+  }
+
+  @override
+  String assignNotStudents(Object codes) {
+    return 'Codes that are not students: $codes';
+  }
+
+  @override
+  String assignAdvisorFull(Object load, Object capacity) {
+    return 'Their advisees would become $load, above the limit of $capacity. Raise the limit or choose fewer students.';
+  }
+
+  @override
+  String get assignNothingNew =>
+      'All these students are already with this doctor';
+
+  @override
+  String get assignAction => 'Assign';
+
+  @override
+  String get editCapacity => 'Edit limit';
 }

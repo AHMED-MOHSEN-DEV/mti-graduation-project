@@ -10,6 +10,7 @@ import '../../../../core/widgets/async_views.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
 import '../../data/manager_models.dart';
 import '../../providers/manager_providers.dart';
+import 'advisees_dialog.dart';
 
 /// الإشراف الأكاديمي: كل دكتور معاه كام طالب وأقصى عدد ليه، وتوزيع الطلاب اللي من غير مرشد.
 Future<void> showAdvisorLoadsDialog(BuildContext context) => showDialog<void>(
@@ -62,7 +63,10 @@ class _AdvisorLoadsDialogState extends ConsumerState<_AdvisorLoadsDialog> {
                         separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, i) => _LoadTile(
                           loads[i],
-                          onTap: _busy ? null : () => _editCapacity(loads[i]),
+                          onTap: _busy
+                              ? null
+                              : () => showAdviseesDialog(context, loads[i]),
+                          onEdit: _busy ? null : () => _editCapacity(loads[i]),
                         ),
                       ),
               ),
@@ -199,10 +203,11 @@ class _AdvisorLoadsDialogState extends ConsumerState<_AdvisorLoadsDialog> {
 }
 
 class _LoadTile extends StatelessWidget {
-  const _LoadTile(this.load, {this.onTap});
+  const _LoadTile(this.load, {this.onTap, this.onEdit});
 
   final AdvisorLoad load;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -232,13 +237,27 @@ class _LoadTile extends StatelessWidget {
           ],
         ],
       ),
-      trailing: Text(
-        capacity == null
-            ? context.l10n.advisorStudentsNoCapacity(load.students)
-            : context.l10n.advisorStudentsOfCapacity(load.students, capacity),
-        style: Brand.numeric(
-          theme.textTheme.bodyMedium,
-        ).copyWith(color: capacity == null ? null : color),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            capacity == null
+                ? context.l10n.advisorStudentsNoCapacity(load.students)
+                : context.l10n.advisorStudentsOfCapacity(
+                    load.students,
+                    capacity,
+                  ),
+            style: Brand.numeric(
+              theme.textTheme.bodyMedium,
+            ).copyWith(color: capacity == null ? null : color),
+          ),
+          IconButton(
+            key: Key('edit-capacity-${load.universityCode}'),
+            tooltip: context.l10n.editCapacity,
+            icon: const Icon(Icons.tune),
+            onPressed: onEdit,
+          ),
+        ],
       ),
     );
   }

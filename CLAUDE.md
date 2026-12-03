@@ -53,7 +53,7 @@
   (تبويبات المرشد: الطلبات، طلابي، شعبي، الجدول تحت `/advisor/...`). قيمة `instructor` لسه في الـ enum بتاع الداتابيز بس مش مستخدمة،
   والاستيراد وإنشاء الحساب بيحولوها لـ `advisor`، و`UserRole.tryParse('instructor')` بترجع `advisor`. مدرس الشعبة لازم يكون مرشد.
 - **عدد طلاب كل دكتور في الإشراف:** `profiles.advisor_capacity` (فاضي = من غير حد). تعيين طالب لمرشد مليان بيرفض `advisor_full`
-  (`sm_create_user` / `sm_update_user` / الاستيراد)، والطلاب المحسوبين هم الـ `active` و`postponed`. من شاشة الحسابات زرار "الإشراف الأكاديمي".
+  (`sm_create_user` / `sm_update_user` / الاستيراد)، والطلاب المحسوبين هم الـ `active` و`postponed`. من شاشة الحسابات زرار "الإشراف الأكاديمي": الضغط على دكتور بيفتح طلابه (شيل طالب، أو "إضافة طلاب" من قائمة أو بلصق عمود أكواد من Excel، فحص ثم تعيين)، وزرار الحد جنبه.
 
 - **`admin`**: العمليات اليومية (الاعتماد، الفصول، الشعب، الإنذارات، الدرجات) **وإدارة اللوائح بالكامل**: إضافة لائحة جديدة
   (المعالج أو يدوي)، تعديل حدودها وقواعدها الأكاديمية، البرامج والمواد والخطط والمجموعات الاختيارية والمتطلبات، ونشرها/إخفاؤها.
@@ -148,6 +148,7 @@
 | `sm_advisor_loads()` | المرشدين: `advisor_id, university_code, full_name, students, capacity, programs` |
 | `sm_set_advisor_capacity(p_user, p_capacity)` | `ok` / `user_not_found` / `not_an_advisor` / `invalid_value` / `capacity_below_assigned` (`null` = من غير حد) |
 | `sm_distribute_advisees(p_program, p_dry_run)` | JSON `{result, dry_run, assigned, remaining, rows:[{code, name, advisor_code, advisor_name}]}`: الطلاب اللي من غير مرشد للمرشدين اللي ليهم حد وعندهم مكان، الأولوية للي معاه طلاب من نفس البرنامج ثم الأقل نسبة |
+| `sm_assign_advisees(p_advisor, p_codes, p_dry_run)` | لستة طلاب بأكوادهم لدكتور (`p_advisor = null` بيشيل مرشدهم)، كله أو ولا حاجة. JSON `{result, assigned, moved, already, unknown, not_students, load, capacity}`، و`result`: `ok` / `empty` / `not_an_advisor` / `unknown_codes` / `advisor_full` (migration 38) |
 | `sm_set_staff_programs(p_user, p_programs)` | برامج المنسق (فاضية = كل البرامج): `ok` / `not_a_coordinator` / `program_not_found` / `user_not_found` |
 | `sm_save_program` / `sm_delete_program` / `sm_duplicate_program` | برنامج تابع للائحة؛ النسخ بيعمل نسخة بخطتها ومجموعاتها |
 | `sm_save_course` / `sm_delete_course` | مادة (مشتركة بين البرامج)؛ مبتتحذفش لو عليها سكاشن أو درجات (`in_use`) |
@@ -285,7 +286,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 37 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 38 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 38 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 39 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

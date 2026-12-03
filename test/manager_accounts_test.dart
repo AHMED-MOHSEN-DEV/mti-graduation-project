@@ -6,6 +6,7 @@ import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/manager/data/import_file.dart';
 import 'package:course_registration/features/manager/data/manager_models.dart';
 import 'package:course_registration/features/manager/presentation/accounts_screen.dart';
+import 'package:course_registration/features/manager/presentation/widgets/advisees_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -167,7 +168,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1 من 2'), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('advisor-load-90001')));
+    await tester.tap(find.byKey(const Key('edit-capacity-90001')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('advisor-capacity')), '30');
     await tester.tap(find.text('حفظ'));
@@ -183,6 +184,73 @@ void main() {
     expect(env.repo.calls.skip(1), ['distribute(true)', 'distribute(false)']);
     expect(find.text('اتعين 1 طالب لمرشدين'), findsOneWidget);
     expect(find.text('2 من 30'), findsOneWidget);
+  });
+
+  test('pasted codes: lines, commas and spaces, without repeats', () {
+    expect(parsePastedCodes('20260001\r\n20260002, 103052 ;20260001\t\n'), [
+      '20260001',
+      '20260002',
+      '103052',
+    ]);
+  });
+
+  testWidgets('a doctor gets a chosen list of students, and can lose one',
+      (tester) async {
+    final env = await pumpManagerApp(tester, size: desktop);
+    await tester.tap(find.byKey(const Key('advising-load')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('advisor-load-90001')));
+    await tester.pumpAndSettle();
+    expect(find.text('طلاب مرشد تجريبي في الإشراف'), findsOneWidget);
+    expect(find.text('مفيش طلاب مع الدكتور ده لسه'), findsOneWidget);
+
+    // كود مش موجود: ولا حاجة بتتغير وبيقول أنهي كود
+    await tester.tap(find.byKey(const Key('add-advisees')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('paste-codes')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('pasted-codes')), '20260002\nzz9');
+    await tester.tap(find.byKey(const Key('select-pasted')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-pick')));
+    await tester.pumpAndSettle();
+    expect(find.text('أكواد مش موجودة: zz9'), findsOneWidget);
+    expect(env.repo.calls, ['assign(adv-1, 20260002+zz9, true)']);
+
+    // اختيار من القائمة
+    await tester.tap(find.byKey(const Key('add-advisees')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pick-20260001')));
+    await tester.tap(find.byKey(const Key('pick-20260002')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة (2)'));
+    await tester.pumpAndSettle();
+    // حده 2 ومعاه 1: اتنين كمان يعدّوا الحد
+    expect(find.text('عدد طلابه هيبقى 3 وحده 2. زوّد الحد أو قلّل الطلاب.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('add-advisees')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pick-20260001')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm-pick')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('هيتعين 1 طالب جديد'), findsOneWidget);
+    await tester.tap(find.text('تعيين'));
+    await tester.pumpAndSettle();
+    expect(find.text('اتعين 1 طالب للدكتور'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const Key('advisees-list')), matching: find.text('طالب تجريبي 1')),
+      findsOneWidget,
+    );
+    expect(find.text('2 من 2'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('remove-advisee-20260001')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('شيل'));
+    await tester.pumpAndSettle();
+    expect(env.repo.calls.last, 'assign(null, 20260001, false)');
+    expect(find.text('20260001 بقى من غير مرشد'), findsOneWidget);
+    expect(find.text('مفيش طلاب مع الدكتور ده لسه'), findsOneWidget);
   });
 
   testWidgets('adding a student creates the account and shows the password once',

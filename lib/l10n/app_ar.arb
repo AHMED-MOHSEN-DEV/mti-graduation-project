@@ -1381,5 +1381,49 @@
       "advisor": {}
     }
   },
-  "applyDistribution": "تطبيق التوزيع"
+  "applyDistribution": "تطبيق التوزيع",
+  "adviseesOf": "طلاب {name} في الإشراف",
+  "noAdvisees": "مفيش طلاب مع الدكتور ده لسه",
+  "addStudents": "إضافة طلاب",
+  "removeFromAdvising": "شيل من إشرافه",
+  "removeAdviseeTitle": "شيل {name} من الإشراف؟",
+  "removeAdviseeMessage": "الطالب هيبقى من غير مرشد لحد ما تعيّنه لدكتور تاني، ومش هيقدر يبعت طلب تسجيل يتراجع.",
+  "remove": "شيل",
+  "adviseeRemoved": "{code} بقى من غير مرشد",
+  "pickStudents": "اختيار طلاب لـ {name}",
+  "onlyWithoutAdvisor": "اللي من غير مرشد بس",
+  "withoutAdvisor": "من غير مرشد",
+  "pasteCodes": "لصق أكواد",
+  "pasteCodesHint": "الصق عمود الأكواد من Excel: كود في كل سطر، أو مفصولة بفاصلة أو مسافة",
+  "selectPastedCodes": "تحديد الأكواد دي",
+  "pastedCodesSelected": "اتحدد {count} كود",
+  "addSelectedCount": "إضافة ({count})",
+  "assignPreview": "هيتعين {assigned} طالب جديد (منهم {moved} كانوا مع دكتور تاني)، و{already} معاه بالفعل.",
+  "@assignPreview": {
+    "placeholders": {
+      "assigned": {},
+      "moved": {},
+      "already": {}
+    }
+  },
+  "assignLoadAfter": "عدد طلابه بعدها: {load} من {capacity}",
+  "@assignLoadAfter": {
+    "placeholders": {
+      "load": {},
+      "capacity": {}
+    }
+  },
+  "assignDone": "اتعين {count} طالب للدكتور",
+  "assignUnknownCodes": "أكواد مش موجودة: {codes}",
+  "assignNotStudents": "أكواد مش لطلاب: {codes}",
+  "assignAdvisorFull": "عدد طلابه هيبقى {load} وحده {capacity}. زوّد الحد أو قلّل الطلاب.",
+  "@assignAdvisorFull": {
+    "placeholders": {
+      "load": {},
+      "capacity": {}
+    }
+  },
+  "assignNothingNew": "كل الطلاب دول معاه بالفعل",
+  "assignAction": "تعيين",
+  "editCapacity": "تعديل الحد"
 }

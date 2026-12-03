@@ -299,3 +299,52 @@ class DistributionReport {
   final int remaining;
   final List<({String student, String advisor})> rows;
 }
+
+/// نتيجة `sm_assign_advisees`: تعيين لستة طلاب لدكتور (أو شيل مرشدهم).
+class AssignReport {
+  const AssignReport({
+    required this.result,
+    this.assigned = 0,
+    this.moved = 0,
+    this.already = 0,
+    this.unknown = const [],
+    this.notStudents = const [],
+    this.load,
+    this.capacity,
+  });
+
+  factory AssignReport.fromJson(Map<String, dynamic> json) {
+    List<String> codes(Object? v) => [
+      for (final c in v as List? ?? const []) '$c',
+    ];
+    return AssignReport(
+      result: json['result'] as String? ?? 'ok',
+      assigned: json['assigned'] as int? ?? 0,
+      moved: json['moved'] as int? ?? 0,
+      already: json['already'] as int? ?? 0,
+      unknown: codes(json['unknown']),
+      notStudents: codes(json['not_students']),
+      load: json['load'] as int?,
+      capacity: json['capacity'] as int?,
+    );
+  }
+
+  final String result;
+
+  /// هيتعينوا جداد عند الدكتور ده.
+  final int assigned;
+
+  /// منهم كانوا مع دكتور تاني.
+  final int moved;
+
+  /// معاه بالفعل.
+  final int already;
+  final List<String> unknown;
+  final List<String> notStudents;
+
+  /// عدد طلابه بعد التعيين، والحد بتاعه.
+  final int? load;
+  final int? capacity;
+
+  bool get ok => result == 'ok';
+}

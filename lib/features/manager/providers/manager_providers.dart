@@ -114,6 +114,16 @@ class AccountActions {
     return report;
   }
 
+  Future<AssignReport> assignAdvisees(
+    String? advisorId,
+    List<String> codes, {
+    required bool dryRun,
+  }) async {
+    final report = await _repo.assignAdvisees(advisorId, codes, dryRun: dryRun);
+    if (!dryRun && report.ok) await refresh();
+    return report;
+  }
+
   Future<AccountResult> resetPassword(String userId, {String? password}) =>
       _run(_repo.resetPassword(userId, password: password));
 

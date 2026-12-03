@@ -5840,6 +5840,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تطبيق التوزيع'**
   String get applyDistribution;
+
+  /// No description provided for @adviseesOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلاب {name} في الإشراف'**
+  String adviseesOf(Object name);
+
+  /// No description provided for @noAdvisees.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش طلاب مع الدكتور ده لسه'**
+  String get noAdvisees;
+
+  /// No description provided for @addStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طلاب'**
+  String get addStudents;
+
+  /// No description provided for @removeFromAdvising.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل من إشرافه'**
+  String get removeFromAdvising;
+
+  /// No description provided for @removeAdviseeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل {name} من الإشراف؟'**
+  String removeAdviseeTitle(Object name);
+
+  /// No description provided for @removeAdviseeMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب هيبقى من غير مرشد لحد ما تعيّنه لدكتور تاني، ومش هيقدر يبعت طلب تسجيل يتراجع.'**
+  String get removeAdviseeMessage;
+
+  /// No description provided for @remove.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيل'**
+  String get remove;
+
+  /// No description provided for @adviseeRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'{code} بقى من غير مرشد'**
+  String adviseeRemoved(Object code);
+
+  /// No description provided for @pickStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار طلاب لـ {name}'**
+  String pickStudents(Object name);
+
+  /// No description provided for @onlyWithoutAdvisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي من غير مرشد بس'**
+  String get onlyWithoutAdvisor;
+
+  /// No description provided for @withoutAdvisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير مرشد'**
+  String get withoutAdvisor;
+
+  /// No description provided for @pasteCodes.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق أكواد'**
+  String get pasteCodes;
+
+  /// No description provided for @pasteCodesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق عمود الأكواد من Excel: كود في كل سطر، أو مفصولة بفاصلة أو مسافة'**
+  String get pasteCodesHint;
+
+  /// No description provided for @selectPastedCodes.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الأكواد دي'**
+  String get selectPastedCodes;
+
+  /// No description provided for @pastedCodesSelected.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتحدد {count} كود'**
+  String pastedCodesSelected(Object count);
+
+  /// No description provided for @addSelectedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ({count})'**
+  String addSelectedCount(Object count);
+
+  /// No description provided for @assignPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتعين {assigned} طالب جديد (منهم {moved} كانوا مع دكتور تاني)، و{already} معاه بالفعل.'**
+  String assignPreview(Object assigned, Object moved, Object already);
+
+  /// No description provided for @assignLoadAfter.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد طلابه بعدها: {load} من {capacity}'**
+  String assignLoadAfter(Object load, Object capacity);
+
+  /// No description provided for @assignDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتعين {count} طالب للدكتور'**
+  String assignDone(Object count);
+
+  /// No description provided for @assignUnknownCodes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكواد مش موجودة: {codes}'**
+  String assignUnknownCodes(Object codes);
+
+  /// No description provided for @assignNotStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكواد مش لطلاب: {codes}'**
+  String assignNotStudents(Object codes);
+
+  /// No description provided for @assignAdvisorFull.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد طلابه هيبقى {load} وحده {capacity}. زوّد الحد أو قلّل الطلاب.'**
+  String assignAdvisorFull(Object load, Object capacity);
+
+  /// No description provided for @assignNothingNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الطلاب دول معاه بالفعل'**
+  String get assignNothingNew;
+
+  /// No description provided for @assignAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين'**
+  String get assignAction;
+
+  /// No description provided for @editCapacity.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الحد'**
+  String get editCapacity;
 }
 
 class _AppLocalizationsDelegate
