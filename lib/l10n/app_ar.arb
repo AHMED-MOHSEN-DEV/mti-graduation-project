@@ -1225,5 +1225,11 @@
   },
   "rejectCourseCountMismatch": "عدد المواد في ورقة الخطة مختلف عن عدد مواد اللائحة",
   "rejectInvalidSystem": "نظام الدراسة غير معروف",
-  "rejectInvalidCourseCount": "عدد المواد لازم يكون من 1 لـ 500"
+  "rejectInvalidCourseCount": "عدد المواد لازم يكون من 1 لـ 500",
+  "backToList": "رجوع للقائمة",
+  "browseList": "القائمة",
+  "treeEditPlacement": "تعديل مكانها في الخطة",
+  "planTreeCompulsory": "إجباري",
+  "planTreeElectiveIn": "اختياري · {group}",
+  "planTreeNoPlace": "من غير سنة في الخطة"
 }

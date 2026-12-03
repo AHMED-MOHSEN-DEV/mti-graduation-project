@@ -50,6 +50,11 @@ final courseProgramsProvider = FutureProvider.family<List<String>, int>((
 });
 
 /// البرنامج المختار في عرض الديسكتوب (القوائم والتفاصيل جنب بعض).
+/// خطة البرنامج في شاشة اللوائح: شجرة (الافتراضي) أو جدول.
+final planEditorTreeViewProvider = NotifierProvider<ValueController<bool>, bool>(
+  () => ValueController(true),
+);
+
 final selectedProgramIdProvider = NotifierProvider<ValueController<int?>, int?>(
   () => ValueController(null),
 );

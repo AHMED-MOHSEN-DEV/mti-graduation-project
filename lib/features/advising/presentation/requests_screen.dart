@@ -24,6 +24,8 @@ class RequestsScreen extends ConsumerWidget {
       onRetry: () => ref.invalidate(advisorRequestsProvider),
       loading: const SkeletonList(itemHeight: 84),
       data: (requests) => ListDetailLayout(
+        selection: ref.watch(selectedRequestIdProvider),
+        onClose: () => ref.read(selectedRequestIdProvider.notifier).set(null),
         listWidth: 400,
         list: _RequestsPane(requests),
         detail: _DetailPane(requests),

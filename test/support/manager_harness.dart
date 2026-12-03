@@ -10,6 +10,8 @@ import 'package:course_registration/features/auth/data/account_scope.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
 import 'package:course_registration/features/coordination/providers/coordination_providers.dart';
+import 'package:course_registration/features/courses/providers/courses_providers.dart'
+    show ValueController;
 import 'package:course_registration/features/manager/data/catalog_models.dart';
 import 'package:course_registration/features/manager/data/catalog_repository.dart';
 import 'package:course_registration/features/manager/data/manager_models.dart';
@@ -25,7 +27,8 @@ import '../admin_prerequisites_test.dart' show FakeAdminRepository;
 import 'coordination_harness.dart' show FakeCoordinationRepository;
 
 const mobile = Size(400, 800);
-const desktop = Size(1400, 900);
+// ديسكتوب عريض: القائمة والتفاصيل جنب بعض (الأضيق بيعرض لوح واحد، اختباره في list_detail_layout_test)
+const desktop = Size(1800, 1000);
 
 Map<String, dynamic> userJson({
   required String id,
@@ -741,6 +744,8 @@ Future<ManagerEnv> pumpManagerApp(
   PickedTextFile? picked,
   List<Map<String, dynamic>> extraUsers = const [],
   AccountScope? scope,
+  // خطة البرنامج: أغلب الاختبارات بتضغط على كروت الجدول، والشجرة ليها اختبارها
+  bool planTree = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -763,6 +768,7 @@ Future<ManagerEnv> pumpManagerApp(
       operationsRepositoryProvider.overrideWithValue(operations),
       fileGatewayProvider.overrideWithValue(files),
       if (scope != null) accountScopeProvider.overrideWith((ref) => scope),
+      planEditorTreeViewProvider.overrideWith(() => ValueController(planTree)),
     ],
     child: const App(),
   ));

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/layout/breakpoints.dart';
 import '../../../core/layout/list_detail_layout.dart';
+import '../../../core/layout/slide_over_panel.dart';
 import '../../../core/widgets/async_views.dart';
 import '../../../core/widgets/course_heading.dart';
 import '../../../core/widgets/prerequisite_tree.dart';
@@ -67,6 +68,10 @@ class AdminPrerequisitesScreen extends ConsumerWidget {
                       );
                     }
                     return ListDetailLayout(
+                      selection: ref.watch(selectedAdminCourseIdProvider),
+                      onClose: () => ref
+                          .read(selectedAdminCourseIdProvider.notifier)
+                          .set(null),
                       list: _CoursesPane(courses),
                       detail: _DetailPane(courses),
                     );
@@ -99,7 +104,8 @@ class _ProgramTree extends ConsumerWidget {
           );
         }
         final picked = ref.watch(treeProgramIdProvider);
-        final program = all.where((p) => p.id == picked).firstOrNull ?? all.first;
+        final program =
+            all.where((p) => p.id == picked).firstOrNull ?? all.first;
         final selectedId = ref.watch(selectedAdminCourseIdProvider);
         final sideBySide = context.isDesktop;
 
@@ -110,18 +116,23 @@ class _ProgramTree extends ConsumerWidget {
           width: context.isMobile ? 150 : 280,
           dropdownMenuEntries: [
             for (final p in all)
-              DropdownMenuEntry(value: p.id, label: '${p.code} · ${p.displayName}'),
+              DropdownMenuEntry(
+                value: p.id,
+                label: '${p.code} · ${p.displayName}',
+              ),
           ],
           onSelected: (id) => ref.read(treeProgramIdProvider.notifier).set(id),
         );
 
         return AsyncValueView<List<CoursePrerequisites>>(
           value: ref.watch(programPrerequisiteMapProvider(program.id)),
-          onRetry: () => ref.invalidate(programPrerequisiteMapProvider(program.id)),
+          onRetry: () =>
+              ref.invalidate(programPrerequisiteMapProvider(program.id)),
           loading: const SkeletonList(itemHeight: 96),
           data: (courses) {
-            final selected =
-                courses.where((c) => c.courseId == selectedId).firstOrNull;
+            final selected = courses
+                .where((c) => c.courseId == selectedId)
+                .firstOrNull;
             final tree = PrerequisiteTree(
               key: ValueKey(program.id),
               toolbarLeading: picker,
@@ -147,35 +158,36 @@ class _ProgramTree extends ConsumerWidget {
                   ),
               ],
             );
-            if (!sideBySide || selected == null) return tree;
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tree),
-                const VerticalDivider(width: 1),
-                SizedBox(
-                  width: 420,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: IconButton(
-                          tooltip: context.l10n.close,
-                          icon: const Icon(Icons.close),
-                          onPressed: () => ref
-                              .read(selectedAdminCourseIdProvider.notifier)
-                              .set(null),
+            if (!sideBySide) return tree;
+            void close() =>
+                ref.read(selectedAdminCourseIdProvider.notifier).set(null);
+            // المتطلبات بتطلع فوق الشجرة من الجنب، والشجرة فاضلة بعرضها كامل تحتها
+            return SlideOverPanel(
+              open: selected != null,
+              width: 440,
+              onDismiss: close,
+              panel: selected == null
+                  ? const SizedBox.shrink()
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: IconButton(
+                            tooltip: context.l10n.close,
+                            icon: const Icon(Icons.close),
+                            onPressed: close,
+                          ),
                         ),
-                      ),
-                      Expanded(
-                        child: CoursePrerequisitesView(
-                            key: ValueKey(selected.courseId), course: selected),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                        Expanded(
+                          child: CoursePrerequisitesView(
+                            key: ValueKey(selected.courseId),
+                            course: selected,
+                          ),
+                        ),
+                      ],
+                    ),
+              child: tree,
             );
           },
         );
@@ -200,11 +212,14 @@ class CoursePrerequisitesScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(prerequisiteMapProvider),
           loading: const SkeletonList(itemHeight: 64),
           data: (courses) {
-            final course =
-                courses.where((c) => c.courseId == courseId).firstOrNull;
+            final course = courses
+                .where((c) => c.courseId == courseId)
+                .firstOrNull;
             if (course == null) {
               return EmptyView(
-                  icon: Icons.search_off, title: context.l10n.thisCourseDoesntExist);
+                icon: Icons.search_off,
+                title: context.l10n.thisCourseDoesntExist,
+              );
             }
             return CoursePrerequisitesView(course: course);
           },
@@ -222,11 +237,14 @@ class _CoursesPane extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final groups =
-        groupCourses(courses, query: ref.watch(adminCourseSearchProvider));
+    final groups = groupCourses(
+      courses,
+      query: ref.watch(adminCourseSearchProvider),
+    );
     final sideBySide = ListDetailLayout.showsDetail(context);
-    final selectedId =
-        sideBySide ? ref.watch(selectedAdminCourseIdProvider) : null;
+    final selectedId = sideBySide
+        ? ref.watch(selectedAdminCourseIdProvider)
+        : null;
 
     return Column(
       children: [
@@ -246,7 +264,8 @@ class _CoursesPane extends ConsumerWidget {
                 ),
               ),
               // الأدمن ومسئول النظام بيضيفوا مواد للكتالوج
-              if (ref.watch(userRoleProvider).value?.canEditCatalog ?? false) ...[
+              if (ref.watch(userRoleProvider).value?.canEditCatalog ??
+                  false) ...[
                 const SizedBox(width: 8),
                 IconButton.filledTonal(
                   tooltip: context.l10n.newCourse,
@@ -289,13 +308,16 @@ class _CoursesPane extends ConsumerWidget {
                           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                           child: Row(
                             children: [
-                              Text(group.label,
-                                  style: theme.textTheme.titleSmall),
+                              Text(
+                                group.label,
+                                style: theme.textTheme.titleSmall,
+                              ),
                               const SizedBox(width: 8),
                               Text(
                                 '${group.courses.length}',
                                 style: theme.textTheme.labelMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant),
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
                               ),
                               const SizedBox(width: 12),
                               const Expanded(child: Divider()),
@@ -311,15 +333,19 @@ class _CoursesPane extends ConsumerWidget {
                             trailing: Text(
                               c.prerequisites.isEmpty
                                   ? context.l10n.noPrerequisites
-                                  : context.l10n.prerequisites(c.prerequisites.length),
+                                  : context.l10n.prerequisites(
+                                      c.prerequisites.length,
+                                    ),
                               style: theme.textTheme.labelMedium?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant),
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
                             ),
                             onTap: () => sideBySide
                                 ? ref
-                                    .read(
-                                        selectedAdminCourseIdProvider.notifier)
-                                    .set(c.courseId)
+                                      .read(
+                                        selectedAdminCourseIdProvider.notifier,
+                                      )
+                                      .set(c.courseId)
                                 : context.push('/admin/course/${c.courseId}'),
                           ),
                       ],
@@ -349,6 +375,8 @@ class _DetailPane extends ConsumerWidget {
       );
     }
     return CoursePrerequisitesView(
-        key: ValueKey(course.courseId), course: course);
+      key: ValueKey(course.courseId),
+      course: course,
+    );
   }
 }

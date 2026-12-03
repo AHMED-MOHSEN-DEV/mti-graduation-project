@@ -18,7 +18,7 @@ import 'support/fixtures.dart';
 
 const mobile = Size(400, 800);
 const tablet = Size(800, 1000);
-const desktop = Size(1400, 900);
+const desktop = Size(1800, 1000);
 
 /// بيسجل العمليات اللي اتنادت ويرجّع كود ثابت.
 class FakeRegistrationRepository implements RegistrationRepository {
@@ -265,7 +265,11 @@ void main() {
     // ممتلئة: قائمة الانتظار
     await tester.scrollUntilVisible(find.text('HUM 115'), 200,
         scrollable: sectionsList);
-    await tester.tap(find.text('HUM 115'));
+    await tester.ensureVisible(find.text('HUM 115').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('HUM 115').first);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('انضم لقائمة الانتظار'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('انضم لقائمة الانتظار'));
     await tester.pumpAndSettle();

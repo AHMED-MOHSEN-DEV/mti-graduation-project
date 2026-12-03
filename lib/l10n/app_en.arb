@@ -884,5 +884,11 @@
   "planCourseCountLine": "{count} of {expected} courses in the sheet",
   "rejectCourseCountMismatch": "The plan sheet has a different number of courses than the regulation",
   "rejectInvalidSystem": "Unknown study system",
-  "rejectInvalidCourseCount": "The number of courses must be 1 to 500"
+  "rejectInvalidCourseCount": "The number of courses must be 1 to 500",
+  "backToList": "Back to list",
+  "browseList": "List",
+  "treeEditPlacement": "Edit its place in the plan",
+  "planTreeCompulsory": "Compulsory",
+  "planTreeElectiveIn": "Elective · {group}",
+  "planTreeNoPlace": "No year in the plan"
 }

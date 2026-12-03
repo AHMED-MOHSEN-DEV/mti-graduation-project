@@ -27,6 +27,8 @@ class ApprovalsScreen extends ConsumerWidget {
       onRetry: () => ref.invalidate(coordinatorRequestsProvider),
       loading: const SkeletonList(itemHeight: 84),
       data: (requests) => ListDetailLayout(
+        selection: ref.watch(selectedApprovalIdProvider),
+        onClose: () => ref.read(selectedApprovalIdProvider.notifier).set(null),
         listWidth: 400,
         list: _Pane(requests, basePath: basePath),
         detail: _DetailPane(requests, basePath: basePath),

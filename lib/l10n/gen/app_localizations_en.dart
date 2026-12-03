@@ -3171,4 +3171,24 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rejectInvalidCourseCount =>
       'The number of courses must be 1 to 500';
+
+  @override
+  String get backToList => 'Back to list';
+
+  @override
+  String get browseList => 'List';
+
+  @override
+  String get treeEditPlacement => 'Edit its place in the plan';
+
+  @override
+  String get planTreeCompulsory => 'Compulsory';
+
+  @override
+  String planTreeElectiveIn(Object group) {
+    return 'Elective · $group';
+  }
+
+  @override
+  String get planTreeNoPlace => 'No year in the plan';
 }

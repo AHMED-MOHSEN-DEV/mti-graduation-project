@@ -30,6 +30,8 @@ class CoursesScreen extends ConsumerWidget {
           );
         }
         return ListDetailLayout(
+          selection: ref.watch(selectedSectionIdProvider),
+          onClose: () => ref.read(selectedSectionIdProvider.notifier).set(null),
           list: _SectionsPane(sections),
           detail: _DetailPane(sections),
         );

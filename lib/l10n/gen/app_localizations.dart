@@ -5420,6 +5420,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عدد المواد لازم يكون من 1 لـ 500'**
   String get rejectInvalidCourseCount;
+
+  /// No description provided for @backToList.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجوع للقائمة'**
+  String get backToList;
+
+  /// No description provided for @browseList.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة'**
+  String get browseList;
+
+  /// No description provided for @treeEditPlacement.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل مكانها في الخطة'**
+  String get treeEditPlacement;
+
+  /// No description provided for @planTreeCompulsory.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجباري'**
+  String get planTreeCompulsory;
+
+  /// No description provided for @planTreeElectiveIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري · {group}'**
+  String planTreeElectiveIn(Object group);
+
+  /// No description provided for @planTreeNoPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير سنة في الخطة'**
+  String get planTreeNoPlace;
 }
 
 class _AppLocalizationsDelegate

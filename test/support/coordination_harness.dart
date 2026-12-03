@@ -18,7 +18,8 @@ import 'fixtures.dart';
 
 const mobile = Size(400, 800);
 const tablet = Size(800, 1000);
-const desktop = Size(1400, 900);
+// ديسكتوب عريض: القائمة والتفاصيل جنب بعض (الأضيق بيعرض لوح واحد، اختباره في list_detail_layout_test)
+const desktop = Size(1800, 1000);
 
 Map<String, dynamic> approvalJson({
   required int id,

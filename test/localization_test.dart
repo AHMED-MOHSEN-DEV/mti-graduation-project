@@ -24,7 +24,7 @@ import 'teaching_test.dart' show pumpInstructorApp;
 import 'support/nav.dart';
 
 final _arabicLetters = RegExp(r'[؀-ۿ]');
-const _desktop = Size(1400, 900);
+const _desktop = Size(1800, 1000);
 const _mobile = Size(400, 800);
 
 Map<String, dynamic> _arb(String lang) =>

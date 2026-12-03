@@ -33,6 +33,8 @@ class RegulationsScreen extends ConsumerWidget {
       },
       loading: const SkeletonList(itemHeight: 96),
       data: (regulations) => ListDetailLayout(
+        selection: ref.watch(selectedProgramIdProvider),
+        onClose: () => ref.read(selectedProgramIdProvider.notifier).set(null),
         listWidth: 380,
         list: _RegulationsPane(
           regulations: regulations,

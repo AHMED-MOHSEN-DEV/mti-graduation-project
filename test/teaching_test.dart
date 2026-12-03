@@ -13,7 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'support/nav.dart';
 
 const mobile = Size(400, 800);
-const desktop = Size(1400, 900);
+const desktop = Size(1800, 1000);
 
 Map<String, dynamic> teachingJson({
   required int id,

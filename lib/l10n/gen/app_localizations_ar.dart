@@ -3129,4 +3129,24 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rejectInvalidCourseCount => 'عدد المواد لازم يكون من 1 لـ 500';
+
+  @override
+  String get backToList => 'رجوع للقائمة';
+
+  @override
+  String get browseList => 'القائمة';
+
+  @override
+  String get treeEditPlacement => 'تعديل مكانها في الخطة';
+
+  @override
+  String get planTreeCompulsory => 'إجباري';
+
+  @override
+  String planTreeElectiveIn(Object group) {
+    return 'اختياري · $group';
+  }
+
+  @override
+  String get planTreeNoPlace => 'من غير سنة في الخطة';
 }

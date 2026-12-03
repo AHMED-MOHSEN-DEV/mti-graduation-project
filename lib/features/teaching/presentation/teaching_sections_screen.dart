@@ -31,6 +31,8 @@ class TeachingSectionsScreen extends ConsumerWidget {
           );
         }
         return ListDetailLayout(
+          selection: ref.watch(selectedTeachingSectionProvider),
+          onClose: () => ref.read(selectedTeachingSectionProvider.notifier).set(null),
           listWidth: 400,
           list: _Pane(sections),
           detail: _DetailPane(sections),
