@@ -447,6 +447,27 @@ class FakeCatalogRepository implements CatalogRepository {
           '${levelThresholds != null ? ', levels=${levelThresholds.join('/')}' : ''})');
 
   @override
+  Future<String> setRegulationGrading(int id,
+      {List<String>? gradeLetters, String? retakeMaxGrade, int? maxImprovements}) async {
+    calls.add('grading($id, ${gradeLetters?.join('/') ?? 'all'}, $retakeMaxGrade, $maxImprovements)');
+    return result;
+  }
+
+  @override
+  Future<List<String>> fetchCoursePrograms(int courseId) async => [
+        for (final e in plan)
+          if (e['course_id'] == courseId)
+            for (final p in programs)
+              if (p['id'] == e['program_id']) p['code'] as String,
+      ]..sort();
+
+  @override
+  Future<String> setCourseMinCredits(int id, int? minCredits) async {
+    calls.add('min_credits($id, $minCredits)');
+    return result;
+  }
+
+  @override
   Future<String> setRegulationPublished(int id, bool published) async {
     calls.add('publish($id, $published)');
     if (result == 'ok') {

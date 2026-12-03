@@ -10,6 +10,7 @@ import '../../courses/presentation/widgets/plan_summary.dart';
 import '../../registration/presentation/widgets/action_feedback.dart';
 import '../providers/admin_providers.dart';
 import 'widgets/grade_dialog.dart';
+import 'widgets/semester_grades_dialog.dart';
 import '../../../core/l10n/l10n.dart';
 import '../../transcript/presentation/transcript_screen.dart';
 
@@ -70,6 +71,7 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final provider = adminStudentPlanProvider(widget.studentId);
+    final plan = ref.watch(provider);
     final student = ref
         .watch(adminStudentsProvider)
         .value
@@ -105,12 +107,23 @@ class _StudentGradesScreenState extends ConsumerState<StudentGradesScreen> {
                 const SizedBox.square(
                     dimension: 20,
                     child: CircularProgressIndicator(strokeWidth: 2.5)),
+              if (!_busy && (plan.value?.isNotEmpty ?? false))
+                FilledButton.icon(
+                  key: const Key('semester-grades'),
+                  onPressed: () => showSemesterGradesDialog(
+                    context,
+                    studentId: widget.studentId,
+                    courses: plan.value!,
+                  ),
+                  icon: const Icon(Icons.playlist_add_check),
+                  label: Text(context.l10n.semGradesButton),
+                ),
             ],
           ),
         ),
         Expanded(
           child: AsyncValueView<List<PlanCourse>>(
-            value: ref.watch(provider),
+            value: plan,
             onRetry: () => ref.invalidate(provider),
             loading: const SkeletonList(itemHeight: 72),
             data: (courses) {

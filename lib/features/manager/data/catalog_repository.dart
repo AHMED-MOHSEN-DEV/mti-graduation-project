@@ -42,6 +42,17 @@ class CatalogRepository {
     return [for (final row in rows) PlanEntry.fromJson(row)];
   }
 
+  /// أكواد البرامج اللي المادة في خطتها.
+  Future<List<String>> fetchCoursePrograms(int courseId) async {
+    final rows = await _client
+        .from('program_courses')
+        .select('programs(code)')
+        .eq('course_id', courseId);
+    return [
+      for (final row in rows) (row['programs'] as Map)['code'] as String,
+    ]..sort();
+  }
+
   // ---------- الكتابة: كل واحدة بترجع كود النتيجة ----------
 
   Future<SaveResult> saveRegulation({
@@ -75,6 +86,20 @@ class CatalogRepository {
         'p_max_summer_low': maxSummerLow,
         'p_warning_threshold': warningThreshold,
         'p_level_thresholds': levelThresholds,
+      });
+
+  /// قواعد التقديرات في اللائحة. [gradeLetters] = null يعني كل جدول التقديرات.
+  Future<String> setRegulationGrading(
+    int id, {
+    List<String>? gradeLetters,
+    String? retakeMaxGrade,
+    int? maxImprovements,
+  }) =>
+      _call('sm_set_regulation_grading', {
+        'p_id': id,
+        'p_grade_letters': gradeLetters,
+        'p_retake_max_grade': retakeMaxGrade,
+        'p_max_improvements': maxImprovements,
       });
 
   Future<String> deleteRegulation(int id) =>
@@ -161,6 +186,10 @@ class CatalogRepository {
         'p_kind': kind,
         'p_counts_in_gpa': countsInGpa,
       });
+
+  /// أقل ساعات منجزة لتسجيل المادة. [minCredits] = null بيشيل الشرط.
+  Future<String> setCourseMinCredits(int id, int? minCredits) =>
+      _call('sm_set_course_min_credits', {'p_course': id, 'p_min': minCredits});
 
   Future<String> deleteCourse(int id) =>
       _call('sm_delete_course', {'p_id': id});

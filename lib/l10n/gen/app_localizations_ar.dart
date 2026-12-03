@@ -2844,4 +2844,125 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get downloadExcelTemplate => 'تحميل نموذج Excel';
+
+  @override
+  String get rejectImprovementLimitReached =>
+      'استنفدت عدد مرات التحسين المسموح بيها في لائحتك';
+
+  @override
+  String get rejectGradeNotInRegulation =>
+      'التقدير ده مش موجود في لائحة الطالب';
+
+  @override
+  String get rejectRetakeGradeCapped =>
+      'الطالب رسب في المادة دي قبل كده، ولائحته بتحدد أقصى تقدير للإعادة';
+
+  @override
+  String get regGradingRules => 'قواعد التقديرات';
+
+  @override
+  String get regGradeLetters => 'التقديرات المستخدمة في اللائحة';
+
+  @override
+  String get regGradeLettersHelp =>
+      'الدرجة اللي مش هنا مش هتترصد لطلاب اللائحة دي';
+
+  @override
+  String get regGradeLettersInvalid =>
+      'لازم تختار F وتقدير نجاح واحد على الأقل';
+
+  @override
+  String get regRetakeCap => 'أقصى تقدير للمادة المعادة بعد الرسوب';
+
+  @override
+  String get regNoCap => 'من غير حد';
+
+  @override
+  String get regMaxImprovements => 'أقصى عدد مرات تحسين خلال الدراسة';
+
+  @override
+  String get regMaxImprovementsHelp => 'فاضي = من غير حد';
+
+  @override
+  String regGradingLabel(Object cap, Object improvements) {
+    return 'إعادة بعد الرسوب: $cap · مرات التحسين: $improvements';
+  }
+
+  @override
+  String get regUnlimited => 'مفتوح';
+
+  @override
+  String get courseMinEarnedCredits => 'أقل ساعات منجزة لتسجيلها (اختياري)';
+
+  @override
+  String get courseMinEarnedCreditsHelp => 'زي مشروع التخرج. فاضي = مفيش شرط';
+
+  @override
+  String courseSharedWarning(Object programs) {
+    return 'المادة دي في خطة: $programs. أي تعديل في بياناتها هيظهر في كل الخطط دي.';
+  }
+
+  @override
+  String get semGradesButton => 'رصد فصل كامل';
+
+  @override
+  String get semGradesTitle => 'رصد درجات فصل كامل';
+
+  @override
+  String get semGradesHelp =>
+      'اختار الفصل، وحط تقدير قدام كل مادة درسها الطالب فيه. المواد اللي من غير تقدير مش هتتسجل.';
+
+  @override
+  String get semGradesOnlyRemaining => 'اللي لسه ما نجحش فيها بس';
+
+  @override
+  String get semGradesAllPlan => 'كل الخطة';
+
+  @override
+  String get semGradesPlace => 'مكانها في الخطة';
+
+  @override
+  String get semGradesSearch => 'دور بكود المادة أو اسمها';
+
+  @override
+  String get semGradesNone => 'مفيش مواد بالشروط دي';
+
+  @override
+  String semGradesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'هيترصد $count مادة',
+      few: 'هيترصد $count مواد',
+      two: 'هيترصد مادتين',
+      one: 'هتترصد مادة واحدة',
+      zero: 'لسه ما اخترتش تقديرات',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semGradesSaved(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اترصدت $count مادة',
+      few: 'اترصدت $count مواد',
+      two: 'اترصدت مادتين',
+      one: 'اترصدت مادة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get semGradesFailed =>
+      'مفيش ولا درجة اتسجلت: صحح المواد اللي باللون الأحمر وجرب تاني';
+
+  @override
+  String semGradesExisting(Object grade) {
+    return 'مرصود في الفصل ده: $grade';
+  }
+
+  @override
+  String get semGradesNoGrade => '—';
 }

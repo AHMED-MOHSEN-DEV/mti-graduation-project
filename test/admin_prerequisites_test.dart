@@ -5,6 +5,7 @@ import 'package:course_registration/features/admin/data/grade_models.dart';
 import 'package:course_registration/features/admin/data/prerequisite_models.dart';
 import 'package:course_registration/features/courses/data/plan_course.dart';
 import 'package:course_registration/features/admin/presentation/widgets/course_prerequisites_view.dart';
+import 'package:course_registration/features/admin/presentation/widgets/semester_grades_dialog.dart';
 import 'package:course_registration/features/admin/providers/admin_providers.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
@@ -117,6 +118,17 @@ class FakeAdminRepository implements AdminRepository {
   Future<String> deleteGrade(String s, int c, int sem) async {
     calls.add('delete_grade($s, $c, $sem)');
     return result;
+  }
+
+  /// المواد اللي هترجع مرفوضة في رصد الفصل الكامل.
+  Map<int, String> semesterFailures = {};
+
+  @override
+  Future<SemesterGradesResult> setSemesterGrades(String s, int sem, Map<int, String> grades) async {
+    calls.add('semester_grades($s, $sem, ${grades.entries.map((e) => '${e.key}:${e.value}').join(',')})');
+    return semesterFailures.isEmpty
+        ? SemesterGradesResult(result: result, saved: grades.length)
+        : SemesterGradesResult(result: 'failed', failed: semesterFailures);
   }
 }
 
@@ -382,6 +394,52 @@ void main() {
 
     expect(repo.calls, ['set_grade(stu-1, 3, 12, A)']);
     expect(find.textContaining('تم رصد A في MATH 102'), findsOneWidget);
+  });
+
+  Future<void> pickSemesterGrade(WidgetTester tester, int courseId, String grade) async {
+    await tester.tap(find.byKey(Key('sem-grade-$courseId')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(grade).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('grades: a full semester is recorded in one step', (tester) async {
+    final repo = await pumpAdminApp(tester, size: desktop);
+    await openStudentGrades(tester);
+
+    await tester.tap(find.byKey(const Key('semester-grades')));
+    await tester.pumpAndSettle();
+    final dialog = find.byType(SemesterGradesDialog);
+    // المادة اللي نجح فيها مستخبية، واللي لسه ما نجحش فيها ظاهرة
+    expect(find.descendant(of: dialog, matching: find.text('MATH 101')), findsNothing);
+    expect(find.descendant(of: dialog, matching: find.text('MATH 102')), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('sem-grades-save'))).onPressed, isNull);
+
+    await pickSemesterGrade(tester, 3, 'A');
+    expect(find.text('هتترصد مادة واحدة'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('sem-grades-save')));
+    await tester.pumpAndSettle();
+
+    expect(repo.calls, ['semester_grades(stu-1, 12, 3:A)']);
+    expect(find.byType(SemesterGradesDialog), findsNothing);
+    expect(find.text('اترصدت مادة واحدة'), findsOneWidget);
+  });
+
+  testWidgets('grades: a refused course in the semester is marked and nothing closes',
+      (tester) async {
+    final repo = await pumpAdminApp(tester, size: mobile);
+    repo.semesterFailures = {3: 'retake_grade_capped'};
+    await openStudentGrades(tester);
+
+    await tester.tap(find.byKey(const Key('semester-grades')));
+    await tester.pumpAndSettle();
+    await pickSemesterGrade(tester, 3, 'A');
+    await tester.tap(find.byKey(const Key('sem-grades-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SemesterGradesDialog), findsOneWidget);
+    expect(find.textContaining('أقصى تقدير للإعادة'), findsOneWidget);
+    expect(find.textContaining('مفيش ولا درجة اتسجلت'), findsWidgets);
   });
 
   testWidgets('grades: deleting an attempt asks for confirmation',

@@ -156,6 +156,7 @@ class _RegulationCard extends ConsumerWidget {
                   if (regulation.effectiveYear != null) '${regulation.effectiveYear}',
                   regulation.limitsLabel,
                   regulation.rulesLabel,
+                  regulation.gradingLabel,
                 ].join(' · '),
               ),
               trailing: IconButton(

@@ -1120,5 +1120,40 @@
     }
   },
   "importFormatsHint": "بيقبل ملف Excel (.xlsx) أو CSV، وأول صف فيه أسماء الأعمدة. لو أسماء الأعمدة مختلفة (زي ملف متصدّر من Oracle) اختارها من «مطابقة الأعمدة».",
-  "downloadExcelTemplate": "تحميل نموذج Excel"
+  "downloadExcelTemplate": "تحميل نموذج Excel",
+  "rejectImprovementLimitReached": "استنفدت عدد مرات التحسين المسموح بيها في لائحتك",
+  "rejectGradeNotInRegulation": "التقدير ده مش موجود في لائحة الطالب",
+  "rejectRetakeGradeCapped": "الطالب رسب في المادة دي قبل كده، ولائحته بتحدد أقصى تقدير للإعادة",
+  "regGradingRules": "قواعد التقديرات",
+  "regGradeLetters": "التقديرات المستخدمة في اللائحة",
+  "regGradeLettersHelp": "الدرجة اللي مش هنا مش هتترصد لطلاب اللائحة دي",
+  "regGradeLettersInvalid": "لازم تختار F وتقدير نجاح واحد على الأقل",
+  "regRetakeCap": "أقصى تقدير للمادة المعادة بعد الرسوب",
+  "regNoCap": "من غير حد",
+  "regMaxImprovements": "أقصى عدد مرات تحسين خلال الدراسة",
+  "regMaxImprovementsHelp": "فاضي = من غير حد",
+  "regGradingLabel": "إعادة بعد الرسوب: {cap} · مرات التحسين: {improvements}",
+  "@regGradingLabel": {
+    "placeholders": {
+      "cap": {},
+      "improvements": {}
+    }
+  },
+  "regUnlimited": "مفتوح",
+  "courseMinEarnedCredits": "أقل ساعات منجزة لتسجيلها (اختياري)",
+  "courseMinEarnedCreditsHelp": "زي مشروع التخرج. فاضي = مفيش شرط",
+  "courseSharedWarning": "المادة دي في خطة: {programs}. أي تعديل في بياناتها هيظهر في كل الخطط دي.",
+  "semGradesButton": "رصد فصل كامل",
+  "semGradesTitle": "رصد درجات فصل كامل",
+  "semGradesHelp": "اختار الفصل، وحط تقدير قدام كل مادة درسها الطالب فيه. المواد اللي من غير تقدير مش هتتسجل.",
+  "semGradesOnlyRemaining": "اللي لسه ما نجحش فيها بس",
+  "semGradesAllPlan": "كل الخطة",
+  "semGradesPlace": "مكانها في الخطة",
+  "semGradesSearch": "دور بكود المادة أو اسمها",
+  "semGradesNone": "مفيش مواد بالشروط دي",
+  "semGradesCount": "{count, plural, =0{لسه ما اخترتش تقديرات} =1{هتترصد مادة واحدة} =2{هيترصد مادتين} few{هيترصد {count} مواد} other{هيترصد {count} مادة}}",
+  "semGradesSaved": "{count, plural, =1{اترصدت مادة واحدة} =2{اترصدت مادتين} few{اترصدت {count} مواد} other{اترصدت {count} مادة}}",
+  "semGradesFailed": "مفيش ولا درجة اتسجلت: صحح المواد اللي باللون الأحمر وجرب تاني",
+  "semGradesExisting": "مرصود في الفصل ده: {grade}",
+  "semGradesNoGrade": "—"
 }

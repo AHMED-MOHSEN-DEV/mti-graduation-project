@@ -35,7 +35,8 @@ class AdminRepository {
         .select('letter')
         .eq('is_passing', true)
         .not('points', 'is', null)
-        .order('points', ascending: false);
+        .order('points', ascending: false)
+        .order('min_percent', ascending: false, nullsFirst: false);
     return [for (final row in rows) row['letter'] as String];
   }
 
@@ -72,7 +73,8 @@ class AdminRepository {
     final rows = await _client
         .from('grade_scale')
         .select('letter')
-        .order('points', ascending: false, nullsFirst: false);
+        .order('points', ascending: false, nullsFirst: false)
+        .order('min_percent', ascending: false, nullsFirst: false);
     return [for (final row in rows) row['letter'] as String];
   }
 
@@ -93,6 +95,19 @@ class AdminRepository {
         'p_course': courseId,
         'p_semester': semesterId,
       });
+
+  /// درجات فصل كامل مرة واحدة ([grades]: المادة ← التقدير).
+  Future<SemesterGradesResult> setSemesterGrades(
+      String studentId, int semesterId, Map<int, String> grades) async {
+    final json = await _client.rpc('admin_set_semester_grades', params: {
+      'p_student': studentId,
+      'p_semester': semesterId,
+      'p_grades': [
+        for (final e in grades.entries) {'course_id': e.key, 'grade': e.value},
+      ],
+    });
+    return SemesterGradesResult.fromJson(Map<String, dynamic>.from(json as Map));
+  }
 
   Future<String> addPrerequisite(
           int courseId, int prerequisiteId, String minGrade) =>

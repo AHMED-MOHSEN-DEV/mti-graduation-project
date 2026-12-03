@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../admin/providers/admin_providers.dart';
 import '../../../../core/widgets/form_dialog.dart';
 import '../../data/catalog_models.dart';
 import '../../providers/catalog_providers.dart';
@@ -53,13 +54,26 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
       TextEditingController(text: '$v'),
   ];
 
+  late final _improvements = TextEditingController(
+      text: widget.regulation?.maxImprovements?.toString());
+  late String? _retakeCap = widget.regulation?.retakeMaxGrade;
+
+  /// التقديرات المختارة. null = كل جدول التقديرات (لائحة جديدة أو لائحة مش محددة تقديراتها).
+  late Set<String>? _letters = widget.regulation?.gradeLetters?.toSet();
+
+  /// تقديرات مش تقديرات نجاح بنقاط (مينفعش تبقى حد للإعادة ولا تكفي لوحدها).
+  static const _nonGraded = {'F', 'FW', 'I', 'W', 'IP', 'P'};
+
+  bool _lettersValid(Set<String> letters) =>
+      letters.contains('F') && letters.any((g) => !_nonGraded.contains(g));
+
   bool get _editing => widget.regulation != null;
 
   @override
   void dispose() {
     for (final c in [
       _code, _nameAr, _nameEn, _year, _default, _high, _threshold, _summer,
-      _low, _lowThreshold, _summerLow, _warning, ..._levels,
+      _low, _lowThreshold, _summerLow, _warning, _improvements, ..._levels,
     ]) {
       c.dispose();
     }
@@ -67,6 +81,9 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
   }
 
   Future<String> _save() async {
+    final all = ref.read(allGradesProvider).value ?? const <String>[];
+    final letters = _letters;
+    if (letters != null && !_lettersValid(letters)) return 'invalid_grade';
     final result = await ref.read(catalogActionsProvider).saveRegulation(
           id: widget.regulation?.id,
           code: _code.text,
@@ -83,6 +100,11 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
           maxSummerLow: IntField.parse(_summerLow),
           warningThreshold: double.parse(_warning.text.trim().replaceAll(',', '.')),
           levelThresholds: [for (final c in _levels) IntField.parse(c)!],
+          grading: RegulationGrading(
+            gradeLetters: letters == null ? null : [for (final g in all) if (letters.contains(g)) g],
+            retakeMaxGrade: letters == null || letters.contains(_retakeCap) ? _retakeCap : null,
+            maxImprovements: IntField.parse(_improvements),
+          ),
         );
     return result.result;
   }
@@ -240,8 +262,73 @@ class _RegulationFormDialogState extends ConsumerState<RegulationFormDialog> {
                   ? Theme.of(context).colorScheme.onSurfaceVariant
                   : Theme.of(context).colorScheme.error),
         ),
+        const SizedBox(height: 16),
+        ..._gradingFields(context),
       ],
     );
+  }
+
+  /// قواعد التقديرات: التقديرات المستخدمة، وحد الإعادة بعد الرسوب، وعدد مرات التحسين.
+  List<Widget> _gradingFields(BuildContext context) {
+    final theme = Theme.of(context);
+    final all = ref.watch(allGradesProvider).value ?? const <String>[];
+    final selected = _letters ?? all.toSet();
+    final valid = all.isEmpty || _lettersValid(selected);
+    final caps = [for (final g in all) if (selected.contains(g) && !_nonGraded.contains(g)) g];
+    final cap = caps.contains(_retakeCap) ? _retakeCap : null;
+    return [
+      Text(context.l10n.regGradingRules, style: theme.textTheme.titleSmall),
+      const SizedBox(height: 8),
+      if (all.isNotEmpty) ...[
+        Text(context.l10n.regGradeLetters, style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final g in all)
+              FilterChip(
+                key: Key('reg-grade-$g'),
+                label: Text(g, textDirection: TextDirection.ltr),
+                selected: selected.contains(g),
+                onSelected: (on) => setState(() {
+                  final next = {...selected};
+                  on ? next.add(g) : next.remove(g);
+                  _letters = next.length == all.length ? null : next;
+                }),
+              ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          valid ? context.l10n.regGradeLettersHelp : context.l10n.regGradeLettersInvalid,
+          style: theme.textTheme.bodySmall?.copyWith(
+              color: valid ? theme.colorScheme.onSurfaceVariant : theme.colorScheme.error),
+        ),
+        const SizedBox(height: 12),
+      ],
+      DropdownButtonFormField<String?>(
+        key: const Key('reg-retake-cap'),
+        initialValue: cap,
+        isExpanded: true,
+        decoration: InputDecoration(labelText: context.l10n.regRetakeCap),
+        onChanged: (g) => setState(() => _retakeCap = g),
+        items: [
+          DropdownMenuItem(value: null, child: Text(context.l10n.regNoCap)),
+          for (final g in caps)
+            DropdownMenuItem(value: g, child: Text(g, textDirection: TextDirection.ltr)),
+        ],
+      ),
+      const SizedBox(height: 12),
+      IntField(
+        key: const Key('reg-max-improvements'),
+        controller: _improvements,
+        label: context.l10n.regMaxImprovements,
+        helper: context.l10n.regMaxImprovementsHelp,
+        required: false,
+        submitOnEnter: true,
+      ),
+    ];
   }
 
   /// النسب الأربعة أرقام صحيحة تصاعدية بين 1 و 99 (نفس شرط الداتابيز).

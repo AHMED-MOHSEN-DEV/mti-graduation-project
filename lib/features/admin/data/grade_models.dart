@@ -71,3 +71,25 @@ class SemesterOption {
   String get label =>
       semesterLabel(academicYear, term) + (isCurrent ? tr.current : '');
 }
+
+/// نتيجة رصد درجات فصل كامل: لو أي مادة اترفضت مفيش ولا درجة بتتسجل.
+class SemesterGradesResult {
+  const SemesterGradesResult({required this.result, this.saved = 0, this.failed = const {}});
+
+  factory SemesterGradesResult.fromJson(Map<String, dynamic> json) => SemesterGradesResult(
+        result: json['result'] as String,
+        saved: json['saved'] as int? ?? 0,
+        failed: {
+          for (final f in json['failed'] as List? ?? const [])
+            (f as Map)['course_id'] as int: f['result'] as String,
+        },
+      );
+
+  final String result;
+  final int saved;
+
+  /// المادة ← كود رفضها.
+  final Map<int, String> failed;
+
+  bool get ok => result == 'ok';
+}

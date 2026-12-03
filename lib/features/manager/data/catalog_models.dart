@@ -18,6 +18,9 @@ class Regulation {
     this.maxCreditsSummerLow,
     this.warningGpaThreshold = 2.0,
     this.levelThresholds = const [20, 40, 60, 80],
+    this.gradeLetters,
+    this.retakeMaxGrade,
+    this.maxImprovements,
   });
 
   factory Regulation.fromJson(Map<String, dynamic> json) => Regulation(
@@ -38,6 +41,9 @@ class Regulation {
         levelThresholds: [
           for (final v in json['level_thresholds'] as List? ?? const [20, 40, 60, 80]) (v as num).toInt(),
         ],
+        gradeLetters: (json['grade_letters'] as List?)?.cast<String>(),
+        retakeMaxGrade: json['retake_max_grade'] as String?,
+        maxImprovements: json['max_improvements'] as int?,
       );
 
   final int id;
@@ -71,8 +77,20 @@ class Regulation {
   /// نسب الساعات المجتازة اللي بتحدد المستويات من 1 لـ 4 (والخامس أعلى من الرابع).
   final List<int> levelThresholds;
 
+  /// التقديرات المسموح بيها في اللائحة. null = كل جدول التقديرات.
+  final List<String>? gradeLetters;
+
+  /// أقصى تقدير للمادة المعادة بعد الرسوب (زي B+ في لائحة 2022). null = من غير حد.
+  final String? retakeMaxGrade;
+
+  /// أقصى عدد مرات تحسين خلال الدراسة. null = مفتوح.
+  final int? maxImprovements;
+
   String get rulesLabel => tr.regRulesLabel(
       warningGpaThreshold.toStringAsFixed(2), levelThresholds.join('/'));
+
+  String get gradingLabel => tr.regGradingLabel(
+      retakeMaxGrade ?? tr.regNoCap, maxImprovements?.toString() ?? tr.regUnlimited);
 
   String get limitsLabel {
     String gpa(double v) => v.toStringAsFixed(2);
@@ -99,6 +117,7 @@ class CourseInfo {
     required this.labHours,
     required this.kind,
     required this.countsInGpa,
+    this.minEarnedCredits,
   });
 
   factory CourseInfo.fromJson(Map<String, dynamic> json) => CourseInfo(
@@ -111,6 +130,7 @@ class CourseInfo {
         labHours: json['lab_hours'] as int? ?? 0,
         kind: json['kind'] as String? ?? 'regular',
         countsInGpa: json['counts_in_gpa'] as bool? ?? true,
+        minEarnedCredits: json['min_earned_credits'] as int?,
       );
 
   final int id;
@@ -124,6 +144,9 @@ class CourseInfo {
   /// `regular` / `project` / `training` / `zero_credit`
   final String kind;
   final bool countsInGpa;
+
+  /// أقل ساعات منجزة لتسجيل المادة (زي مشروع التخرج). null = مفيش شرط.
+  final int? minEarnedCredits;
 
   bool matches(String query) {
     final q = query.trim().toLowerCase();
@@ -210,6 +233,16 @@ class PlanEntry {
 }
 
 /// نتيجة حفظ (إضافة أو تعديل) عنصر في الكتالوج.
+/// قواعد التقديرات في اللائحة (بتتحفظ مع اللائحة).
+class RegulationGrading {
+  const RegulationGrading({this.gradeLetters, this.retakeMaxGrade, this.maxImprovements});
+
+  /// null = كل جدول التقديرات.
+  final List<String>? gradeLetters;
+  final String? retakeMaxGrade;
+  final int? maxImprovements;
+}
+
 class SaveResult {
   const SaveResult({required this.result, this.id});
 

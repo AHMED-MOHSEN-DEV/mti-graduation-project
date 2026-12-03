@@ -37,6 +37,12 @@ final programGroupsProvider =
   return ref.watch(catalogRepositoryProvider).fetchGroups(programId);
 });
 
+/// البرامج اللي المادة في خطتها (المادة مشتركة، فتعديلها بيظهر في كلها).
+final courseProgramsProvider =
+    FutureProvider.family<List<String>, int>((ref, courseId) {
+  return ref.watch(catalogRepositoryProvider).fetchCoursePrograms(courseId);
+});
+
 /// البرنامج المختار في عرض الديسكتوب (القوائم والتفاصيل جنب بعض).
 final selectedProgramIdProvider =
     NotifierProvider<ValueController<int?>, int?>(() => ValueController(null));
@@ -65,23 +71,34 @@ class CatalogActions {
     int? maxSummerLow,
     double? warningThreshold,
     List<int>? levelThresholds,
+    RegulationGrading? grading,
   }) =>
-      _run(_repo.saveRegulation(
-        id: id,
-        code: code,
-        nameAr: nameAr,
-        nameEn: nameEn,
-        year: year,
-        maxDefault: maxDefault,
-        maxHigh: maxHigh,
-        threshold: threshold,
-        maxSummer: maxSummer,
-        maxLow: maxLow,
-        lowThreshold: lowThreshold,
-        maxSummerLow: maxSummerLow,
-        warningThreshold: warningThreshold,
-        levelThresholds: levelThresholds,
-      ));
+      _run(() async {
+        final saved = await _repo.saveRegulation(
+          id: id,
+          code: code,
+          nameAr: nameAr,
+          nameEn: nameEn,
+          year: year,
+          maxDefault: maxDefault,
+          maxHigh: maxHigh,
+          threshold: threshold,
+          maxSummer: maxSummer,
+          maxLow: maxLow,
+          lowThreshold: lowThreshold,
+          maxSummerLow: maxSummerLow,
+          warningThreshold: warningThreshold,
+          levelThresholds: levelThresholds,
+        );
+        if (!saved.ok || grading == null) return saved;
+        final result = await _repo.setRegulationGrading(
+          saved.id!,
+          gradeLetters: grading.gradeLetters,
+          retakeMaxGrade: grading.retakeMaxGrade,
+          maxImprovements: grading.maxImprovements,
+        );
+        return result == 'ok' ? saved : SaveResult(result: result, id: saved.id);
+      }());
 
   Future<String> deleteRegulation(int id) => _run(_repo.deleteRegulation(id));
 
@@ -148,18 +165,25 @@ class CatalogActions {
     required int labHours,
     required String kind,
     required bool countsInGpa,
+    int? minEarnedCredits,
+    bool setMinEarnedCredits = false,
   }) =>
-      _run(_repo.saveCourse(
-        id: id,
-        code: code,
-        title: title,
-        credits: credits,
-        lectureHours: lectureHours,
-        exerciseHours: exerciseHours,
-        labHours: labHours,
-        kind: kind,
-        countsInGpa: countsInGpa,
-      ));
+      _run(() async {
+        final saved = await _repo.saveCourse(
+          id: id,
+          code: code,
+          title: title,
+          credits: credits,
+          lectureHours: lectureHours,
+          exerciseHours: exerciseHours,
+          labHours: labHours,
+          kind: kind,
+          countsInGpa: countsInGpa,
+        );
+        if (!saved.ok || !setMinEarnedCredits) return saved;
+        final result = await _repo.setCourseMinCredits(saved.id!, minEarnedCredits);
+        return result == 'ok' ? saved : SaveResult(result: result, id: saved.id);
+      }());
 
   Future<String> deleteCourse(int id) => _run(_repo.deleteCourse(id));
 

@@ -12,7 +12,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseRegistration => 'Course Registration';
 
   @override
-  String get supabaseSettingsAreMissingRun => 'Supabase settings are missing.\nRun the app with: flutter run --dart-define-from-file=dev.json';
+  String get supabaseSettingsAreMissingRun =>
+      'Supabase settings are missing.\nRun the app with: flutter run --dart-define-from-file=dev.json';
 
   @override
   String get nameIsRequired => 'Name is required';
@@ -51,13 +52,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get couldntLoadTheData => 'Couldn\'t load the data';
 
   @override
-  String get checkYourInternetConnectionAnd => 'Check your internet connection and try again';
+  String get checkYourInternetConnectionAnd =>
+      'Check your internet connection and try again';
 
   @override
   String get tryAgain => 'Try again';
 
   @override
-  String get thisItemNoLongerExists => 'This item no longer exists, refresh the page';
+  String get thisItemNoLongerExists =>
+      'This item no longer exists, refresh the page';
 
   @override
   String get save => 'Save';
@@ -69,7 +72,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get areYouSure => 'Are you sure?';
 
   @override
-  String get couldntReachTheServerPlease => 'Couldn\'t reach the server, please try again';
+  String get couldntReachTheServerPlease =>
+      'Couldn\'t reach the server, please try again';
 
   @override
   String get cancel => 'Cancel';
@@ -96,7 +100,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCourses => 'No courses';
 
   @override
-  String get noCoursesHaveBeenAdded => 'No courses have been added to the system yet';
+  String get noCoursesHaveBeenAdded =>
+      'No courses have been added to the system yet';
 
   @override
   String get coursePrerequisites => 'Course prerequisites';
@@ -125,7 +130,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get selectACourseToManage => 'Select a course to manage its prerequisites';
+  String get selectACourseToManage =>
+      'Select a course to manage its prerequisites';
 
   @override
   String get prerequisites2 => 'Prerequisites';
@@ -191,7 +197,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noStudents => 'No students';
 
   @override
-  String get noStudentAccountsHaveBeen => 'No student accounts have been added to the system yet';
+  String get noStudentAccountsHaveBeen =>
+      'No student accounts have been added to the system yet';
 
   @override
   String get searchByUniversityCodeOr => 'Search by university code or name';
@@ -217,7 +224,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSemesters => 'No semesters';
 
   @override
-  String get addASemesterAndMark => 'Add a semester and mark it as current to start registration';
+  String get addASemesterAndMark =>
+      'Add a semester and mark it as current to start registration';
 
   @override
   String get current2 => 'Current';
@@ -253,7 +261,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get thisGradeNoLongerExists => 'This grade no longer exists, the table was refreshed';
+  String get thisGradeNoLongerExists =>
+      'This grade no longer exists, the table was refreshed';
 
   @override
   String get deleteGrade => 'Delete grade';
@@ -288,7 +297,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get grade => 'Grade';
 
   @override
-  String get theGradeIsTheMinimum => 'The grade is the minimum grade required in the prerequisite';
+  String get theGradeIsTheMinimum =>
+      'The grade is the minimum grade required in the prerequisite';
 
   @override
   String get alreadyAPrerequisite => 'Already a prerequisite';
@@ -297,7 +307,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dependsOnThisCourseCircular => 'Depends on this course (circular)';
 
   @override
-  String get thisPrerequisiteNoLongerExists => 'This prerequisite no longer exists, the list was refreshed';
+  String get thisPrerequisiteNoLongerExists =>
+      'This prerequisite no longer exists, the list was refreshed';
 
   @override
   String wasAddedAsAPrerequisite(Object code, Object code2) {
@@ -353,7 +364,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordedGrades => 'Recorded grades';
 
   @override
-  String get noGradesHaveBeenRecorded => 'No grades have been recorded for this course';
+  String get noGradesHaveBeenRecorded =>
+      'No grades have been recorded for this course';
 
   @override
   String get notRecorded => 'Not recorded';
@@ -365,7 +377,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordAGrade => 'Record a grade';
 
   @override
-  String get aSectionWithRegisteredStudents => 'A section with registered students or grades can\'t be deleted';
+  String get aSectionWithRegisteredStudents =>
+      'A section with registered students or grades can\'t be deleted';
 
   @override
   String get editSection => 'Edit section';
@@ -412,7 +425,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAMeeting => 'Add a meeting';
 
   @override
-  String get noMeetingsAddedASection => 'No meetings added. A section without meetings never conflicts with any course.';
+  String get noMeetingsAddedASection =>
+      'No meetings added. A section without meetings never conflicts with any course.';
 
   @override
   String get day => 'Day';
@@ -433,7 +447,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get room => 'Room';
 
   @override
-  String get aSemesterWithSectionsRegistration => 'A semester with sections, registration requests or grades can\'t be deleted';
+  String get aSemesterWithSectionsRegistration =>
+      'A semester with sections, registration requests or grades can\'t be deleted';
 
   @override
   String get editSemester => 'Edit semester';
@@ -459,10 +474,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get classesStart2 => 'Classes start';
 
   @override
-  String get fillInTheOtherDates => 'Fill in the other dates from the start date';
+  String get fillInTheOtherDates =>
+      'Fill in the other dates from the start date';
 
   @override
-  String get theDatesCanBeEdited => 'The dates can be edited after filling. The database checks that they are in the right order.';
+  String get theDatesCanBeEdited =>
+      'The dates can be edited after filling. The database checks that they are in the right order.';
 
   @override
   String get registrationOpens2 => 'Registration opens';
@@ -486,7 +503,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currentSemester => 'Current semester';
 
   @override
-  String get onlyOneSemesterIsCurrent => 'Only one semester is current, and registration runs on it';
+  String get onlyOneSemesterIsCurrent =>
+      'Only one semester is current, and registration runs on it';
 
   @override
   String get registrationRequests => 'Registration requests';
@@ -501,16 +519,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRequests => 'No requests';
 
   @override
-  String get noneOfYourStudentsHas => 'None of your students has submitted a registration request this semester yet';
+  String get noneOfYourStudentsHas =>
+      'None of your students has submitted a registration request this semester yet';
 
   @override
-  String get noRequestsAreWaitingFor => 'No requests are waiting for your review';
+  String get noRequestsAreWaitingFor =>
+      'No requests are waiting for your review';
 
   @override
-  String get youHaveReviewedAllThe => 'You have reviewed all the requests sent to you';
+  String get youHaveReviewedAllThe =>
+      'You have reviewed all the requests sent to you';
 
   @override
-  String get tryADifferentSearchOr => 'Try a different search or change the filter';
+  String get tryADifferentSearchOr =>
+      'Try a different search or change the filter';
 
   @override
   String ofCredits2(Object totalCredits, Object maxCredits) {
@@ -530,7 +552,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisRequestDoesntExist => 'This request doesn\'t exist';
 
   @override
-  String get noStudentsHaveBeenAssigned => 'No students have been assigned to you yet';
+  String get noStudentsHaveBeenAssigned =>
+      'No students have been assigned to you yet';
 
   @override
   String gpa2(Object student) {
@@ -565,10 +588,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approve => 'Approve';
 
   @override
-  String get approvedAndSentToThe => 'Approved and sent to the program coordinator';
+  String get approvedAndSentToThe =>
+      'Approved and sent to the program coordinator';
 
   @override
-  String get writeTheReasonForRejection => 'Write the reason for rejection so it reaches the student';
+  String get writeTheReasonForRejection =>
+      'Write the reason for rejection so it reaches the student';
 
   @override
   String get rejectTheRequest => 'Reject the request';
@@ -582,7 +607,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reject => 'Reject';
 
   @override
-  String get theRequestWasRejectedAnd => 'The request was rejected and the seats released';
+  String get theRequestWasRejectedAnd =>
+      'The request was rejected and the seats released';
 
   @override
   String get extraCourseForGraduation => 'Extra course for graduation';
@@ -596,7 +622,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allow => 'Allow';
 
   @override
-  String get anExtraCourseForGraduation => 'An extra course for graduation was allowed';
+  String get anExtraCourseForGraduation =>
+      'An extra course for graduation was allowed';
 
   @override
   String get requestedCourses => 'Requested courses';
@@ -614,10 +641,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteToTheStudent => 'Note to the student';
 
   @override
-  String get optionalWhenApprovingRequiredWhen => 'Optional when approving, required when rejecting';
+  String get optionalWhenApprovingRequiredWhen =>
+      'Optional when approving, required when rejecting';
 
   @override
-  String get iAllowedAnExtraCourse => 'I allowed an extra course for graduation for this student';
+  String get iAllowedAnExtraCourse =>
+      'I allowed an extra course for graduation for this student';
 
   @override
   String get allowAnExtraCourseFor => 'Allow an extra course for graduation';
@@ -641,7 +670,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingForYourReview => 'Waiting for your review';
 
   @override
-  String get approvedByAdvisorWithCoordinator => 'Approved by advisor — with coordinator';
+  String get approvedByAdvisorWithCoordinator =>
+      'Approved by advisor — with coordinator';
 
   @override
   String get approved2 => 'Approved';
@@ -659,13 +689,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get academicAdvisor => 'Academic advisor';
 
   @override
-  String get theAccountIsNotActive => 'The account is not active, please contact the administration';
+  String get theAccountIsNotActive =>
+      'The account is not active, please contact the administration';
 
   @override
-  String get couldntReachTheServerCheck => 'Couldn\'t reach the server, check your internet and try again';
+  String get couldntReachTheServerCheck =>
+      'Couldn\'t reach the server, check your internet and try again';
 
   @override
-  String get theUniversityCodeOrPassword => 'The university code or password is incorrect';
+  String get theUniversityCodeOrPassword =>
+      'The university code or password is incorrect';
 
   @override
   String get couldntSignInPleaseTry => 'Couldn\'t sign in, please try again';
@@ -674,7 +707,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courseRegistrationSystem => 'Course Registration System';
 
   @override
-  String get facultyOfEngineeringModernUniversity => 'Faculty of Engineering — Modern University for Technology and Information';
+  String get facultyOfEngineeringModernUniversity =>
+      'Faculty of Engineering — Modern University for Technology and Information';
 
   @override
   String get universityCode => 'University code';
@@ -683,7 +717,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enterTheUniversityCode => 'Enter the university code';
 
   @override
-  String get enterTheCodeOnlyWithout => 'Enter the code only, without @mti.edu.eg';
+  String get enterTheCodeOnlyWithout =>
+      'Enter the code only, without @mti.edu.eg';
 
   @override
   String get password => 'Password';
@@ -709,16 +744,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get yourProgramsRegulationHasntBeen => 'Your program\'s regulation hasn\'t been published yet, so your plan and available courses aren\'t shown and you can\'t register. Everything will appear as soon as the system manager publishes it.';
+  String get yourProgramsRegulationHasntBeen =>
+      'Your program\'s regulation hasn\'t been published yet, so your plan and available courses aren\'t shown and you can\'t register. Everything will appear as soon as the system manager publishes it.';
 
   @override
-  String get noApprovalRequestHasReached => 'No approval request has reached you this semester yet';
+  String get noApprovalRequestHasReached =>
+      'No approval request has reached you this semester yet';
 
   @override
-  String get noRequestsAreWaitingFor2 => 'No requests are waiting for your approval';
+  String get noRequestsAreWaitingFor2 =>
+      'No requests are waiting for your approval';
 
   @override
-  String get youHaveMadeADecision => 'You have made a decision on all the requests sent to you';
+  String get youHaveMadeADecision =>
+      'You have made a decision on all the requests sent to you';
 
   @override
   String get students => 'Students';
@@ -760,7 +799,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get academicWarnings2 => 'Academic warnings';
 
   @override
-  String get thereIsNoCurrentSemester => 'There is no current semester. Set one from the semesters page.';
+  String get thereIsNoCurrentSemester =>
+      'There is no current semester. Set one from the semesters page.';
 
   @override
   String theAddPeriodEndedOn(Object formatDate) {
@@ -798,7 +838,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get noStudentAccountsHaveBeen2 => 'No student accounts have been added yet';
+  String get noStudentAccountsHaveBeen2 =>
+      'No student accounts have been added yet';
 
   @override
   String recordWarningsFor(Object label) {
@@ -806,7 +847,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get anAcademicWarningWillBe => 'An academic warning will be recorded for every student whose semester GPA is below 2.0 this semester. Run this after all grades are recorded. A warning that was already recorded isn\'t repeated.';
+  String get anAcademicWarningWillBe =>
+      'An academic warning will be recorded for every student whose semester GPA is below 2.0 this semester. Run this after all grades are recorded. A warning that was already recorded isn\'t repeated.';
 
   @override
   String get record => 'Record';
@@ -820,16 +862,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get couldntRecordTheWarningsPlease => 'Couldn\'t record the warnings, please try again';
+  String get couldntRecordTheWarningsPlease =>
+      'Couldn\'t record the warnings, please try again';
 
   @override
-  String get recordWarningsForTheCurrent => 'Record warnings for the current semester';
+  String get recordWarningsForTheCurrent =>
+      'Record warnings for the current semester';
 
   @override
   String get noAcademicWarnings => 'No academic warnings';
 
   @override
-  String get noWarningHasBeenRecorded => 'No warning has been recorded for any student yet';
+  String get noWarningHasBeenRecorded =>
+      'No warning has been recorded for any student yet';
 
   @override
   String get semesterGpa => 'Semester GPA';
@@ -838,7 +883,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approveRegistration => 'Approve registration';
 
   @override
-  String sRegistrationCoursesCreditsWill(Object fullName, Object length, Object totalCredits) {
+  String sRegistrationCoursesCreditsWill(
+    Object fullName,
+    Object length,
+    Object totalCredits,
+  ) {
     return '$fullName\'s registration ($length courses, $totalCredits credits) will be finally approved and the courses added to their schedule.';
   }
 
@@ -854,7 +903,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get approvalDecision => 'Approval decision';
 
   @override
-  String get optionalWhenApprovingRequiredWhen2 => 'Optional when approving, required when rejecting';
+  String get optionalWhenApprovingRequiredWhen2 =>
+      'Optional when approving, required when rejecting';
 
   @override
   String get yourNote2 => 'Your note:';
@@ -870,13 +920,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get searchByCourseCodeName => 'Search by course code, name or instructor';
+  String get searchByCourseCodeName =>
+      'Search by course code, name or instructor';
 
   @override
   String get noSectionsOffered => 'No sections offered';
 
   @override
-  String get noSectionsHaveBeenOffered => 'No sections have been offered this semester yet';
+  String get noSectionsHaveBeenOffered =>
+      'No sections have been offered this semester yet';
 
   @override
   String section2(Object sectionNo) {
@@ -920,7 +972,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noCoursesOffered => 'No courses offered';
 
   @override
-  String get noCoursesFromYourStudy => 'No courses from your study plan have been offered this semester yet';
+  String get noCoursesFromYourStudy =>
+      'No courses from your study plan have been offered this semester yet';
 
   @override
   String get clear => 'Clear';
@@ -938,7 +991,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noStudyPlan => 'No study plan';
 
   @override
-  String get yourProgramsCoursesHaventBeen => 'Your program\'s courses haven\'t been set yet';
+  String get yourProgramsCoursesHaventBeen =>
+      'Your program\'s courses haven\'t been set yet';
 
   @override
   String get meetingsHaventBeenSetYet => 'Meetings haven\'t been set yet';
@@ -1025,7 +1079,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editASubmittedRequest => 'Edit a submitted request';
 
   @override
-  String get addingACourseWillReturn => 'Adding a course will return your request to draft, and you\'ll need to send it to your academic advisor again.';
+  String get addingACourseWillReturn =>
+      'Adding a course will return your request to draft, and you\'ll need to send it to your academic advisor again.';
 
   @override
   String get add => 'Add';
@@ -1044,7 +1099,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get youHaveAlreadyPassedThis => 'You have already passed this course, so registering it will be an improvement (the higher grade counts).';
+  String get youHaveAlreadyPassedThis =>
+      'You have already passed this course, so registering it will be an improvement (the higher grade counts).';
 
   @override
   String get seats => 'Seats';
@@ -1072,7 +1128,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get joinTheWaitlist => 'Join the waitlist';
 
   @override
-  String get theCourseWillBeAdded => 'The course will be added to your request automatically when a seat opens';
+  String get theCourseWillBeAdded =>
+      'The course will be added to your request automatically when a seat opens';
 
   @override
   String get studentsAndStaff => 'Students and staff';
@@ -1162,7 +1219,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get export => 'Export';
 
   @override
-  String get theFullCopyContainsAll => 'The full copy contains all of the university\'s data: regulations, programs, courses, plans, prerequisites, semesters, accounts and grades. Use it to move to another copy of the system or as a backup. CSV files open in Excel.';
+  String get theFullCopyContainsAll =>
+      'The full copy contains all of the university\'s data: regulations, programs, courses, plans, prerequisites, semesters, accounts and grades. Use it to move to another copy of the system or as a backup. CSV files open in Excel.';
 
   @override
   String get fullCopyJson => 'Full copy (JSON)';
@@ -1171,7 +1229,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import => 'Import';
 
   @override
-  String get everyImportIsCheckedFirst => 'Every import is checked first without adding anything. If a row has a problem you\'ll see its number and the reason, and nothing is added. Imports use codes, so the same file can be imported more than once without duplicates.';
+  String get everyImportIsCheckedFirst =>
+      'Every import is checked first without adding anything. If a row has a problem you\'ll see its number and the reason, and nothing is added. Imports use codes, so the same file can be imported more than once without duplicates.';
 
   @override
   String get importAFullCopy => 'Import a full copy';
@@ -1186,19 +1245,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goodToKnow => 'Good to know';
 
   @override
-  String get passwordsAreNeverExportedThey => 'Passwords are never exported (they are stored encrypted and can\'t be recovered). New accounts created during an import get random passwords shown only once, so save their file and hand it out.';
+  String get passwordsAreNeverExportedThey =>
+      'Passwords are never exported (they are stored encrypted and can\'t be recovered). New accounts created during an import get random passwords shown only once, so save their file and hand it out.';
 
   @override
-  String get systemManagerAccountsAreNot => 'System manager accounts are not exported; every copy of the system has its own manager.';
+  String get systemManagerAccountsAreNot =>
+      'System manager accounts are not exported; every copy of the system has its own manager.';
 
   @override
-  String get sectionsMeetingsAndCurrentRegistration => 'Sections, meetings and current registration requests are not transferred; move data between semesters or create the sections in the new copy.';
+  String get sectionsMeetingsAndCurrentRegistration =>
+      'Sections, meetings and current registration requests are not transferred; move data between semesters or create the sections in the new copy.';
 
   @override
-  String get importedGradesAutomaticallyDriveThe => 'Imported grades automatically drive the GPA, earned credits and the courses open to each student.';
+  String get importedGradesAutomaticallyDriveThe =>
+      'Imported grades automatically drive the GPA, earned credits and the courses open to each student.';
 
   @override
-  String get theRegulationWasCreatedAs => 'The regulation was created as a draft. Publish it so its students can see it.';
+  String get theRegulationWasCreatedAs =>
+      'The regulation was created as a draft. Publish it so its students can see it.';
 
   @override
   String get newRegulationWithAPlan => 'New regulation with a plan';
@@ -1210,7 +1274,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRegulations => 'No regulations';
 
   @override
-  String get createARegulationThenAdd => 'Create a regulation, then add its programs';
+  String get createARegulationThenAdd =>
+      'Create a regulation, then add its programs';
 
   @override
   String get publishTheRegulation => 'Publish the regulation';
@@ -1235,10 +1300,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hide => 'Hide';
 
   @override
-  String get theRegulationWasPublishedTo => 'The regulation was published to students';
+  String get theRegulationWasPublishedTo =>
+      'The regulation was published to students';
 
   @override
-  String get theRegulationWasHiddenFrom => 'The regulation was hidden from students';
+  String get theRegulationWasHiddenFrom =>
+      'The regulation was hidden from students';
 
   @override
   String get editTheRegulation => 'Edit the regulation';
@@ -1300,7 +1367,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseACourse2 => 'Choose a course';
 
   @override
-  String get thePasswordIsShownOnly => 'The password is shown only once and can\'t be retrieved later. Copy or write it down before closing; if it\'s lost, reset the password.';
+  String get thePasswordIsShownOnly =>
+      'The password is shown only once and can\'t be retrieved later. Copy or write it down before closing; if it\'s lost, reset the password.';
 
   @override
   String get done => 'Done';
@@ -1318,7 +1386,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noGroups => 'No groups';
 
   @override
-  String get electiveCoursesMustBePlaced => 'Elective courses must be placed in a group';
+  String get electiveCoursesMustBePlaced =>
+      'Elective courses must be placed in a group';
 
   @override
   String atLeast(Object code, Object phaseLabel, Object creditsLabel) {
@@ -1346,10 +1415,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exampleBasicEl => 'Example: BASIC_EL';
 
   @override
-  String get minimumCreditsRequiredFromThe => 'Minimum credits required from the group';
+  String get minimumCreditsRequiredFromThe =>
+      'Minimum credits required from the group';
 
   @override
-  String get aJsonFileExportedFrom => 'A JSON file exported from \"Full copy\". Everything is added or updated by code, so the same copy can be imported more than once without duplicates. Existing accounts are left as they are, and new accounts get random passwords shown only once. If any row has a problem, nothing is added.';
+  String get aJsonFileExportedFrom =>
+      'A JSON file exported from \"Full copy\". Everything is added or updated by code, so the same copy can be imported more than once without duplicates. Existing accounts are left as they are, and new accounts get random passwords shown only once. If any row has a problem, nothing is added.';
 
   @override
   String get theFileIsNotValid => 'The file is not valid JSON';
@@ -1414,13 +1485,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get passwordsAreShownHereOnly => 'Passwords are shown here only once. Save the sign-in details file before closing.';
+  String get passwordsAreShownHereOnly =>
+      'Passwords are shown here only once. Save the sign-in details file before closing.';
 
   @override
   String get chooseThePlanSheetFile => 'Choose the plan sheet file first';
 
   @override
-  String get addARegulationItsProgram => 'Add a regulation, its program and all its courses and prerequisites at once from a file. The file is checked first and nothing is added if there is a mistake. The regulation is created as a draft and isn\'t shown to students until you publish it.';
+  String get addARegulationItsProgram =>
+      'Add a regulation, its program and all its courses and prerequisites at once from a file. The file is checked first and nothing is added if there is a mistake. The regulation is created as a draft and isn\'t shown to students until you publish it.';
 
   @override
   String get regulation => 'Regulation';
@@ -1462,7 +1535,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gpaBelowWhichCountsAs => 'GPA below which counts as low';
 
   @override
-  String get summerMaximumForAGpa => 'Summer maximum for a GPA below the high one (optional)';
+  String get summerMaximumForAGpa =>
+      'Summer maximum for a GPA below the high one (optional)';
 
   @override
   String get programCode => 'Program code';
@@ -1480,7 +1554,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalGraduationCredits => 'Total graduation credits';
 
   @override
-  String get mustEqualTheTotalCredits => 'Must equal the total credits of the plan';
+  String get mustEqualTheTotalCredits =>
+      'Must equal the total credits of the plan';
 
   @override
   String get planSheet => 'Plan sheet';
@@ -1498,7 +1573,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aNumberFrom0To => 'A number from 0 to 4';
 
   @override
-  String thePlanIsValidTotal(Object total, Object unit, Object planCredits, Object programCredits) {
+  String thePlanIsValidTotal(
+    Object total,
+    Object unit,
+    Object planCredits,
+    Object programCredits,
+  ) {
     return 'The plan is valid: $total $unit, total credits $planCredits of $programCredits. Ready to create.';
   }
 
@@ -1511,7 +1591,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addACourseToThe => 'Add a course to the plan';
 
   @override
-  String get allMatchingCoursesAreAlready => 'All matching courses are already in the plan, or create a new course';
+  String get allMatchingCoursesAreAlready =>
+      'All matching courses are already in the plan, or create a new course';
 
   @override
   String get coursePlacementInThePlan => 'Course placement in the plan';
@@ -1536,7 +1617,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get electiveGroup => 'Elective group';
 
   @override
-  String get thereAreNoGroupsCreate => 'There are no groups; create one with the \"Elective groups\" button';
+  String get thereAreNoGroupsCreate =>
+      'There are no groups; create one with the \"Elective groups\" button';
 
   @override
   String get chooseTheGroup => 'Choose the group';
@@ -1562,10 +1644,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get maximumNumberOfMainSemesters => 'Maximum number of main semesters';
 
   @override
-  String get minimumCreditsPerTermOptional => 'Minimum credits per term (optional)';
+  String get minimumCreditsPerTermOptional =>
+      'Minimum credits per term (optional)';
 
   @override
-  String get leaveEmptyIfTheRegulation => 'Leave empty if the regulation doesn\'t set it';
+  String get leaveEmptyIfTheRegulation =>
+      'Leave empty if the regulation doesn\'t set it';
 
   @override
   String copy2(Object code) {
@@ -1573,7 +1657,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get allPlanCoursesWithTheir => 'All plan courses with their placements and the elective groups are copied, then you can edit the copy freely without affecting the original.';
+  String get allPlanCoursesWithTheir =>
+      'All plan courses with their placements and the elective groups are copied, then you can edit the copy freely without affecting the original.';
 
   @override
   String get theNewRegulation => 'The new regulation';
@@ -1628,13 +1713,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get extraLimitsOptional => 'Extra limits (optional)';
 
   @override
-  String get ifEmptyTheNormalLimits => 'If empty, the normal limits apply. Example for the 2022 regulation: 14 credits for a GPA below 2.0, and 8 credits in the summer for a GPA below 3.0.';
+  String get ifEmptyTheNormalLimits =>
+      'If empty, the normal limits apply. Example for the 2022 regulation: 14 credits for a GPA below 2.0, and 8 credits in the summer for a GPA below 3.0.';
 
   @override
   String get maximumForLowGpa => 'Maximum for low GPA';
 
   @override
-  String get summerMaximumForAGpa2 => 'Summer maximum for a GPA below the high one';
+  String get summerMaximumForAGpa2 =>
+      'Summer maximum for a GPA below the high one';
 
   @override
   String get resetPassword => 'Reset password';
@@ -1654,7 +1741,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editAccount => 'Edit account';
 
   @override
-  String get itsTheSignInName => 'It\'s the sign-in name, English letters and digits';
+  String get itsTheSignInName =>
+      'It\'s the sign-in name, English letters and digits';
 
   @override
   String get theCodeIsRequired => 'The code is required';
@@ -1663,7 +1751,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get studyProgram => 'Study program';
 
   @override
-  String get cantBeChangedTheStudent => 'Can\'t be changed: the student has grades or registrations';
+  String get cantBeChangedTheStudent =>
+      'Can\'t be changed: the student has grades or registrations';
 
   @override
   String get chooseTheProgram => 'Choose the program';
@@ -1687,7 +1776,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordOptional => 'Password (optional)';
 
   @override
-  String get ifLeftEmptyARandom => 'If left empty, a random password is generated';
+  String get ifLeftEmptyARandom =>
+      'If left empty, a random password is generated';
 
   @override
   String get staff => 'Staff';
@@ -1707,7 +1797,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noNotifications => 'No notifications';
 
   @override
-  String get advisorAndCoordinatorDecisionsAnd => 'Advisor and coordinator decisions and new grades will appear here';
+  String get advisorAndCoordinatorDecisionsAnd =>
+      'Advisor and coordinator decisions and new grades will appear here';
 
   @override
   String get notSentYet => 'Not sent yet';
@@ -1716,7 +1807,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingForTheAcademicAdvisor => 'Waiting for the academic advisor';
 
   @override
-  String get waitingForTheProgramCoordinator => 'Waiting for the program coordinator';
+  String get waitingForTheProgramCoordinator =>
+      'Waiting for the program coordinator';
 
   @override
   String get deleteAnApprovedCourse => 'Delete an approved course';
@@ -1748,31 +1840,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get send => 'Send';
 
   @override
-  String get theRequestWasSentTo => 'The request was sent to the academic advisor';
+  String get theRequestWasSentTo =>
+      'The request was sent to the academic advisor';
 
   @override
   String get youHaventChosenCoursesYet => 'You haven\'t chosen courses yet';
 
   @override
-  String get addTheCoursesYouWant => 'Add the courses you want to register from the list of available courses';
+  String get addTheCoursesYouWant =>
+      'Add the courses you want to register from the list of available courses';
 
   @override
   String get browseCourses => 'Browse courses';
 
   @override
-  String get yourRequestHasntBeenSent => 'Your request hasn\'t been sent yet. Review the courses, then send it to your academic advisor.';
+  String get yourRequestHasntBeenSent =>
+      'Your request hasn\'t been sent yet. Review the courses, then send it to your academic advisor.';
 
   @override
-  String get yourRequestWasSentAnd => 'Your request was sent and is now with the academic advisor for review.';
+  String get yourRequestWasSentAnd =>
+      'Your request was sent and is now with the academic advisor for review.';
 
   @override
-  String get theAcademicAdvisorApprovedYour => 'The academic advisor approved your request, and it\'s waiting for the program coordinator\'s approval.';
+  String get theAcademicAdvisorApprovedYour =>
+      'The academic advisor approved your request, and it\'s waiting for the program coordinator\'s approval.';
 
   @override
-  String get yourRegistrationForThisSemester => 'Your registration for this semester was approved.';
+  String get yourRegistrationForThisSemester =>
+      'Your registration for this semester was approved.';
 
   @override
-  String get yourRequestWasRejectedYou => 'Your request was rejected. You can edit the courses and send a new request.';
+  String get yourRequestWasRejectedYou =>
+      'Your request was rejected. You can edit the courses and send a new request.';
 
   @override
   String get advisorsNote => 'Advisor\'s note';
@@ -1794,7 +1893,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get youreAllowedOneExtraCourse => 'You\'re allowed one extra course for graduation with the advisor\'s approval';
+  String get youreAllowedOneExtraCourse =>
+      'You\'re allowed one extra course for graduation with the advisor\'s approval';
 
   @override
   String get sendToTheAdvisor => 'Send to the advisor';
@@ -1837,7 +1937,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youHaventStartedRegistering => 'You haven\'t started registering';
 
   @override
-  String numberOfCoursesCredits(Object length, Object totalCredits, Object registration) {
+  String numberOfCoursesCredits(
+    Object length,
+    Object totalCredits,
+    Object registration,
+  ) {
     return 'Number of courses: $length · $totalCredits$registration credits';
   }
 
@@ -1853,7 +1957,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get theRegistrationDeadlineHasntBeen => 'The registration deadline hasn\'t been set';
+  String get theRegistrationDeadlineHasntBeen =>
+      'The registration deadline hasn\'t been set';
 
   @override
   String theRegistrationPeriodEndedOn(Object formatDate) {
@@ -1861,7 +1966,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get todayIsTheLastDay2 => 'Today is the last day to register and add courses';
+  String get todayIsTheLastDay2 =>
+      'Today is the last day to register and add courses';
 
   @override
   String leftUntilTheRegistrationDeadline(Object daysLabel, Object formatDate) {
@@ -1918,7 +2024,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboveTheMaximumAllowed => 'Above the maximum allowed';
 
   @override
-  String get anExtraCourseForGraduation2 => 'An extra course for graduation is allowed';
+  String get anExtraCourseForGraduation2 =>
+      'An extra course for graduation is allowed';
 
   @override
   String get mySections => 'My sections';
@@ -1933,13 +2040,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noMeetings => 'No meetings';
 
   @override
-  String get noMeetingsHaveBeenSet => 'No meetings have been set for your sections yet';
+  String get noMeetingsHaveBeenSet =>
+      'No meetings have been set for your sections yet';
 
   @override
   String get noSections => 'No sections';
 
   @override
-  String get youHaventBeenAssignedTo => 'You haven\'t been assigned to any sections this semester yet';
+  String get youHaventBeenAssignedTo =>
+      'You haven\'t been assigned to any sections this semester yet';
 
   @override
   String approvedStudents(Object confirmedCount) {
@@ -1952,7 +2061,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get selectASectionToRecord => 'Select a section to record its students\' grades';
+  String get selectASectionToRecord =>
+      'Select a section to record its students\' grades';
 
   @override
   String get studentRoster => 'Student roster';
@@ -1961,7 +2071,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisSectionDoesntExist => 'This section doesn\'t exist';
 
   @override
-  String get theStudentIsntRegisteredIn => 'The student isn\'t registered in this section';
+  String get theStudentIsntRegisteredIn =>
+      'The student isn\'t registered in this section';
 
   @override
   String get thisGradeCantBeRecorded => 'This grade can\'t be recorded';
@@ -1990,7 +2101,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noRegisteredStudents => 'No registered students';
 
   @override
-  String get studentsAppearHereAfterTheir => 'Students appear here after their registration in the section is approved';
+  String get studentsAppearHereAfterTheir =>
+      'Students appear here after their registration in the section is approved';
 
   @override
   String get noGrade => 'No grade';
@@ -2266,7 +2378,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importUsersUnit => 'account';
 
   @override
-  String get importUsersHelp => 'The first row has the column names: code and name are required; program (program code), advisor (advisor code), phone, role and password are optional. A student must have a program. If you leave password empty, a random password is generated for each account.';
+  String get importUsersHelp =>
+      'The first row has the column names: code and name are required; program (program code), advisor (advisor code), phone, role and password are optional. A student must have a program. If you leave password empty, a random password is generated for each account.';
 
   @override
   String get importCoursesTitle => 'Import courses from a file';
@@ -2275,7 +2388,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importCoursesUnit => 'course';
 
   @override
-  String get importCoursesHelp => 'Required columns: code, title and credits. Optional: lecture, exercise and lab (lecture, tutorial and lab hours), kind (regular / project / training / zero_credit) and counts_in_gpa (true / false). An existing course with the same code has its details updated.';
+  String get importCoursesHelp =>
+      'Required columns: code, title and credits. Optional: lecture, exercise and lab (lecture, tutorial and lab hours), kind (regular / project / training / zero_credit) and counts_in_gpa (true / false). An existing course with the same code has its details updated.';
 
   @override
   String get importPlanTitle => 'Import a program plan from a file';
@@ -2284,7 +2398,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importPlanUnit => 'course';
 
   @override
-  String get importPlanHelp => 'Required columns: program (program code) and course (course code, it must already exist). Optional: year (0 = preparatory, 1 to 4 = specialization years) and term (1 or 2), which must be set together; phase (preparatory / basic / specialized); requirement (compulsory / elective); and group (elective group code, it must already exist). If phase is empty it is derived from the year, and requirement is elective when a group is given.';
+  String get importPlanHelp =>
+      'Required columns: program (program code) and course (course code, it must already exist). Optional: year (0 = preparatory, 1 to 4 = specialization years) and term (1 or 2), which must be set together; phase (preparatory / basic / specialized); requirement (compulsory / elective); and group (elective group code, it must already exist). If phase is empty it is derived from the year, and requirement is elective when a group is given.';
 
   @override
   String get importPrerequisitesTitle => 'Import prerequisites from a file';
@@ -2293,7 +2408,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importPrerequisitesUnit => 'prerequisite';
 
   @override
-  String get importPrerequisitesHelp => 'Required columns: course and prerequisite (the prerequisite of that course). Optional: min_grade (the lowest passing grade in the prerequisite, default D). The database rejects any circular prerequisite.';
+  String get importPrerequisitesHelp =>
+      'Required columns: course and prerequisite (the prerequisite of that course). Optional: min_grade (the lowest passing grade in the prerequisite, default D). The database rejects any circular prerequisite.';
 
   @override
   String get importGradesTitle => 'Import student grades from a file';
@@ -2302,7 +2418,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importGradesUnit => 'grade';
 
   @override
-  String get importGradesHelp => 'Required columns: student (university code), course (course code), year (academic year such as 2024/2025 or 2024-2025), term (fall / spring / summer, or 1 / 2 / 3) and grade (such as A, B+ or F). Optional: percent. The course must be in the student\'s program plan, and the semester is created if it doesn\'t exist. GPA and credits are calculated automatically from the grades.';
+  String get importGradesHelp =>
+      'Required columns: student (university code), course (course code), year (academic year such as 2024/2025 or 2024-2025), term (fall / spring / summer, or 1 / 2 / 3) and grade (such as A, B+ or F). Optional: percent. The course must be in the student\'s program plan, and the semester is created if it doesn\'t exist. GPA and credits are calculated automatically from the grades.';
 
   @override
   String get importPlanSheetTitle => 'Regulation plan sheet';
@@ -2311,58 +2428,74 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importPlanSheetUnit => 'row';
 
   @override
-  String get importPlanSheetHelp => 'One row per course, and the column names in the first row. Required: code, title and credits. year (0 = preparatory, 1 to 4) and term (1 or 2) give the course\'s place in the plan. kind (regular / project / training / zero_credit). prerequisites lists the course\'s prerequisites separated by ; with an optional grade after : such as ELE 111;EMP 012:C. min_earned_credits is the minimum earned credits needed to register the course (such as the graduation project). An elective group is a row with type = group: code is its code, title is its name and credits is the minimum credits required from it, and a course belongs to a group through the group column.';
+  String get importPlanSheetHelp =>
+      'One row per course, and the column names in the first row. Required: code, title and credits. year (0 = preparatory, 1 to 4) and term (1 or 2) give the course\'s place in the plan. kind (regular / project / training / zero_credit). prerequisites lists the course\'s prerequisites separated by ; with an optional grade after : such as ELE 111;EMP 012:C. min_earned_credits is the minimum earned credits needed to register the course (such as the graduation project). An elective group is a row with type = group: code is its code, title is its name and credits is the minimum credits required from it, and a course belongs to a group through the group column.';
 
   @override
   String get rejectRegistrationClosed => 'Registration is currently closed';
 
   @override
-  String get rejectStudentNotActive => 'Your academic status doesn\'t allow registration, please contact student affairs';
+  String get rejectStudentNotActive =>
+      'Your academic status doesn\'t allow registration, please contact student affairs';
 
   @override
-  String get rejectNotInStudyPlan => 'This course isn\'t part of your program\'s study plan';
+  String get rejectNotInStudyPlan =>
+      'This course isn\'t part of your program\'s study plan';
 
   @override
-  String get rejectAlreadyRegistered => 'You have already registered this course';
+  String get rejectAlreadyRegistered =>
+      'You have already registered this course';
 
   @override
-  String get rejectPrerequisitesNotMet => 'You must pass this course\'s prerequisite with at least a D';
+  String get rejectPrerequisitesNotMet =>
+      'You must pass this course\'s prerequisite with at least a D';
 
   @override
-  String get rejectProjectNotInSummer => 'The graduation project can\'t be registered in the summer semester';
+  String get rejectProjectNotInSummer =>
+      'The graduation project can\'t be registered in the summer semester';
 
   @override
-  String get rejectCreditLimitExceeded => 'Adding this course exceeds your maximum allowed credits';
+  String get rejectCreditLimitExceeded =>
+      'Adding this course exceeds your maximum allowed credits';
 
   @override
-  String get rejectTimeConflict => 'This section\'s time conflicts with another course in your schedule';
+  String get rejectTimeConflict =>
+      'This section\'s time conflicts with another course in your schedule';
 
   @override
-  String get rejectSectionFull => 'This section is full, you can join the waitlist';
+  String get rejectSectionFull =>
+      'This section is full, you can join the waitlist';
 
   @override
   String get rejectSectionNotFound => 'This section doesn\'t exist';
 
   @override
-  String get rejectBelowMinCredits => 'Your credits can\'t fall below the semester minimum';
+  String get rejectBelowMinCredits =>
+      'Your credits can\'t fall below the semester minimum';
 
   @override
-  String get rejectWithdrawDeadlinePassed => 'The final deadline to withdraw from the course has passed';
+  String get rejectWithdrawDeadlinePassed =>
+      'The final deadline to withdraw from the course has passed';
 
   @override
-  String get rejectSectionNotFull => 'There are still seats available in this section, you can register directly';
+  String get rejectSectionNotFull =>
+      'There are still seats available in this section, you can register directly';
 
   @override
-  String get rejectNoDraftRequest => 'There is no open registration request to send';
+  String get rejectNoDraftRequest =>
+      'There is no open registration request to send';
 
   @override
-  String get rejectEmptyRequest => 'You haven\'t chosen any courses yet, add courses first';
+  String get rejectEmptyRequest =>
+      'You haven\'t chosen any courses yet, add courses first';
 
   @override
-  String get rejectNotAllowed => 'You\'re not allowed to perform this operation';
+  String get rejectNotAllowed =>
+      'You\'re not allowed to perform this operation';
 
   @override
-  String get rejectWrongStatus => 'The request status changed, please refresh the page and try again';
+  String get rejectWrongStatus =>
+      'The request status changed, please refresh the page and try again';
 
   @override
   String get rejectNotFound => 'This course isn\'t in your registration';
@@ -2383,13 +2516,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectAlreadyExists => 'This course is already a prerequisite';
 
   @override
-  String get rejectInvalidGrade => 'The grade is not valid; it must come from the grade scale, and for prerequisites it must be a passing grade';
+  String get rejectInvalidGrade =>
+      'The grade is not valid; it must come from the grade scale, and for prerequisites it must be a passing grade';
 
   @override
-  String get rejectCycleDetected => 'Not allowed: this prerequisite would create a circular dependency between courses';
+  String get rejectCycleDetected =>
+      'Not allowed: this prerequisite would create a circular dependency between courses';
 
   @override
-  String get rejectInvalidCode => 'The university code must be English letters and digits only (3 to 30 characters)';
+  String get rejectInvalidCode =>
+      'The university code must be English letters and digits only (3 to 30 characters)';
 
   @override
   String get rejectInvalidName => 'The name is required';
@@ -2422,13 +2558,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectNotAStudent => 'This field is for students only';
 
   @override
-  String get rejectHasRecords => 'A student who has grades or registrations can\'t change program';
+  String get rejectHasRecords =>
+      'A student who has grades or registrations can\'t change program';
 
   @override
   String get rejectEmpty => 'The file contains no rows';
 
   @override
-  String get rejectTooMany => 'The file is too large, the maximum is 3000 rows at a time';
+  String get rejectTooMany =>
+      'The file is too large, the maximum is 3000 rows at a time';
 
   @override
   String get rejectInvalidValue => 'One of the entered values is not valid';
@@ -2440,88 +2578,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rejectInvalidPhase => 'The phase is not valid';
 
   @override
-  String get rejectInvalidRequirement => 'The course requirement type (compulsory / elective) is not valid';
+  String get rejectInvalidRequirement =>
+      'The course requirement type (compulsory / elective) is not valid';
 
   @override
-  String get rejectInvalidSlot => 'Year and term must both be set or both left empty';
+  String get rejectInvalidSlot =>
+      'Year and term must both be set or both left empty';
 
   @override
-  String get rejectGroupRequired => 'An elective course must belong to an elective group';
+  String get rejectGroupRequired =>
+      'An elective course must belong to an elective group';
 
   @override
-  String get rejectGroupNotFound => 'This elective group is not part of the program';
+  String get rejectGroupNotFound =>
+      'This elective group is not part of the program';
 
   @override
   String get rejectRegulationNotFound => 'This regulation doesn\'t exist';
 
   @override
-  String get rejectHasPrograms => 'A regulation with programs can\'t be deleted; delete its programs or move them to another regulation';
+  String get rejectHasPrograms =>
+      'A regulation with programs can\'t be deleted; delete its programs or move them to another regulation';
 
   @override
   String get rejectHasStudents => 'A program with students can\'t be deleted';
 
   @override
-  String get rejectHasCourses => 'A group with courses can\'t be deleted; move its courses first';
+  String get rejectHasCourses =>
+      'A group with courses can\'t be deleted; move its courses first';
 
   @override
-  String get rejectHasEnrollments => 'The course can\'t be removed: the program\'s students are registered in it this semester';
+  String get rejectHasEnrollments =>
+      'The course can\'t be removed: the program\'s students are registered in it this semester';
 
   @override
-  String get rejectInUse => 'A course with sections or grades can\'t be deleted';
+  String get rejectInUse =>
+      'A course with sections or grades can\'t be deleted';
 
   @override
-  String get rejectInvalidDates => 'The dates are in the wrong order: registration opens, classes start, add, drop, withdraw, then semester end';
+  String get rejectInvalidDates =>
+      'The dates are in the wrong order: registration opens, classes start, add, drop, withdraw, then semester end';
 
   @override
-  String get rejectSemesterExists => 'This semester already exists for the same year and term';
+  String get rejectSemesterExists =>
+      'This semester already exists for the same year and term';
 
   @override
-  String get rejectSectionExists => 'This section number already exists for the same course in this semester';
+  String get rejectSectionExists =>
+      'This section number already exists for the same course in this semester';
 
   @override
-  String get rejectCapacityBelowEnrolled => 'The capacity is lower than the number currently registered in the section';
+  String get rejectCapacityBelowEnrolled =>
+      'The capacity is lower than the number currently registered in the section';
 
   @override
   String get rejectInstructorNotFound => 'This instructor doesn\'t exist';
 
   @override
-  String get rejectInvalidMeeting => 'Invalid meeting: check the day and time (the end must be after the start) and that meetings don\'t overlap';
+  String get rejectInvalidMeeting =>
+      'Invalid meeting: check the day and time (the end must be after the start) and that meetings don\'t overlap';
 
   @override
-  String get rejectInstructorConflict => 'The section\'s meetings conflict with another section of the same instructor';
+  String get rejectInstructorConflict =>
+      'The section\'s meetings conflict with another section of the same instructor';
 
   @override
-  String get rejectRoomConflict => 'The room is booked at the same time for another section';
+  String get rejectRoomConflict =>
+      'The room is booked at the same time for another section';
 
   @override
-  String get rejectCourseNotFound => 'This course doesn\'t exist in the catalog';
+  String get rejectCourseNotFound =>
+      'This course doesn\'t exist in the catalog';
 
   @override
-  String get rejectInvalidSemester => 'The academic year or term is not valid (example: 2024/2025 and fall)';
+  String get rejectInvalidSemester =>
+      'The academic year or term is not valid (example: 2024/2025 and fall)';
 
   @override
-  String get rejectInvalidPackage => 'This file is not a valid full copy of the system';
+  String get rejectInvalidPackage =>
+      'This file is not a valid full copy of the system';
 
   @override
   String get rejectError => 'An unexpected error occurred in this row';
 
   @override
-  String get rejectRegulationNotPublished => 'Your program\'s regulation hasn\'t been published yet, please contact the system manager';
+  String get rejectRegulationNotPublished =>
+      'Your program\'s regulation hasn\'t been published yet, please contact the system manager';
 
   @override
-  String get rejectMinCreditsNotMet => 'You haven\'t completed the minimum credits required to register this course';
+  String get rejectMinCreditsNotMet =>
+      'You haven\'t completed the minimum credits required to register this course';
 
   @override
-  String get rejectEmptyPlan => 'A regulation without a plan can\'t be published: add courses to at least one program';
+  String get rejectEmptyPlan =>
+      'A regulation without a plan can\'t be published: add courses to at least one program';
 
   @override
-  String get rejectCourseDiffers => 'This code belongs to an existing course with a different name or credits; use a new code or edit the existing course first';
+  String get rejectCourseDiffers =>
+      'This code belongs to an existing course with a different name or credits; use a new code or edit the existing course first';
 
   @override
-  String get rejectCreditsMismatch => 'The plan\'s total credits (compulsory + minimum of the elective groups) don\'t equal the program\'s credits';
+  String get rejectCreditsMismatch =>
+      'The plan\'s total credits (compulsory + minimum of the elective groups) don\'t equal the program\'s credits';
 
   @override
-  String get rejectNotACoordinator => 'This account is not a program coordinator';
+  String get rejectNotACoordinator =>
+      'This account is not a program coordinator';
 
   @override
   String get rejectStudentNotFound => 'This student doesn\'t exist';
@@ -2564,7 +2726,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transcriptPrintFailed => 'Couldn\'t prepare the transcript file';
 
   @override
-  String get transcriptUniversity => 'Modern University for Technology and Information — Faculty of Engineering';
+  String get transcriptUniversity =>
+      'Modern University for Technology and Information — Faculty of Engineering';
 
   @override
   String transcriptIssued(Object date) {
@@ -2572,7 +2735,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get transcriptDisclaimer => 'Issued by the course registration system; not a substitute for the officially stamped certificate from student affairs.';
+  String get transcriptDisclaimer =>
+      'Issued by the course registration system; not a substitute for the officially stamped certificate from student affairs.';
 
   @override
   String transcriptPage(Object page, Object pages) {
@@ -2657,7 +2821,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regWarningThreshold => 'Academic warning threshold';
 
   @override
-  String get regWarningHelp => 'A semester GPA below it is recorded as a warning';
+  String get regWarningHelp =>
+      'A semester GPA below it is recorded as a warning';
 
   @override
   String get regLevelThresholds => 'Earned-credit percentages for the levels';
@@ -2671,7 +2836,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regLevelsHelp => 'Level 5 is anything above level 4.';
 
   @override
-  String get regLevelsInvalid => 'The percentages must increase, between 1 and 99';
+  String get regLevelsInvalid =>
+      'The percentages must increase, between 1 and 99';
 
   @override
   String regRulesLabel(Object gpa, Object levels) {
@@ -2679,10 +2845,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importXlsOld => 'Old .xls files aren\'t supported. Open the file in Excel and save it as Excel Workbook (.xlsx) or CSV.';
+  String get importXlsOld =>
+      'Old .xls files aren\'t supported. Open the file in Excel and save it as Excel Workbook (.xlsx) or CSV.';
 
   @override
-  String get importXlsxInvalid => 'Couldn\'t read the Excel file. Make sure it isn\'t damaged and is saved as .xlsx, then try again.';
+  String get importXlsxInvalid =>
+      'Couldn\'t read the Excel file. Make sure it isn\'t damaged and is saved as .xlsx, then try again.';
 
   @override
   String get importSheet => 'Sheet';
@@ -2699,7 +2867,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importHideColumns => 'Hide column matching';
 
   @override
-  String get importMatchHelp => 'Choose the column in your file for each field. Fields marked * are required; the rest are optional.';
+  String get importMatchHelp =>
+      'Choose the column in your file for each field. Fields marked * are required; the rest are optional.';
 
   @override
   String get importColumnNone => '— not in the file —';
@@ -2710,8 +2879,128 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get importFormatsHint => 'Accepts an Excel (.xlsx) or CSV file whose first row has the column names. If the column names differ (such as a file exported from Oracle), pick them under \"Match columns\".';
+  String get importFormatsHint =>
+      'Accepts an Excel (.xlsx) or CSV file whose first row has the column names. If the column names differ (such as a file exported from Oracle), pick them under \"Match columns\".';
 
   @override
   String get downloadExcelTemplate => 'Download Excel template';
+
+  @override
+  String get rejectImprovementLimitReached =>
+      'You have used all the course improvements your regulation allows';
+
+  @override
+  String get rejectGradeNotInRegulation =>
+      'This grade is not part of the student\'s regulation';
+
+  @override
+  String get rejectRetakeGradeCapped =>
+      'The student failed this course before, and their regulation caps the grade of a retake';
+
+  @override
+  String get regGradingRules => 'Grading rules';
+
+  @override
+  String get regGradeLetters => 'Grades used by the regulation';
+
+  @override
+  String get regGradeLettersHelp =>
+      'A grade that is not selected cannot be recorded for this regulation\'s students';
+
+  @override
+  String get regGradeLettersInvalid =>
+      'Select F and at least one passing grade';
+
+  @override
+  String get regRetakeCap => 'Highest grade for a course retaken after failing';
+
+  @override
+  String get regNoCap => 'No cap';
+
+  @override
+  String get regMaxImprovements => 'Most course improvements during the study';
+
+  @override
+  String get regMaxImprovementsHelp => 'Empty = no limit';
+
+  @override
+  String regGradingLabel(Object cap, Object improvements) {
+    return 'Retake after failing: $cap · improvements: $improvements';
+  }
+
+  @override
+  String get regUnlimited => 'unlimited';
+
+  @override
+  String get courseMinEarnedCredits =>
+      'Least earned credits to register it (optional)';
+
+  @override
+  String get courseMinEarnedCreditsHelp =>
+      'Such as the graduation project. Empty = no condition';
+
+  @override
+  String courseSharedWarning(Object programs) {
+    return 'This course is in the plan of: $programs. Any change to its details shows in all of them.';
+  }
+
+  @override
+  String get semGradesButton => 'Record a full semester';
+
+  @override
+  String get semGradesTitle => 'Record a full semester\'s grades';
+
+  @override
+  String get semGradesHelp =>
+      'Pick the semester, then set a grade next to each course the student took in it. Courses left empty are skipped.';
+
+  @override
+  String get semGradesOnlyRemaining => 'Only courses not passed yet';
+
+  @override
+  String get semGradesAllPlan => 'Whole plan';
+
+  @override
+  String get semGradesPlace => 'Place in the plan';
+
+  @override
+  String get semGradesSearch => 'Search by course code or name';
+
+  @override
+  String get semGradesNone => 'No courses match';
+
+  @override
+  String semGradesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count courses will be recorded',
+      one: '1 course will be recorded',
+      zero: 'No grades chosen yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String semGradesSaved(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grades recorded',
+      one: '1 grade recorded',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get semGradesFailed =>
+      'No grade was recorded: fix the courses marked in red and try again';
+
+  @override
+  String semGradesExisting(Object grade) {
+    return 'Recorded in this semester: $grade';
+  }
+
+  @override
+  String get semGradesNoGrade => '—';
 }

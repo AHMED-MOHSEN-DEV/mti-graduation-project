@@ -217,7 +217,10 @@ void main() {
     await tester.tap(inDialog(find.text('حفظ')));
     await tester.pumpAndSettle();
     expect(env.catalog.calls,
-        ['save_regulation(null, R2, لائحة جديدة 2030, null, 15, 21, 3.5, 9, warning=2.0, levels=20/40/60/80)']);
+        [
+          'save_regulation(null, R2, لائحة جديدة 2030, null, 15, 21, 3.5, 9, warning=2.0, levels=20/40/60/80)',
+          'grading(99, all, null, null)',
+        ]);
   });
 
   testWidgets('a program can be created under a regulation and is selected',
@@ -311,6 +314,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(env.catalog.calls.last,
         'save_course(2, MATH 102, Maths 2, 3, 2/1/0, regular, true)');
+
+    // شرط الساعات المنجزة بيتحفظ بس لما يتغير
+    await tester.tap(find.text('MATH 102').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تعديل المادة'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('course-min-earned')), '115');
+    await tester.tap(inDialog(find.text('حفظ')));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls.sublist(env.catalog.calls.length - 2), [
+      'save_course(2, MATH 102, Mathematics (II), 3, 2/1/0, regular, true)',
+      'min_credits(2, 115)',
+    ]);
+  });
+
+  testWidgets('the grading rules of a regulation are saved with it', (tester) async {
+    final env = await openRegulations(tester);
+    await tester.tap(find.text('لائحة فاضية'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('reg-code')), 'R4');
+    await tester.enterText(find.byKey(const Key('reg-name-ar')), 'لائحة 2031');
+    await tester.enterText(find.byKey(const Key('reg-max-improvements')), '5');
+    await tester.tap(inDialog(find.text('حفظ')));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls.last, 'grading(99, all, null, 5)');
+  });
+
+  test('a regulation reads its grading rules', () {
+    final regulation = Regulation.fromJson(regulationJson()
+      ..['grade_letters'] = ['A', 'B', 'F']
+      ..['retake_max_grade'] = 'B+'
+      ..['max_improvements'] = 5);
+    expect(regulation.gradeLetters, ['A', 'B', 'F']);
+    expect(regulation.retakeMaxGrade, 'B+');
+    expect(regulation.maxImprovements, 5);
+    expect(regulation.gradingLabel, contains('B+'));
+    expect(Regulation.fromJson(regulationJson()).gradeLetters, isNull);
   });
 
   testWidgets('admin manages regulations and courses, but not accounts or data',
@@ -378,6 +418,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(env.catalog.calls, [
       'save_regulation(null, R3, لائحة 2030, null, 18, 21, 3.0, 9, warning=1.75, levels=25/50/70/85)',
+      'grading(99, all, null, null)',
     ]);
   });
 

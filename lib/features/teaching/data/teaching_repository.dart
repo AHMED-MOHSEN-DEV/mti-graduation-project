@@ -32,7 +32,8 @@ class TeachingRepository {
         .from('grade_scale')
         .select('letter')
         .neq('letter', 'W')
-        .order('points', ascending: false, nullsFirst: false);
+        .order('points', ascending: false, nullsFirst: false)
+        .order('min_percent', ascending: false, nullsFirst: false);
     return [for (final row in rows) row['letter'] as String];
   }
 

@@ -4964,6 +4964,180 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تحميل نموذج Excel'**
   String get downloadExcelTemplate;
+
+  /// No description provided for @rejectImprovementLimitReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'استنفدت عدد مرات التحسين المسموح بيها في لائحتك'**
+  String get rejectImprovementLimitReached;
+
+  /// No description provided for @rejectGradeNotInRegulation.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقدير ده مش موجود في لائحة الطالب'**
+  String get rejectGradeNotInRegulation;
+
+  /// No description provided for @rejectRetakeGradeCapped.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب رسب في المادة دي قبل كده، ولائحته بتحدد أقصى تقدير للإعادة'**
+  String get rejectRetakeGradeCapped;
+
+  /// No description provided for @regGradingRules.
+  ///
+  /// In ar, this message translates to:
+  /// **'قواعد التقديرات'**
+  String get regGradingRules;
+
+  /// No description provided for @regGradeLetters.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقديرات المستخدمة في اللائحة'**
+  String get regGradeLetters;
+
+  /// No description provided for @regGradeLettersHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدرجة اللي مش هنا مش هتترصد لطلاب اللائحة دي'**
+  String get regGradeLettersHelp;
+
+  /// No description provided for @regGradeLettersInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تختار F وتقدير نجاح واحد على الأقل'**
+  String get regGradeLettersInvalid;
+
+  /// No description provided for @regRetakeCap.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى تقدير للمادة المعادة بعد الرسوب'**
+  String get regRetakeCap;
+
+  /// No description provided for @regNoCap.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير حد'**
+  String get regNoCap;
+
+  /// No description provided for @regMaxImprovements.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقصى عدد مرات تحسين خلال الدراسة'**
+  String get regMaxImprovements;
+
+  /// No description provided for @regMaxImprovementsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاضي = من غير حد'**
+  String get regMaxImprovementsHelp;
+
+  /// No description provided for @regGradingLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة بعد الرسوب: {cap} · مرات التحسين: {improvements}'**
+  String regGradingLabel(Object cap, Object improvements);
+
+  /// No description provided for @regUnlimited.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوح'**
+  String get regUnlimited;
+
+  /// No description provided for @courseMinEarnedCredits.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل ساعات منجزة لتسجيلها (اختياري)'**
+  String get courseMinEarnedCredits;
+
+  /// No description provided for @courseMinEarnedCreditsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'زي مشروع التخرج. فاضي = مفيش شرط'**
+  String get courseMinEarnedCreditsHelp;
+
+  /// No description provided for @courseSharedWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة دي في خطة: {programs}. أي تعديل في بياناتها هيظهر في كل الخطط دي.'**
+  String courseSharedWarning(Object programs);
+
+  /// No description provided for @semGradesButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصد فصل كامل'**
+  String get semGradesButton;
+
+  /// No description provided for @semGradesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصد درجات فصل كامل'**
+  String get semGradesTitle;
+
+  /// No description provided for @semGradesHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار الفصل، وحط تقدير قدام كل مادة درسها الطالب فيه. المواد اللي من غير تقدير مش هتتسجل.'**
+  String get semGradesHelp;
+
+  /// No description provided for @semGradesOnlyRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي لسه ما نجحش فيها بس'**
+  String get semGradesOnlyRemaining;
+
+  /// No description provided for @semGradesAllPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الخطة'**
+  String get semGradesAllPlan;
+
+  /// No description provided for @semGradesPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكانها في الخطة'**
+  String get semGradesPlace;
+
+  /// No description provided for @semGradesSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'دور بكود المادة أو اسمها'**
+  String get semGradesSearch;
+
+  /// No description provided for @semGradesNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواد بالشروط دي'**
+  String get semGradesNone;
+
+  /// No description provided for @semGradesCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{لسه ما اخترتش تقديرات} =1{هتترصد مادة واحدة} =2{هيترصد مادتين} few{هيترصد {count} مواد} other{هيترصد {count} مادة}}'**
+  String semGradesCount(num count);
+
+  /// No description provided for @semGradesSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{اترصدت مادة واحدة} =2{اترصدت مادتين} few{اترصدت {count} مواد} other{اترصدت {count} مادة}}'**
+  String semGradesSaved(num count);
+
+  /// No description provided for @semGradesFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش ولا درجة اتسجلت: صحح المواد اللي باللون الأحمر وجرب تاني'**
+  String get semGradesFailed;
+
+  /// No description provided for @semGradesExisting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرصود في الفصل ده: {grade}'**
+  String semGradesExisting(Object grade);
+
+  /// No description provided for @semGradesNoGrade.
+  ///
+  /// In ar, this message translates to:
+  /// **'—'**
+  String get semGradesNoGrade;
 }
 
 class _AppLocalizationsDelegate

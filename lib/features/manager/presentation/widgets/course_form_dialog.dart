@@ -43,12 +43,14 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
   late final _lab = TextEditingController(text: '${widget.course?.labHours ?? 0}');
   late String _kind = widget.course?.kind ?? 'regular';
   late bool _countsInGpa = widget.course?.countsInGpa ?? true;
+  late final _minEarned =
+      TextEditingController(text: widget.course?.minEarnedCredits?.toString());
 
   bool get _editing => widget.course != null;
 
   @override
   void dispose() {
-    for (final c in [_code, _title, _credits, _lecture, _exercise, _lab]) {
+    for (final c in [_code, _title, _credits, _lecture, _exercise, _lab, _minEarned]) {
       c.dispose();
     }
     super.dispose();
@@ -65,6 +67,8 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           labHours: IntField.parse(_lab) ?? 0,
           kind: _kind,
           countsInGpa: _countsInGpa,
+          minEarnedCredits: IntField.parse(_minEarned),
+          setMinEarnedCredits: IntField.parse(_minEarned) != widget.course?.minEarnedCredits,
         );
     if (result.ok && result.id != null) widget.onSaved?.call(result.id!);
     return result.result;
@@ -82,6 +86,7 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
       deleteTitle: context.l10n.deleteCourse,
       deleteMessage: context.l10n.willBeRemovedFromEvery(widget.course?.code ?? ''),
       children: [
+        if (_editing) _SharedCourseNote(widget.course!.id),
         TextFormField(
           key: const Key('course-code'),
           controller: _code,
@@ -110,10 +115,7 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
             const SizedBox(width: 8),
             Expanded(child: IntField(controller: _exercise, label: context.l10n.tutorial, required: false)),
             const SizedBox(width: 8),
-            Expanded(
-              child: IntField(
-                  controller: _lab, label: context.l10n.lab, required: false, submitOnEnter: true),
-            ),
+            Expanded(child: IntField(controller: _lab, label: context.l10n.lab, required: false)),
           ],
         ),
         const SizedBox(height: 12),
@@ -135,7 +137,53 @@ class _CourseFormDialogState extends ConsumerState<CourseFormDialog> {
           value: _countsInGpa,
           onChanged: (v) => setState(() => _countsInGpa = v),
         ),
+        IntField(
+          key: const Key('course-min-earned'),
+          controller: _minEarned,
+          label: context.l10n.courseMinEarnedCredits,
+          helper: context.l10n.courseMinEarnedCreditsHelp,
+          required: false,
+          submitOnEnter: true,
+        ),
       ],
+    );
+  }
+}
+
+/// تنبيه إن المادة مشتركة بين أكتر من خطة، فتعديل بياناتها بيأثر على كلها.
+class _SharedCourseNote extends ConsumerWidget {
+  const _SharedCourseNote(this.courseId);
+
+  final int courseId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final programs = ref.watch(courseProgramsProvider(courseId)).value ?? const <String>[];
+    if (programs.length < 2) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        key: const Key('course-shared-note'),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, size: 20, color: theme.colorScheme.onSecondaryContainer),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                context.l10n.courseSharedWarning(programs.join('، ')),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSecondaryContainer),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

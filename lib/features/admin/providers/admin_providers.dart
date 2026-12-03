@@ -105,6 +105,15 @@ class GradeActions {
   Future<String> deleteGrade(String studentId, int courseId, int semesterId) =>
       _run(studentId, _repo.deleteGrade(studentId, courseId, semesterId));
 
+  Future<SemesterGradesResult> setSemesterGrades(
+      String studentId, int semesterId, Map<int, String> grades) async {
+    try {
+      return await _repo.setSemesterGrades(studentId, semesterId, grades);
+    } finally {
+      await refresh(studentId);
+    }
+  }
+
   Future<String> _run(String studentId, Future<String> action) async {
     try {
       return await action;
