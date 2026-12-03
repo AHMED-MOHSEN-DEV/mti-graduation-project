@@ -11,10 +11,12 @@ import '../../providers/catalog_providers.dart';
 import '../../providers/manager_providers.dart';
 import '../../../registration/presentation/widgets/action_feedback.dart';
 import 'credentials_dialog.dart';
+import 'delete_user_dialog.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// إضافة حساب جديد ([user] = null) أو تعديل حساب موجود.
-/// بيرجّع [AccountResult] لو اتضاف حساب (عشان الشاشة تعرض كلمة السر)، أو true لو اتعدّل.
+/// بيرجّع [AccountResult] لو اتضاف حساب (عشان الشاشة تعرض كلمة السر)، أو true لو اتعدّل،
+/// أو [UserFormDialog.deleted] لو اتحذف.
 Future<Object?> showUserFormDialog(BuildContext context, {ManagedUser? user}) =>
     showDialog<Object>(
       context: context,
@@ -25,6 +27,9 @@ class UserFormDialog extends ConsumerStatefulWidget {
   const UserFormDialog({super.key, this.user});
 
   final ManagedUser? user;
+
+  /// اللي الحوار بيرجّعه لو الحساب اتحذف من جواه.
+  static const deleted = 'deleted';
 
   @override
   ConsumerState<UserFormDialog> createState() => _UserFormDialogState();
@@ -47,7 +52,9 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
 
   bool get _editing => widget.user != null;
   bool get _isStudent => _role == UserRole.student;
-  bool get _isCoordinator => _role == UserRole.coordinator;
+  // المنسق والمعيد ليهم برامج (فاضية = كل البرامج)
+  bool get _isCoordinator =>
+      _role == UserRole.coordinator || _role == UserRole.assistant;
 
   @override
   void dispose() {
@@ -164,6 +171,48 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
       if (mounted) setState(() => _error = context.l10n.couldntReachTheServerPlease);
     }
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// كلمة السر المحفوظة، بعد تنبيه إن العرض بيتسجل.
+  Future<void> _revealPassword() async {
+    final user = widget.user!;
+    final confirmed = await confirmAction(
+      context,
+      title: context.l10n.showSavedPassword,
+      message: context.l10n.showSavedPasswordConfirm(user.fullName),
+      confirmLabel: context.l10n.showSavedPassword,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final result = await ref.read(accountActionsProvider).revealPassword(user.id);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      if (result.ok) {
+        await showCredentialsDialog(
+          context,
+          title: context.l10n.savedPassword,
+          code: user.universityCode,
+          name: user.fullName,
+          password: result.password!,
+          note: context.l10n.savedPasswordNote,
+        );
+      } else {
+        setState(() => _error = rejectionMessage(result.result));
+      }
+    } catch (_) {
+      if (mounted) setState(() => _error = context.l10n.couldntReachTheServerPlease);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _delete() async {
+    final user = widget.user!;
+    final deleted = await showDeleteUserDialog(context, user);
+    if (deleted && mounted) Navigator.of(context).pop(UserFormDialog.deleted);
   }
 
   @override
@@ -344,13 +393,31 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                 ],
                 if (_editing) ...[
                   const SizedBox(height: 12),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      onPressed: _busy ? null : _resetPassword,
-                      icon: const Icon(Icons.lock_reset),
-                      label: Text(context.l10n.resetPassword),
-                    ),
+                  Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      TextButton.icon(
+                        onPressed: _busy ? null : _resetPassword,
+                        icon: const Icon(Icons.lock_reset),
+                        label: Text(context.l10n.resetPassword),
+                      ),
+                      TextButton.icon(
+                        key: const Key('reveal-password'),
+                        onPressed: _busy ? null : _revealPassword,
+                        icon: const Icon(Icons.visibility_outlined),
+                        label: Text(context.l10n.showSavedPassword),
+                      ),
+                      TextButton.icon(
+                        key: const Key('delete-user'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: UiStatus.rejected.color(context),
+                        ),
+                        onPressed: _busy ? null : _delete,
+                        icon: const Icon(Icons.delete_outline),
+                        label: Text(context.l10n.deleteAccount),
+                      ),
+                    ],
                   ),
                 ],
                 if (_error != null)

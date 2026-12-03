@@ -2463,7 +2463,7 @@ abstract class AppLocalizations {
   /// No description provided for @thePasswordIsShownOnly.
   ///
   /// In ar, this message translates to:
-  /// **'كلمة السر بتظهر مرة واحدة فقط ولا يمكن استرجاعها لاحقًا. انسخها أو اكتبها قبل الإغلاق، ولو ضاعت اعمل إعادة تعيين.'**
+  /// **'انسخ كلمة السر وسلّمها لصاحب الحساب. النظام بيحتفظ بنسخة مشفرة يقدر مسئول النظام يعرضها لو اتنست، وصاحب الحساب يقدر يغيرها من زرار حسابه.'**
   String get thePasswordIsShownOnly;
 
   /// No description provided for @done.
@@ -5990,6 +5990,420 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعديل الحد'**
   String get editCapacity;
+
+  /// No description provided for @roleAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعيد'**
+  String get roleAssistant;
+
+  /// No description provided for @roleDescAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة طلبات التسجيل قبل المرشد: تبعتها له أو ترجّعها للطالب بملاحظاتك'**
+  String get roleDescAssistant;
+
+  /// No description provided for @waitingForTheAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند المعيد'**
+  String get waitingForTheAssistant;
+
+  /// No description provided for @yourRequestIsWithTheAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك عند المعيد بيراجعه، وبعدها هيروح للمرشد الأكاديمي.'**
+  String get yourRequestIsWithTheAssistant;
+
+  /// No description provided for @returnedByTheAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعيد رجّعلك الطلب. عدّل اللي قالك عليه وابعته تاني.'**
+  String get returnedByTheAssistant;
+
+  /// No description provided for @assistantsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة المعيد'**
+  String get assistantsNote;
+
+  /// No description provided for @sentToTheAdvisorByYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعته للمرشد'**
+  String get sentToTheAdvisorByYou;
+
+  /// No description provided for @returnedToTheStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعته للطالب'**
+  String get returnedToTheStudent;
+
+  /// No description provided for @assistantsDecision.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرار المعيد'**
+  String get assistantsDecision;
+
+  /// No description provided for @assistantNoteField.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get assistantNoteField;
+
+  /// No description provided for @assistantNoteHelper.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيارية لو بعته للمرشد (بتظهر له)، ومطلوبة لو رجّعته للطالب'**
+  String get assistantNoteHelper;
+
+  /// No description provided for @forwardToAdvisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعته للمرشد'**
+  String get forwardToAdvisor;
+
+  /// No description provided for @returnToStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'رجّعه للطالب'**
+  String get returnToStudent;
+
+  /// No description provided for @forwardConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب {name} هيروح للمرشد الأكاديمي بتاعه.'**
+  String forwardConfirm(Object name);
+
+  /// No description provided for @returnConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} هيشوف ملاحظتك ويعدّل طلبه ويبعته تاني.'**
+  String returnConfirm(Object name);
+
+  /// No description provided for @forwardedToAdvisor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتبعت الطلب للمرشد'**
+  String get forwardedToAdvisor;
+
+  /// No description provided for @returnedWithYourNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'اترجع الطلب للطالب بملاحظتك'**
+  String get returnedWithYourNote;
+
+  /// No description provided for @writeWhatToFix.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب للطالب يعدّل إيه'**
+  String get writeWhatToFix;
+
+  /// No description provided for @assistantToReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعيد اللي هيراجع طلبك'**
+  String get assistantToReview;
+
+  /// No description provided for @chooseAnAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار معيد'**
+  String get chooseAnAssistant;
+
+  /// No description provided for @sendToTheAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال للمعيد'**
+  String get sendToTheAssistant;
+
+  /// No description provided for @requestNoteAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة المعيد ({name}): {text}'**
+  String requestNoteAssistant(Object name, Object text);
+
+  /// No description provided for @rejectAssistantRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'لازم تختار معيد يراجع طلبك'**
+  String get rejectAssistantRequired;
+
+  /// No description provided for @rejectAssistantNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعيد ده مش متاح لبرنامجك'**
+  String get rejectAssistantNotFound;
+
+  /// No description provided for @rejectNoteRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب ملاحظة للطالب'**
+  String get rejectNoteRequired;
+
+  /// No description provided for @sectionsListView.
+  ///
+  /// In ar, this message translates to:
+  /// **'قائمة'**
+  String get sectionsListView;
+
+  /// No description provided for @weeklyTimetable.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجدول الأسبوعي'**
+  String get weeklyTimetable;
+
+  /// No description provided for @chooseProgramForTimetable.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار برنامج عشان تشوف جدول محاضراته وسكاشنه'**
+  String get chooseProgramForTimetable;
+
+  /// No description provided for @timetableEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش شعب لمواد البرنامج ده في الفصل ده'**
+  String get timetableEmpty;
+
+  /// No description provided for @allYears.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل السنين'**
+  String get allYears;
+
+  /// No description provided for @allTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'الترمين'**
+  String get allTerms;
+
+  /// No description provided for @timetableConflicts.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} تعارض بين مواد نفس السنة والترم (متعلّم باللون الأحمر)'**
+  String timetableConflicts(Object count);
+
+  /// No description provided for @conflictWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'متعارضة مع {codes}'**
+  String conflictWith(Object codes);
+
+  /// No description provided for @timetableEditHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على أي ميعاد عشان تعدّل الشعبة ومواعيدها'**
+  String get timetableEditHint;
+
+  /// No description provided for @sectionsWithoutMeetings.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعب من غير مواعيد: {codes}'**
+  String sectionsWithoutMeetings(Object codes);
+
+  /// No description provided for @noDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواعيد اليوم ده'**
+  String get noDay;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'⚠️ حذف حساب {name}'**
+  String deleteAccountTitle(Object name);
+
+  /// No description provided for @deleteAccountWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحذف نهائي ومفيش رجوع فيه. الحساب هيتقفل وبياناته دي هتتمسح:'**
+  String get deleteAccountWarning;
+
+  /// No description provided for @deleteImpactGrades.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} درجة في الكشف'**
+  String deleteImpactGrades(Object count);
+
+  /// No description provided for @deleteImpactEnrollments.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} مادة محجوزة في الترم الحالي (أماكنها هترجع للشعب)'**
+  String deleteImpactEnrollments(Object count);
+
+  /// No description provided for @deleteImpactRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طلب تسجيل'**
+  String deleteImpactRequests(Object count);
+
+  /// No description provided for @deleteImpactWarnings.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} إنذار أكاديمي'**
+  String deleteImpactWarnings(Object count);
+
+  /// No description provided for @deleteImpactAdvisees.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طالب في إشرافه هيبقوا من غير مرشد'**
+  String deleteImpactAdvisees(Object count);
+
+  /// No description provided for @deleteImpactSections.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} شعبة بيدرّسها هتبقى من غير مدرس'**
+  String deleteImpactSections(Object count);
+
+  /// No description provided for @deleteImpactPendingReview.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طلب مستني مراجعته هيروح للمرشد على طول'**
+  String deleteImpactPendingReview(Object count);
+
+  /// No description provided for @deleteImpactReviewed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طلب راجعه هيفضل من غير اسمه'**
+  String deleteImpactReviewed(Object count);
+
+  /// No description provided for @deleteImpactNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش بيانات مرتبطة بالحساب غير بياناته الأساسية.'**
+  String get deleteImpactNothing;
+
+  /// No description provided for @typeCodeToConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'للتأكيد اكتب كود الحساب: {code}'**
+  String typeCodeToConfirm(Object code);
+
+  /// No description provided for @deleteForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'احذف نهائيًا'**
+  String get deleteForever;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتمسح حساب {name}'**
+  String accountDeleted(Object name);
+
+  /// No description provided for @showSavedPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كلمة السر'**
+  String get showSavedPassword;
+
+  /// No description provided for @showSavedPasswordConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتظهر كلمة سر {name} المحفوظة. العرض بيتسجل باسمك، فاعرضها بس لو صاحب الحساب نسيها وطلبها بنفسه.'**
+  String showSavedPasswordConfirm(Object name);
+
+  /// No description provided for @savedPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر المحفوظة'**
+  String get savedPassword;
+
+  /// No description provided for @savedPasswordNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'سلّمها لصاحب الحساب بس، واطلب منه يغيرها من زرار حسابه.'**
+  String get savedPasswordNote;
+
+  /// No description provided for @changePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير كلمة السر'**
+  String get changePassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية'**
+  String get currentPassword;
+
+  /// No description provided for @newPasswordField.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديدة'**
+  String get newPasswordField;
+
+  /// No description provided for @confirmNewPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكّد كلمة السر الجديدة'**
+  String get confirmNewPassword;
+
+  /// No description provided for @passwordMinLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'6 حروف أو أرقام على الأقل'**
+  String get passwordMinLength;
+
+  /// No description provided for @passwordsDontMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمتين السر مش زي بعض'**
+  String get passwordsDontMatch;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتغيرت كلمة السر'**
+  String get passwordChanged;
+
+  /// No description provided for @changePasswordNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو نسيتها بعد كده، مسئول النظام يقدر يقولهالك.'**
+  String get changePasswordNote;
+
+  /// No description provided for @rejectCannotDeleteSelf.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش تحذف حسابك انت'**
+  String get rejectCannotDeleteSelf;
+
+  /// No description provided for @rejectLastSystemManager.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده آخر مسئول نظام، ومينفعش يتحذف'**
+  String get rejectLastSystemManager;
+
+  /// No description provided for @rejectConfirmMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكود اللي اتكتب مش هو كود الحساب'**
+  String get rejectConfirmMismatch;
+
+  /// No description provided for @rejectWrongPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الحالية غلط'**
+  String get rejectWrongPassword;
+
+  /// No description provided for @rejectSamePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة السر الجديدة هي نفس القديمة'**
+  String get rejectSamePassword;
+
+  /// No description provided for @rejectNoCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش نسخة محفوظة لكلمة سر الحساب ده (اتعمل قبل التحديث ده). اعمل إعادة تعيين.'**
+  String get rejectNoCopy;
 }
 
 class _AppLocalizationsDelegate

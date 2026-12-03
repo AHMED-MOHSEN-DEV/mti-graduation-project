@@ -26,9 +26,15 @@ class ReviewRequest {
     this.maxCredits,
     this.studentNote,
     this.notes = const [],
+    this.pendingStatus = RequestStatus.pendingAdvisor,
   });
 
-  factory ReviewRequest.fromJson(Map<String, dynamic> json) {
+  /// [pendingStatus]: الحالة اللي معناها إن الطلب منتظر قرار اللي بيشوفه
+  /// (المرشد `pending_advisor`، المعيد `pending_assistant`).
+  factory ReviewRequest.fromJson(
+    Map<String, dynamic> json, {
+    RequestStatus pendingStatus = RequestStatus.pendingAdvisor,
+  }) {
     final semester = Map<String, dynamic>.from(json['semester'] as Map);
     return ReviewRequest(
       requestId: json['request_id'] as int,
@@ -39,6 +45,7 @@ class ReviewRequest {
       advisorName: json['advisor_name'] as String?,
       advisorNote: _note(json['advisor_note']),
       coordinatorNote: _note(json['coordinator_note']),
+      pendingStatus: pendingStatus,
       studentNote: _note(json['student_note']),
       notes: [
         for (final n in json['notes'] as List? ?? const [])
@@ -98,8 +105,10 @@ class ReviewRequest {
   final int? maxCredits;
   final List<CartItem> items;
 
-  /// الطلب منتظر قرار المرشد.
-  bool get isPending => status == RequestStatus.pendingAdvisor;
+  final RequestStatus pendingStatus;
+
+  /// الطلب منتظر قرار اللي بيشوفه (المرشد أو المعيد).
+  bool get isPending => status == pendingStatus;
 
   bool get overLimit => maxCredits != null && totalCredits > maxCredits!;
 
@@ -127,6 +136,7 @@ enum RequestNoteKind {
   lowGpa('low_gpa'),
   warnings('warnings'),
   mayGraduate('may_graduate'),
+  assistant('assistant'),
   unknown('');
 
   const RequestNoteKind(this.dbValue);
@@ -154,6 +164,8 @@ class RequestNote {
     this.a,
     this.b,
     this.codes = const [],
+    this.text,
+    this.name,
   });
 
   factory RequestNote.fromJson(Map<String, dynamic> json) => RequestNote(
@@ -161,10 +173,16 @@ class RequestNote {
     a: json['a'] as num?,
     b: json['b'] as num?,
     codes: [for (final c in json['codes'] as List? ?? const []) c as String],
+    text: json['text'] as String?,
+    name: json['name'] as String?,
   );
 
   final RequestNoteKind kind;
   final num? a;
   final num? b;
   final List<String> codes;
+
+  /// ملاحظة المعيد واسمه (`kind = assistant`).
+  final String? text;
+  final String? name;
 }

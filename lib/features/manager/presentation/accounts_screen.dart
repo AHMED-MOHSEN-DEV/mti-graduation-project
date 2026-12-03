@@ -169,6 +169,12 @@ class _Body extends ConsumerWidget {
 
   Future<void> _edit(BuildContext context, WidgetRef ref, ManagedUser user) async {
     final saved = await showUserFormDialog(context, user: user);
+    if (saved == UserFormDialog.deleted && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.accountDeleted(user.fullName))));
+      return;
+    }
     if (saved == true && context.mounted) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
@@ -217,7 +223,7 @@ class _UserTile extends StatelessWidget {
           user.regulationCode == null
               ? user.programCode!
               : '${user.programCode} (${user.regulationCode})',
-        if (user.role == UserRole.coordinator)
+        if (user.role == UserRole.coordinator || user.role == UserRole.assistant)
           user.staffProgramIds.isEmpty
               ? context.l10n.allPrograms
               : user.staffProgramIds.map((id) => programCodes[id] ?? '$id').join(' + '),

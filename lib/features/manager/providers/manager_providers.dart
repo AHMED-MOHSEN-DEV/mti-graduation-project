@@ -127,6 +127,13 @@ class AccountActions {
   Future<AccountResult> resetPassword(String userId, {String? password}) =>
       _run(_repo.resetPassword(userId, password: password));
 
+  Future<DeleteImpact> deleteImpact(String userId) => _repo.fetchDeleteImpact(userId);
+
+  Future<String> deleteUser(String userId, String confirm) =>
+      _run(_repo.deleteUser(userId, confirm));
+
+  Future<RevealedPassword> revealPassword(String userId) => _repo.revealPassword(userId);
+
   Future<ImportReport> importUsers(
     List<Map<String, String>> rows, {
     required bool dryRun,

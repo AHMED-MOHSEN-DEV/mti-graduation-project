@@ -28,6 +28,8 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
 
   ReviewRequest get _request => widget.request;
 
+  bool get _assistant => ref.watch(isAssistantProvider);
+
   @override
   void dispose() {
     _note.dispose();
@@ -111,7 +113,10 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
       children: [
         RequestStudentHeader(request),
         const SizedBox(height: 12),
-        RequestStatusBanner(request, statusLabel: advisorStatusLabel),
+        RequestStatusBanner(
+          request,
+          statusLabel: _assistant ? assistantStatusLabel : advisorStatusLabel,
+        ),
         const SizedBox(height: 16),
         RequestCreditsCard(request),
         const SizedBox(height: 16),
@@ -130,14 +135,115 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             key: const Key('open-student'),
-            onPressed: () => context.push('/advisor/student/${request.studentId}'),
+            onPressed: () => context.push(
+                '${_assistant ? '/assistant' : '/advisor'}/student/${request.studentId}'),
             icon: const Icon(Icons.account_tree_outlined),
             label: Text(context.l10n.viewTheStudentsStudyPlan),
           ),
         ),
         const SizedBox(height: 8),
-        if (request.isPending) _decision(context) else _decided(context),
+        if (request.isPending && _assistant)
+          _assistantDecision(context)
+        else if (request.isPending)
+          _decision(context)
+        else
+          _decided(context),
       ],
+    );
+  }
+
+  Future<void> _forward() async {
+    final l10n = context.l10n;
+    final confirmed = await confirmAction(
+      context,
+      title: l10n.forwardToAdvisor,
+      message: l10n.forwardConfirm(_request.fullName),
+      confirmLabel: l10n.forwardToAdvisor,
+    );
+    if (!confirmed) return;
+    final note = _note.text.trim();
+    await _run(
+      () => ref
+          .read(advisingActionsProvider)
+          .approve(_request.requestId, note: note.isEmpty ? null : note),
+      l10n.forwardedToAdvisor,
+    );
+  }
+
+  Future<void> _returnToStudent() async {
+    final l10n = context.l10n;
+    final note = _note.text.trim();
+    if (note.isEmpty) {
+      setState(() => _noteError = l10n.writeWhatToFix);
+      return;
+    }
+    setState(() => _noteError = null);
+    final confirmed = await confirmAction(
+      context,
+      title: l10n.returnToStudent,
+      message: l10n.returnConfirm(_request.fullName),
+      confirmLabel: l10n.returnToStudent,
+    );
+    if (!confirmed) return;
+    await _run(
+      () => ref.read(advisingActionsProvider).reject(_request.requestId, note: note),
+      l10n.returnedWithYourNote,
+    );
+  }
+
+  /// المعيد: يبعته للمرشد أو يرجّعه للطالب بملاحظة.
+  Widget _assistantDecision(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.l10n.assistantsDecision, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('assistant-note'),
+              controller: _note,
+              minLines: 2,
+              maxLines: 4,
+              onChanged: (_) {
+                if (_noteError != null) setState(() => _noteError = null);
+              },
+              decoration: InputDecoration(
+                labelText: context.l10n.assistantNoteField,
+                helperText: context.l10n.assistantNoteHelper,
+                helperMaxLines: 2,
+                errorText: _noteError,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton.icon(
+                    key: const Key('forward'),
+                    style: AppTheme.primaryAction(context),
+                    onPressed: _busy ? null : _forward,
+                    icon: const Icon(Icons.send_outlined),
+                    label: Text(context.l10n.forwardToAdvisor),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('return'),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+                    onPressed: _busy ? null : _returnToStudent,
+                    icon: const Icon(Icons.undo),
+                    label: Text(context.l10n.returnToStudent),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 

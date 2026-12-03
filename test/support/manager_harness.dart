@@ -275,6 +275,33 @@ class FakeManagerRepository implements ManagerRepository {
     );
   }
 
+  /// نتيجة فحص الحذف، وكلمة السر المحفوظة (null = مفيش نسخة).
+  String impactResult = 'ok';
+  String? savedPassword = 'S4vedPw01';
+
+  @override
+  Future<DeleteImpact> fetchDeleteImpact(String userId) async => DeleteImpact(
+    result: impactResult,
+    grades: 5,
+    enrollments: 2,
+    advisees: userId == 'adv-1' ? 3 : 0,
+  );
+
+  @override
+  Future<String> deleteUser(String userId, String confirm) async {
+    calls.add('delete($userId, $confirm)');
+    if (result == 'ok') users.removeWhere((u) => u['id'] == userId);
+    return result;
+  }
+
+  @override
+  Future<RevealedPassword> revealPassword(String userId) async {
+    calls.add('reveal($userId)');
+    return savedPassword == null
+        ? const RevealedPassword(result: 'no_copy')
+        : RevealedPassword(result: 'ok', password: savedPassword);
+  }
+
   @override
   Future<AccountResult> resetPassword(String userId, {String? password}) async {
     calls.add('reset($userId)');

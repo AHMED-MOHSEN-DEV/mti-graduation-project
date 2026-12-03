@@ -48,9 +48,21 @@ class RegistrationRepository {
   Future<String> joinWaitlist(int sectionId) =>
       _call('join_waitlist', {'p_section': sectionId});
 
-  /// الملاحظة اختيارية وبتظهر للمرشد والمنسق مع الطلب.
-  Future<String> submitRequest({String? note}) =>
-      _call('submit_request', {'p_note': note});
+  /// المعيدين اللي الطالب يقدر يختار منهم (فاضية = الطلب بيروح للمرشد على طول).
+  Future<List<AssistantOption>> fetchAssistants() async {
+    final rows = await _client.rpc('my_assistants') as List;
+    return [
+      for (final row in rows)
+        AssistantOption.fromJson(Map<String, dynamic>.from(row as Map)),
+    ];
+  }
+
+  /// الملاحظة اختيارية وبتظهر للمعيد والمرشد والمنسق مع الطلب.
+  /// [assistantId]: المعيد اللي هيراجع الطلب الأول (مطلوب لو فيه معيدين لبرنامج الطالب).
+  Future<String> submitRequest({String? note, String? assistantId}) => _call(
+    'submit_request',
+    {'p_note': note, 'p_assistant': assistantId},
+  );
 
   Future<String> _call(String fn, [Map<String, dynamic>? params]) async =>
       await _client.rpc(fn, params: params) as String;

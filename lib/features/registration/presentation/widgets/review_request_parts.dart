@@ -335,6 +335,7 @@ String requestNoteText(BuildContext context, RequestNote n) {
       fmt(n.a),
       fmt(n.b),
     ),
+    RequestNoteKind.assistant => l10n.requestNoteAssistant(n.name ?? '', n.text ?? ''),
     RequestNoteKind.unknown => codes,
   };
 }

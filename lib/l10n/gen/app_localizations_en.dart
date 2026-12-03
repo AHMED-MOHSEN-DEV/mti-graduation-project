@@ -1368,7 +1368,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thePasswordIsShownOnly =>
-      'The password is shown only once and can\'t be retrieved later. Copy or write it down before closing; if it\'s lost, reset the password.';
+      'Copy the password and give it to the account owner. The system keeps an encrypted copy the system manager can show if it is forgotten, and the owner can change it from their account button.';
 
   @override
   String get done => 'Done';
@@ -3573,4 +3573,265 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editCapacity => 'Edit limit';
+
+  @override
+  String get roleAssistant => 'Teaching assistant';
+
+  @override
+  String get roleDescAssistant =>
+      'Review registration requests before the advisor: send them on, or return them to the student with your notes';
+
+  @override
+  String get waitingForTheAssistant => 'With the teaching assistant';
+
+  @override
+  String get yourRequestIsWithTheAssistant =>
+      'A teaching assistant is reviewing your request; then it goes to your academic advisor.';
+
+  @override
+  String get returnedByTheAssistant =>
+      'The teaching assistant returned your request. Fix what they pointed out and send it again.';
+
+  @override
+  String get assistantsNote => 'Teaching assistant\'s note';
+
+  @override
+  String get sentToTheAdvisorByYou => 'Sent to the advisor';
+
+  @override
+  String get returnedToTheStudent => 'Returned to the student';
+
+  @override
+  String get assistantsDecision => 'Your review';
+
+  @override
+  String get assistantNoteField => 'Note';
+
+  @override
+  String get assistantNoteHelper =>
+      'Optional when sending to the advisor (they see it), required when returning to the student';
+
+  @override
+  String get forwardToAdvisor => 'Send to the advisor';
+
+  @override
+  String get returnToStudent => 'Return to the student';
+
+  @override
+  String forwardConfirm(Object name) {
+    return '$name\'s request will go to their academic advisor.';
+  }
+
+  @override
+  String returnConfirm(Object name) {
+    return '$name will see your note, fix the request and send it again.';
+  }
+
+  @override
+  String get forwardedToAdvisor => 'The request was sent to the advisor';
+
+  @override
+  String get returnedWithYourNote =>
+      'The request was returned to the student with your note';
+
+  @override
+  String get writeWhatToFix => 'Tell the student what to fix';
+
+  @override
+  String get assistantToReview => 'Teaching assistant to review your request';
+
+  @override
+  String get chooseAnAssistant => 'Choose a teaching assistant';
+
+  @override
+  String get sendToTheAssistant => 'Send to the teaching assistant';
+
+  @override
+  String requestNoteAssistant(Object name, Object text) {
+    return 'Teaching assistant\'s note ($name): $text';
+  }
+
+  @override
+  String get rejectAssistantRequired =>
+      'Choose a teaching assistant to review your request';
+
+  @override
+  String get rejectAssistantNotFound =>
+      'This teaching assistant is not available for your program';
+
+  @override
+  String get rejectNoteRequired => 'Write a note for the student';
+
+  @override
+  String get sectionsListView => 'List';
+
+  @override
+  String get weeklyTimetable => 'Weekly timetable';
+
+  @override
+  String get chooseProgramForTimetable =>
+      'Choose a program to see its lectures and sections timetable';
+
+  @override
+  String get timetableEmpty =>
+      'No sections for this program\'s courses in this semester';
+
+  @override
+  String get allYears => 'All years';
+
+  @override
+  String get allTerms => 'Both terms';
+
+  @override
+  String timetableConflicts(Object count) {
+    return '$count clashes between courses of the same year and term (marked in red)';
+  }
+
+  @override
+  String conflictWith(Object codes) {
+    return 'Clashes with $codes';
+  }
+
+  @override
+  String get timetableEditHint =>
+      'Tap a meeting to edit its section and meetings';
+
+  @override
+  String sectionsWithoutMeetings(Object codes) {
+    return 'Sections without meetings: $codes';
+  }
+
+  @override
+  String get noDay => 'No meetings on this day';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String deleteAccountTitle(Object name) {
+    return '⚠️ Delete $name\'s account';
+  }
+
+  @override
+  String get deleteAccountWarning =>
+      'Deleting is permanent and cannot be undone. The account will be closed and this data removed:';
+
+  @override
+  String deleteImpactGrades(Object count) {
+    return '$count grades on the transcript';
+  }
+
+  @override
+  String deleteImpactEnrollments(Object count) {
+    return '$count booked courses this semester (their seats are released)';
+  }
+
+  @override
+  String deleteImpactRequests(Object count) {
+    return '$count registration requests';
+  }
+
+  @override
+  String deleteImpactWarnings(Object count) {
+    return '$count academic warnings';
+  }
+
+  @override
+  String deleteImpactAdvisees(Object count) {
+    return '$count advisees will be left without an advisor';
+  }
+
+  @override
+  String deleteImpactSections(Object count) {
+    return '$count sections they teach will have no instructor';
+  }
+
+  @override
+  String deleteImpactPendingReview(Object count) {
+    return '$count requests waiting for their review go straight to the advisor';
+  }
+
+  @override
+  String deleteImpactReviewed(Object count) {
+    return '$count requests they reviewed will no longer show their name';
+  }
+
+  @override
+  String get deleteImpactNothing =>
+      'Nothing is linked to this account besides its basic details.';
+
+  @override
+  String typeCodeToConfirm(Object code) {
+    return 'To confirm, type the account code: $code';
+  }
+
+  @override
+  String get deleteForever => 'Delete permanently';
+
+  @override
+  String accountDeleted(Object name) {
+    return '$name\'s account was deleted';
+  }
+
+  @override
+  String get showSavedPassword => 'Show password';
+
+  @override
+  String showSavedPasswordConfirm(Object name) {
+    return '$name\'s saved password will be shown. Viewing is logged under your name, so only do this when the owner forgot it and asked in person.';
+  }
+
+  @override
+  String get savedPassword => 'Saved password';
+
+  @override
+  String get savedPasswordNote =>
+      'Give it to the account owner only, and ask them to change it from their account button.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get newPasswordField => 'New password';
+
+  @override
+  String get confirmNewPassword => 'Confirm new password';
+
+  @override
+  String get passwordMinLength => 'At least 6 characters';
+
+  @override
+  String get passwordsDontMatch => 'The passwords don\'t match';
+
+  @override
+  String get passwordChanged => 'Password changed';
+
+  @override
+  String get changePasswordNote =>
+      'If you forget it later, the system manager can tell you.';
+
+  @override
+  String get rejectCannotDeleteSelf => 'You can\'t delete your own account';
+
+  @override
+  String get rejectLastSystemManager =>
+      'This is the last system manager and can\'t be deleted';
+
+  @override
+  String get rejectConfirmMismatch =>
+      'The typed code doesn\'t match the account code';
+
+  @override
+  String get rejectWrongPassword => 'The current password is wrong';
+
+  @override
+  String get rejectSamePassword =>
+      'The new password is the same as the old one';
+
+  @override
+  String get rejectNoCopy =>
+      'No saved copy for this account (created before this update). Reset its password.';
 }

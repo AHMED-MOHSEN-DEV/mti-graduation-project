@@ -21,6 +21,7 @@ import '../../features/courses/presentation/study_plan_screen.dart';
 import '../../features/manager/presentation/accounts_screen.dart';
 import '../../features/manager/presentation/data_screen.dart';
 import '../../features/manager/presentation/regulations_screen.dart';
+import '../../features/advising/presentation/assistant_shell.dart';
 import '../../features/auth/data/user_role.dart';
 import '../../features/teaching/presentation/schedule_screen.dart';
 import '../../features/teaching/presentation/teaching_sections_screen.dart';
@@ -43,6 +44,7 @@ abstract final class AppRoutes {
   static const coordinatorHome = '/coordinator';
   static const advisorHome = '/advisor';
   static const advisorStudents = '/advisor/students';
+  static const assistantHome = '/assistant';
 
   /// الدكتور بيرشد وبيدرّس: شعبه وجدوله في نفس حساب المرشد.
   static const advisorSections = '/advisor/sections';
@@ -118,6 +120,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       _studentRoutes(),
       _adminRoutes(),
       _advisorRoutes(),
+      _assistantRoutes(),
       _coordinatorRoutes(),
       GoRoute(
         path: '/advisor/section/:sectionId',
@@ -150,6 +153,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/advisor/student/:studentId',
+        builder: (context, state) =>
+            StudentDetailScreen(studentId: state.pathParameters['studentId']!),
+      ),
+      // المعيد: نفس صفحات المرشد للطلب وخطة الطالب
+      GoRoute(
+        path: '/assistant/request/:requestId',
+        builder: (context, state) => RequestDetailScreen(
+          requestId: int.tryParse(state.pathParameters['requestId']!),
+        ),
+      ),
+      GoRoute(
+        path: '/assistant/student/:studentId',
         builder: (context, state) =>
             StudentDetailScreen(studentId: state.pathParameters['studentId']!),
       ),
@@ -300,6 +315,22 @@ RouteBase _advisorRoutes() => StatefulShellRoute.indexedStack(
         GoRoute(
           path: AppRoutes.advisorSchedule,
           builder: (context, state) => const ScheduleScreen(),
+        ),
+      ],
+    ),
+  ],
+);
+
+/// شاشة المعيد: طلبات التسجيل اللي اختاروه يراجعها.
+RouteBase _assistantRoutes() => StatefulShellRoute.indexedStack(
+  builder: (context, state, navigationShell) =>
+      AssistantShell(navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: AppRoutes.assistantHome,
+          builder: (context, state) => const RequestsScreen(),
         ),
       ],
     ),

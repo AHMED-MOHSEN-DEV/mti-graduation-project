@@ -67,7 +67,16 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   Future<void> _submit(Registration registration) async {
     final l10n = context.l10n;
     // مبيتعملش dispose هنا: الحوار لسه بيقفل وبيستخدمه
-    final noteController = TextEditingController();
+    final noteController = TextEditingController(
+      text: registration.request?.studentNote ?? '',
+    );
+    // المعيد اللي هيراجع الطلب: اللي راجعه قبل كده، أو الوحيد المتاح
+    final assistants = ref.read(myAssistantsProvider).value ?? const [];
+    String? assistantId = assistants
+        .where((a) => a.id == registration.request?.assistantId)
+        .firstOrNull
+        ?.id;
+    if (assistants.length == 1) assistantId = assistants.single.id;
     final confirmed = await confirmAction(
       context,
       title: context.l10n.sendTheRequestToThe,
@@ -76,16 +85,41 @@ class _CartScreenState extends ConsumerState<CartScreen> {
         registration.totalCredits,
       ),
       confirmLabel: context.l10n.send,
-      extra: TextField(
-        key: const Key('request-note'),
-        controller: noteController,
-        maxLength: 500,
-        maxLines: 3,
-        minLines: 1,
-        decoration: InputDecoration(
-          labelText: context.l10n.noteToTheAdvisorOptional,
-          hintText: context.l10n.noteToTheAdvisorHint,
-        ),
+      extra: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (assistants.isNotEmpty) ...[
+            StatefulBuilder(
+              builder: (context, setLocal) => DropdownButtonFormField<String>(
+                key: const Key('request-assistant'),
+                initialValue: assistantId,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: context.l10n.assistantToReview,
+                  hintText: context.l10n.chooseAnAssistant,
+                ),
+                items: [
+                  for (final a in assistants)
+                    DropdownMenuItem(value: a.id, child: Text(a.fullName)),
+                ],
+                onChanged: (v) => setLocal(() => assistantId = v),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          TextField(
+            key: const Key('request-note'),
+            controller: noteController,
+            maxLength: 500,
+            maxLines: 3,
+            minLines: 1,
+            decoration: InputDecoration(
+              labelText: context.l10n.noteToTheAdvisorOptional,
+              hintText: context.l10n.noteToTheAdvisorHint,
+            ),
+          ),
+        ],
       ),
     );
     final note = noteController.text.trim();
@@ -93,7 +127,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     await _run(
       () => ref
           .read(registrationActionsProvider)
-          .submitRequest(note: note.isEmpty ? null : note),
+          .submitRequest(
+            note: note.isEmpty ? null : note,
+            assistantId: assistantId,
+          ),
       l10n.theRequestWasSentTo,
     );
   }
@@ -141,6 +178,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final summary = _Summary(
       registration: registration,
       busy: _busy,
+      toAssistant: (ref.watch(myAssistantsProvider).value ?? const []).isNotEmpty,
       onSubmit: () => _submit(registration),
     );
     final items = [
@@ -206,6 +244,7 @@ class _RequestBanner extends StatelessWidget {
 
   static String _description(RequestStatus status) => switch (status) {
     RequestStatus.draft => tr.yourRequestHasntBeenSent,
+    RequestStatus.pendingAssistant => tr.yourRequestIsWithTheAssistant,
     RequestStatus.pendingAdvisor => tr.yourRequestWasSentAnd,
     RequestStatus.pendingCoordinator => tr.theAcademicAdvisorApprovedYour,
     RequestStatus.approved => tr.yourRegistrationForThisSemester,
@@ -241,7 +280,18 @@ class _RequestBanner extends StatelessWidget {
                   style: theme.textTheme.titleSmall?.copyWith(color: color),
                 ),
                 const SizedBox(height: 2),
-                Text(_description(request.status)),
+                Text(
+                  request.returnedByAssistant
+                      ? context.l10n.returnedByTheAssistant
+                      : _description(request.status),
+                ),
+                if (request.assistantNote != null)
+                  _Note(
+                    request.assistantName == null
+                        ? context.l10n.assistantsNote
+                        : '${context.l10n.assistantsNote} (${request.assistantName})',
+                    request.assistantNote!,
+                  ),
                 if (request.advisorNote != null)
                   _Note(context.l10n.advisorsNote, request.advisorNote!),
                 if (request.coordinatorNote != null)
@@ -354,11 +404,15 @@ class _Summary extends StatelessWidget {
     required this.registration,
     required this.busy,
     required this.onSubmit,
+    this.toAssistant = false,
   });
 
   final Registration registration;
   final bool busy;
   final VoidCallback onSubmit;
+
+  /// فيه معيدين لبرنامج الطالب: الطلب بيروح للمعيد الأول.
+  final bool toAssistant;
 
   @override
   Widget build(BuildContext context) {
@@ -422,7 +476,11 @@ class _Summary extends StatelessWidget {
                       child: CircularProgressIndicator(strokeWidth: 2.5),
                     )
                   : const Icon(Icons.send),
-              label: Text(context.l10n.sendToTheAdvisor),
+              label: Text(
+                toAssistant
+                    ? context.l10n.sendToTheAssistant
+                    : context.l10n.sendToTheAdvisor,
+              ),
             ),
             if (!registration.canSubmit) ...[
               const SizedBox(height: 6),

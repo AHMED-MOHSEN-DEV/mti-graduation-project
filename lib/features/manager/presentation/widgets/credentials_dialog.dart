@@ -13,6 +13,7 @@ Future<void> showCredentialsDialog(
   required String code,
   required String password,
   String? name,
+  String? note,
 }) => showDialog<void>(
   context: context,
   builder: (context) {
@@ -35,7 +36,7 @@ Future<void> showCredentialsDialog(
             _CopyRow(label: context.l10n.password2, value: password),
             const SizedBox(height: 16),
             Text(
-              context.l10n.thePasswordIsShownOnly,
+              note ?? context.l10n.thePasswordIsShownOnly,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

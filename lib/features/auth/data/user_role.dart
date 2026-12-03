@@ -7,6 +7,9 @@ enum UserRole {
   coordinator('coordinator', '/coordinator'),
   admin('admin', '/admin', landing: '/admin/overview'),
 
+  /// المعيد: بيراجع طلب التسجيل قبل المرشد (الطالب بيختاره).
+  assistant('assistant', '/assistant'),
+
   /// بيشوف شاشات الأدمن كلها، وزيادة: الحسابات واللوائح ونقل البيانات.
   systemManager(
     'system_manager',
@@ -25,6 +28,7 @@ enum UserRole {
         advisor => tr.roleAdvisor,
         coordinator => tr.roleCoordinator,
         admin => tr.roleAdmin,
+        assistant => tr.roleAssistant,
         systemManager => tr.roleSystemManager,
       };
 

@@ -35,6 +35,7 @@ class SemesterInfo {
 
 enum RequestStatus {
   draft(UiStatus.inCart),
+  pendingAssistant(UiStatus.pending),
   pendingAdvisor(UiStatus.pending),
   pendingCoordinator(UiStatus.pending),
   approved(UiStatus.approved),
@@ -45,6 +46,7 @@ enum RequestStatus {
   /// الاسم بلغة التطبيق الحالية.
   String get label => switch (this) {
         draft => tr.notSentYet,
+        pendingAssistant => tr.waitingForTheAssistant,
         pendingAdvisor => tr.waitingForTheAcademicAdvisor,
         pendingCoordinator => tr.waitingForTheProgramCoordinator,
         approved => tr.approved2,
@@ -53,12 +55,32 @@ enum RequestStatus {
   final UiStatus uiStatus;
 
   static RequestStatus parse(String value) => switch (value) {
+        'pending_assistant' => pendingAssistant,
         'pending_advisor' => pendingAdvisor,
         'pending_coordinator' => pendingCoordinator,
         'approved' => approved,
         'rejected' => rejected,
         _ => draft,
       };
+}
+
+/// معيد ممكن الطالب يختاره يراجع طلبه (`my_assistants()`).
+class AssistantOption {
+  const AssistantOption({
+    required this.id,
+    required this.universityCode,
+    required this.fullName,
+  });
+
+  factory AssistantOption.fromJson(Map<String, dynamic> json) => AssistantOption(
+    id: json['assistant_id'] as String,
+    universityCode: json['university_code'] as String,
+    fullName: json['full_name'] as String,
+  );
+
+  final String id;
+  final String universityCode;
+  final String fullName;
 }
 
 class RegistrationRequest {
@@ -68,6 +90,10 @@ class RegistrationRequest {
     this.advisorNote,
     this.coordinatorNote,
     this.graduationExtraAllowed = false,
+    this.studentNote,
+    this.assistantId,
+    this.assistantName,
+    this.assistantNote,
   });
 
   factory RegistrationRequest.fromJson(Map<String, dynamic> json) =>
@@ -78,6 +104,10 @@ class RegistrationRequest {
         coordinatorNote: _note(json['coordinator_note']),
         graduationExtraAllowed:
             json['graduation_extra_allowed'] as bool? ?? false,
+        studentNote: _note(json['student_note']),
+        assistantId: json['assistant_id'] as String?,
+        assistantName: json['assistant_name'] as String?,
+        assistantNote: _note(json['assistant_note']),
       );
 
   final int id;
@@ -85,6 +115,18 @@ class RegistrationRequest {
   final String? advisorNote;
   final String? coordinatorNote;
   final bool graduationExtraAllowed;
+
+  /// ملاحظة الطالب وقت الإرسال (بتتملى تاني لو هيبعته تاني).
+  final String? studentNote;
+
+  /// المعيد اللي اختاره الطالب، وملاحظته (لو رجّعله الطلب).
+  final String? assistantId;
+  final String? assistantName;
+  final String? assistantNote;
+
+  /// المعيد رجّع الطلب للطالب يعدّله.
+  bool get returnedByAssistant =>
+      status == RequestStatus.draft && assistantNote != null;
 
   static String? _note(Object? value) {
     final text = (value as String?)?.trim();

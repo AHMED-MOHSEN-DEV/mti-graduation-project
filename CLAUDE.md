@@ -47,7 +47,12 @@
 - أي function جديدة في `public` لازم يتعملها `revoke execute ... from public, anon`، لأن Supabase بيدي الـ anon صلاحية تلقائيًا.
 
 ## الأدوار
-`student` · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` (مدير النظام) · `system_manager` (مسئول النظام)
+`student` · `assistant` (معيد) · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` (مدير النظام) · `system_manager` (مسئول النظام)
+
+- **المعيد `assistant`** (migration 39): بيراجع طلب التسجيل قبل المرشد. الطالب بيختار المعيد وقت الإرسال (`my_assistants()`: المعيدين اللي
+  `staff_programs` بتاعتهم فاضية أو فيها برنامجه)، ولو فيه معيدين لبرنامجه الاختيار إجباري (`assistant_required`). المعيد يا إما يرجّعه
+  للطالب بملاحظة (`draft` والأماكن محجوزة، والملاحظة إجبارية) يا إما يبعته للمرشد (`pending_advisor`)، وملاحظته بتظهر للمرشد أول ملاحظة
+  (`kind: 'assistant'`). شاشته `/assistant` (الطلبات بس)، وبيشوف خطة الطالب اللي طلبه عنده.
 
 - **مفيش دور منفصل لعضو هيئة التدريس** (migration 37): الدكتور هو `advisor`، بيرشد طلابه وبيدرّس شعبه من نفس الحساب
   (تبويبات المرشد: الطلبات، طلابي، شعبي، الجدول تحت `/advisor/...`). قيمة `instructor` لسه في الـ enum بتاع الداتابيز بس مش مستخدمة،
@@ -70,7 +75,7 @@
   وبعدين هو بيعمل باقي الحسابات من التطبيق. الحساب التجريبي `90004` بيتعمل من `15_dev_system_manager_account.sql`
   (للتطوير فقط، متشغلوش على نسخة الجامعة).
 
-مسار الطلب: الطالب يضيف مواد (draft) ← `submit_request` ← `pending_advisor` ← موافقة المرشد
+مسار الطلب: الطالب يضيف مواد (draft) ← `submit_request` ← `pending_assistant` (لو فيه معيدين لبرنامجه) ← المعيد يبعته ← `pending_advisor` ← موافقة المرشد
 ← `pending_coordinator` ← اعتماد المنسق ← `approved`. الرفض في أي مرحلة يرجّع الأماكن.
 
 ## الـ RPC functions
@@ -79,7 +84,11 @@
 | `add_course(p_section)` | طالب | `ok` أو كود رفض |
 | `remove_course(p_enrollment)` | طالب | `ok` / `dropped` / `withdrawn` / كود رفض |
 | `join_waitlist(p_section)` | طالب | `ok` / `section_not_full` / كود رفض |
-| `submit_request(p_note default null)` | طالب | `ok` / `no_draft_request` / `empty_request`. الملاحظة (500 حرف) بتتحفظ في `registration_requests.student_note` وبتظهر للمرشد والمنسق |
+| `submit_request(p_note default null, p_assistant default null)` | طالب | `ok` / `no_draft_request` / `empty_request` / `assistant_required` / `assistant_not_found`. الملاحظة (500 حرف) بتتحفظ في `registration_requests.student_note` وبتظهر للمعيد والمرشد والمنسق |
+| `my_assistants()` | طالب | المعيدين المتاحين لبرنامجه: `assistant_id, university_code, full_name` (فاضية = الطلب بيروح للمرشد على طول) |
+| `assistant_requests()` | معيد | الطلبات اللي اختاروه لها، بنفس شكل `advisor_requests()` |
+| `assistant_decide(p_request, p_forward, p_note)` | معيد | `ok` / `not_allowed` / `wrong_status` / `note_required` (الإرجاع محتاج ملاحظة) |
+| `change_my_password(p_current, p_new)` | الكل | `ok` / `wrong_password` / `weak_password` (أقل من 6) / `same_password`. من زرار الحساب في الشريط (`AccountBadge`) |
 | `advisor_decide(p_request, p_approve, p_note)` | مرشد | `ok` / `not_allowed` / `wrong_status` |
 | `allow_graduation_extra(p_request)` | مرشد | `ok` / `not_allowed` |
 | `coordinator_decide(p_request, p_approve, p_note)` | منسق/أدمن | `ok` / `not_allowed` / `wrong_status` |
@@ -121,6 +130,11 @@
 
 الشاشات: المنسق (`/coordinator`): نظرة عامة، الاعتماد، الطلاب، الشعب، الإنذارات. الأدمن (`/admin`): نفس شاشات المنسق + الفصول والشعب
 ومواعيدها + المتطلبات والدرجات. المرشد (`/advisor`): الطلبات بملاحظاتها، طلابه، وشعبه (`/advisor/sections`) وكشف طلابها لرصد الدرجات، وجدوله (`/advisor/schedule`).
+**جدول البرنامج الأسبوعي** (محاضرات / تمارين / معامل): في شاشة الشعب عند المنسق والأدمن زرار "قائمة / الجدول الأسبوعي"
+(`SectionsOrTimetable` و`ProgramTimetableView` في `coordination/presentation/widgets/program_timetable_view.dart`). بيختار برنامج وسنة وترم،
+وبيربط الشعب (`staff_sections`) بمكان المادة في الخطة (`admin_prerequisite_map(p_program)`) على الجهاز من غير migration.
+`buildTimetable` بيعلّم التعارض: ميعادين متداخلين لمادتين مختلفتين في نفس السنة والترم (شعبتين لنفس المادة عادي). الضغط على ميعاد
+عند الأدمن بيفتح تعديل الشعبة ومواعيدها، وعند المنسق تفاصيلها. ديسكتوب: جدول الأيام أعمدة (السبت للخميس)، موبايل: الأيام tabs.
 
 **ملاحظات الطلب** (`notes` في `advisor_requests()` و`coordinator_requests()`، من `_request_notes` الداخلية، ومعاها `student_note`):
 مصفوفة `{kind, a, b, codes}`: `over_limit` (a ساعات، b الحد) · `below_min` · `improvement` / `retake` (codes) ·
@@ -141,6 +155,9 @@
 | `sm_import_users(p_rows, p_dry_run)` | JSON: `{result, applied, dry_run, total, failed, rows:[{row, code, name, result, password}]}` |
 | `sm_update_user(p_user, p_name, p_phone, p_program, p_advisor, p_clear_advisor, p_status)` | `ok` / `user_not_found` / `invalid_status` / `not_a_student` / `has_records` (مينفعش يتغير برنامج طالب عنده درجات) / ... |
 | `sm_reset_password(p_user, p_password)` | صف: `result, initial_password` |
+| `sm_reveal_password(p_user)` | صف: `result, password, updated_at, source`. `no_copy` للحسابات اللي اتعملت قبل migration 41 ومتغيرتش. كل عرض بيتسجل في `private.password_reveals` |
+| `sm_user_delete_impact(p_user)` | JSON: `result` (`ok` / `cannot_delete_self` / `last_system_manager`) + الأعداد: `grades, enrollments, requests, warnings, advisees, sections, reviewed, pending_review` |
+| `sm_delete_user(p_user, p_confirm)` | حذف نهائي، و`p_confirm` لازم يساوي كود الحساب (`confirm_mismatch`). الطالب: أماكنه بترجع للشعب وبياناته بتتمسح. الموظف: طلابه وشعبه بيبقوا من غيره، والطلبات اللي عند المعيد بتروح للمرشد. بيتسجل في `account_deletions` (migration 40) |
 | `sm_save_regulation(..., p_max_low, p_low_threshold, p_max_summer_low)` / `sm_delete_regulation` | لائحة + حدود الساعات (`max_credits_default` 18، `max_credits_high` 21، `high_gpa_threshold` 3.0، `max_credits_summer` 9). اختياري (لائحة 2022): `max_credits_low` 14 لمعدل أقل من `low_gpa_threshold` (2.0)، و`max_credits_summer_low` 8 صيفًا لمعدل أقل من الحد العالي؛ فاضيين = الحدود العادية. اللائحة الجديدة بتبدأ **مسودة** |
 | `sm_set_regulation_published(p_id, p_published)` | `ok` / `not_found` / `empty_plan` (النشر محتاج برنامج له خطة). اللائحة غير المنشورة: طلابها مبيشوفوش خطة ولا مواد متاحة، والإضافة بترفض `regulation_not_published` |
 | `sm_create_regulation_package(p_regulation, p_program, p_rows, p_dry_run)` | معالج اللائحة: لائحة + برنامج + ورقة الخطة (مواد، مجموعات اختيارية، مكان كل مادة، متطلبات) في transaction واحدة. نفس شكل `sm_import_rows` + `plan_credits`/`program_credits`. أكواد زيادة: `course_differs` (كود موجود باسم أو ساعات مختلفة) و`credits_mismatch` (مجموع الخطة ≠ ساعات البرنامج) |
@@ -164,7 +181,12 @@
   الشائعة زي `STUDENT_CODE`) في `aliases` بتاعة كل `ImportSpec`، والسنة `2024-2025` والترم `1/2/3` بيتحولوا تلقائيًا. النماذج بتتحمل `.xlsx`.
   نقل بيانات الجامعة من Oracle: `docs/oracle_migration_guide.pdf` (استعلامات جاهزة وخطوات التصدير من SQL Developer).
 - كل الاستيرادات: فحص (`p_dry_run = true`) ثم تطبيق، وأي صف فيه مشكلة = ولا حاجة بتتضاف وبيرجع رقمه وسببه.
-- كلمات السر مبتتصدّرش. الحسابات الجديدة بتتعمل بكلمة سر عشوائية بترجع مرة واحدة، والموجودة بتتسيب زي ما هي.
+- كلمات السر مبتتصدّرش. الحسابات الجديدة بتتعمل بكلمة سر عشوائية، والموجودة بتتسيب زي ما هي.
+- **نسخة كلمة السر** (migration 41، طلب الكلية): أي إنشاء أو إعادة تعيين أو تغيير بيحفظ نسخة مشفرة (`pgp_sym_encrypt`) في
+  `private.password_copies`، والمفتاح في Supabase Vault (`password_copy_key`، بيتعمل لوحده أول مرة). الـ schema `private` مفيش لأي دور
+  من أدوار الـ API صلاحية عليها، ومسئول النظام بس بيعرضها (`sm_reveal_password`، زرار "عرض كلمة السر" في فورم الحساب بعد تنبيه).
+  عند النقل لسيرفر الجامعة لازم الـ Vault يتنقل بمفتاحه، وإلا النسخ القديمة متتفكش (الحل: إعادة تعيين).
+- **حذف حساب**: زرار "حذف الحساب" في فورم الحساب بيعرض ⚠️ اللي هيتمسح (`sm_user_delete_impact`) ومبيتفعلش غير لما يتكتب كود الحساب.
 - الشعب والمواعيد وطلبات التسجيل الحالية **مبتتنقلش** في النسخة الكاملة.
 - **اللوائح المتعددة:** كل برنامج تابع للائحة (2007: `COMM` 171 ساعة، 2022: `COMM22` 160 ساعة بمواد وأكواد مختلفة).
   مسئول النظام بيضيف لائحة كاملة من شاشة اللوائح بزرار "لائحة جديدة بخطتها" (شيت Excel أو CSV بصيغة `templates/regulation_2022_plan.csv`،
@@ -286,7 +308,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 38 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 39 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 41 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 42 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

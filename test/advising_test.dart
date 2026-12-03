@@ -1,5 +1,6 @@
 import 'package:course_registration/app.dart';
 import 'package:course_registration/features/advising/data/advising_models.dart';
+import 'package:course_registration/features/registration/data/registration.dart';
 import 'package:course_registration/features/registration/data/review_request.dart';
 import 'package:course_registration/features/advising/data/advising_repository.dart';
 import 'package:course_registration/features/advising/presentation/widgets/request_detail_view.dart';
@@ -110,7 +111,10 @@ Map<String, dynamic> studentJson({
 
 /// بيرجّع بيانات ثابتة ويسجل القرارات، وبيحدّث الحالة بعد القرار زي الداتابيز.
 class FakeAdvisingRepository implements AdvisingRepository {
-  FakeAdvisingRepository({this.result = 'ok'});
+  FakeAdvisingRepository({this.result = 'ok', this.assistant = false});
+
+  @override
+  final bool assistant;
 
   String result;
   final calls = <String>[];
@@ -152,8 +156,18 @@ class FakeAdvisingRepository implements AdvisingRepository {
   ];
 
   @override
-  Future<List<ReviewRequest>> fetchRequests() async =>
-      [for (final r in requests) ReviewRequest.fromJson(r)];
+  Future<List<ReviewRequest>> fetchRequests() async => [
+    for (final r in requests)
+      ReviewRequest.fromJson(
+        // عند المعيد: الطلبات المنتظرة حالتها pending_assistant
+        assistant && r['status'] == 'pending_advisor' && r['ta_decided'] != true
+            ? {...r, 'status': 'pending_assistant'}
+            : r,
+        pendingStatus: assistant
+            ? RequestStatus.pendingAssistant
+            : RequestStatus.pendingAdvisor,
+      ),
+  ];
 
   @override
   Future<List<AdvisedStudent>> fetchStudents() async =>
@@ -170,7 +184,12 @@ class FakeAdvisingRepository implements AdvisingRepository {
     calls.add('decide($requestId, $approve, $note)');
     if (result == 'ok') {
       final r = requests.firstWhere((r) => r['request_id'] == requestId);
-      r['status'] = approve ? 'pending_coordinator' : 'rejected';
+      if (assistant) {
+        r['status'] = approve ? 'pending_advisor' : 'draft';
+        r['ta_decided'] = true;
+      } else {
+        r['status'] = approve ? 'pending_coordinator' : 'rejected';
+      }
       r['advisor_note'] = note;
     }
     return result;
@@ -202,16 +221,20 @@ Future<FakeAdvisingRepository> pumpAdvisorApp(
   WidgetTester tester, {
   required Size size,
   String result = 'ok',
+  UserRole role = UserRole.advisor,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final repo = FakeAdvisingRepository(result: result);
+  final repo = FakeAdvisingRepository(
+    result: result,
+    assistant: role == UserRole.assistant,
+  );
   await tester.pumpWidget(ProviderScope(
     overrides: [
       sessionProvider.overrideWithValue(_session),
-      userRoleProvider.overrideWith((ref) => UserRole.advisor),
+      userRoleProvider.overrideWith((ref) => role),
       advisingRepositoryProvider.overrideWithValue(repo),
     ],
     child: const App(),
@@ -370,6 +393,68 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.calls, ['decide(2, true, null)']);
+  });
+
+  testWidgets('the TA returns a request with a note, or sends it to the advisor',
+      (tester) async {
+    final repo = await pumpAdvisorApp(
+      tester,
+      size: desktop,
+      role: UserRole.assistant,
+    );
+    // شاشة واحدة من غير تبويب "طلابي" ولا "شعبي"
+    expect(find.text('طلابي'), findsNothing);
+    await openRequest(tester, 'أحمد محسن');
+    final forward = find.byKey(const Key('forward'));
+    await tester.scrollUntilVisible(forward, 200,
+        scrollable: find
+            .descendant(of: find.byType(RequestDetailView), matching: find.byType(Scrollable))
+            .first);
+    expect(find.byKey(const Key('approve')), findsNothing);
+    expect(find.byKey(const Key('allow-extra')), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('return')));
+    await tester.pumpAndSettle();
+    // الإرجاع محتاج ملاحظة
+    await tester.tap(find.byKey(const Key('return')));
+    await tester.pumpAndSettle();
+    expect(find.text('اكتب للطالب يعدّل إيه'), findsOneWidget);
+    expect(repo.calls, isEmpty);
+
+    await tester.enterText(find.byKey(const Key('assistant-note')), 'شيل مادة');
+    await tester.tap(find.byKey(const Key('return')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'رجّعه للطالب')));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['decide(1, false, شيل مادة)']);
+    expect(find.text('اترجع الطلب للطالب بملاحظتك'), findsOneWidget);
+    // الـ snackbar بيغطي أزرار القرار تحت
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+
+    await openRequest(tester, 'منى حسن');
+    await tester.scrollUntilVisible(forward, 200,
+        scrollable: find
+            .descendant(of: find.byType(RequestDetailView), matching: find.byType(Scrollable))
+            .first);
+    await tester.ensureVisible(forward);
+    await tester.pumpAndSettle();
+    await tester.tap(forward);
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.widgetWithText(FilledButton, 'ابعته للمرشد')));
+    await tester.pumpAndSettle();
+    expect(repo.calls.last, 'decide(2, true, null)');
+    expect(find.text('اتبعت الطلب للمرشد'), findsOneWidget);
+
+    // اللي قرر فيها بتظهر في "تمت مراجعتها" بحالتها من وجهة نظره
+    await tester.tap(find.textContaining('تمت مراجعتها'));
+    await tester.pumpAndSettle();
+    expect(find.text('رجّعته للطالب'), findsWidgets);
+    expect(find.text('بعته للمرشد'), findsWidgets);
   });
 
   testWidgets('rejecting needs a reason that reaches the student', (tester) async {

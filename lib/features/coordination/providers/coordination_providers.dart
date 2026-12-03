@@ -178,6 +178,7 @@ final coordinationActionsProvider =
 
 /// نص حالة الطلب من وجهة نظر المنسق.
 String coordinatorStatusLabel(RequestStatus status) => switch (status) {
+      RequestStatus.pendingAssistant => tr.waitingForTheAssistant,
       RequestStatus.pendingAdvisor => tr.withTheAdvisor,
       RequestStatus.pendingCoordinator => tr.waitingForYourApproval,
       RequestStatus.approved => tr.approved2,

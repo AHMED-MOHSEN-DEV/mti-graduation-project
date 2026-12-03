@@ -2,6 +2,7 @@ import '../../registration/data/review_request.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/supabase/supabase_provider.dart';
+import '../../auth/data/user_role.dart';
 import '../../auth/providers/auth_providers.dart';
 import '../../courses/data/plan_course.dart';
 import '../../courses/providers/courses_providers.dart';
@@ -10,8 +11,16 @@ import '../data/advising_models.dart';
 import '../data/advising_repository.dart';
 import '../../../core/l10n/l10n.dart';
 
+/// المعيد بيشوف نفس شاشة الطلبات، بس بطلباته وقراره هو.
+final isAssistantProvider = Provider<bool>(
+  (ref) => ref.watch(userRoleProvider).value == UserRole.assistant,
+);
+
 final advisingRepositoryProvider = Provider<AdvisingRepository>(
-  (ref) => AdvisingRepository(ref.watch(supabaseClientProvider)),
+  (ref) => AdvisingRepository(
+    ref.watch(supabaseClientProvider),
+    assistant: ref.watch(isAssistantProvider),
+  ),
 );
 
 final advisorRequestsProvider = FutureProvider<List<ReviewRequest>>((ref) {
@@ -111,8 +120,17 @@ class AdvisingActions {
 final advisingActionsProvider =
     Provider<AdvisingActions>((ref) => AdvisingActions(ref));
 
+/// نص حالة الطلب من وجهة نظر المعيد.
+String assistantStatusLabel(RequestStatus status) => switch (status) {
+      RequestStatus.pendingAssistant => tr.waitingForYourReview,
+      RequestStatus.pendingAdvisor => tr.sentToTheAdvisorByYou,
+      RequestStatus.draft => tr.returnedToTheStudent,
+      _ => advisorStatusLabel(status),
+    };
+
 /// نص حالة الطلب من وجهة نظر المرشد.
 String advisorStatusLabel(RequestStatus status) => switch (status) {
+      RequestStatus.pendingAssistant => tr.waitingForTheAssistant,
       RequestStatus.pendingAdvisor => tr.waitingForYourReview,
       RequestStatus.pendingCoordinator => tr.approvedByAdvisorWithCoordinator,
       RequestStatus.approved => tr.approved2,

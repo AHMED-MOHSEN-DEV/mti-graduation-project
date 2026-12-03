@@ -6,6 +6,7 @@ import '../../../../core/l10n/l10n.dart';
 import '../../../../core/theme/brand.dart';
 import '../../data/user_role.dart';
 import '../../providers/auth_providers.dart';
+import 'change_password_dialog.dart';
 
 /// لون وأيقونة كل دور، عشان تعرف انت داخل بأنهي حساب من أول نظرة.
 extension UserRoleStyle on UserRole {
@@ -14,6 +15,7 @@ extension UserRoleStyle on UserRole {
     UserRole.advisor => Icons.supervisor_account_outlined,
     UserRole.coordinator => Icons.verified_user_outlined,
     UserRole.admin => Icons.admin_panel_settings_outlined,
+    UserRole.assistant => Icons.fact_check_outlined,
     UserRole.systemManager => Icons.build_circle_outlined,
   };
 
@@ -23,12 +25,14 @@ extension UserRoleStyle on UserRole {
     UserRole.advisor => const Color(0xFF2D6B66),
     UserRole.coordinator => const Color(0xFF6B3F8F),
     UserRole.admin => const Color(0xFFA94E08),
+    UserRole.assistant => const Color(0xFF2F7A4C),
     UserRole.systemManager => const Color(0xFFA12A2A),
   };
 }
 
 /// دور الحساب المفتوح واسم صاحبه في شريط العنوان.
 /// على الشاشات العريضة الاسم بيظهر جنب الدور، وعلى الموبايل بيظهر بالضغط المطوّل.
+/// الضغط عليه بيفتح قايمة الحساب (تغيير كلمة السر).
 class AccountBadge extends ConsumerWidget {
   const AccountBadge({super.key});
 
@@ -46,7 +50,7 @@ class AccountBadge extends ConsumerWidget {
         : role.color;
     final wide = !context.isMobile;
 
-    return Tooltip(
+    final badge = Tooltip(
       message: [
         role.labelAr,
         if (name != null && name.isNotEmpty) name,
@@ -90,6 +94,28 @@ class AccountBadge extends ConsumerWidget {
         ),
       ),
     );
+
+    return MenuAnchor(
+      menuChildren: [
+        MenuItemButton(
+          key: const Key('menu-change-password'),
+          leadingIcon: const Icon(Icons.password_outlined),
+          onPressed: () async {
+            final changed = await showChangePasswordDialog(context);
+            if (changed && context.mounted) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(context.l10n.passwordChanged)));
+            }
+          },
+          child: Text(tr.changePassword),
+        ),
+      ],
+      builder: (context, controller, _) => InkWell(
+        onTap: () => controller.isOpen ? controller.close() : controller.open(),
+        child: badge,
+      ),
+    );
   }
 }
 
@@ -100,6 +126,7 @@ extension UserRoleDescription on UserRole {
     UserRole.advisor => tr.roleDescAdvisor,
     UserRole.coordinator => tr.roleDescCoordinator,
     UserRole.admin => tr.roleDescAdmin,
+    UserRole.assistant => tr.roleDescAssistant,
     UserRole.systemManager => tr.roleDescSystemManager,
   };
 }

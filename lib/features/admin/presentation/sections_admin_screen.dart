@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/formatters.dart';
+import '../../coordination/data/coordination_models.dart';
+import '../../coordination/presentation/widgets/program_timetable_view.dart';
 import '../../coordination/presentation/widgets/staff_sections_view.dart';
 import '../data/semester_models.dart';
 import '../providers/operations_providers.dart';
@@ -20,11 +22,17 @@ class SectionsAdminScreen extends ConsumerWidget {
     final current = semesters.where((s) => s.isCurrent).firstOrNull;
     final selected = semesters.where((s) => s.id == (chosen ?? current?.id)).firstOrNull;
 
-    return StaffSectionsView(
+    final void Function(StaffSection)? edit = selected == null
+        ? null
+        : (s) => showSectionFormDialog(context, semesterId: selected.id, section: s);
+    return SectionsOrTimetable(
       semesterId: selected?.id,
-      onTap: selected == null
-          ? null
-          : (s) => showSectionFormDialog(context, semesterId: selected.id, section: s),
+      onTap: edit,
+      list: (header) => StaffSectionsView(
+        semesterId: selected?.id,
+        onTap: edit,
+        header: header,
+      ),
       header: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
         child: Wrap(

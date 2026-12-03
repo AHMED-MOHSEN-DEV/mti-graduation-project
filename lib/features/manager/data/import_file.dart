@@ -162,6 +162,8 @@ const _roleValues = {
   'مدير': 'admin',
   'مرشد أكاديمي': 'advisor',
   'دكتور': 'advisor',
+  'معيد': 'assistant',
+  'مدرس مساعد': 'assistant',
   'عضو هيئة تدريس': 'advisor',
 };
 
@@ -486,6 +488,7 @@ String credentialsCsv(Iterable<({String code, String name, String password})> ro
 /// أدوار الموظفين اللي ممكن تتضاف من التطبيق.
 const staffRoles = [
   UserRole.advisor,
+  UserRole.assistant,
   UserRole.coordinator,
   UserRole.admin,
   UserRole.systemManager,

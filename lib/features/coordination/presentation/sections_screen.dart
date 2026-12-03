@@ -4,16 +4,21 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/course_heading.dart';
 import '../../courses/presentation/widgets/meetings_list.dart';
 import '../data/coordination_models.dart';
+import 'widgets/program_timetable_view.dart';
 import 'widgets/staff_sections_view.dart';
 import '../../../core/l10n/l10n.dart';
 
-/// الشعب والسعة للمنسق: قراءة بس، والضغط على شعبة بيعرض تفاصيلها.
+/// الشعب والسعة للمنسق، أو جدول البرنامج الأسبوعي: قراءة بس، والضغط على شعبة بيعرض تفاصيلها.
 class SectionsScreen extends StatelessWidget {
   const SectionsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return StaffSectionsView(onTap: (s) => showSectionDetails(context, s));
+    void details(StaffSection s) => showSectionDetails(context, s);
+    return SectionsOrTimetable(
+      onTap: details,
+      list: (header) => StaffSectionsView(header: header, onTap: details),
+    );
   }
 }
 

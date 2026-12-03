@@ -45,9 +45,18 @@ class FakeRegistrationRepository implements RegistrationRepository {
     return result;
   }
 
+  List<AssistantOption> assistants = const [];
+
   @override
-  Future<String> submitRequest({String? note}) async {
-    calls.add(note == null ? 'submit_request()' : 'submit_request($note)');
+  Future<List<AssistantOption>> fetchAssistants() async => assistants;
+
+  @override
+  Future<String> submitRequest({String? note, String? assistantId}) async {
+    calls.add(
+      note == null && assistantId == null
+          ? 'submit_request()'
+          : 'submit_request(${note ?? ''}, ${assistantId ?? ''})',
+    );
     return result;
   }
 
@@ -370,6 +379,59 @@ void main() {
     await tester.pumpAndSettle();
     expect(repo.calls, ['submit_request()']);
     expect(find.textContaining('تم إرسال الطلب'), findsOneWidget);
+  });
+
+  testWidgets('with teaching assistants the request goes to the chosen one',
+      (tester) async {
+    final repo = await pumpStudentApp(
+      tester,
+      size: mobile,
+      extraOverrides: [
+        myAssistantsProvider.overrideWith(
+          (ref) => const [
+            AssistantOption(id: 'ta-1', universityCode: '70001', fullName: 'معيد أول'),
+            AssistantOption(id: 'ta-2', universityCode: '70002', fullName: 'معيد تاني'),
+          ],
+        ),
+      ],
+    );
+    await openTab(tester, 'طلبي');
+
+    await tester.scrollUntilVisible(find.text('إرسال للمعيد'), 200,
+        scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('إرسال للمعيد'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('request-assistant')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('معيد تاني').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إرسال'));
+    await tester.pumpAndSettle();
+    expect(repo.calls, ['submit_request(, ta-2)']);
+  });
+
+  testWidgets('a request returned by the TA shows the TA note', (tester) async {
+    final base = sampleRegistration();
+    await pumpStudentApp(
+      tester,
+      size: mobile,
+      registration: Registration(
+        semester: base.semester,
+        request: const RegistrationRequest(
+          id: 1,
+          status: RequestStatus.draft,
+          assistantId: 'ta-1',
+          assistantName: 'معيد أول',
+          assistantNote: 'شيل مادة',
+        ),
+        items: base.items,
+        totalCredits: base.totalCredits,
+        maxCredits: base.maxCredits,
+      ),
+    );
+    await openTab(tester, 'طلبي');
+    expect(find.text('المعيد رجّعلك الطلب. عدّل اللي قالك عليه وابعته تاني.'), findsOneWidget);
+    expect(find.textContaining('شيل مادة'), findsOneWidget);
   });
 
   testWidgets('removing a cart item asks for confirmation', (tester) async {

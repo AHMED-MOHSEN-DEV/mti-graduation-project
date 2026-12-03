@@ -1339,7 +1339,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thePasswordIsShownOnly =>
-      'كلمة السر بتظهر مرة واحدة فقط ولا يمكن استرجاعها لاحقًا. انسخها أو اكتبها قبل الإغلاق، ولو ضاعت اعمل إعادة تعيين.';
+      'انسخ كلمة السر وسلّمها لصاحب الحساب. النظام بيحتفظ بنسخة مشفرة يقدر مسئول النظام يعرضها لو اتنست، وصاحب الحساب يقدر يغيرها من زرار حسابه.';
 
   @override
   String get done => 'تم';
@@ -3528,4 +3528,258 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editCapacity => 'تعديل الحد';
+
+  @override
+  String get roleAssistant => 'المعيد';
+
+  @override
+  String get roleDescAssistant =>
+      'مراجعة طلبات التسجيل قبل المرشد: تبعتها له أو ترجّعها للطالب بملاحظاتك';
+
+  @override
+  String get waitingForTheAssistant => 'عند المعيد';
+
+  @override
+  String get yourRequestIsWithTheAssistant =>
+      'طلبك عند المعيد بيراجعه، وبعدها هيروح للمرشد الأكاديمي.';
+
+  @override
+  String get returnedByTheAssistant =>
+      'المعيد رجّعلك الطلب. عدّل اللي قالك عليه وابعته تاني.';
+
+  @override
+  String get assistantsNote => 'ملاحظة المعيد';
+
+  @override
+  String get sentToTheAdvisorByYou => 'بعته للمرشد';
+
+  @override
+  String get returnedToTheStudent => 'رجّعته للطالب';
+
+  @override
+  String get assistantsDecision => 'قرار المعيد';
+
+  @override
+  String get assistantNoteField => 'ملاحظة';
+
+  @override
+  String get assistantNoteHelper =>
+      'اختيارية لو بعته للمرشد (بتظهر له)، ومطلوبة لو رجّعته للطالب';
+
+  @override
+  String get forwardToAdvisor => 'ابعته للمرشد';
+
+  @override
+  String get returnToStudent => 'رجّعه للطالب';
+
+  @override
+  String forwardConfirm(Object name) {
+    return 'طلب $name هيروح للمرشد الأكاديمي بتاعه.';
+  }
+
+  @override
+  String returnConfirm(Object name) {
+    return '$name هيشوف ملاحظتك ويعدّل طلبه ويبعته تاني.';
+  }
+
+  @override
+  String get forwardedToAdvisor => 'اتبعت الطلب للمرشد';
+
+  @override
+  String get returnedWithYourNote => 'اترجع الطلب للطالب بملاحظتك';
+
+  @override
+  String get writeWhatToFix => 'اكتب للطالب يعدّل إيه';
+
+  @override
+  String get assistantToReview => 'المعيد اللي هيراجع طلبك';
+
+  @override
+  String get chooseAnAssistant => 'اختار معيد';
+
+  @override
+  String get sendToTheAssistant => 'إرسال للمعيد';
+
+  @override
+  String requestNoteAssistant(Object name, Object text) {
+    return 'ملاحظة المعيد ($name): $text';
+  }
+
+  @override
+  String get rejectAssistantRequired => 'لازم تختار معيد يراجع طلبك';
+
+  @override
+  String get rejectAssistantNotFound => 'المعيد ده مش متاح لبرنامجك';
+
+  @override
+  String get rejectNoteRequired => 'اكتب ملاحظة للطالب';
+
+  @override
+  String get sectionsListView => 'قائمة';
+
+  @override
+  String get weeklyTimetable => 'الجدول الأسبوعي';
+
+  @override
+  String get chooseProgramForTimetable =>
+      'اختار برنامج عشان تشوف جدول محاضراته وسكاشنه';
+
+  @override
+  String get timetableEmpty => 'مفيش شعب لمواد البرنامج ده في الفصل ده';
+
+  @override
+  String get allYears => 'كل السنين';
+
+  @override
+  String get allTerms => 'الترمين';
+
+  @override
+  String timetableConflicts(Object count) {
+    return 'فيه $count تعارض بين مواد نفس السنة والترم (متعلّم باللون الأحمر)';
+  }
+
+  @override
+  String conflictWith(Object codes) {
+    return 'متعارضة مع $codes';
+  }
+
+  @override
+  String get timetableEditHint =>
+      'اضغط على أي ميعاد عشان تعدّل الشعبة ومواعيدها';
+
+  @override
+  String sectionsWithoutMeetings(Object codes) {
+    return 'شعب من غير مواعيد: $codes';
+  }
+
+  @override
+  String get noDay => 'مفيش مواعيد اليوم ده';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String deleteAccountTitle(Object name) {
+    return '⚠️ حذف حساب $name';
+  }
+
+  @override
+  String get deleteAccountWarning =>
+      'الحذف نهائي ومفيش رجوع فيه. الحساب هيتقفل وبياناته دي هتتمسح:';
+
+  @override
+  String deleteImpactGrades(Object count) {
+    return '$count درجة في الكشف';
+  }
+
+  @override
+  String deleteImpactEnrollments(Object count) {
+    return '$count مادة محجوزة في الترم الحالي (أماكنها هترجع للشعب)';
+  }
+
+  @override
+  String deleteImpactRequests(Object count) {
+    return '$count طلب تسجيل';
+  }
+
+  @override
+  String deleteImpactWarnings(Object count) {
+    return '$count إنذار أكاديمي';
+  }
+
+  @override
+  String deleteImpactAdvisees(Object count) {
+    return '$count طالب في إشرافه هيبقوا من غير مرشد';
+  }
+
+  @override
+  String deleteImpactSections(Object count) {
+    return '$count شعبة بيدرّسها هتبقى من غير مدرس';
+  }
+
+  @override
+  String deleteImpactPendingReview(Object count) {
+    return '$count طلب مستني مراجعته هيروح للمرشد على طول';
+  }
+
+  @override
+  String deleteImpactReviewed(Object count) {
+    return '$count طلب راجعه هيفضل من غير اسمه';
+  }
+
+  @override
+  String get deleteImpactNothing =>
+      'مفيش بيانات مرتبطة بالحساب غير بياناته الأساسية.';
+
+  @override
+  String typeCodeToConfirm(Object code) {
+    return 'للتأكيد اكتب كود الحساب: $code';
+  }
+
+  @override
+  String get deleteForever => 'احذف نهائيًا';
+
+  @override
+  String accountDeleted(Object name) {
+    return 'اتمسح حساب $name';
+  }
+
+  @override
+  String get showSavedPassword => 'عرض كلمة السر';
+
+  @override
+  String showSavedPasswordConfirm(Object name) {
+    return 'هتظهر كلمة سر $name المحفوظة. العرض بيتسجل باسمك، فاعرضها بس لو صاحب الحساب نسيها وطلبها بنفسه.';
+  }
+
+  @override
+  String get savedPassword => 'كلمة السر المحفوظة';
+
+  @override
+  String get savedPasswordNote =>
+      'سلّمها لصاحب الحساب بس، واطلب منه يغيرها من زرار حسابه.';
+
+  @override
+  String get changePassword => 'تغيير كلمة السر';
+
+  @override
+  String get currentPassword => 'كلمة السر الحالية';
+
+  @override
+  String get newPasswordField => 'كلمة السر الجديدة';
+
+  @override
+  String get confirmNewPassword => 'أكّد كلمة السر الجديدة';
+
+  @override
+  String get passwordMinLength => '6 حروف أو أرقام على الأقل';
+
+  @override
+  String get passwordsDontMatch => 'كلمتين السر مش زي بعض';
+
+  @override
+  String get passwordChanged => 'اتغيرت كلمة السر';
+
+  @override
+  String get changePasswordNote =>
+      'لو نسيتها بعد كده، مسئول النظام يقدر يقولهالك.';
+
+  @override
+  String get rejectCannotDeleteSelf => 'مينفعش تحذف حسابك انت';
+
+  @override
+  String get rejectLastSystemManager => 'ده آخر مسئول نظام، ومينفعش يتحذف';
+
+  @override
+  String get rejectConfirmMismatch => 'الكود اللي اتكتب مش هو كود الحساب';
+
+  @override
+  String get rejectWrongPassword => 'كلمة السر الحالية غلط';
+
+  @override
+  String get rejectSamePassword => 'كلمة السر الجديدة هي نفس القديمة';
+
+  @override
+  String get rejectNoCopy =>
+      'مفيش نسخة محفوظة لكلمة سر الحساب ده (اتعمل قبل التحديث ده). اعمل إعادة تعيين.';
 }

@@ -105,11 +105,13 @@ class _RequestsPane extends ConsumerWidget {
                     itemBuilder: (context, i) => _RequestCard(
                       shown[i],
                       selected: shown[i].requestId == selectedId,
+                      assistant: ref.watch(isAssistantProvider),
                       onTap: () => sideBySide
                           ? ref
                               .read(selectedRequestIdProvider.notifier)
                               .set(shown[i].requestId)
-                          : context.push('/advisor/request/${shown[i].requestId}'),
+                          : context.push(
+                              '${ref.read(isAssistantProvider) ? '/assistant' : '/advisor'}/request/${shown[i].requestId}'),
                     ),
                   ),
           ),
@@ -141,9 +143,15 @@ class _RequestsPane extends ConsumerWidget {
 }
 
 class _RequestCard extends StatelessWidget {
-  const _RequestCard(this.request, {required this.selected, required this.onTap});
+  const _RequestCard(
+    this.request, {
+    required this.selected,
+    required this.onTap,
+    this.assistant = false,
+  });
 
   final ReviewRequest request;
+  final bool assistant;
   final bool selected;
   final VoidCallback onTap;
 
@@ -181,7 +189,9 @@ class _RequestCard extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   StatusBadge(request.status.uiStatus,
-                      label: advisorStatusLabel(request.status)),
+                      label: assistant
+                          ? assistantStatusLabel(request.status)
+                          : advisorStatusLabel(request.status)),
                   Text(
                     request.maxCredits == null
                         ? creditsLabel(request.totalCredits)

@@ -37,6 +37,12 @@ class AuthRepository {
 
   Future<void> signOut() => _client.auth.signOut();
 
+  /// تغيير كلمة سر الحساب نفسه بعد كتابة الحالية (`change_my_password`).
+  /// النظام بيحتفظ بنسخة مشفرة يقدر مسئول النظام يعرضها لو اتنست.
+  Future<String> changeMyPassword({required String current, required String next}) async =>
+      await _client.rpc('change_my_password',
+          params: {'p_current': current, 'p_new': next}) as String;
+
   /// اسم المستخدم الحالي من `profiles`.
   Future<String?> fetchFullName() async {
     final userId = _client.auth.currentUser?.id;

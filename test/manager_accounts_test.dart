@@ -344,6 +344,80 @@ void main() {
     expect(find.text('Rs3tPw0rd9'), findsOneWidget);
   });
 
+  testWidgets('deleting an account warns, shows what goes, and needs the code',
+      (tester) async {
+    final env = await pumpManagerApp(tester, size: desktop);
+
+    await tester.tap(find.text('طالب تجريبي 2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-user')));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byKey(const Key('delete-user-dialog'));
+    expect(dialog, findsOneWidget);
+    expect(find.textContaining('5 درجة'), findsOneWidget);
+    expect(find.textContaining('أماكنها هترجع'), findsOneWidget);
+    final confirm = find.byKey(const Key('delete-user-confirm'));
+    expect(tester.widget<ButtonStyleButton>(confirm).onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('delete-confirm-code')), '20260001');
+    await tester.pump();
+    expect(tester.widget<ButtonStyleButton>(confirm).onPressed, isNull);
+
+    await tester.enterText(find.byKey(const Key('delete-confirm-code')), '20260002');
+    await tester.pump();
+    await tester.tap(confirm);
+    await tester.pumpAndSettle();
+
+    expect(env.repo.calls, ['delete(stu-2, 20260002)']);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.text('اتمسح حساب طالب تجريبي 2'), findsOneWidget);
+    expect(find.text('طالب تجريبي 2'), findsNothing);
+  });
+
+  testWidgets('an account that cannot be deleted says why', (tester) async {
+    final env = await pumpManagerApp(tester, size: desktop);
+    env.repo.impactResult = 'cannot_delete_self';
+
+    await tester.tap(find.text('طالب تجريبي 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('delete-user')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('delete-blocked')), findsOneWidget);
+    expect(find.byKey(const Key('delete-confirm-code')), findsNothing);
+    expect(
+      tester.widget<ButtonStyleButton>(find.byKey(const Key('delete-user-confirm'))).onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets('the saved password is shown after a warning', (tester) async {
+    final env = await pumpManagerApp(tester, size: desktop);
+
+    await tester.tap(find.text('طالب تجريبي 2'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('reveal-password')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('العرض بيتسجل باسمك'), findsOneWidget);
+    expect(env.repo.calls, isEmpty);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'عرض كلمة السر'));
+    await tester.pumpAndSettle();
+    expect(env.repo.calls, ['reveal(stu-2)']);
+    expect(find.text('S4vedPw01'), findsOneWidget);
+    await tester.tap(find.text('تم'));
+    await tester.pumpAndSettle();
+
+    // حساب قديم من غير نسخة
+    env.repo.savedPassword = null;
+    await tester.tap(find.byKey(const Key('reveal-password')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'عرض كلمة السر'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مفيش نسخة محفوظة'), findsOneWidget);
+  });
+
   testWidgets('import: check, then import, then save the credentials',
       (tester) async {
     final env = await pumpManagerApp(

@@ -68,6 +68,28 @@ class ManagerRepository {
     return _account(rows);
   }
 
+  /// اللي هيتمسح أو يتأثر لو الحساب اتحذف.
+  Future<DeleteImpact> fetchDeleteImpact(String userId) async {
+    final json = await _client.rpc('sm_user_delete_impact', params: {'p_user': userId});
+    return DeleteImpact.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
+  /// حذف نهائي. [confirm] لازم يساوي كود الحساب.
+  Future<String> deleteUser(String userId, String confirm) async =>
+      await _client.rpc('sm_delete_user',
+          params: {'p_user': userId, 'p_confirm': confirm}) as String;
+
+  /// كلمة السر المحفوظة (مشفرة في الداتابيز، والعرض بيتسجل).
+  Future<RevealedPassword> revealPassword(String userId) async {
+    final rows = await _client.rpc('sm_reveal_password', params: {'p_user': userId}) as List;
+    final row = Map<String, dynamic>.from(rows.first as Map);
+    return RevealedPassword(
+      result: row['result'] as String,
+      password: row['password'] as String?,
+      updatedAt: row['updated_at'] == null ? null : DateTime.parse(row['updated_at'] as String),
+    );
+  }
+
   /// استيراد جماعي. لو [dryRun] بيجرّب من غير ما يضيف حاجة.
   Future<ImportReport> importUsers(
     List<Map<String, String>> rows, {

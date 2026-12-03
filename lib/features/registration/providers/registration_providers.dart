@@ -15,6 +15,11 @@ final registrationProvider = FutureProvider<Registration>((ref) {
   return ref.watch(registrationRepositoryProvider).fetchRegistration();
 });
 
+final myAssistantsProvider = FutureProvider<List<AssistantOption>>((ref) {
+  ref.watch(dataScopeProvider);
+  return ref.watch(registrationRepositoryProvider).fetchAssistants();
+});
+
 final academicSummaryProvider = FutureProvider<AcademicSummary>((ref) {
   ref.watch(dataScopeProvider);
   return ref.watch(registrationRepositoryProvider).fetchAcademicSummary();
@@ -37,8 +42,8 @@ class RegistrationActions {
   Future<String> joinWaitlist(int sectionId) =>
       _run(_repo.joinWaitlist(sectionId));
 
-  Future<String> submitRequest({String? note}) =>
-      _run(_repo.submitRequest(note: note));
+  Future<String> submitRequest({String? note, String? assistantId}) =>
+      _run(_repo.submitRequest(note: note, assistantId: assistantId));
 
   Future<String> _run(Future<String> action) async {
     try {

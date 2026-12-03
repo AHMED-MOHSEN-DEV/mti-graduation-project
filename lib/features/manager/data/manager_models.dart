@@ -348,3 +348,60 @@ class AssignReport {
 
   bool get ok => result == 'ok';
 }
+
+/// اللي هيتأثر لو الحساب اتحذف (`sm_user_delete_impact`).
+class DeleteImpact {
+  const DeleteImpact({
+    required this.result,
+    this.grades = 0,
+    this.enrollments = 0,
+    this.requests = 0,
+    this.warnings = 0,
+    this.advisees = 0,
+    this.sections = 0,
+    this.reviewed = 0,
+    this.pendingReview = 0,
+  });
+
+  factory DeleteImpact.fromJson(Map<String, dynamic> json) {
+    int n(String key) => (json[key] as num?)?.toInt() ?? 0;
+    return DeleteImpact(
+      result: json['result'] as String,
+      grades: n('grades'),
+      enrollments: n('enrollments'),
+      requests: n('requests'),
+      warnings: n('warnings'),
+      advisees: n('advisees'),
+      sections: n('sections'),
+      reviewed: n('reviewed'),
+      pendingReview: n('pending_review'),
+    );
+  }
+
+  /// `ok` أو سبب إن الحساب مينفعش يتحذف (`cannot_delete_self` / `last_system_manager` / ...).
+  final String result;
+  final int grades;
+  final int enrollments;
+  final int requests;
+  final int warnings;
+  final int advisees;
+  final int sections;
+  final int reviewed;
+  final int pendingReview;
+
+  bool get ok => result == 'ok';
+
+  bool get isEmpty =>
+      grades + enrollments + requests + warnings + advisees + sections + reviewed + pendingReview == 0;
+}
+
+/// كلمة السر المحفوظة لحساب (`sm_reveal_password`).
+class RevealedPassword {
+  const RevealedPassword({required this.result, this.password, this.updatedAt});
+
+  final String result;
+  final String? password;
+  final DateTime? updatedAt;
+
+  bool get ok => result == 'ok';
+}

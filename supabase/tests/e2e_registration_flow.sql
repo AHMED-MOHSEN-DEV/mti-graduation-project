@@ -5,9 +5,11 @@
 -- 1) مسئول النظام: لائحة بخطتها (عدد مواد غلط → course_count_mismatch، ثم فحص، ثم إنشاء) ونشرها، وحساب طالب
 -- 2) الأدمن: شعبتين ومواعيدهم في الترم الحالي
 -- 3) الطالب: المواد المتاحة، إضافة، إرسال
--- 4) المرشد: بيشوف الطلب بملاحظاته وملاحظة الطالب ويوافق  5) المنسق: اعتماد نهائي  6) الطالب: approved والمواد enrolled
+-- 3t) المعيد (migration 39): الطالب لازم يختار معيد، المعيد بيرجّع الطلب بملاحظة ثم بيبعته للمرشد
+-- 4) المرشد: بيشوف الطلب بملاحظاته (أولها ملاحظة المعيد) وملاحظة الطالب ويوافق  5) المنسق: اعتماد نهائي  6) الطالب: approved والمواد enrolled
 -- 7) الدكتور (هو المرشد؛ مفيش دور منفصل لعضو هيئة التدريس): كشف شعبته ورصد درجة
 -- 8) عدد طلاب المرشد: لما يكمل، تعيين طالب جديد ليه بيترفض advisor_full، والتوزيع التلقائي بيلاقي مكان عند غيره
+-- 9) الطالب بيغيّر كلمة سره ومسئول النظام بيشوف النسخة المحفوظة، وحذف حساب بتأكيد الكود (المقعد بيرجع)
 -- وفي كل خطوة: الأدوار التانية بترجع not_allowed (مسئول النظام مبيعملش شعب ولا بيعتمد، الأدمن مبيعملش حسابات، ...)
 --
 -- النتيجة المتوقعة: كل السطور ok / not_allowed زي المكتوب جنبها، و status=approved في الآخر.
@@ -25,7 +27,7 @@ declare
     v_j    jsonb;
     v_t    text;
     v_reg  int; v_prog int; v_c1 int; v_c2 int; v_s1 int; v_s2 int;
-    v_stu  uuid; v_req int;
+    v_stu  uuid; v_req int; v_ta uuid;
     v_rows jsonb := '[
       {"code":"TST 101","title":"E2E Course One","credits":"3","year":"1","term":"1"},
       {"code":"TST 102","title":"E2E Course Two","credits":"3","year":"1","term":"1"}]';
@@ -53,6 +55,9 @@ begin
     select * into r from sm_create_user('99990001', 'طالب تجربة', 'student', v_prog, v_adv, null, 'Test#2026pass');
     v_stu := r.created_id;
     v_log := v_log || E'\n1f create student (ok): ' || r.result;
+    select * into r from sm_create_user('99990009', 'معيد تجربة', 'assistant', null, null, null, 'Test#2026pass');
+    v_ta := r.created_id;
+    v_log := v_log || E'\n1g create a TA for the program (ok/ok): ' || r.result || '/' || sm_set_staff_programs(v_ta, array[v_prog]);
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
     select result, saved_id into v_t, v_s1 from admin_save_section(null, v_sem, v_c1, 1, 30, v_ins);
@@ -70,14 +75,35 @@ begin
     v_log := v_log || E'\n3b add (ok/ok, then already_registered): ' || add_course(v_s1) || '/' || add_course(v_s2) || ', ' || add_course(v_s1);
     v_j := my_registration();
     v_log := v_log || E'\n3c student approves own request (not_allowed): ' || coordinator_decide((v_j->'request'->>'id')::int, true, null);
-    v_log := v_log || E'\n3d submit (ok): ' || submit_request('محتاج المادتين دول الترم ده');
+    v_log := v_log || E'\n3d submit without a TA (assistant_required), TAs offered (99990009): '
+          || submit_request('محتاج المادتين دول الترم ده')
+          || ' ' || (select string_agg(university_code, ',') from my_assistants())
+          || E'\n3d2 submit to the TA (ok): ' || submit_request('محتاج المادتين دول الترم ده', v_ta);
     v_req := (my_registration()->'request'->>'id')::int;
     v_log := v_log || E'\n3e other students visible (0): ' || (select count(*) from students where id <> v_stu);
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_adv, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n3f advisor does not see it while with the TA (0): '
+          || (select count(*) from advisor_requests() where request_id = v_req)
+          || ', decides (wrong_status): ' || advisor_decide(v_req, true, null);
+
+    perform set_config('request.jwt.claims', json_build_object('sub', v_ta, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n3t1 TA sees it (1), returns without a note (note_required): '
+          || (select count(*) from assistant_requests() where request_id = v_req) || ' '
+          || assistant_decide(v_req, false, ' ')
+          || E'\n3t2 TA returns it with a note (ok): ' || assistant_decide(v_req, false, 'شيل مادة وزوّد التانية');
+    perform set_config('request.jwt.claims', json_build_object('sub', v_stu, 'role', 'authenticated')::text, true);
+    v_j := my_registration();
+    v_log := v_log || E'\n3t3 student sees draft + the TA note: ' || (v_j->'request'->>'status') || ' / '
+          || (v_j->'request'->>'assistant_note') || E'\n3t4 resubmits to the TA (ok): '
+          || submit_request('محتاج المادتين دول الترم ده', v_ta);
+    perform set_config('request.jwt.claims', json_build_object('sub', v_ta, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n3t5 TA forwards to the advisor (ok), twice (wrong_status): '
+          || assistant_decide(v_req, true, 'تمام') || ' ' || assistant_decide(v_req, true, null);
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adv, 'role', 'authenticated')::text, true);
     v_log := v_log || E'\n4a advisor final approval (not_allowed): ' || coordinator_decide(v_req, true, null);
     select a.student_note, jsonb_array_length(a.notes) into v_t, v_n from advisor_requests() a where a.request_id = v_req;
-    v_log := v_log || E'\n4a2 advisor sees the student note and the computed notes (note, may_graduate): '
+    v_log := v_log || E'\n4a2 advisor sees the student note and the computed notes (note, assistant,may_graduate): '
           || coalesce(v_t, '-') || ' / '
           || (select string_agg(x->>'kind', ',') from advisor_requests() a, jsonb_array_elements(a.notes) x
               where a.request_id = v_req);
@@ -126,6 +152,30 @@ begin
     v_log := v_log || (sm_assign_advisees(v_adv, array['99990005'], false)->>'result');
     perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
     v_log := v_log || E'\n8f admin sets a capacity (not_allowed): ' || sm_set_advisor_capacity(v_adv, 5);
+
+
+    -- 9) كلمة السر (migration 41) والحذف (migration 40)
+    perform set_config('request.jwt.claims', json_build_object('sub', v_stu, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n9a student changes password: wrong current (wrong_password), then ok: '
+          || change_my_password('nope', 'E2e#newpass') || ', ' || change_my_password('Test#2026pass', 'E2e#newpass');
+    v_log := v_log || E'\n9b student reveals a password (not_allowed): ' || (select result from sm_reveal_password(v_stu));
+    perform set_config('request.jwt.claims', json_build_object('sub', v_sm, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n9c system manager sees the new one (ok true): '
+          || (select result || ' ' || (password = 'E2e#newpass')::text from sm_reveal_password(v_stu));
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n9d admin deletes an account (not_allowed): ' || sm_delete_user(v_stu, '99990001');
+    perform set_config('request.jwt.claims', json_build_object('sub', v_sm, 'role', 'authenticated')::text, true);
+    v_j := sm_user_delete_impact(v_stu);
+    v_log := v_log || E'\n9e impact of the student (ok, grades 1, enrollments 2): '
+          || (v_j->>'result') || ', ' || (v_j->>'grades') || ', ' || (v_j->>'enrollments');
+    v_log := v_log || E'\n9f own account (cannot_delete_self), wrong code (confirm_mismatch): '
+          || sm_delete_user(v_sm, 'sysmanager') || ', ' || sm_delete_user(v_stu, '99990009');
+    select enrolled_count into v_n from sections where id = v_s1;
+    v_log := v_log || E'\n9g delete the student and the TA (ok/ok), seat released (1 less): '
+          || sm_delete_user(v_stu, '99990001') || '/' || sm_delete_user(v_ta, '99990009');
+    -- سطر لوحده: الـ subquery في نفس الـ statement بيشوف الحالة قبل الحذف
+    v_log := v_log || ', ' || v_n || '->' || (select enrolled_count from sections where id = v_s1)
+          || ', left: ' || (select count(*) from profiles where id in (v_stu, v_ta));
 
     raise exception 'E2E RESULT (rolled back):%', v_log;
 end;
