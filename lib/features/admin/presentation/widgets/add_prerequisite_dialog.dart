@@ -15,11 +15,10 @@ typedef NewPrerequisite = ({PrerequisiteCandidate course, String minGrade});
 Future<NewPrerequisite?> showAddPrerequisiteDialog(
   BuildContext context,
   CoursePrerequisites course,
-) =>
-    showDialog<NewPrerequisite>(
-      context: context,
-      builder: (context) => _AddPrerequisiteDialog(course),
-    );
+) => showDialog<NewPrerequisite>(
+  context: context,
+  builder: (context) => _AddPrerequisiteDialog(course),
+);
 
 class _AddPrerequisiteDialog extends ConsumerStatefulWidget {
   const _AddPrerequisiteDialog(this.course);
@@ -39,7 +38,10 @@ class _AddPrerequisiteDialogState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final provider = prerequisiteCandidatesProvider(widget.course.courseId);
+    final provider = prerequisiteCandidatesProvider((
+      widget.course.courseId,
+      widget.course.programId,
+    ));
     final grades = ref.watch(passingGradesProvider).value ?? const <String>[];
     // أقل تقدير نجاح هو الافتراضي
     final grade = _grade ?? grades.lastOrNull;
@@ -88,8 +90,9 @@ class _AddPrerequisiteDialogState
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
                   context.l10n.theGradeIsTheMinimum,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -107,7 +110,9 @@ class _AddPrerequisiteDialogState
                   ];
                   if (shown.isEmpty) {
                     return EmptyView(
-                        icon: Icons.search_off, title: context.l10n.noResults);
+                      icon: Icons.search_off,
+                      title: context.l10n.noResults,
+                    );
                   }
                   return ListView.builder(
                     itemCount: shown.length,
@@ -115,16 +120,20 @@ class _AddPrerequisiteDialogState
                       final c = shown[i];
                       return ListTile(
                         enabled: c.allowed && grade != null,
-                        contentPadding:
-                            const EdgeInsets.symmetric(horizontal: 24),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                        ),
                         title: CourseHeading(code: c.code, title: c.title),
-                        subtitle:
-                            c.allowed ? null : Text(_reasonLabel(c.reason)),
+                        subtitle: c.allowed
+                            ? null
+                            : Text(_reasonLabel(c.reason)),
                         trailing: Icon(
-                            c.allowed ? Icons.add : Icons.lock_outline,
-                            size: 20),
-                        onTap: () => Navigator.of(context)
-                            .pop((course: c, minGrade: grade!)),
+                          c.allowed ? Icons.add : Icons.lock_outline,
+                          size: 20,
+                        ),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).pop((course: c, minGrade: grade!)),
                       );
                     },
                   );
@@ -145,7 +154,7 @@ class _AddPrerequisiteDialogState
 }
 
 String _reasonLabel(String? reason) => switch (reason) {
-      'already_exists' => tr.alreadyAPrerequisite,
-      'cycle_detected' => tr.dependsOnThisCourseCircular,
-      _ => rejectionMessage(reason),
-    };
+  'already_exists' => tr.alreadyAPrerequisite,
+  'cycle_detected' => tr.dependsOnThisCourseCircular,
+  _ => rejectionMessage(reason),
+};

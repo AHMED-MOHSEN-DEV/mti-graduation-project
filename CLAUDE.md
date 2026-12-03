@@ -84,10 +84,10 @@
 | `my_offered_sections()` | طالب | صف لكل سكشن متاح من خطته في الترم الحالي (تحت) |
 | `my_registration()` | طالب | JSON: `{semester, request, items, total_credits, max_credits}` |
 | `admin_prerequisite_map(p_program)` | أدمن / منسق | صف لكل مادة: `course_id, code, title, credits, phase, requirement, prerequisites, unlocks` |
-| `admin_prerequisite_candidates(p_course)` | أدمن | كل المواد ومعاها `allowed` و `reason` لو مينفعش تبقى متطلب للمادة دي |
-| `admin_add_prerequisite(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `same_course` / `already_exists` / `not_found` / `invalid_grade` / `cycle_detected` |
-| `admin_update_prerequisite_grade(p_course, p_prerequisite, p_min_grade)` | أدمن | `ok` / `not_allowed` / `invalid_grade` / `not_found` |
-| `admin_remove_prerequisite(p_course, p_prerequisite)` | أدمن | `ok` / `not_allowed` / `not_found` |
+| `admin_prerequisite_candidates(p_course, p_program)` | أدمن | كل المواد ومعاها `allowed` و `reason` لو مينفعش تبقى متطلب للمادة دي |
+| `admin_add_prerequisite(p_course, p_prerequisite, p_min_grade, p_program)` | أدمن | `ok` / `not_allowed` / `same_course` / `already_exists` / `not_found` / `invalid_grade` / `cycle_detected` |
+| `admin_update_prerequisite_grade(p_course, p_prerequisite, p_min_grade, p_program)` | أدمن | `ok` / `not_allowed` / `invalid_grade` / `not_found` |
+| `admin_remove_prerequisite(p_course, p_prerequisite, p_program)` | أدمن | `ok` / `not_allowed` / `not_found` |
 | `advisor_requests()` | مرشد | طلبات (غير المسودات) طلابه في الفصل الحالي، بالطالب وملخصه والمواد والمواعيد والساعات من الحد الأقصى. المنتظرة قراره الأول. `not_allowed` (exception) لغير المرشد |
 | `advisor_students()` | مرشد | طلابه: `student_id, university_code, full_name, program_name, status, gpa, earned_credits, program_credits, level, request_status, warnings_count` |
 | `my_study_plan()` | طالب | صف لكل مادة في برنامجه ومعاها حالته فيها (تحت) |
@@ -200,6 +200,10 @@
   وكل خطوة بتتأكد من حقولها قبل اللي بعدها، والمراجعة فيها "تعديل" لكل جزء، والفحص ثم الإنشاء في الآخر.
 
 المتطلب الدائري ممنوع جوه الداتابيز (trigger)، حتى لو حد عدّل الجدول مباشرة.
+**المتطلبات تبع البرنامج** (migration 36): اللائحة مجرد إطار، والبيانات في برامجها، ونفس المادة ممكن متطلباتها تختلف من برنامج للتاني.
+`course_prerequisites.program_id` (null = مشترك لكل البرامج)، والأهلية والخطة بيقروا متطلبات برنامج الطالب + المشتركة، والدائرة بتتحسب جوه البرنامج.
+ورقة البرنامج بتكتب متطلباتها لبرنامجها بس، ونسخ برنامج بينسخ متطلباته، واستيراد المتطلبات فيه عمود `program` اختياري.
+في شاشة المواد عند الأدمن اختيار البرنامج فوق القائمة، والتعديل بيتم على متطلبات البرنامج المعروض (`program_id` في `admin_prerequisite_map`).
 `prerequisites` في الخريطة: `[{course_id, code, title, min_grade}]`، و `unlocks`: `[{course_id, code, title}]`.
 | `record_semester_warnings(p_semester)` | أدمن | عدد الإنذارات الجديدة |
 
@@ -266,7 +270,7 @@ lib/
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 35 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 36 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 36 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 37 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

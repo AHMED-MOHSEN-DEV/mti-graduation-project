@@ -912,7 +912,7 @@
   "sheetIssuePrerequisiteOutside": "{code}: prerequisite {prerequisite} is not in the sheet (it must already exist in the system)",
   "sheetIssuePrerequisiteNotEarlier": "{code}: its prerequisite {prerequisite} is in the same term or later in the plan",
   "sheetIssueEmptyGroup": "Group {code} has no courses yet",
-  "sheetIssueGroupShort": "Group {code}: its courses total {available} credits, but {required} are required",
+  "sheetIssueGroupShort": "Elective group {code}: its courses in the sheet total only {available} credits, but students must take {required} from it. Add courses to the group, or fix the minimum in the group row (credits column).",
   "sheetIssuePlaceholderCode": "{code}: the code looks like a placeholder; check the real code",
   "sheetIssueNoPlace": "{count} compulsory courses have no year in the plan (e.g. {examples})",
   "wizFilledFromSheet": "Filled from the sheet; please check",
@@ -922,5 +922,7 @@
   "wizProgramSheetHint": "Upload this program's plan sheet (Excel or CSV). We review it right away and fill in the graduation credits from it, then you complete the program details. Courses that already exist with the same code (in another program or regulation) are reused.",
   "wizProgramUnderHint": "The program is added to the {regulation} regulation and follows its credit limits and rules. Each program has its own plan and graduation credits.",
   "createTheProgram": "Create the program",
-  "theProgramWasCreatedWithPlan": "The program was created with its plan"
+  "theProgramWasCreatedWithPlan": "The program was created with its plan",
+  "sheetIssueSampleTemplate": "This file is the sample template (an example of the columns), not a program's plan sheet. Upload the program's own plan sheet, like the ready ones in docs/regulations.",
+  "prerequisitesOfProgram": "Prerequisites of this course in {program}. The same course may have different ones in another program."
 }

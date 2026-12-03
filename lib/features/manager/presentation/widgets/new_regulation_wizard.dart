@@ -1210,6 +1210,7 @@ class _SheetReviewPanel extends StatelessWidget {
         i.a ?? 0,
         i.b ?? 0,
       ),
+      SheetIssueKind.sampleTemplate => l.sheetIssueSampleTemplate,
       SheetIssueKind.placeholderCode => l.sheetIssuePlaceholderCode(code),
       SheetIssueKind.noPlace => l.sheetIssueNoPlace(i.a ?? 0, other),
     };

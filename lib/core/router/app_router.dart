@@ -331,6 +331,9 @@ RouteBase _adminRoutes() => StatefulShellRoute.indexedStack(
               parentNavigatorKey: _rootNavigatorKey,
               builder: (context, state) => CoursePrerequisitesScreen(
                 courseId: int.tryParse(state.pathParameters['courseId']!),
+                programId: int.tryParse(
+                  state.uri.queryParameters['program'] ?? '',
+                ),
               ),
             ),
           ],

@@ -135,4 +135,18 @@ void main() {
     expect(r.errors, isEmpty);
     expect(r.warnings.single.kind, SheetIssueKind.prerequisiteNotEarlier);
   });
+
+  test(
+    'uploading the sample template says so, and the template itself is valid',
+    () {
+      final parsed = parseTableWithSpec(planSheetSpec, planSheetSpec.template);
+      final r = reviewPlanSheet(parsed.rows);
+      expect(r.errors.map((e) => e.kind), [SheetIssueKind.sampleTemplate]);
+      expect(r.courses, 5);
+
+      // ورقة حقيقية فيها نفس المواد ومعاها غيرها مش نموذج
+      final real = reviewPlanSheet([...parsed.rows, _course('ELE 999')]);
+      expect(real.errors, isEmpty);
+    },
+  );
 }

@@ -1284,7 +1284,7 @@
     }
   },
   "sheetIssueEmptyGroup": "المجموعة {code} مفيهاش مواد لسه",
-  "sheetIssueGroupShort": "المجموعة {code}: موادها {available} ساعة بس، والمطلوب {required}",
+  "sheetIssueGroupShort": "المجموعة الاختيارية {code}: مجموع ساعات موادها في الورقة {available} بس، والطالب لازم ياخد منها {required}. ضيف مواد للمجموعة، أو صحح الحد الأدنى في صف المجموعة (عمود credits).",
   "@sheetIssueGroupShort": {
     "placeholders": {
       "code": {},
@@ -1307,5 +1307,7 @@
   "wizProgramSheetHint": "ارفع ورقة خطة البرنامج ده (Excel أو CSV). هنراجعها على طول ونملالك منها ساعات التخرج، وبعدها تكمل بيانات البرنامج. المواد الموجودة قبل كده بنفس الكود (في برنامج أو لائحة تانية) بتتعاد استخدامها.",
   "wizProgramUnderHint": "البرنامج هيتضاف للائحة {regulation} ويمشي على حدود ساعاتها وقواعدها. كل برنامج له خطته وساعات تخرجه.",
   "createTheProgram": "إنشاء البرنامج",
-  "theProgramWasCreatedWithPlan": "اتعمل البرنامج بخطته"
+  "theProgramWasCreatedWithPlan": "اتعمل البرنامج بخطته",
+  "sheetIssueSampleTemplate": "الملف ده هو النموذج (مثال بيوضح شكل الأعمدة)، مش ورقة خطة برنامج. ارفع ورقة خطة البرنامج نفسها، زي الملفات الجاهزة في docs/regulations.",
+  "prerequisitesOfProgram": "متطلبات المادة في برنامج {program}. نفس المادة ممكن متطلباتها تختلف في برنامج تاني."
 }

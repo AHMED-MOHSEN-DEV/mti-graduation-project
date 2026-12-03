@@ -8,6 +8,15 @@ library;
 
 enum SheetIssueLevel { error, warning }
 
+/// أكواد مواد ملف النموذج (`planSheetSpec.template`): لو الورقة كلها منهم يبقى اللي اترفع هو النموذج.
+const samplePlanCodes = {
+  'MATH 101',
+  'MATH 102',
+  'HUM 101',
+  'HUM 102',
+  'GP 401',
+};
+
 enum SheetIssueKind {
   missingCode,
   missingTitle,
@@ -24,6 +33,7 @@ enum SheetIssueKind {
   prerequisiteNotEarlier,
   emptyGroup,
   groupShort,
+  sampleTemplate,
   placeholderCode,
   noPlace,
 }
@@ -388,6 +398,14 @@ PlanSheetReview reviewPlanSheet(
     final l = x.level.index.compareTo(y.level.index);
     return l != 0 ? l : (x.row ?? 1 << 30).compareTo(y.row ?? 1 << 30);
   });
+
+  // ملف النموذج اللي بيتحمّل من المعالج (مثال بس) اترفع بدل ورقة الخطة
+  if (courseRow.isNotEmpty && courseRow.keys.every(samplePlanCodes.contains)) {
+    issues.insert(
+      0,
+      const SheetIssue(SheetIssueKind.sampleTemplate, SheetIssueLevel.error),
+    );
+  }
 
   final electiveCredits = groupMin.values.fold(0, (s, c) => s + c);
   final yearMatch = fileName == null

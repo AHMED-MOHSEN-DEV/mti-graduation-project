@@ -3251,7 +3251,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sheetIssueGroupShort(Object code, Object available, Object required) {
-    return 'المجموعة $code: موادها $available ساعة بس، والمطلوب $required';
+    return 'المجموعة الاختيارية $code: مجموع ساعات موادها في الورقة $available بس، والطالب لازم ياخد منها $required. ضيف مواد للمجموعة، أو صحح الحد الأدنى في صف المجموعة (عمود credits).';
   }
 
   @override
@@ -3293,4 +3293,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get theProgramWasCreatedWithPlan => 'اتعمل البرنامج بخطته';
+
+  @override
+  String get sheetIssueSampleTemplate =>
+      'الملف ده هو النموذج (مثال بيوضح شكل الأعمدة)، مش ورقة خطة برنامج. ارفع ورقة خطة البرنامج نفسها، زي الملفات الجاهزة في docs/regulations.';
+
+  @override
+  String prerequisitesOfProgram(Object program) {
+    return 'متطلبات المادة في برنامج $program. نفس المادة ممكن متطلباتها تختلف في برنامج تاني.';
+  }
 }

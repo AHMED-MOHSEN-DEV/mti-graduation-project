@@ -56,11 +56,13 @@ class AdminPrerequisitesScreen extends ConsumerWidget {
           child: tree
               ? const _ProgramTree()
               : AsyncValueView<List<CoursePrerequisites>>(
-                  value: ref.watch(prerequisiteMapProvider),
+                  value: ref.watch(adminCoursesMapProvider),
                   onRetry: () => ref.invalidate(prerequisiteMapProvider),
                   loading: const SkeletonList(itemHeight: 64),
                   data: (courses) {
-                    if (courses.isEmpty) {
+                    // برنامج خطته فاضية: القائمة بتفضل ظاهرة باختيار البرنامج
+                    if (courses.isEmpty &&
+                        ref.watch(listProgramIdProvider) == null) {
                       return EmptyView(
                         icon: Icons.account_tree_outlined,
                         title: context.l10n.noCourses,
@@ -140,7 +142,7 @@ class _ProgramTree extends ConsumerWidget {
               openLabel: context.l10n.treeManage,
               onOpen: (c) => sideBySide
                   ? ref.read(selectedAdminCourseIdProvider.notifier).set(c.id)
-                  : context.push('/admin/course/${c.id}'),
+                  : context.push(coursePrerequisitesPath(c.id, program.id)),
               courses: [
                 for (final c in courses)
                   TreeCourse(
@@ -196,11 +198,22 @@ class _ProgramTree extends ConsumerWidget {
   }
 }
 
+/// مسار صفحة متطلبات مادة، ومعاه البرنامج لأن المتطلبات بتختلف من برنامج للتاني.
+String coursePrerequisitesPath(int? courseId, int? programId) =>
+    '/admin/course/$courseId${programId == null ? '' : '?program=$programId'}';
+
 /// صفحة متطلبات مادة واحدة (للموبايل والتابلت).
 class CoursePrerequisitesScreen extends ConsumerWidget {
-  const CoursePrerequisitesScreen({super.key, required this.courseId});
+  const CoursePrerequisitesScreen({
+    super.key,
+    required this.courseId,
+    this.programId,
+  });
 
   final int? courseId;
+
+  /// البرنامج اللي هتتعدل متطلباته. null = أول برنامج المادة فيه.
+  final int? programId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -208,7 +221,9 @@ class CoursePrerequisitesScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(context.l10n.coursePrerequisites)),
       body: SafeArea(
         child: AsyncValueView<List<CoursePrerequisites>>(
-          value: ref.watch(prerequisiteMapProvider),
+          value: programId == null
+              ? ref.watch(prerequisiteMapProvider)
+              : ref.watch(programPrerequisiteMapProvider(programId!)),
           onRetry: () => ref.invalidate(prerequisiteMapProvider),
           loading: const SkeletonList(itemHeight: 64),
           data: (courses) {
@@ -246,14 +261,47 @@ class _CoursesPane extends ConsumerWidget {
         ? ref.watch(selectedAdminCourseIdProvider)
         : null;
 
+    final programs = ref.watch(programsProvider).value ?? const [];
+    final programId = ref.watch(listProgramIdProvider);
+
     return Column(
       children: [
+        // المتطلبات تبع البرنامج: نفس المادة ممكن متطلباتها تختلف بين برامج اللائحة
+        if (programs.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: DropdownMenu<int?>(
+                key: const Key('list-program'),
+                initialSelection: programId,
+                label: Text(context.l10n.program),
+                width: context.isMobile ? 240 : 320,
+                dropdownMenuEntries: [
+                  DropdownMenuEntry(
+                    value: null,
+                    label: context.l10n.allPrograms,
+                  ),
+                  for (final p in programs)
+                    DropdownMenuEntry(
+                      value: p.id,
+                      label: '${p.code} · ${p.displayName}',
+                    ),
+                ],
+                onSelected: (id) {
+                  ref.read(selectedAdminCourseIdProvider.notifier).set(null);
+                  ref.read(listProgramIdProvider.notifier).set(id);
+                },
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           child: Row(
             children: [
               Expanded(
                 child: TextField(
+                  key: const Key('admin-course-search'),
                   onChanged: ref.read(adminCourseSearchProvider.notifier).set,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
@@ -346,7 +394,12 @@ class _CoursesPane extends ConsumerWidget {
                                         selectedAdminCourseIdProvider.notifier,
                                       )
                                       .set(c.courseId)
-                                : context.push('/admin/course/${c.courseId}'),
+                                : context.push(
+                                    coursePrerequisitesPath(
+                                      c.courseId,
+                                      c.programId,
+                                    ),
+                                  ),
                           ),
                       ],
                     ],

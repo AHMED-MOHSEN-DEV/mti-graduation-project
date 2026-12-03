@@ -5586,7 +5586,7 @@ abstract class AppLocalizations {
   /// No description provided for @sheetIssueGroupShort.
   ///
   /// In ar, this message translates to:
-  /// **'المجموعة {code}: موادها {available} ساعة بس، والمطلوب {required}'**
+  /// **'المجموعة الاختيارية {code}: مجموع ساعات موادها في الورقة {available} بس، والطالب لازم ياخد منها {required}. ضيف مواد للمجموعة، أو صحح الحد الأدنى في صف المجموعة (عمود credits).'**
   String sheetIssueGroupShort(Object code, Object available, Object required);
 
   /// No description provided for @sheetIssuePlaceholderCode.
@@ -5648,6 +5648,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اتعمل البرنامج بخطته'**
   String get theProgramWasCreatedWithPlan;
+
+  /// No description provided for @sheetIssueSampleTemplate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف ده هو النموذج (مثال بيوضح شكل الأعمدة)، مش ورقة خطة برنامج. ارفع ورقة خطة البرنامج نفسها، زي الملفات الجاهزة في docs/regulations.'**
+  String get sheetIssueSampleTemplate;
+
+  /// No description provided for @prerequisitesOfProgram.
+  ///
+  /// In ar, this message translates to:
+  /// **'متطلبات المادة في برنامج {program}. نفس المادة ممكن متطلباتها تختلف في برنامج تاني.'**
+  String prerequisitesOfProgram(Object program);
 }
 
 class _AppLocalizationsDelegate

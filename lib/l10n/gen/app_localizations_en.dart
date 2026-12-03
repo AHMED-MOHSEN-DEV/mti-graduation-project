@@ -3294,7 +3294,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sheetIssueGroupShort(Object code, Object available, Object required) {
-    return 'Group $code: its courses total $available credits, but $required are required';
+    return 'Elective group $code: its courses in the sheet total only $available credits, but students must take $required from it. Add courses to the group, or fix the minimum in the group row (credits column).';
   }
 
   @override
@@ -3337,4 +3337,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get theProgramWasCreatedWithPlan =>
       'The program was created with its plan';
+
+  @override
+  String get sheetIssueSampleTemplate =>
+      'This file is the sample template (an example of the columns), not a program\'s plan sheet. Upload the program\'s own plan sheet, like the ready ones in docs/regulations.';
+
+  @override
+  String prerequisitesOfProgram(Object program) {
+    return 'Prerequisites of this course in $program. The same course may have different ones in another program.';
+  }
 }

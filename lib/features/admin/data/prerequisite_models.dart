@@ -8,11 +8,11 @@ class LinkedCourse {
   });
 
   factory LinkedCourse.fromJson(Map<String, dynamic> json) => LinkedCourse(
-        courseId: json['course_id'] as int,
-        code: json['code'] as String,
-        title: json['title'] as String,
-        minGrade: json['min_grade'] as String?,
-      );
+    courseId: json['course_id'] as int,
+    code: json['code'] as String,
+    title: json['title'] as String,
+    minGrade: json['min_grade'] as String?,
+  );
 
   final int courseId;
   final String code;
@@ -35,12 +35,16 @@ class CoursePrerequisites {
     required this.unlocks,
     this.planYear,
     this.planTerm,
+    this.programId,
+    this.programCode,
   });
 
   factory CoursePrerequisites.fromJson(Map<String, dynamic> json) =>
       CoursePrerequisites(
         planYear: json['plan_year'] as int?,
         planTerm: json['plan_term'] as int?,
+        programId: json['program_id'] as int?,
+        programCode: json['program_code'] as String?,
         courseId: json['course_id'] as int,
         code: json['code'] as String,
         title: json['title'] as String,
@@ -66,12 +70,17 @@ class CoursePrerequisites {
   final List<LinkedCourse> prerequisites;
   final List<LinkedCourse> unlocks;
 
+  /// البرنامج اللي المتطلبات المعروضة تبعه (نفس المادة متطلباتها ممكن تختلف من برنامج للتاني).
+  /// null لو المادة مش في خطة أي برنامج.
+  final int? programId;
+  final String? programCode;
+
   bool matches(String query) => matchesCourse(code, title, query);
 
   static List<LinkedCourse> _links(Object? json) => [
-        for (final item in json as List? ?? const [])
-          LinkedCourse.fromJson(Map<String, dynamic>.from(item as Map)),
-      ];
+    for (final item in json as List? ?? const [])
+      LinkedCourse.fromJson(Map<String, dynamic>.from(item as Map)),
+  ];
 }
 
 /// صف من `admin_prerequisite_candidates()`.

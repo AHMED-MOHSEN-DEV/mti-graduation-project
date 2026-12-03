@@ -350,11 +350,15 @@ const prerequisitesSpec = ImportSpec(
   kind: 'prerequisites',
   templateFile: 'prerequisites-template.csv',
   template: [
-    ['course', 'prerequisite', 'min_grade'],
-    ['MATH 102', 'MATH 101', 'D'],
-    ['ELTE 202', 'ELTE 201', 'C'],
+    // program اختياري: المتطلب لبرنامج معين (فاضي = لكل البرامج اللي المادة فيها)
+    ['course', 'prerequisite', 'min_grade', 'program'],
+    ['MATH 102', 'MATH 101', 'D', ''],
+    ['ELTE 202', 'ELTE 201', 'C', 'COMM'],
   ],
   aliases: {
+    'program': 'program',
+    'program_code': 'program',
+    'البرنامج': 'program',
     'course_code': 'course',
     'prerequisite_code': 'prerequisite',
     'prereq_code': 'prerequisite',
@@ -429,6 +433,7 @@ const planSheetSpec = ImportSpec(
     ['course', 'MATH 101', 'Mathematics I', '3', '2', '2', '0', 'regular', '0', '1', '', '', '', ''],
     ['course', 'MATH 102', 'Mathematics II', '3', '2', '2', '0', 'regular', '0', '2', '', 'MATH 101', '', ''],
     ['course', 'HUM 101', 'Technical Writing', '2', '2', '0', '0', 'regular', '1', '1', 'HUM_EL', '', '', ''],
+    ['course', 'HUM 102', 'Ethics', '2', '2', '0', '0', 'regular', '1', '2', 'HUM_EL', '', '', ''],
     ['course', 'GP 401', 'Graduation Project', '3', '', '', '', 'project', '4', '1', '', 'MATH 102', '115', ''],
   ],
   aliases: {

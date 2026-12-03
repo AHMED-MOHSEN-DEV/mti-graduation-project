@@ -31,7 +31,7 @@ class _CoursePrerequisitesViewState
   // `not_found` هنا معناها إن المتطلب اتحذف من مكان تاني
   Map<String, String> get _messages => {
     'not_found': context.l10n.thisPrerequisiteNoLongerExists,
-      };
+  };
 
   CoursePrerequisites get _course => widget.course;
 
@@ -40,8 +40,12 @@ class _CoursePrerequisitesViewState
     String successMessage,
   ) async {
     setState(() => _busy = true);
-    await runRegistrationAction(context,
-        action: action, successMessage: successMessage, messages: _messages);
+    await runRegistrationAction(
+      context,
+      action: action,
+      successMessage: successMessage,
+      messages: _messages,
+    );
     if (mounted) setState(() => _busy = false);
   }
 
@@ -59,17 +63,27 @@ class _CoursePrerequisitesViewState
     await _run(
       () => ref
           .read(prerequisiteActionsProvider)
-          .add(_course.courseId, picked.course.courseId, picked.minGrade),
+          .add(
+            _course.courseId,
+            picked.course.courseId,
+            picked.minGrade,
+            programId: _course.programId,
+          ),
       context.l10n.wasAddedAsAPrerequisite(picked.course.code, _course.code),
     );
   }
 
   Future<void> _updateGrade(LinkedCourse p, String grade) => _run(
-        () => ref
-            .read(prerequisiteActionsProvider)
-            .updateGrade(_course.courseId, p.courseId, grade),
-        context.l10n.theRequiredGradeInIs(p.code, grade),
-      );
+    () => ref
+        .read(prerequisiteActionsProvider)
+        .updateGrade(
+          _course.courseId,
+          p.courseId,
+          grade,
+          programId: _course.programId,
+        ),
+    context.l10n.theRequiredGradeInIs(p.code, grade),
+  );
 
   Future<void> _remove(LinkedCourse p) async {
     final confirmed = await confirmAction(
@@ -83,7 +97,7 @@ class _CoursePrerequisitesViewState
     await _run(
       () => ref
           .read(prerequisiteActionsProvider)
-          .remove(_course.courseId, p.courseId),
+          .remove(_course.courseId, p.courseId, programId: _course.programId),
       context.l10n.wasRemovedFromThePrerequisites(p.code, _course.code),
     );
   }
@@ -91,12 +105,14 @@ class _CoursePrerequisitesViewState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodyMedium
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final course = _course;
     final grades = ref.watch(passingGradesProvider).value ?? const <String>[];
 
-    final isManager = ref.watch(userRoleProvider).value?.canEditCatalog ?? false;
+    final isManager =
+        ref.watch(userRoleProvider).value?.canEditCatalog ?? false;
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -105,7 +121,10 @@ class _CoursePrerequisitesViewState
           children: [
             Expanded(
               child: CourseHeading(
-                  code: course.code, title: course.title, large: true),
+                code: course.code,
+                title: course.title,
+                large: true,
+              ),
             ),
             if (isManager)
               TextButton.icon(
@@ -121,7 +140,9 @@ class _CoursePrerequisitesViewState
             creditsLabel(course.credits),
             if (course.phase != null) phaseLabel(course.phase!),
             if (course.requirement != null)
-              course.requirement == 'elective' ? context.l10n.elective : context.l10n.compulsory,
+              course.requirement == 'elective'
+                  ? context.l10n.elective
+                  : context.l10n.compulsory,
           ].join(' · '),
           style: muted,
         ),
@@ -129,20 +150,35 @@ class _CoursePrerequisitesViewState
         Row(
           children: [
             Expanded(
-              child:
-                  Text(context.l10n.prerequisites2, style: theme.textTheme.titleSmall),
+              child: Text(
+                context.l10n.prerequisites2,
+                style: theme.textTheme.titleSmall,
+              ),
             ),
             FilledButton.tonalIcon(
               onPressed: _busy ? null : _add,
               icon: _busy
                   ? const SizedBox.square(
                       dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2.5))
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    )
                   : const Icon(Icons.add),
               label: Text(context.l10n.addPrerequisite),
             ),
           ],
         ),
+        // نفس المادة متطلباتها ممكن تختلف من برنامج للتاني في نفس اللائحة
+        if (course.programCode != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              context.l10n.prerequisitesOfProgram(course.programCode!),
+              key: const Key('prerequisites-program'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         const SizedBox(height: 8),
         if (course.prerequisites.isEmpty)
           Text(context.l10n.noPrerequisites2, style: muted)
@@ -152,7 +188,9 @@ class _CoursePrerequisitesViewState
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
                 children: [
-                  Expanded(child: CourseHeading(code: p.code, title: p.title)),
+                  Expanded(
+                    child: CourseHeading(code: p.code, title: p.title),
+                  ),
                   const SizedBox(width: 8),
                   Tooltip(
                     message: context.l10n.minimumRequiredGrade,
@@ -183,7 +221,10 @@ class _CoursePrerequisitesViewState
               ),
             ),
         const SizedBox(height: 20),
-        Text(context.l10n.coursesThatDependOnThis, style: theme.textTheme.titleSmall),
+        Text(
+          context.l10n.coursesThatDependOnThis,
+          style: theme.textTheme.titleSmall,
+        ),
         const SizedBox(height: 8),
         if (course.unlocks.isEmpty)
           Text(context.l10n.noCoursesDependOnIt, style: muted)
