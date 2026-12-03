@@ -157,7 +157,13 @@
 - قواعد أكاديمية جزء من اللائحة (migration 28): `warning_gpa_threshold` (حد الإنذار، الافتراضي 2.0، بيستخدمه
   `record_semester_warnings`) و`level_thresholds` (نسب المستويات، الافتراضي 20/40/60/80، بيستخدمها `student_level`).
   في `sm_save_regulation` الـ parameters دول اختيارية، و`null` يسيبهم زي ما هما.
-- لسه ثابت ومش قابل للتعديل من لائحة لأخرى: جدول التقديرات `grade_scale` ومراحل الخطة الثلاثة (`preparatory` / `basic` / `specialized`).
+- قواعد التقديرات لكل لائحة (migration 29): `grade_letters` (التقديرات المسموحة، null = الكل؛ 2007 من غير A+ و IP)،
+  و`retake_max_grade` (أقصى تقدير للإعادة بعد الرسوب، 2022 = B+) و`max_improvements` (2022 = 5). رصد الدرجة بيرفض
+  `grade_not_in_regulation` / `retake_grade_capped`، والتسجيل بيرفض `improvement_limit_reached`. بتتحفظ بـ `sm_set_regulation_grading`،
+  وشرط ساعات المادة بـ `sm_set_course_min_credits`. جدول التقديرات فيه A+ و IP (لائحة 2022).
+- رصد فصل كامل لطالب (migration 30): `admin_set_semester_grades(p_student, p_semester, p_grades)`، كل الصفوف أو ولا صف.
+- الحسابات بأسماء الأدوار (`31_role_accounts_and_first_students.sql`): sysmanager / admin / coordinator / advisor / instructor.
+- لسه ثابت ومش قابل للتعديل من لائحة لأخرى: نسب جدول التقديرات (المئوية) ومراحل الخطة الثلاثة (`preparatory` / `basic` / `specialized`).
 - إنشاء الحسابات بيتم جوه الداتابيز (`_create_user` بتكتب في `auth.users`)، من غير `service_role` في التطبيق.
 
 ### الخطة الدراسية والدرجات
@@ -236,7 +242,7 @@ lib/
 │   └── teaching/    # عضو هيئة التدريس: شعبه، كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 28 (27 و28 مستنيين يتطبقوا على المشروع)، وأي تعديل جديد يبقى 29 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 31 (27 لـ 31 مستنيين يتطبقوا على المشروع)، وأي تعديل جديد يبقى 32 وهكذا
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```
 كل feature جواه: `data/` (repositories) و `providers/` و `presentation/` (screens + widgets).
