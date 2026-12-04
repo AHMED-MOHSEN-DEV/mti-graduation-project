@@ -745,7 +745,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourProgramsRegulationHasntBeen =>
-      'Your program\'s regulation hasn\'t been published yet, so your plan and available courses aren\'t shown and you can\'t register. Everything will appear as soon as the system manager publishes it.';
+      'Your program\'s regulation hasn\'t been published yet, so your plan and available courses aren\'t shown and you can\'t register. Everything will appear as soon as IT publishes it.';
 
   @override
   String get noApprovalRequestHasReached =>
@@ -1250,7 +1250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get systemManagerAccountsAreNot =>
-      'System manager accounts are not exported; every copy of the system has its own manager.';
+      'IT accounts are not exported; every copy of the system has its own IT accounts.';
 
   @override
   String get sectionsMeetingsAndCurrentRegistration =>
@@ -1368,7 +1368,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thePasswordIsShownOnly =>
-      'Copy the password and give it to the account owner. The system keeps an encrypted copy the system manager can show if it is forgotten, and the owner can change it from their account button.';
+      'Copy the password and give it to the account owner. The system keeps an encrypted copy IT can show if it is forgotten, and the owner can change it from their account button.';
 
   @override
   String get done => 'Done';
@@ -2117,10 +2117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleAdvisor => 'Advisor';
 
   @override
-  String get roleAdmin => 'Administrator';
+  String get roleAdmin => 'Control';
 
   @override
-  String get roleSystemManager => 'System manager';
+  String get roleSystemManager => 'IT';
 
   @override
   String get statusUnavailable => 'Unavailable';
@@ -2657,7 +2657,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rejectRegulationNotPublished =>
-      'Your program\'s regulation hasn\'t been published yet, please contact the system manager';
+      'Your program\'s regulation hasn\'t been published yet, please contact IT';
 
   @override
   String get rejectMinCreditsNotMet =>
@@ -3803,15 +3803,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordChanged => 'Password changed';
 
   @override
-  String get changePasswordNote =>
-      'If you forget it later, the system manager can tell you.';
+  String get changePasswordNote => 'If you forget it later, IT can tell you.';
 
   @override
   String get rejectCannotDeleteSelf => 'You can\'t delete your own account';
 
   @override
   String get rejectLastSystemManager =>
-      'This is the last system manager and can\'t be deleted';
+      'This is the last IT account and can\'t be deleted';
 
   @override
   String get rejectConfirmMismatch =>

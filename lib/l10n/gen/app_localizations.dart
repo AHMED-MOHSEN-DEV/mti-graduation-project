@@ -1397,7 +1397,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourProgramsRegulationHasntBeen.
   ///
   /// In ar, this message translates to:
-  /// **'لائحة برنامجك لم تُنشر بعد، لذلك لا تظهر لك الخطة والمواد المتاحة ولا يمكنك التسجيل. سيظهر كل شيء بمجرد نشرها من مسئول النظام.'**
+  /// **'لائحة برنامجك لم تُنشر بعد، لذلك لا تظهر لك الخطة والمواد المتاحة ولا يمكنك التسجيل. سيظهر كل شيء بمجرد نشرها من الـ IT.'**
   String get yourProgramsRegulationHasntBeen;
 
   /// No description provided for @noApprovalRequestHasReached.
@@ -2253,7 +2253,7 @@ abstract class AppLocalizations {
   /// No description provided for @systemManagerAccountsAreNot.
   ///
   /// In ar, this message translates to:
-  /// **'حسابات مسئول النظام مبتتصدّرش؛ كل نسخة من النظام ليها مسئولها.'**
+  /// **'حسابات الـ IT مبتتصدّرش؛ كل نسخة من النظام ليها حسابات IT بتاعتها.'**
   String get systemManagerAccountsAreNot;
 
   /// No description provided for @sectionsMeetingsAndCurrentRegistration.
@@ -2463,7 +2463,7 @@ abstract class AppLocalizations {
   /// No description provided for @thePasswordIsShownOnly.
   ///
   /// In ar, this message translates to:
-  /// **'انسخ كلمة السر وسلّمها لصاحب الحساب. النظام بيحتفظ بنسخة مشفرة يقدر مسئول النظام يعرضها لو اتنست، وصاحب الحساب يقدر يغيرها من زرار حسابه.'**
+  /// **'انسخ كلمة السر وسلّمها لصاحب الحساب. النظام بيحتفظ بنسخة مشفرة يقدر الـ IT يعرضها لو اتنست، وصاحب الحساب يقدر يغيرها من زرار حسابه.'**
   String get thePasswordIsShownOnly;
 
   /// No description provided for @done.
@@ -3714,13 +3714,13 @@ abstract class AppLocalizations {
   /// No description provided for @roleAdmin.
   ///
   /// In ar, this message translates to:
-  /// **'مدير النظام'**
+  /// **'الكنترول'**
   String get roleAdmin;
 
   /// No description provided for @roleSystemManager.
   ///
   /// In ar, this message translates to:
-  /// **'مسئول النظام'**
+  /// **'IT'**
   String get roleSystemManager;
 
   /// No description provided for @statusUnavailable.
@@ -4584,7 +4584,7 @@ abstract class AppLocalizations {
   /// No description provided for @rejectRegulationNotPublished.
   ///
   /// In ar, this message translates to:
-  /// **'لائحة برنامجك لم تُنشر بعد، يرجى مراجعة مسئول النظام'**
+  /// **'لائحة برنامجك لم تُنشر بعد، يرجى مراجعة الـ IT'**
   String get rejectRegulationNotPublished;
 
   /// No description provided for @rejectMinCreditsNotMet.
@@ -6354,7 +6354,7 @@ abstract class AppLocalizations {
   /// No description provided for @changePasswordNote.
   ///
   /// In ar, this message translates to:
-  /// **'لو نسيتها بعد كده، مسئول النظام يقدر يقولهالك.'**
+  /// **'لو نسيتها بعد كده، الـ IT يقدر يقولهالك.'**
   String get changePasswordNote;
 
   /// No description provided for @rejectCannotDeleteSelf.
@@ -6366,7 +6366,7 @@ abstract class AppLocalizations {
   /// No description provided for @rejectLastSystemManager.
   ///
   /// In ar, this message translates to:
-  /// **'ده آخر مسئول نظام، ومينفعش يتحذف'**
+  /// **'ده آخر حساب IT، ومينفعش يتحذف'**
   String get rejectLastSystemManager;
 
   /// No description provided for @rejectConfirmMismatch.

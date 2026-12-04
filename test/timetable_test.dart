@@ -16,10 +16,12 @@ StaffSection section(
   String code,
   List<Map<String, dynamic>> meetings, {
   int? course,
+  String? group,
 }) => StaffSection.fromJson({
   ...sectionJson2(id: id, code: code, title: code),
   'course_id': course ?? id + 100,
   'meetings': meetings,
+  'group_name': ?group,
 });
 
 Map<String, dynamic> meet(
@@ -81,6 +83,33 @@ void main() {
     final year2 = buildTimetable(sections, plan, year: 2);
     expect(year2.slots.map((s) => s.section.sectionId), [3]);
     expect(year2.conflicts, isEmpty);
+  });
+
+  test('groups attend their own meetings; a shared lecture is one cell', () {
+    StaffSection grouped(int id, String code, String group, int course,
+            List<Map<String, dynamic>> meetings) =>
+        section(id, code, meetings, course: course, group: group);
+    final lecture = meet(0, '09:00', '10:40');
+    final sections = [
+      // محاضرة واحدة بتحضرها المجموعتين 1-C و2-C
+      grouped(1, 'MATH 101', 'Phase 1-C', 101, [lecture]),
+      grouped(2, 'MATH 101', 'Phase 2-C', 101, [lecture]),
+      // نفس الوقت لمجموعة تانية (1-D) = مش تعارض
+      grouped(3, 'PHY 107', 'Phase 1-D', 102, [meet(0, '09:00', '10:00', 'lab')]),
+      // جوه نفس المجموعة 2-C = تعارض
+      grouped(4, 'PHY 107', 'Phase 2-C', 102, [meet(0, '10:00', '11:00', 'lab')]),
+    ];
+    final t = buildTimetable(sections, plan);
+    final byId = {
+      for (final e in t.conflicts.entries) e.key.section.sectionId: e.value,
+    };
+    expect(byId.keys.toSet(), {2, 4});
+    expect(byId[2], {'PHY 107'});
+
+    final cells = sharedMeetings(t.slots);
+    expect(cells.length, 3);
+    final shared = cells.firstWhere((c) => c.length == 2);
+    expect(groupsLabel(shared), 'Phase 1-C، 2-C');
   });
 
   for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {

@@ -726,7 +726,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get yourProgramsRegulationHasntBeen =>
-      'لائحة برنامجك لم تُنشر بعد، لذلك لا تظهر لك الخطة والمواد المتاحة ولا يمكنك التسجيل. سيظهر كل شيء بمجرد نشرها من مسئول النظام.';
+      'لائحة برنامجك لم تُنشر بعد، لذلك لا تظهر لك الخطة والمواد المتاحة ولا يمكنك التسجيل. سيظهر كل شيء بمجرد نشرها من الـ IT.';
 
   @override
   String get noApprovalRequestHasReached =>
@@ -1223,7 +1223,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get systemManagerAccountsAreNot =>
-      'حسابات مسئول النظام مبتتصدّرش؛ كل نسخة من النظام ليها مسئولها.';
+      'حسابات الـ IT مبتتصدّرش؛ كل نسخة من النظام ليها حسابات IT بتاعتها.';
 
   @override
   String get sectionsMeetingsAndCurrentRegistration =>
@@ -1338,7 +1338,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get thePasswordIsShownOnly =>
-      'انسخ كلمة السر وسلّمها لصاحب الحساب. النظام بيحتفظ بنسخة مشفرة يقدر مسئول النظام يعرضها لو اتنست، وصاحب الحساب يقدر يغيرها من زرار حسابه.';
+      'انسخ كلمة السر وسلّمها لصاحب الحساب. النظام بيحتفظ بنسخة مشفرة يقدر الـ IT يعرضها لو اتنست، وصاحب الحساب يقدر يغيرها من زرار حسابه.';
 
   @override
   String get done => 'تم';
@@ -2072,10 +2072,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get roleAdvisor => 'المرشد الأكاديمي';
 
   @override
-  String get roleAdmin => 'مدير النظام';
+  String get roleAdmin => 'الكنترول';
 
   @override
-  String get roleSystemManager => 'مسئول النظام';
+  String get roleSystemManager => 'IT';
 
   @override
   String get statusUnavailable => 'غير متاحة';
@@ -2619,7 +2619,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rejectRegulationNotPublished =>
-      'لائحة برنامجك لم تُنشر بعد، يرجى مراجعة مسئول النظام';
+      'لائحة برنامجك لم تُنشر بعد، يرجى مراجعة الـ IT';
 
   @override
   String get rejectMinCreditsNotMet =>
@@ -3754,14 +3754,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordChanged => 'اتغيرت كلمة السر';
 
   @override
-  String get changePasswordNote =>
-      'لو نسيتها بعد كده، مسئول النظام يقدر يقولهالك.';
+  String get changePasswordNote => 'لو نسيتها بعد كده، الـ IT يقدر يقولهالك.';
 
   @override
   String get rejectCannotDeleteSelf => 'مينفعش تحذف حسابك انت';
 
   @override
-  String get rejectLastSystemManager => 'ده آخر مسئول نظام، ومينفعش يتحذف';
+  String get rejectLastSystemManager => 'ده آخر حساب IT، ومينفعش يتحذف';
 
   @override
   String get rejectConfirmMismatch => 'الكود اللي اتكتب مش هو كود الحساب';

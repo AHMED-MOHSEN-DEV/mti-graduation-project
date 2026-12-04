@@ -57,11 +57,11 @@ void main() {
 
   testWidgets('the control app shows the admin badge', (tester) async {
     await pumpStaffApp(tester, size: desktop);
-    expect(tester.widget<Text>(find.byKey(const Key('account-role'))).data, 'مدير النظام');
+    expect(tester.widget<Text>(find.byKey(const Key('account-role'))).data, 'الكنترول');
   });
 
   testWidgets('the system manager app shows the system manager badge', (tester) async {
     await pumpManagerApp(tester, size: mobile);
-    expect(tester.widget<Text>(find.byKey(const Key('account-role'))).data, 'مسئول النظام');
+    expect(tester.widget<Text>(find.byKey(const Key('account-role'))).data, 'IT');
   });
 }

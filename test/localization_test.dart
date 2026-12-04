@@ -134,7 +134,7 @@ void main() {
     test(
       'Arabic messages are Arabic, apart from the ones that are only symbols',
       () {
-        const allowed = {'csvListJoin', 'studentToAdvisor', 'planYearTermHeading'};
+        const allowed = {'csvListJoin', 'studentToAdvisor', 'planYearTermHeading', 'roleSystemManager'};
         for (final key in keys.where(
           (k) => k != '@@locale' && !allowed.contains(k),
         )) {
@@ -153,12 +153,12 @@ void main() {
 
       currentLocale = const Locale('ar');
       expect(tr.signOut, 'تسجيل الخروج');
-      expect(UserRole.admin.labelAr, 'مدير النظام');
+      expect(UserRole.admin.labelAr, 'الكنترول');
 
       currentLocale = const Locale('en');
       expect(tr.signOut, 'Sign out');
-      expect(UserRole.admin.labelAr, 'Administrator');
-      expect(UserRole.systemManager.labelAr, 'System manager');
+      expect(UserRole.admin.labelAr, 'Control');
+      expect(UserRole.systemManager.labelAr, 'IT');
     });
   });
 
@@ -260,7 +260,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key('account-badge')),
-            matching: find.text('Administrator'),
+            matching: find.text('Control'),
           ),
           findsOneWidget,
         );
@@ -278,7 +278,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key('account-badge')),
-            matching: find.text('مدير النظام'),
+            matching: find.text('الكنترول'),
           ),
           findsOneWidget,
         );

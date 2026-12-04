@@ -45,7 +45,8 @@ class TimetableSlot {
 }
 
 /// مواعيد شعب مواد البرنامج، مع التعارضات بين مواد نفس السنة والترم.
-/// الطالب في سنة معينة بياخد مواد ترمه مع بعض، فميعادين متداخلين لمادتين مختلفتين = مشكلة.
+/// الطالب في سنة معينة بياخد مواد ترمه مع بعض، فميعادين متداخلين لمادتين مختلفتين = مشكلة،
+/// بس جوه نفس المجموعة (لو الشعب جاية من جدول الكلية بمجموعات).
 /// (شعبتين لنفس المادة متداخلين عادي: الطالب بياخد واحدة بس.)
 ({
   List<TimetableSlot> slots,
@@ -83,6 +84,10 @@ buildTimetable(
     for (var j = i + 1; j < slots.length; j++) {
       final a = slots[i], b = slots[j];
       if (a.section.courseId == b.section.courseId) continue;
+      // كل مجموعة طلابها بيحضروا مواعيدها هي بس: ميعادين في مجموعتين مختلفتين مش تعارض
+      // (والمحاضرة المشتركة بين 1-C و2-C و3-C بتتكرر في كل مجموعة بنفس الميعاد)
+      final ga = a.section.groupName, gb = b.section.groupName;
+      if (ga != null && gb != null && ga != gb) continue;
       if (a.planYear == null ||
           a.planYear != b.planYear ||
           a.planTerm != b.planTerm) {
@@ -123,6 +128,35 @@ groupTimetable(List<StaffSection> sections, String group) {
     }
   }
   return (slots: slots, conflicts: conflicts, noMeetings: noMeetings);
+}
+
+/// المحاضرة المشتركة: الدكتور بيدي محاضرة واحدة بتحضرها كذا مجموعة (1-D و2-D و3-D)، وهي في الجدول
+/// ميعاد متكرر في شعبة كل مجموعة. بتتجمع في خانة واحدة: نفس المادة واليوم والوقت والقاعة والنوع.
+List<List<TimetableSlot>> sharedMeetings(List<TimetableSlot> slots) {
+  final byKey = <String, List<TimetableSlot>>{};
+  for (final s in slots) {
+    final m = s.meeting;
+    byKey
+        .putIfAbsent(
+          '${s.section.courseId}|${m.day}|${m.start}|${m.end}|${m.room}|${m.kind}',
+          () => [],
+        )
+        .add(s);
+  }
+  return byKey.values.toList();
+}
+
+/// مجموعات الخانة: "Communication Phase 1-C، 2-C، 3-C" لو بادئتهم واحدة.
+String? groupsLabel(List<TimetableSlot> same) {
+  final groups = {for (final s in same) ?s.section.groupName}.toList()..sort();
+  if (groups.length < 2) return groups.firstOrNull;
+  final cut = groups.first.lastIndexOf(' ');
+  final prefix = cut < 0 ? '' : groups.first.substring(0, cut + 1);
+  if (prefix.isEmpty || !groups.every((g) => g.startsWith(prefix))) {
+    return groups.join('، ');
+  }
+  return prefix +
+      groups.map((g) => g.substring(prefix.length)).join('، ');
 }
 
 /// أسماء المجموعات في الشعب، بالترتيب.
@@ -288,8 +322,14 @@ class ProgramTimetableView extends ConsumerWidget {
     required String Function(int count) conflictsText,
   }) {
     final theme = Theme.of(context);
+    final shared = showGroup
+        ? sharedMeetings(t.slots)
+        : [
+            for (final s in t.slots) [s],
+          ];
     final entries = [
-      for (final s in t.slots)
+      for (final same in shared)
+        for (final s in [same.first])
         TimetableEntry(
           key: Key(
             'slot-${s.section.sectionId}-${s.meeting.day}-${s.meeting.start}',
@@ -302,7 +342,7 @@ class ProgramTimetableView extends ConsumerWidget {
           title: s.section.title,
           room: s.meeting.room,
           staff: s.meeting.staff ?? s.section.instructorName,
-          group: showGroup ? s.section.groupName : null,
+          group: showGroup ? groupsLabel(same) : null,
           linked: s.section.linkedCodes.isEmpty
               ? null
               : (s.section.isLinked
@@ -310,7 +350,7 @@ class ProgramTimetableView extends ConsumerWidget {
                     : context.l10n.alsoTaughtTo(
                         s.section.linkedCodes.join('، '),
                       )),
-          clashes: t.conflicts[s] ?? const {},
+          clashes: {for (final x in same) ...?t.conflicts[x]},
           onTap: onMeetingTap != null
               ? () => onMeetingTap!(s.section, s.meeting)
               : (onTap == null ? null : () => onTap!(s.section)),
@@ -324,7 +364,9 @@ class ProgramTimetableView extends ConsumerWidget {
           _Notice(
             key: const Key('timetable-conflicts'),
             status: UiStatus.rejected,
-            text: conflictsText(t.conflicts.length),
+            text: conflictsText(
+              entries.where((e) => e.clashes.isNotEmpty).length,
+            ),
           ),
         if (t.noMeetings.isNotEmpty)
           _Notice(
