@@ -149,16 +149,21 @@ class SectionCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: CourseHeading(code: s.code, title: s.title),
                   ),
-                  Text(
-                    [
-                      context.l10n.section2(s.sectionNo),
-                      if (s.groupName != null) s.groupName!,
-                    ].join(' · '),
-                    style: muted,
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      [
+                        context.l10n.section2(s.sectionNo),
+                        if (s.groupName != null) s.groupName!,
+                      ].join(' · '),
+                      textAlign: TextAlign.end,
+                      style: muted,
+                    ),
                   ),
                 ],
               ),

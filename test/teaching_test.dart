@@ -26,30 +26,33 @@ Map<String, dynamic> teachingJson({
   required String title,
   int confirmed = 2,
   List<Map<String, dynamic>> meetings = const [],
-}) =>
-    {
-      'section_id': id,
-      'course_id': id + 100,
-      'code': code,
-      'title': title,
-      'credits': 3,
-      'section_no': 1,
-      'capacity': 40,
-      'enrolled_count': confirmed + 3,
-      'confirmed_count': confirmed,
-      'semester': {'academic_year': '2026/2027', 'term': 'fall'},
-      'meetings': meetings,
-    };
+}) => {
+  'section_id': id,
+  'course_id': id + 100,
+  'code': code,
+  'title': title,
+  'credits': 3,
+  'section_no': 1,
+  'capacity': 40,
+  'enrolled_count': confirmed + 3,
+  'confirmed_count': confirmed,
+  'semester': {'academic_year': '2026/2027', 'term': 'fall'},
+  'meetings': meetings,
+};
 
-Map<String, dynamic> rosterJson(String id, String code, String name,
-        {String? grade, bool improvement = false}) =>
-    {
-      'student_id': id,
-      'university_code': code,
-      'full_name': name,
-      'is_improvement': improvement,
-      'grade': grade,
-    };
+Map<String, dynamic> rosterJson(
+  String id,
+  String code,
+  String name, {
+  String? grade,
+  bool improvement = false,
+}) => {
+  'student_id': id,
+  'university_code': code,
+  'full_name': name,
+  'is_improvement': improvement,
+  'grade': grade,
+};
 
 class FakeTeachingRepository implements TeachingRepository {
   FakeTeachingRepository({this.result = 'ok'});
@@ -58,13 +61,42 @@ class FakeTeachingRepository implements TeachingRepository {
   final calls = <String>[];
 
   final sections = [
-    teachingJson(id: 38, code: 'ELTE 310', title: 'Antennas & Waves Propagation', meetings: [
-      {'day': 3, 'start': '13:00', 'end': '14:40', 'kind': 'tutorial', 'room': 'H402'},
-      {'day': 1, 'start': '09:00', 'end': '10:40', 'kind': 'lecture', 'room': 'H402'},
-    ]),
-    teachingJson(id: 28, code: 'ELTE 313', title: 'Optical Communication Systems', confirmed: 0, meetings: [
-      {'day': 1, 'start': '08:00', 'end': '09:40', 'kind': 'lecture', 'room': 'H201'},
-    ]),
+    teachingJson(
+      id: 38,
+      code: 'ELTE 310',
+      title: 'Antennas & Waves Propagation',
+      meetings: [
+        {
+          'day': 3,
+          'start': '13:00',
+          'end': '14:40',
+          'kind': 'tutorial',
+          'room': 'H402',
+        },
+        {
+          'day': 1,
+          'start': '09:00',
+          'end': '10:40',
+          'kind': 'lecture',
+          'room': 'H402',
+        },
+      ],
+    ),
+    teachingJson(
+      id: 28,
+      code: 'ELTE 313',
+      title: 'Optical Communication Systems',
+      confirmed: 0,
+      meetings: [
+        {
+          'day': 1,
+          'start': '08:00',
+          'end': '09:40',
+          'kind': 'lecture',
+          'room': 'H201',
+        },
+      ],
+    ),
   ];
 
   final rosters = <int, List<Map<String, dynamic>>>{
@@ -76,21 +108,39 @@ class FakeTeachingRepository implements TeachingRepository {
   };
 
   @override
-  Future<List<TeachingSection>> fetchSections() async =>
-      [for (final s in sections) TeachingSection.fromJson(s)];
+  Future<List<TeachingSection>> fetchSections() async => [
+    for (final s in sections) TeachingSection.fromJson(s),
+  ];
 
   @override
-  Future<List<RosterStudent>> fetchRoster(int sectionId) async =>
-      [for (final r in rosters[sectionId] ?? const []) RosterStudent.fromJson(r)];
+  Future<List<RosterStudent>> fetchRoster(int sectionId) async => [
+    for (final r in rosters[sectionId] ?? const []) RosterStudent.fromJson(r),
+  ];
 
   @override
-  Future<List<String>> fetchGradeLetters() async => ['A', 'A-', 'B+', 'B', 'C', 'D', 'F', 'FW', 'I'];
+  Future<List<String>> fetchGradeLetters() async => [
+    'A',
+    'A-',
+    'B+',
+    'B',
+    'C',
+    'D',
+    'F',
+    'FW',
+    'I',
+  ];
 
   @override
-  Future<String> setGrade(int sectionId, String studentId, String? grade) async {
+  Future<String> setGrade(
+    int sectionId,
+    String studentId,
+    String? grade,
+  ) async {
     calls.add('grade($sectionId, $studentId, $grade)');
     if (result == 'ok') {
-      rosters[sectionId]!.firstWhere((r) => r['student_id'] == studentId)['grade'] = grade;
+      rosters[sectionId]!.firstWhere(
+        (r) => r['student_id'] == studentId,
+      )['grade'] = grade;
     }
     return result;
   }
@@ -119,20 +169,23 @@ Future<FakeTeachingRepository> pumpInstructorApp(
   addTearDown(tester.view.reset);
 
   final repo = repository ?? FakeTeachingRepository(result: result);
-  await tester.pumpWidget(ProviderScope(
-    overrides: [
-      sessionProvider.overrideWithValue(_session),
-      // مفيش دور لعضو هيئة التدريس: الدكتور مرشد، وشعبه تبويب في نفس الحساب
-      userRoleProvider.overrideWith((ref) => UserRole.advisor),
-      advisingRepositoryProvider.overrideWithValue(FakeAdvisingRepository()),
-      teachingRepositoryProvider.overrideWithValue(repo),
-    ],
-    child: const App(),
-  ));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        sessionProvider.overrideWithValue(_session),
+        // مفيش دور لعضو هيئة التدريس: الدكتور مرشد، وشعبه تبويب في نفس الحساب
+        userRoleProvider.overrideWith((ref) => UserRole.advisor),
+        advisingRepositoryProvider.overrideWithValue(FakeAdvisingRepository()),
+        teachingRepositoryProvider.overrideWithValue(repo),
+      ],
+      child: const App(),
+    ),
+  );
   await tester.pumpAndSettle();
   // تبويب شعبي (بأي لغة)
-  GoRouter.of(tester.element(find.byType(AdaptiveScaffold)))
-      .go(AppRoutes.advisorSections);
+  GoRouter.of(
+    tester.element(find.byType(AdaptiveScaffold)),
+  ).go(AppRoutes.advisorSections);
   await tester.pumpAndSettle();
   return repo;
 }
@@ -157,7 +210,9 @@ void main() {
     expect(section.matches('antennas'), isTrue);
     expect(section.matches('math'), isFalse);
 
-    final student = RosterStudent.fromJson(rosterJson('s', '20260001', 'أحمد', grade: 'A'));
+    final student = RosterStudent.fromJson(
+      rosterJson('s', '20260001', 'أحمد', grade: 'A'),
+    );
     expect(student.grade, 'A');
     expect(student.matches('0001'), isTrue);
     expect(RosterStudent.fromJson(rosterJson('s', '1', 'x')).grade, isNull);
@@ -239,10 +294,12 @@ void main() {
     await chooseGrade(tester, '20260002', 'A');
 
     expect(
-        find.descendant(
-            of: find.byType(SnackBar),
-            matching: find.text('الطالب غير مسجل في هذه الشعبة')),
-        findsOneWidget);
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.text('الطالب غير مسجل في هذه الشعبة'),
+      ),
+      findsOneWidget,
+    );
     // الدرجة ماتغيرتش
     expect(inRoster(find.text('رُصدت 1 من 2')), findsOneWidget);
   });
@@ -281,21 +338,43 @@ void main() {
   });
 
   for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {
-    testWidgets('$name: the weekly schedule groups meetings by day in time order',
-        (tester) async {
-      await pumpInstructorApp(tester, size: size);
-      await openNavTab(tester, 'الجدول');
+    testWidgets(
+      '$name: the weekly schedule groups meetings by day in time order',
+      (tester) async {
+        await pumpInstructorApp(tester, size: size);
+        await openNavTab(tester, 'الجدول');
 
-      // الإثنين: 08:00 ثم 09:00. الأربعاء: تمارين بعد الظهر
-      final monday = find.byKey(const Key('day-1'));
-      expect(find.descendant(of: monday, matching: find.text('الإثنين')), findsOneWidget);
-      final first = tester.getTopLeft(find.descendant(of: monday, matching: find.text('ELTE 313'))).dy;
-      final second = tester.getTopLeft(find.descendant(of: monday, matching: find.text('ELTE 310'))).dy;
-      expect(first, lessThan(second));
-      expect(find.descendant(of: find.byKey(const Key('day-3')), matching: find.textContaining('13:00–14:40')),
-          findsOneWidget);
-      expect(find.byKey(const Key('day-0')), findsNothing);
-    });
+        // الإثنين: 08:00 ثم 09:00 (على الديسكتوب فترات جنب بعض من اليمين، وعلى الموبايل تحت بعض)
+        final monday = find.byKey(const Key('day-1'));
+        expect(find.text('الإثنين'), findsWidgets);
+        final first = tester.getCenter(
+          find.descendant(of: monday, matching: find.text('ELTE 313')),
+        );
+        final second = tester.getCenter(
+          find.descendant(of: monday, matching: find.text('ELTE 310')),
+        );
+        if (size == mobile) {
+          expect(first.dy, lessThan(second.dy));
+        } else {
+          expect(first.dx, greaterThan(second.dx));
+          expect(find.byKey(const Key('period-grid')), findsOneWidget);
+          expect(find.text('13:00 - 14:40'), findsOneWidget);
+        }
+        // الأربعاء: تمارين بعد الظهر
+        if (size == mobile) {
+          await tester.tap(find.text('الأربعاء'));
+          await tester.pumpAndSettle();
+        }
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('day-3'), skipOffstage: false),
+            matching: find.text('ELTE 310', skipOffstage: false),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('day-0')), findsNothing);
+      },
+    );
   }
 
   testWidgets('an empty schedule is explained', (tester) async {

@@ -3914,4 +3914,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String importSkipRowsAndCheck(Object count) {
     return 'Skip these $count rows (courses not in the system) and check again';
   }
+
+  @override
+  String timetablePeriod(Object n) {
+    return 'Period $n';
+  }
+
+  @override
+  String get timetableByGroup => 'By group';
+
+  @override
+  String get timetableByProgram => 'By program';
+
+  @override
+  String get timetableGroupLabel => 'Group';
+
+  @override
+  String get timetableNoGroups =>
+      'No group timetables in this semester yet. Upload the faculty timetable with \"Upload timetable (Excel)\"';
+
+  @override
+  String timetableGroupConflicts(Object count) {
+    return '$count overlapping meetings between this group\'s courses (marked in red)';
+  }
 }

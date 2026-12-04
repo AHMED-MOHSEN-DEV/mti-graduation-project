@@ -3,6 +3,7 @@ import 'package:course_registration/features/admin/providers/admin_providers.dar
 import 'package:course_registration/features/auth/data/account_scope.dart';
 import 'package:course_registration/features/auth/providers/auth_providers.dart';
 import 'package:course_registration/features/coordination/data/coordination_models.dart';
+import 'package:course_registration/core/widgets/period_timetable.dart';
 import 'package:course_registration/features/coordination/presentation/widgets/program_timetable_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -48,6 +49,8 @@ final plan = [
 ];
 
 void main() {
+  periodTests();
+
   test('overlaps between courses of the same year and term are conflicts', () {
     final sections = [
       section(1, 'MATH 101', [meet(0, '09:00', '10:40')]),
@@ -128,4 +131,105 @@ void main() {
       expect(find.text('Mathematics (I)'), findsWidgets);
     });
   }
+
+  for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {
+    testWidgets(
+      '$name: uploaded groups show one group at a time like the faculty sheets',
+      (tester) async {
+        final repo = FakeCoordinationRepository();
+        repo.sections[0] = {
+          ...repo.sections[0],
+          'group_name': 'Electrical Phase 1-A',
+        };
+        repo.sections[1] = {
+          ...repo.sections[1],
+          'group_name': 'Electrical Phase 1-A',
+          'meetings': [
+            {
+              'day': 0,
+              'start': '10:00',
+              'end': '11:30',
+              'kind': 'tutorial',
+              'room': 'B2',
+              'staff': 'Eng. Ali',
+            },
+          ],
+        };
+        repo.sections[2] = {
+          ...repo.sections[2],
+          'group_name': 'Electrical Phase 1-B',
+        };
+        await pumpStaffApp(tester, size: size, repository: repo);
+        await tester.tap(find.text('الشعب').last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('الجدول الأسبوعي'));
+        await tester.pumpAndSettle();
+
+        // أول مجموعة بتتعرض لوحدها من غير ما نختار برنامج، والمادتين المتداخلتين فيها بيتعلموا
+        expect(find.byKey(const Key('timetable-group')), findsOneWidget);
+        expect(find.byKey(const Key('timetable-title')), findsOneWidget);
+        expect(find.text('Electrical Phase 1-A'), findsWidgets);
+        expect(find.byKey(const Key('slot-1-0-09:00')), findsOneWidget);
+        expect(
+          find.byKey(const Key('slot-2-0-10:00'), skipOffstage: false),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const Key('slot-3-0-09:00'), skipOffstage: false),
+          findsNothing,
+        );
+        expect(find.byKey(const Key('timetable-conflicts')), findsOneWidget);
+        if (size == desktop) {
+          expect(find.byKey(const Key('period-grid')), findsOneWidget);
+          expect(find.text('الفترة 1'), findsOneWidget);
+          expect(find.text('Eng. Ali'), findsOneWidget);
+        }
+
+        // حسب البرنامج: محتاج يختار برنامج
+        await tester.tap(find.text('حسب البرنامج'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('timetable-program')), findsOneWidget);
+        expect(find.byKey(const Key('timetable-group')), findsNothing);
+      },
+    );
+  }
+}
+
+void periodTests() {
+  TimetableEntry entry(
+    int day,
+    String start,
+    String end, [
+    String code = 'X',
+  ]) => TimetableEntry(
+    day: day,
+    start: start,
+    end: end,
+    kind: 'lecture',
+    code: code,
+    title: code,
+  );
+
+  test(
+    'periods come from the meetings, and a long lab spans the periods inside it',
+    () {
+      final entries = [
+        entry(6, '09:00', '10:30'),
+        entry(6, '10:40', '12:10'),
+        entry(0, '12:20', '13:50'),
+        // معمل 3 ساعات بيغطي فترتين
+        entry(1, '09:00', '12:10', 'LAB'),
+      ];
+      final periods = timetablePeriods(entries);
+      expect(periods.map((p) => p.label), [
+        '09:00 - 10:30',
+        '10:40 - 12:10',
+        '12:20 - 13:50',
+      ]);
+      expect(periodSpan(entries[3], periods), (0, 1));
+      expect(periodSpan(entries[2], periods), (2, 2));
+      // ميعاد مش مطابق بيروح لأقرب فترة بيتقاطع معاها
+      expect(periodSpan(entry(2, '10:00', '11:00'), periods), (0, 0));
+    },
+  );
 }

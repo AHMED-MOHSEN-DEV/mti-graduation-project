@@ -1070,5 +1070,11 @@
   "conflictsWithCourses": "Clashes with {codes} in your request",
   "noConflictWithRequest": "No clash with the times in your request",
   "sectionGroup": "Group {group}",
-  "importSkipRowsAndCheck": "Skip these {count} rows (courses not in the system) and check again"
+  "importSkipRowsAndCheck": "Skip these {count} rows (courses not in the system) and check again",
+  "timetablePeriod": "Period {n}",
+  "timetableByGroup": "By group",
+  "timetableByProgram": "By program",
+  "timetableGroupLabel": "Group",
+  "timetableNoGroups": "No group timetables in this semester yet. Upload the faculty timetable with \"Upload timetable (Excel)\"",
+  "timetableGroupConflicts": "{count} overlapping meetings between this group's courses (marked in red)"
 }

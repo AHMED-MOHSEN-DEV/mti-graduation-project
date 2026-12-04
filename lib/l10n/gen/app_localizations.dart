@@ -6536,6 +6536,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تخطي الـ {count} صف دول (مواد مش في النظام) وافحص تاني'**
   String importSkipRowsAndCheck(Object count);
+
+  /// No description provided for @timetablePeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة {n}'**
+  String timetablePeriod(Object n);
+
+  /// No description provided for @timetableByGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب المجموعة'**
+  String get timetableByGroup;
+
+  /// No description provided for @timetableByProgram.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب البرنامج'**
+  String get timetableByProgram;
+
+  /// No description provided for @timetableGroupLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة'**
+  String get timetableGroupLabel;
+
+  /// No description provided for @timetableNoGroups.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش جداول مجموعات في الفصل ده لسه. ارفع جدول الكلية من زرار \"رفع جدول (Excel)\"'**
+  String get timetableNoGroups;
+
+  /// No description provided for @timetableGroupConflicts.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} ميعاد متداخل بين مواد المجموعة دي (متعلّم باللون الأحمر)'**
+  String timetableGroupConflicts(Object count);
 }
 
 class _AppLocalizationsDelegate

@@ -139,14 +139,19 @@
 ملاحظة `course_guessed`. الأخطاء: `course_not_found` / `ambiguous_course` / `program_not_found` / `invalid_day` / `invalid_time` / `invalid_meeting` /
 `group_missing` / `room_conflict` / `capacity_below_enrolled`، والملاحظات: `course_guessed` / `group_conflict` (مادتين لنفس المجموعة في نفس الوقت) / `skipped_unknown`.
 "تخطي المواد اللي مش في النظام" (`p_skip_unknown`) بيتخطى المادة أو البرنامج المجهول بدل ما يرفض (لبرامج خطتها لسه مترفعتش).
+عمود `program` بيقبل أكتر من برنامج (`COMM22, CONTROL22, BIO22`، migration 44): المادة بتتدور في خطط البرامج دي كلها، والمجهول منهم بيتجاهل لو فيه واحد معروف.
 جدول قسم الكهرباء خريف 2026 من PDF الكلية (aSc Timetables، 21 مجموعة، 308 ميعاد) في `docs/timetables/electrical_fall_2026.xlsx` بأسماء المواد زي ما هي
-والبرنامج (COMM22 / CONTROL22 / BIO22)؛ الفحص عليه: 96 شعبة و243 ميعاد، و65 صف بيتخطى (Bio مش موجود، واختياري COMM22 فاضي).
+والبرنامج: مجموعات `Electrical Phase N-A/B` (السنة التانية والتالتة) مشتركة بين الاتصالات والتحكم والبايو فبرنامجها `COMM22, CONTROL22, BIO22`،
+و`Communication/Control/Bio-Electronics Phase C/D` لبرنامجها بس. الجدول ده للترم الأول من السنة التانية للخامسة، وجداول الإعدادي لسه جاية. صفوف البايو والاختياري بتتخطى لحد ما خططها تترفع.
 
-**جدول البرنامج الأسبوعي** (محاضرات / تمارين / معامل): في شاشة الشعب عند المنسق والأدمن زرار "قائمة / الجدول الأسبوعي"
-(`SectionsOrTimetable` و`ProgramTimetableView` في `coordination/presentation/widgets/program_timetable_view.dart`). بيختار برنامج وسنة وترم،
+**الجدول الأسبوعي** (محاضرات / تمارين / معامل): في شاشة الشعب عند المنسق والأدمن زرار "قائمة / الجدول الأسبوعي"
+(`SectionsOrTimetable` و`ProgramTimetableView` في `coordination/presentation/widgets/program_timetable_view.dart`). بشكل جداول الكلية (PDF):
+الأيام صفوف والفترات أعمدة، وفي الخانة النوع والقاعة والمادة والمحاضر (`PeriodTimetable` في `core/widgets/period_timetable.dart`، والفترات بتتحسب من المواعيد نفسها
+بـ `timetablePeriods`، والمعمل الطويل بياخد فتراته). نفس الـ widget لجدول الدكتور (`/advisor/schedule`). العرض "حسب المجموعة" (الافتراضي لو الشعب جاية من رفع جدول):
+مجموعة واحدة زي صفحة الـ PDF (`groupTimetable`، التداخل بين موادها بالأحمر). و"حسب البرنامج": بيختار برنامج وسنة وترم،
 وبيربط الشعب (`staff_sections`) بمكان المادة في الخطة (`admin_prerequisite_map(p_program)`) على الجهاز من غير migration.
 `buildTimetable` بيعلّم التعارض: ميعادين متداخلين لمادتين مختلفتين في نفس السنة والترم (شعبتين لنفس المادة عادي). الضغط على ميعاد
-عند الأدمن بيفتح تعديل الشعبة ومواعيدها، وعند المنسق تفاصيلها. ديسكتوب: جدول الأيام أعمدة (السبت للخميس)، موبايل: الأيام tabs.
+عند الأدمن بيفتح تعديل الشعبة ومواعيدها، وعند المنسق تفاصيلها. ديسكتوب: الجدول كامل (السبت للخميس)، موبايل: الأيام tabs.
 
 **ملاحظات الطلب** (`notes` في `advisor_requests()` و`coordinator_requests()`، من `_request_notes` الداخلية، ومعاها `student_note`):
 مصفوفة `{kind, a, b, codes}`: `over_limit` (a ساعات، b الحد) · `below_min` · `improvement` / `retake` (codes) ·
@@ -323,7 +328,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 43 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 44 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 44 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 45 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

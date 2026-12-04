@@ -1522,5 +1522,11 @@
   "conflictsWithCourses": "بتتعارض مع مواعيد {codes} اللي في طلبك",
   "noConflictWithRequest": "مفيش تعارض مع مواعيد طلبك",
   "sectionGroup": "المجموعة {group}",
-  "importSkipRowsAndCheck": "تخطي الـ {count} صف دول (مواد مش في النظام) وافحص تاني"
+  "importSkipRowsAndCheck": "تخطي الـ {count} صف دول (مواد مش في النظام) وافحص تاني",
+  "timetablePeriod": "الفترة {n}",
+  "timetableByGroup": "حسب المجموعة",
+  "timetableByProgram": "حسب البرنامج",
+  "timetableGroupLabel": "المجموعة",
+  "timetableNoGroups": "مفيش جداول مجموعات في الفصل ده لسه. ارفع جدول الكلية من زرار \"رفع جدول (Excel)\"",
+  "timetableGroupConflicts": "فيه {count} ميعاد متداخل بين مواد المجموعة دي (متعلّم باللون الأحمر)"
 }

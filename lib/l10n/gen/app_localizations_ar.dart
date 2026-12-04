@@ -3861,4 +3861,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String importSkipRowsAndCheck(Object count) {
     return 'تخطي الـ $count صف دول (مواد مش في النظام) وافحص تاني';
   }
+
+  @override
+  String timetablePeriod(Object n) {
+    return 'الفترة $n';
+  }
+
+  @override
+  String get timetableByGroup => 'حسب المجموعة';
+
+  @override
+  String get timetableByProgram => 'حسب البرنامج';
+
+  @override
+  String get timetableGroupLabel => 'المجموعة';
+
+  @override
+  String get timetableNoGroups =>
+      'مفيش جداول مجموعات في الفصل ده لسه. ارفع جدول الكلية من زرار \"رفع جدول (Excel)\"';
+
+  @override
+  String timetableGroupConflicts(Object count) {
+    return 'فيه $count ميعاد متداخل بين مواد المجموعة دي (متعلّم باللون الأحمر)';
+  }
 }
