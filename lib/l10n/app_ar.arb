@@ -1521,5 +1521,6 @@
   "importSkippedRows": "صفوف اتخطت",
   "conflictsWithCourses": "بتتعارض مع مواعيد {codes} اللي في طلبك",
   "noConflictWithRequest": "مفيش تعارض مع مواعيد طلبك",
-  "sectionGroup": "المجموعة {group}"
+  "sectionGroup": "المجموعة {group}",
+  "importSkipRowsAndCheck": "تخطي الـ {count} صف دول (مواد مش في النظام) وافحص تاني"
 }

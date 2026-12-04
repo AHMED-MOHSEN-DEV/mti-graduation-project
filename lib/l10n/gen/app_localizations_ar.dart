@@ -3856,4 +3856,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String sectionGroup(Object group) {
     return 'المجموعة $group';
   }
+
+  @override
+  String importSkipRowsAndCheck(Object count) {
+    return 'تخطي الـ $count صف دول (مواد مش في النظام) وافحص تاني';
+  }
 }

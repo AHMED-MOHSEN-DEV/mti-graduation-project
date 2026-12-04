@@ -3909,4 +3909,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String sectionGroup(Object group) {
     return 'Group $group';
   }
+
+  @override
+  String importSkipRowsAndCheck(Object count) {
+    return 'Skip these $count rows (courses not in the system) and check again';
+  }
 }

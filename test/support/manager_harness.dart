@@ -982,6 +982,23 @@ class FakeOperationsRepository implements OperationsRepository {
       'timetable($semesterId, ${rows.length}, dry=$dryRun, skip=$skipUnknown, '
       '${rows.first['course']} ${rows.first['day']} ${rows.first['start']})',
     );
+    if (!skipUnknown && rows.any((r) => r['course'] == 'Biology')) {
+      return ImportReport(
+        result: 'ok',
+        applied: false,
+        dryRun: dryRun,
+        total: rows.length,
+        failed: 1,
+        rows: [
+          ImportRowResult(
+            row: rows.indexWhere((r) => r['course'] == 'Biology') + 1,
+            code: 'Biology',
+            name: 'Bio Phase 1-C',
+            result: 'course_not_found',
+          ),
+        ],
+      );
+    }
     return ImportReport(
       result: 'ok',
       applied: !dryRun,

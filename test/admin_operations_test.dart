@@ -419,4 +419,34 @@ void main() {
         'timetable(1, 2, dry=false, skip=true, MATH 101 الأحد 09:00 - 10:30)');
     expect(find.byKey(const Key('import-applied')), findsOneWidget);
   });
+
+  testWidgets('a course that is not in the system offers to skip its rows and check again',
+      (tester) async {
+    final env = await pumpAdmin(tester);
+    env.files.picked = const PickedTextFile(
+      name: 'bio.csv',
+      content: 'group,course,day,start,end\n'
+          'Bio Phase 1-C,MATH 101,Sunday,09:00,10:30\n'
+          'Bio Phase 1-C,Biology,Monday,09:00,10:30\n',
+    );
+    await openNavTab(tester, 'الشعب');
+    await tester.tap(find.byKey(const Key('import-timetable')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اختيار ملف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فحص الملف'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('import-invalid')), findsOneWidget);
+    expect(find.text('هذه المادة غير موجودة في الكتالوج'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('import-fix-toggle')));
+    await tester.pumpAndSettle();
+
+    expect(env.operations.calls, [
+      'timetable(1, 2, dry=true, skip=false, MATH 101 Sunday 09:00)',
+      'timetable(1, 2, dry=true, skip=true, MATH 101 Sunday 09:00)',
+    ]);
+    expect(find.byKey(const Key('import-valid')), findsOneWidget);
+    expect(find.byKey(const Key('import-fix-toggle')), findsNothing);
+  });
 }

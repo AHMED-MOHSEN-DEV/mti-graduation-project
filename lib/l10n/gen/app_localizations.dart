@@ -6530,6 +6530,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المجموعة {group}'**
   String sectionGroup(Object group);
+
+  /// No description provided for @importSkipRowsAndCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي الـ {count} صف دول (مواد مش في النظام) وافحص تاني'**
+  String importSkipRowsAndCheck(Object count);
 }
 
 class _AppLocalizationsDelegate

@@ -113,6 +113,7 @@ ImportJob timetableImportJob(int semesterId, String semesterLabel) => ImportJob(
   spec: timetableSpec,
   context: tr.importTimetableSemester(semesterLabel),
   toggleLabel: tr.skipUnknownCourses,
+  toggleFixes: const {'course_not_found', 'program_not_found'},
   run: (ref, payload, {required dryRun, toggle = false}) => ref
       .read(operationsActionsProvider)
       .importTimetable(

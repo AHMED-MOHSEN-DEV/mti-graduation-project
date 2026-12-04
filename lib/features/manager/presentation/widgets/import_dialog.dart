@@ -17,9 +17,7 @@ import '../../../../core/l10n/l10n.dart';
 /// نتيجة قراءة الملف: اللي هيتبعت للداتابيز وعدده، أو سبب إن الملف مش صالح.
 class JobInput {
   const JobInput.ok(this.payload, this.count) : error = null;
-  const JobInput.error(this.error)
-      : payload = null,
-        count = 0;
+  const JobInput.error(this.error) : payload = null, count = 0;
 
   final Object? payload;
   final int count;
@@ -40,6 +38,7 @@ class ImportJob {
     this.spec,
     this.credentialsFile = 'credentials.csv',
     this.toggleLabel,
+    this.toggleFixes = const {},
     this.context,
   });
 
@@ -56,27 +55,41 @@ class ImportJob {
 
   /// لغير الجداول (النسخة الكاملة JSON).
   final JobInput Function(String text)? parse;
+
   /// اختيار إضافي (Checkbox) بيتبعت لـ [run] كـ `toggle`، زي "تخطي المواد المجهولة".
   final String? toggleLabel;
+
+  /// أكواد الأخطاء اللي الاختيار ده بيحلها (زي `course_not_found`): لو كل الأخطاء منها
+  /// بيظهر زرار يفعّله ويفحص تاني، عشان الاختيار ممكن يبقى متشاف فوق.
+  final Set<String> toggleFixes;
 
   /// سطر بيوضح الاستيراد رايح فين (زي الفصل المختار).
   final String? context;
 
-  final Future<ImportReport> Function(WidgetRef ref, Object payload,
-      {required bool dryRun, bool toggle}) run;
+  final Future<ImportReport> Function(
+    WidgetRef ref,
+    Object payload, {
+    required bool dryRun,
+    bool toggle,
+  })
+  run;
 }
 
 /// استيراد ورقة Excel أو ملف CSV من نوع [spec] (مواد، خطة، متطلبات، درجات).
 ImportJob csvImportJob(ImportSpec spec) => ImportJob(
-      title: spec.title,
-      help: spec.help,
-      unit: spec.unit,
-      extensions: spreadsheetExtensions,
-      spec: spec,
-      run: (ref, payload, {required dryRun, toggle = false}) => ref
-          .read(dataActionsProvider)
-          .importRows(spec.kind, payload as List<Map<String, String>>, dryRun: dryRun),
-    );
+  title: spec.title,
+  help: spec.help,
+  unit: spec.unit,
+  extensions: spreadsheetExtensions,
+  spec: spec,
+  run: (ref, payload, {required dryRun, toggle = false}) => ref
+      .read(dataActionsProvider)
+      .importRows(
+        spec.kind,
+        payload as List<Map<String, String>>,
+        dryRun: dryRun,
+      ),
+);
 
 /// الحسابات: الصف الموجود كوده بيتعتبر غلط (عشان مفيش تكرار بالغلط).
 ImportJob get usersImportJob => ImportJob(
@@ -91,8 +104,15 @@ ImportJob get usersImportJob => ImportJob(
 );
 
 const _packageSections = [
-  'regulations', 'programs', 'elective_groups', 'courses', 'plan',
-  'prerequisites', 'semesters', 'users', 'grades',
+  'regulations',
+  'programs',
+  'elective_groups',
+  'courses',
+  'plan',
+  'prerequisites',
+  'semesters',
+  'users',
+  'grades',
 ];
 
 /// النسخة الكاملة (JSON) اللي اتصدّرت من تطبيق تاني أو من نفس التطبيق.
@@ -143,7 +163,7 @@ Map<String, String> get sectionLabels => {
   'updated_sections': tr.importUpdatedSections,
   'meetings': tr.importMeetings,
   'skipped_rows': tr.importSkippedRows,
-    };
+};
 
 /// اختيار ملف ← فحص ← استيراد. الفحص والاستيراد في الداتابيز في transaction واحدة،
 /// فلو فيه صف غلط ولا حاجة بتتضاف. لو اتولّدت كلمات سر بتتعرض مرة واحدة ويتحفظ ملفها.
@@ -214,20 +234,23 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
 
   /// تغيير الورقة أو عمود: الصفوف بتتقرا من جديد ونتيجة الفحص القديمة بتتلغي.
   void _sheetsChanged() => setState(() {
-        _input = _tableInput();
-        _report = null;
-        _notice = null;
-      });
+    _input = _tableInput();
+    _report = null;
+    _notice = null;
+  });
 
   Future<void> _downloadTemplate() async {
     final spec = _job.spec!;
     try {
-      final saved = await ref.read(fileGatewayProvider).saveBinaryFile(
+      final saved = await ref
+          .read(fileGatewayProvider)
+          .saveBinaryFile(
             fileName: spec.excelTemplateFile,
             bytes: spec.templateXlsx,
             mimeType: xlsxMimeType,
           );
-      if (saved && mounted) setState(() => _notice = context.l10n.theTemplateWasSaved);
+      if (saved && mounted)
+        setState(() => _notice = context.l10n.theTemplateWasSaved);
     } catch (_) {
       if (mounted) setState(() => _error = context.l10n.couldntSaveTheFile);
     }
@@ -240,8 +263,12 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       _notice = null;
     });
     try {
-      final report =
-          await _job.run(ref, _input!.payload!, dryRun: dryRun, toggle: _toggle);
+      final report = await _job.run(
+        ref,
+        _input!.payload!,
+        dryRun: dryRun,
+        toggle: _toggle,
+      );
       if (!mounted) return;
       if (report.result != 'ok') {
         setState(() => _error = rejectionMessage(report.result));
@@ -249,15 +276,16 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         setState(() => _report = report);
       }
     } catch (_) {
-      if (mounted) setState(() => _error = context.l10n.couldntReachTheServerPlease);
+      if (mounted)
+        setState(() => _error = context.l10n.couldntReachTheServerPlease);
     }
     if (mounted) setState(() => _busy = false);
   }
 
   Iterable<ImportRowResult> get _withPasswords => [
-        for (final r in _report?.rows ?? const <ImportRowResult>[])
-          if (r.ok && r.password != null) r,
-      ];
+    for (final r in _report?.rows ?? const <ImportRowResult>[])
+      if (r.ok && r.password != null) r,
+  ];
 
   Future<void> _saveCredentials() async {
     final rows = [
@@ -269,11 +297,14 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         ),
     ];
     try {
-      final saved = await ref.read(fileGatewayProvider).saveTextFile(
+      final saved = await ref
+          .read(fileGatewayProvider)
+          .saveTextFile(
             fileName: _job.credentialsFile,
             content: credentialsCsv(rows),
           );
-      if (saved && mounted) setState(() => _notice = context.l10n.theSignInDetailsWere);
+      if (saved && mounted)
+        setState(() => _notice = context.l10n.theSignInDetailsWere);
     } catch (_) {
       if (mounted) setState(() => _error = context.l10n.couldntSaveTheFile);
     }
@@ -282,8 +313,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     final input = _input;
     final report = _report;
 
@@ -313,9 +345,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     onChanged: _busy
                         ? null
                         : (v) => setState(() {
-                              _toggle = v ?? false;
-                              _report = null;
-                            }),
+                            _toggle = v ?? false;
+                            _report = null;
+                          }),
                   ),
                 if (_job.spec != null) ...[
                   const SizedBox(height: 4),
@@ -329,7 +361,11 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     FilledButton.tonalIcon(
                       onPressed: _busy ? null : _pick,
                       icon: const Icon(Icons.upload_file),
-                      label: Text(_fileName == null ? context.l10n.chooseAFile : context.l10n.changeTheFile),
+                      label: Text(
+                        _fileName == null
+                            ? context.l10n.chooseAFile
+                            : context.l10n.changeTheFile,
+                      ),
                     ),
                     if (_job.spec != null)
                       OutlinedButton.icon(
@@ -343,9 +379,11 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               ],
               if (_fileName != null && !_applied) ...[
                 const SizedBox(height: 12),
-                Text(_fileName!,
-                    textDirection: TextDirection.ltr,
-                    style: theme.textTheme.titleSmall),
+                Text(
+                  _fileName!,
+                  textDirection: TextDirection.ltr,
+                  style: theme.textTheme.titleSmall,
+                ),
                 if (_sheets != null)
                   SheetOptions(
                     selection: _sheets!,
@@ -353,21 +391,29 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                     enabled: !_busy,
                   ),
                 if (input != null && !input.ok)
-                  Text(input.error!,
-                      key: const Key('import-file-error'),
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: UiStatus.rejected.color(context)))
+                  Text(
+                    input.error!,
+                    key: const Key('import-file-error'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: UiStatus.rejected.color(context),
+                    ),
+                  )
                 else if (input != null)
                   Text('${input.count} ${_job.unit}', style: muted),
               ],
-              if (report != null && !report.applied) ..._checkResult(context, report),
-              if (report != null && report.applied) ..._appliedResult(context, report),
+              if (report != null && !report.applied)
+                ..._checkResult(context, report),
+              if (report != null && report.applied)
+                ..._appliedResult(context, report),
               if (_notice != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 12),
-                  child: Text(_notice!,
-                      style: theme.textTheme.bodyMedium
-                          ?.copyWith(color: UiStatus.available.color(context))),
+                  child: Text(
+                    _notice!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: UiStatus.available.color(context),
+                    ),
+                  ),
                 ),
               if (_error != null)
                 Padding(
@@ -375,8 +421,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                   child: Text(
                     _error!,
                     key: const Key('import-error'),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: UiStatus.rejected.color(context)),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: UiStatus.rejected.color(context),
+                    ),
                   ),
                 ),
               if (_busy)
@@ -425,18 +472,33 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         Text(
           context.l10n.theFileIsValidReady(report.total, _job.unit),
           key: const Key('import-valid'),
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: UiStatus.available.color(context)),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: UiStatus.available.color(context),
+          ),
         )
       else
         Text(
           context.l10n.ofRowsHaveProblemsFix(report.failed, report.total),
           key: const Key('import-invalid'),
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: UiStatus.rejected.color(context)),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: UiStatus.rejected.color(context),
+          ),
         ),
-      ..._sectionsSummary(context, report),
-      ..._notes(context, report),
+      if (_canFixByToggle(report)) ...[
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
+          key: const Key('import-fix-toggle'),
+          onPressed: _busy
+              ? null
+              : () {
+                  setState(() => _toggle = true);
+                  _run(dryRun: true);
+                },
+          icon: const Icon(Icons.skip_next),
+          label: Text(context.l10n.importSkipRowsAndCheck(report.failed)),
+        ),
+      ],
+      if (report.allValid) ..._sectionsSummary(context, report),
       if (!report.allValid) ...[
         const SizedBox(height: 8),
         ConstrainedBox(
@@ -459,8 +521,16 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
           ),
         ),
       ],
+      ..._notes(context, report),
     ];
   }
+
+  bool _canFixByToggle(ImportReport report) =>
+      !report.allValid &&
+      !_toggle &&
+      _job.toggleFixes.isNotEmpty &&
+      report.errors.isNotEmpty &&
+      report.errors.every((r) => _job.toggleFixes.contains(r.result));
 
   /// ملاحظات مش بتمنع الاستيراد (لونها كهرماني).
   List<Widget> _notes(BuildContext context, ImportReport report) {
@@ -470,9 +540,11 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
 
     return [
       const SizedBox(height: 8),
-      Text(context.l10n.importNotesTitle,
-          key: const Key('import-notes'),
-          style: theme.textTheme.bodyMedium?.copyWith(color: color)),
+      Text(
+        context.l10n.importNotesTitle,
+        key: const Key('import-notes'),
+        style: theme.textTheme.bodyMedium?.copyWith(color: color),
+      ),
       ConstrainedBox(
         constraints: const BoxConstraints(maxHeight: 160),
         child: ListView(
@@ -483,8 +555,10 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 leading: Text('${r.row}', style: theme.textTheme.labelLarge),
-                title: Text(rejectionMessage(r.result),
-                    style: TextStyle(color: color)),
+                title: Text(
+                  rejectionMessage(r.result),
+                  style: TextStyle(color: color),
+                ),
                 subtitle: Text(
                   [r.code, r.name].where((s) => s.isNotEmpty).join(' · '),
                   textDirection: TextDirection.ltr,
@@ -526,8 +600,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       Text(
         context.l10n.imported(report.total, _job.unit),
         key: const Key('import-applied'),
-        style: theme.textTheme.titleMedium
-            ?.copyWith(color: UiStatus.available.color(context)),
+        style: theme.textTheme.titleMedium?.copyWith(
+          color: UiStatus.available.color(context),
+        ),
       ),
       ..._sectionsSummary(context, report),
       ..._notes(context, report),
@@ -535,8 +610,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         const SizedBox(height: 4),
         Text(
           context.l10n.passwordsAreShownHereOnly,
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
         ),
         const SizedBox(height: 8),
         ConstrainedBox(

@@ -1069,5 +1069,6 @@
   "importSkippedRows": "Skipped rows",
   "conflictsWithCourses": "Clashes with {codes} in your request",
   "noConflictWithRequest": "No clash with the times in your request",
-  "sectionGroup": "Group {group}"
+  "sectionGroup": "Group {group}",
+  "importSkipRowsAndCheck": "Skip these {count} rows (courses not in the system) and check again"
 }
