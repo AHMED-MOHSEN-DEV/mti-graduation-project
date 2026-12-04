@@ -3992,4 +3992,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editWholeSection => 'Edit the whole section';
+
+  @override
+  String get yourRequestHasntBeenSentToAssistant =>
+      'Your request hasn\'t been sent yet. Review the courses, choose a teaching assistant and send it; the assistant reviews it first, then forwards it to your advisor.';
 }

@@ -152,7 +152,10 @@ class _CartScreenState extends ConsumerState<CartScreen> {
             (request.status == RequestStatus.draft &&
                 registration.items.isEmpty)
         ? null
-        : _RequestBanner(request);
+        : _RequestBanner(
+            request,
+            toAssistant: (ref.watch(myAssistantsProvider).value ?? const []).isNotEmpty,
+          );
 
     if (registration.items.isEmpty) {
       return Column(
@@ -238,12 +241,17 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
 /// حالة الطلب، وملاحظة المرشد أو المنسق لو موجودة.
 class _RequestBanner extends StatelessWidget {
-  const _RequestBanner(this.request);
+  const _RequestBanner(this.request, {this.toAssistant = false});
 
   final RegistrationRequest request;
 
-  static String _description(RequestStatus status) => switch (status) {
-    RequestStatus.draft => tr.yourRequestHasntBeenSent,
+  /// برنامج الطالب ليه معيدين: الطلب بيروح للمعيد الأول.
+  final bool toAssistant;
+
+  String _description(RequestStatus status) => switch (status) {
+    RequestStatus.draft => toAssistant
+        ? tr.yourRequestHasntBeenSentToAssistant
+        : tr.yourRequestHasntBeenSent,
     RequestStatus.pendingAssistant => tr.yourRequestIsWithTheAssistant,
     RequestStatus.pendingAdvisor => tr.yourRequestWasSentAnd,
     RequestStatus.pendingCoordinator => tr.theAcademicAdvisorApprovedYour,

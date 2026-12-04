@@ -3938,4 +3938,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get editWholeSection => 'تعديل الشعبة كلها';
+
+  @override
+  String get yourRequestHasntBeenSentToAssistant =>
+      'طلبك لم يُرسل بعد. راجع المواد واختار المعيد وأرسله له؛ المعيد بيراجعه الأول وبعدين بيبعته لمرشدك.';
 }

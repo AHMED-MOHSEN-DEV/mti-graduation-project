@@ -6656,6 +6656,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعديل الشعبة كلها'**
   String get editWholeSection;
+
+  /// No description provided for @yourRequestHasntBeenSentToAssistant.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلبك لم يُرسل بعد. راجع المواد واختار المعيد وأرسله له؛ المعيد بيراجعه الأول وبعدين بيبعته لمرشدك.'**
+  String get yourRequestHasntBeenSentToAssistant;
 }
 
 class _AppLocalizationsDelegate

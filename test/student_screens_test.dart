@@ -414,9 +414,14 @@ void main() {
       ],
     );
     await openTab(tester, 'طلبي');
+    // المسودة بتقول إن الطلب بيروح للمعيد الأول
+    expect(find.textContaining('واختار المعيد وأرسله له'), findsOneWidget);
+    expect(find.textContaining('ثم أرسله للمرشد'), findsNothing);
 
     await tester.scrollUntilVisible(find.text('إرسال للمعيد'), 200,
         scrollable: find.byType(Scrollable).last);
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('إرسال للمعيد'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('request-assistant')));

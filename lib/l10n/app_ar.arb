@@ -1548,5 +1548,6 @@
   "warnSourceHasStudents": "فيه {count} طالب مسجلين في شعبة المادة القديمة، والميعاد ده هيتشال منها",
   "takenBy": "واخدها: {codes}",
   "rejectMeetingOverlap": "الشعبة دي ليها ميعاد تاني في نفس الوقت",
-  "editWholeSection": "تعديل الشعبة كلها"
+  "editWholeSection": "تعديل الشعبة كلها",
+  "yourRequestHasntBeenSentToAssistant": "طلبك لم يُرسل بعد. راجع المواد واختار المعيد وأرسله له؛ المعيد بيراجعه الأول وبعدين بيبعته لمرشدك."
 }

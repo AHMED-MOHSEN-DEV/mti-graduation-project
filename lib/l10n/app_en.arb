@@ -1090,5 +1090,6 @@
   "warnSourceHasStudents": "{count} students are registered in the old course's section, and this meeting will leave it",
   "takenBy": "Taken by: {codes}",
   "rejectMeetingOverlap": "This section already has another meeting at that time",
-  "editWholeSection": "Edit the whole section"
+  "editWholeSection": "Edit the whole section",
+  "yourRequestHasntBeenSentToAssistant": "Your request hasn't been sent yet. Review the courses, choose a teaching assistant and send it; the assistant reviews it first, then forwards it to your advisor."
 }
