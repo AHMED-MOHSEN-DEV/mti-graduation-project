@@ -110,15 +110,6 @@ void main() {
   });
 
   group('staff scope', () {
-    testWidgets('the coordinator overview names the programs it covers',
-        (tester) async {
-      await pumpStaffApp(tester, size: _desktop, overrides: [
-        accountScopeProvider.overrideWith((ref) => _scope()),
-      ]);
-      expect(find.byKey(const Key('scope-banner')), findsOneWidget);
-      expect(find.text('نطاق العمل: COMM22 (R2022)'), findsOneWidget);
-    });
-
     testWidgets('the admin sees that the scope is everything', (tester) async {
       await pumpStaffApp(tester,
           size: _desktop,
@@ -140,7 +131,7 @@ void main() {
         await tester.pumpWidget(ProviderScope(
           key: UniqueKey(),
           overrides: [
-            userRoleProvider.overrideWith((ref) => UserRole.coordinator),
+            userRoleProvider.overrideWith((ref) => UserRole.assistant),
             currentUserNameProvider.overrideWith((ref) => 'أحمد محسن'),
             accountScopeProvider.overrideWith((ref) => scope),
           ],
@@ -152,19 +143,19 @@ void main() {
       }
 
       await pump(_scope());
-      expect(find.byTooltip('منسق البرنامج · أحمد محسن · COMM22 (R2022)'),
+      expect(find.byTooltip('المعيد · أحمد محسن · COMM22 (R2022)'),
           findsOneWidget);
       // الأدمن ومسئول النظام: النطاق هو الكل فمش بيتكرر في الـ tooltip
       await pump(const AccountScope(all: true, programs: []));
-      expect(find.byTooltip('منسق البرنامج · أحمد محسن'), findsOneWidget);
+      expect(find.byTooltip('المعيد · أحمد محسن'), findsOneWidget);
     });
   });
 
   group('accounts', () {
     final coordinator = userJson(
-        id: 'crd-1', code: '90002', name: 'منسق تجريبي', role: 'coordinator');
+        id: 'crd-1', code: '90002', name: 'منسق تجريبي', role: 'assistant');
     final scoped = userJson(
-        id: 'crd-2', code: '90012', name: 'منسق مقيد', role: 'coordinator',
+        id: 'crd-2', code: '90012', name: 'منسق مقيد', role: 'assistant',
         staffPrograms: const [1]);
 
     testWidgets('a student row shows the program with its regulation',
@@ -178,35 +169,35 @@ void main() {
       expect(find.textContaining('COMM (R2022)'), findsOneWidget);
     });
 
-    testWidgets('a coordinator row says which programs, or all of them',
+    testWidgets('an assistant row says which programs, or all of them',
         (tester) async {
       await pumpManagerApp(tester, size: _desktop, extraUsers: [coordinator, scoped]);
       await _openStaffTab(tester);
       expect(find.textContaining('كل البرامج'), findsOneWidget);
-      expect(find.textContaining('منسق البرنامج · COMM'), findsOneWidget);
+      expect(find.textContaining('المعيد · COMM'), findsOneWidget);
     });
 
-    testWidgets('creating a coordinator assigns the chosen programs', (tester) async {
+    testWidgets('creating an assistant assigns the chosen programs', (tester) async {
       final env = await pumpManagerApp(tester, size: _desktop);
 
       await tester.tap(find.text('إضافة حساب'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('user-code')), '90010');
       await tester.enterText(find.byKey(const Key('user-name')), 'منسق جديد');
-      await _pickRole(tester, 'منسق البرنامج');
-      expect(find.text('البرامج التي ينسقها'), findsOneWidget);
+      await _pickRole(tester, 'المعيد');
+      expect(find.text('البرامج اللي بيراجع طلبات طلابها'), findsOneWidget);
       await tester.tap(find.byKey(const Key('coord-program-1')));
       await tester.pumpAndSettle();
       await tester.tap(inDialog(find.text('إضافة')));
       await tester.pumpAndSettle();
 
       expect(env.repo.calls, [
-        'create(90010, منسق جديد, coordinator, null, null, , )',
+        'create(90010, منسق جديد, assistant, null, null, , )',
         'staff_programs(new-1, 1)',
       ]);
     });
 
-    testWidgets('a coordinator without a chosen program sees all programs',
+    testWidgets('an assistant without a chosen program sees all programs',
         (tester) async {
       final env = await pumpManagerApp(tester, size: _desktop);
 
@@ -214,23 +205,23 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const Key('user-code')), '90011');
       await tester.enterText(find.byKey(const Key('user-name')), 'منسق عام');
-      await _pickRole(tester, 'منسق البرنامج');
+      await _pickRole(tester, 'المعيد');
       await tester.tap(inDialog(find.text('إضافة')));
       await tester.pumpAndSettle();
 
       expect(env.repo.calls.where((c) => c.startsWith('staff_programs')), isEmpty);
     });
 
-    testWidgets('only a coordinator gets the programs picker', (tester) async {
+    testWidgets('only an assistant gets the programs picker', (tester) async {
       await pumpManagerApp(tester, size: _mobile);
       await tester.tap(find.text('إضافة حساب'));
       await tester.pumpAndSettle();
-      expect(find.text('البرامج التي ينسقها'), findsNothing);
+      expect(find.text('البرامج اللي بيراجع طلبات طلابها'), findsNothing);
       await _pickRole(tester, 'المرشد الأكاديمي');
-      expect(find.text('البرامج التي ينسقها'), findsNothing);
+      expect(find.text('البرامج اللي بيراجع طلبات طلابها'), findsNothing);
     });
 
-    testWidgets('editing a coordinator saves only a changed program set',
+    testWidgets('editing an assistant saves only a changed program set',
         (tester) async {
       final env = await pumpManagerApp(tester, size: _desktop, extraUsers: [scoped]);
       await _openStaffTab(tester);

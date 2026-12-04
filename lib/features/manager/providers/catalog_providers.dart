@@ -17,6 +17,12 @@ final regulationsProvider = FutureProvider<List<Regulation>>((ref) {
   return ref.watch(catalogRepositoryProvider).fetchRegulations();
 });
 
+/// الأقسام (التخصص الرئيسي) اللي بتضم البرامج.
+final departmentsProvider = FutureProvider<List<Department>>((ref) {
+  ref.watch(dataScopeProvider);
+  return ref.watch(catalogRepositoryProvider).fetchDepartments();
+});
+
 final programsProvider = FutureProvider<List<ProgramOption>>((ref) {
   ref.watch(dataScopeProvider);
   return ref.watch(catalogRepositoryProvider).fetchPrograms();
@@ -280,9 +286,26 @@ class CatalogActions {
     }
   }
 
+  Future<SaveResult> saveDepartment({
+    int? id,
+    required String code,
+    required String nameAr,
+    required String nameEn,
+  }) => _run(
+    _repo.saveDepartment(id: id, code: code, nameAr: nameAr, nameEn: nameEn),
+  );
+
+  Future<String> deleteDepartment(int id) => _run(_repo.deleteDepartment(id));
+
+  Future<String> setProgramDepartment(int programId, int? departmentId) =>
+      _run(_repo.setProgramDepartment(programId, departmentId));
+
   Future<void> refresh() async {
     _ref.invalidate(regulationsProvider);
     _ref.invalidate(programsProvider);
+    _ref.invalidate(departmentsProvider);
+    // الشعب والجدول بيقسموا البرامج بالقسم من نطاق الحساب
+    _ref.invalidate(accountScopeProvider);
     _ref.invalidate(catalogCoursesProvider);
     _ref.invalidate(programPlanProvider);
     _ref.invalidate(programGroupsProvider);

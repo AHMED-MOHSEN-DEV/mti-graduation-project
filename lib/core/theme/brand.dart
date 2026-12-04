@@ -291,51 +291,45 @@ class KhatamPattern extends CustomPainter {
       old.color != color || old.cell != cell || old.stroke != stroke;
 }
 
-/// علامة التطبيق: نجمة الخاتم مملية بالختم، وفي نصها نقطة بالورق.
+/// علامة الجامعة (MTI): اللوجو على لوح فاتح بالركن المقصوص، فبيبان على الشريط الغامق وفي الوضع الليلي.
+/// [size] ارتفاع اللوح، وعرضه على قد اللوجو.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 36, this.color});
+  const BrandMark({super.key, this.size = 36, this.full = false});
+
+  /// اللوجو كامل باسم الجامعة (شاشة الدخول)، بدل حروف MTI بس.
+  const BrandMark.full({super.key, this.size = 96}) : full = true;
 
   final double size;
-  final Color? color;
+  final bool full;
+
+  static const markAsset = 'assets/images/mti-mark.png';
+  static const logoAsset = 'assets/images/mti-logo-light-roboto.png';
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: CustomPaint(
-      painter: _MarkPainter(
-        fill: color ?? context.brand.seal,
-        dot: context.brand.paperRaised,
+  Widget build(BuildContext context) {
+    final pad = size * (full ? 0.1 : 0.14);
+    // نسبة العرض للارتفاع في الصورتين
+    final ratio = full ? 271 / 155 : 159 / 99;
+    final inner = size - pad * 2;
+    return Semantics(
+      label: 'MTI',
+      image: true,
+      child: Container(
+        width: inner * ratio + pad * 2.4,
+        height: size,
+        padding: EdgeInsets.symmetric(horizontal: pad * 1.2, vertical: pad),
+        decoration: ShapeDecoration(
+          color: BrandPalette.light.paperRaised,
+          shape: Brand.shape(size: size * (full ? 0.14 : 0.24)),
+        ),
+        child: Image.asset(
+          full ? logoAsset : markAsset,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+        ),
       ),
-    ),
-  );
-}
-
-class _MarkPainter extends CustomPainter {
-  const _MarkPainter({required this.fill, required this.dot});
-
-  final Color fill;
-  final Color dot;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.shortestSide / 2;
-    final paint = Paint()..color = fill;
-    for (final rotation in const [0.0, math.pi / 4]) {
-      canvas.save();
-      canvas.translate(c.dx, c.dy);
-      canvas.rotate(rotation);
-      canvas.drawRect(
-        Rect.fromCenter(center: Offset.zero, width: r * 1.42, height: r * 1.42),
-        paint,
-      );
-      canvas.restore();
-    }
-    canvas.drawCircle(c, r * 0.26, Paint()..color = dot);
+    );
   }
-
-  @override
-  bool shouldRepaint(_MarkPainter old) => old.fill != fill || old.dot != dot;
 }
 
 /// عنوان قسم: سطر صغير بلون الختم فوق العنوان (زي رؤوس الكشوف).

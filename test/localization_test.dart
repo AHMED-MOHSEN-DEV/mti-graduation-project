@@ -134,7 +134,7 @@ void main() {
     test(
       'Arabic messages are Arabic, apart from the ones that are only symbols',
       () {
-        const allowed = {'csvListJoin', 'studentToAdvisor'};
+        const allowed = {'csvListJoin', 'studentToAdvisor', 'planYearTermHeading'};
         for (final key in keys.where(
           (k) => k != '@@locale' && !allowed.contains(k),
         )) {
@@ -153,11 +153,11 @@ void main() {
 
       currentLocale = const Locale('ar');
       expect(tr.signOut, 'تسجيل الخروج');
-      expect(UserRole.coordinator.labelAr, 'منسق البرنامج');
+      expect(UserRole.admin.labelAr, 'مدير النظام');
 
       currentLocale = const Locale('en');
       expect(tr.signOut, 'Sign out');
-      expect(UserRole.coordinator.labelAr, 'Coordinator');
+      expect(UserRole.admin.labelAr, 'Administrator');
       expect(UserRole.systemManager.labelAr, 'System manager');
     });
   });
@@ -260,7 +260,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key('account-badge')),
-            matching: find.text('Coordinator'),
+            matching: find.text('Administrator'),
           ),
           findsOneWidget,
         );
@@ -278,7 +278,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byKey(const Key('account-badge')),
-            matching: find.text('منسق البرنامج'),
+            matching: find.text('مدير النظام'),
           ),
           findsOneWidget,
         );
@@ -326,7 +326,6 @@ void main() {
     for (final (name, pump) in <(String, Future<void> Function(WidgetTester))>[
       ('student', (t) => pumpStudentApp(t, size: _mobile)),
       ('advisor', (t) => pumpAdvisorApp(t, size: _mobile)),
-      ('coordinator', (t) => pumpStaffApp(t, size: _mobile)),
       ('admin', (t) => pumpStaffApp(t, size: _mobile, role: UserRole.admin)),
       ('instructor', (t) => pumpInstructorApp(t, size: _mobile)),
       ('system manager', (t) => pumpManagerApp(t, size: _mobile)),
@@ -409,12 +408,6 @@ void main() {
       expectClean(found);
     });
 
-    testWidgets('coordinator', (tester) async {
-      await pumpStaffApp(tester, size: _desktop);
-      final found = await _visitEveryTab(tester);
-      expectClean(found);
-    });
-
     testWidgets('admin', (tester) async {
       await pumpStaffApp(tester, size: _desktop, role: UserRole.admin);
       final found = await _visitEveryTab(tester);
@@ -445,7 +438,7 @@ void main() {
         }
       }
 
-      // الحسابات: إضافة حساب (طالب ثم منسق) واستيراد من ملف
+      // الحسابات: إضافة حساب (طالب ثم معيد) واستيراد من ملف
       await openNavTab(tester, 'Accounts');
       await tester.tap(find.text('Add an account'));
       await tester.pumpAndSettle();
@@ -454,7 +447,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('user-role')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Coordinator').last);
+      await tester.tap(find.text('Teaching assistant').last);
       await tester.pumpAndSettle();
       await scanAndClose();
       await tester.tap(find.text('Import from a file'));

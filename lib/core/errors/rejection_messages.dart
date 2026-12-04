@@ -94,6 +94,8 @@ Map<String, String> get rejectionMessages => {
   'invalid_system': tr.rejectInvalidSystem,
   'invalid_course_count': tr.rejectInvalidCourseCount,
   'not_a_coordinator': tr.rejectNotACoordinator,
+  'not_an_assistant': tr.rejectNotACoordinator,
+  'department_not_found': tr.rejectDepartmentNotFound,
   'student_not_found': tr.rejectStudentNotFound,
   'semester_not_found': tr.rejectSemesterNotFound,
   'ambiguous_course': tr.rejectAmbiguousCourse,

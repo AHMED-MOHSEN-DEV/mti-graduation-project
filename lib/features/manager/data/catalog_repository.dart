@@ -20,6 +20,32 @@ class CatalogRepository {
     return [for (final row in rows) ProgramOption.fromJson(row)];
   }
 
+  Future<List<Department>> fetchDepartments() async {
+    final rows = await _client.from('departments').select().order('code');
+    return [for (final row in rows) Department.fromJson(row)];
+  }
+
+  Future<SaveResult> saveDepartment({
+    int? id,
+    required String code,
+    required String nameAr,
+    required String nameEn,
+  }) => _save('sm_save_department', {
+    'p_id': id,
+    'p_code': code,
+    'p_name_ar': nameAr,
+    'p_name_en': nameEn,
+  });
+
+  Future<String> deleteDepartment(int id) =>
+      _call('sm_delete_department', {'p_id': id});
+
+  Future<String> setProgramDepartment(int programId, int? departmentId) =>
+      _call('sm_set_program_department', {
+        'p_program': programId,
+        'p_department': departmentId,
+      });
+
   Future<List<CourseInfo>> fetchCourses() async {
     final rows = await _client.from('courses').select().order('code');
     return [for (final row in rows) CourseInfo.fromJson(row)];

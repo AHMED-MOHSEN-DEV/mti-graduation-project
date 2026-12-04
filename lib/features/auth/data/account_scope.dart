@@ -9,6 +9,9 @@ class ScopeProgram {
     required this.regulationCode,
     required this.regulationName,
     required this.published,
+    this.departmentId,
+    this.departmentCode,
+    this.departmentName,
   });
 
   factory ScopeProgram.fromJson(Map<String, dynamic> json) => ScopeProgram(
@@ -18,6 +21,9 @@ class ScopeProgram {
         regulationCode: json['regulation_code'] as String,
         regulationName: json['regulation_name'] as String,
         published: json['published'] as bool? ?? true,
+        departmentId: json['department_id'] as int?,
+        departmentCode: json['department_code'] as String?,
+        departmentName: json['department_name'] as String?,
       );
 
   final int id;
@@ -28,6 +34,11 @@ class ScopeProgram {
 
   /// اللائحة ظاهرة للطلاب؟ (غير منشورة = مسودة عند مسئول النظام).
   final bool published;
+
+  /// القسم (التخصص الرئيسي) اللي البرنامج تبعه؛ null = من غير قسم.
+  final int? departmentId;
+  final String? departmentCode;
+  final String? departmentName;
 
   String get label => '$code ($regulationCode)';
 }

@@ -55,9 +55,9 @@ void main() {
     expect(find.byKey(const Key('account-badge')), findsNothing);
   });
 
-  testWidgets('the coordinator app shows the coordinator badge', (tester) async {
+  testWidgets('the control app shows the admin badge', (tester) async {
     await pumpStaffApp(tester, size: desktop);
-    expect(tester.widget<Text>(find.byKey(const Key('account-role'))).data, 'منسق البرنامج');
+    expect(tester.widget<Text>(find.byKey(const Key('account-role'))).data, 'مدير النظام');
   });
 
   testWidgets('the system manager app shows the system manager badge', (tester) async {

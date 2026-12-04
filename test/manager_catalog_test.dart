@@ -276,8 +276,51 @@ void main() {
 
     expect(env.catalog.calls, [
       'save_program(null, 1, ELEC, هندسة القوى, 165, 20, null)',
+      // قسم واحد بس = البرنامج الجديد بيتحط فيه
+      'program_department(99, 1)',
     ]);
     expect(find.text('هندسة القوى'), findsWidgets);
+  });
+
+  testWidgets('departments are added from the program form, which picks one', (
+    tester,
+  ) async {
+    final env = await openRegulations(tester);
+
+    await tester.tap(find.text('برنامج جديد'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('manage-departments')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('department-ELEC')), findsOneWidget);
+    expect(find.text('ELEC · 1 برنامج'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('new-department')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('department-code')), 'civil');
+    await tester.enterText(find.byKey(const Key('department-name-ar')), 'الهندسة المدنية');
+    await tester.enterText(find.byKey(const Key('department-name-en')), 'Civil Engineering');
+    await tester.tap(inDialog(find.text('حفظ')).last);
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls, ['department(null, civil, الهندسة المدنية, Civil Engineering)']);
+    expect(find.byKey(const Key('department-CIVIL')), findsOneWidget);
+    await tester.tap(find.text('إغلاق'));
+    await tester.pumpAndSettle();
+
+    // البرنامج بيتحط في القسم المختار بعد حفظه
+    await tester.tap(find.byKey(const Key('program-department')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CIVIL · الهندسة المدنية').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('program-code')), 'CIV22');
+    await tester.enterText(find.byKey(const Key('program-name-ar')), 'هندسة مدنية');
+    await tester.enterText(find.byKey(const Key('program-name-en')), 'Civil');
+    await tester.enterText(find.byKey(const Key('program-total')), '160');
+    await tester.tap(inDialog(find.text('حفظ')));
+    await tester.pumpAndSettle();
+    expect(env.catalog.calls.skip(1), [
+      'save_program(null, 1, CIV22, هندسة مدنية, 160, 20, null)',
+      'program_department(99, 9)',
+    ]);
   });
 
   testWidgets('duplicating a program copies it into a regulation', (

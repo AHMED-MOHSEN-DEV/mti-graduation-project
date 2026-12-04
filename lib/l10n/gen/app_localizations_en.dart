@@ -581,7 +581,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sRequestCreditsWillBe(Object fullName, Object totalCredits) {
-    return '$fullName\'s request ($totalCredits credits) will be sent to the program coordinator for final approval.';
+    return '$fullName\'s request ($totalCredits credits) will be sent to the registration office for final approval.';
   }
 
   @override
@@ -589,7 +589,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get approvedAndSentToThe =>
-      'Approved and sent to the program coordinator';
+      'Approved and sent to the registration office';
 
   @override
   String get writeTheReasonForRejection =>
@@ -655,7 +655,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourNote => 'Your note';
 
   @override
-  String get coordinatorsNote => 'Coordinator\'s note';
+  String get coordinatorsNote => 'Registration office note';
 
   @override
   String get waitingForMyReview => 'Waiting for my review';
@@ -671,7 +671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get approvedByAdvisorWithCoordinator =>
-      'Approved by advisor — with coordinator';
+      'Approved by advisor — with the registration office';
 
   @override
   String get approved2 => 'Approved';
@@ -1761,7 +1761,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAdvisor => 'No advisor';
 
   @override
-  String get programsTheyCoordinate => 'Programs they coordinate';
+  String get programsTheyCoordinate => 'Programs whose requests they review';
 
   @override
   String get ifNoneIsChosenThey => 'If none is chosen, they see all programs.';
@@ -1798,7 +1798,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get advisorAndCoordinatorDecisionsAnd =>
-      'Advisor and coordinator decisions and new grades will appear here';
+      'Advisor and registration office decisions and new grades will appear here';
 
   @override
   String get notSentYet => 'Not sent yet';
@@ -1808,7 +1808,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waitingForTheProgramCoordinator =>
-      'Waiting for the program coordinator';
+      'Waiting for the registration office';
 
   @override
   String get deleteAnApprovedCourse => 'Delete an approved course';
@@ -1863,7 +1863,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get theAcademicAdvisorApprovedYour =>
-      'The academic advisor approved your request, and it\'s waiting for the program coordinator\'s approval.';
+      'The academic advisor approved your request, and it\'s waiting for the registration office\'s final approval.';
 
   @override
   String get yourRegistrationForThisSemester =>
@@ -2115,9 +2115,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get roleAdvisor => 'Advisor';
-
-  @override
-  String get roleCoordinator => 'Coordinator';
 
   @override
   String get roleAdmin => 'Administrator';
@@ -2680,7 +2677,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rejectNotACoordinator =>
-      'This account is not a program coordinator';
+      'This account is not a teaching assistant';
 
   @override
   String get rejectStudentNotFound => 'This student doesn\'t exist';
@@ -3010,12 +3007,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Review your students\' requests, and your own sections and their grades';
 
   @override
-  String get roleDescCoordinator =>
-      'Give final approval and follow sections and warnings';
-
-  @override
   String get roleDescAdmin =>
-      'Run the semester: semesters, sections, grades and regulations';
+      'Run the semester: final approval of requests, semesters, sections, grades and regulations';
 
   @override
   String get roleDescSystemManager =>
@@ -4070,4 +4063,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountActions => 'Account actions';
+
+  @override
+  String get department => 'Department';
+
+  @override
+  String get noDepartment => 'No department';
+
+  @override
+  String get manageDepartments => 'Manage departments';
+
+  @override
+  String get departmentsTitle => 'Departments (main specialization)';
+
+  @override
+  String get departmentsHelp =>
+      'A department groups programs (sub-specializations); sections and timetables are shown by department, then program. A program\'s department is set in the program form.';
+
+  @override
+  String get newDepartment => 'New department';
+
+  @override
+  String get editDepartment => 'Edit department';
+
+  @override
+  String get departmentCode => 'Department code';
+
+  @override
+  String get departmentCodeHelp => 'Example: ELEC';
+
+  @override
+  String get departmentNameAr => 'Department name (Arabic)';
+
+  @override
+  String get departmentNameEn => 'Department name (English)';
+
+  @override
+  String get deleteDepartment => 'Delete department';
+
+  @override
+  String deleteDepartmentMessage(Object name) {
+    return 'The $name department will be deleted; its programs stay, without a department.';
+  }
+
+  @override
+  String get noDepartments => 'No departments yet';
+
+  @override
+  String departmentProgramsCount(Object count) {
+    return '$count programs';
+  }
+
+  @override
+  String get rejectDepartmentNotFound => 'The department was not found';
+
+  @override
+  String get allDepartments => 'All departments';
+
+  @override
+  String get sectionsActions => 'Section actions';
+
+  @override
+  String get sectionsScopeLabel => 'Showing';
+
+  @override
+  String get chooseSectionsScope => 'Choose department and program';
+
+  @override
+  String planYearTermHeading(Object year, Object term) {
+    return '$year · $term';
+  }
+
+  @override
+  String get notPlacedInPlan => 'Not placed in a plan year';
+
+  @override
+  String get noSectionsForProgram =>
+      'No sections for this program\'s courses in this selection';
 }

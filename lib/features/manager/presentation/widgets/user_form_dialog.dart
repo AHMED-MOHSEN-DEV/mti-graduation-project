@@ -53,8 +53,8 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
   bool get _editing => widget.user != null;
   bool get _isStudent => _role == UserRole.student;
   // المنسق والمعيد ليهم برامج (فاضية = كل البرامج)
-  bool get _isCoordinator =>
-      _role == UserRole.coordinator || _role == UserRole.assistant;
+  bool get _hasPrograms =>
+      _role == UserRole.assistant;
 
   @override
   void dispose() {
@@ -94,7 +94,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
           clearAdvisor: user.isStudent && _advisorId == null && user.advisorId != null,
           status: user.isStudent && _status != user.status ? _status : null,
         );
-        if (code == 'ok' && _isCoordinator && _programsChanged) {
+        if (code == 'ok' && _hasPrograms && _programsChanged) {
           final assigned = await actions.setStaffPrograms(user.id, _sortedPrograms);
           if (assigned != 'ok') {
             setState(() => _error = rejectionMessage(assigned));
@@ -118,7 +118,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
           password: _password.text,
         );
         if (result.ok) {
-          if (_isCoordinator && _coordPrograms.isNotEmpty && result.id != null) {
+          if (_hasPrograms && _coordPrograms.isNotEmpty && result.id != null) {
             try {
               await actions.setStaffPrograms(result.id!, _sortedPrograms);
             } catch (_) {
@@ -329,7 +329,7 @@ class _UserFormDialogState extends ConsumerState<UserFormDialog> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                if (_isCoordinator) ...[
+                if (_hasPrograms) ...[
                   Text(context.l10n.programsTheyCoordinate, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 4),
                   Text(

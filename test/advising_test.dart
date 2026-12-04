@@ -385,7 +385,7 @@ void main() {
     expect(find.textContaining('تمت الموافقة'), findsOneWidget);
     // الطلب اتحول للمنسق فبقى من المراجَعة، وخرج من "بانتظار مراجعتي"
     expect(find.text('بانتظار مراجعتي (1)'), findsOneWidget);
-    expect(inDetails(find.text('وافقت — عند المنسق')), findsOneWidget);
+    expect(inDetails(find.text('وافقت — عند الكنترول')), findsOneWidget);
     expect(find.byKey(const Key('approve')), findsNothing);
   });
 

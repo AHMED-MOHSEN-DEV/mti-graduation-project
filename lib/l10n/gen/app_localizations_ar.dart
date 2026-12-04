@@ -570,15 +570,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sRequestCreditsWillBe(Object fullName, Object totalCredits) {
-    return 'سيتم تحويل طلب $fullName ($totalCredits ساعة) إلى منسق البرنامج للاعتماد النهائي.';
+    return 'سيتم تحويل طلب $fullName ($totalCredits ساعة) إلى الكنترول للاعتماد النهائي.';
   }
 
   @override
   String get approve => 'موافقة';
 
   @override
-  String get approvedAndSentToThe =>
-      'تمت الموافقة وتحويل الطلب إلى منسق البرنامج';
+  String get approvedAndSentToThe => 'تمت الموافقة وتحويل الطلب إلى الكنترول';
 
   @override
   String get writeTheReasonForRejection => 'اكتب سبب الرفض ليصل للطالب';
@@ -640,7 +639,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yourNote => 'ملاحظتك';
 
   @override
-  String get coordinatorsNote => 'ملاحظة المنسق';
+  String get coordinatorsNote => 'ملاحظة الكنترول';
 
   @override
   String get waitingForMyReview => 'بانتظار مراجعتي';
@@ -655,7 +654,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waitingForYourReview => 'بانتظار مراجعتك';
 
   @override
-  String get approvedByAdvisorWithCoordinator => 'وافقت — عند المنسق';
+  String get approvedByAdvisorWithCoordinator => 'وافقت — عند الكنترول';
 
   @override
   String get approved2 => 'معتمد';
@@ -1727,7 +1726,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noAdvisor => 'بدون مرشد';
 
   @override
-  String get programsTheyCoordinate => 'البرامج التي ينسقها';
+  String get programsTheyCoordinate => 'البرامج اللي بيراجع طلبات طلابها';
 
   @override
   String get ifNoneIsChosenThey => 'لو متحددش أي برنامج بيشوف كل البرامج.';
@@ -1763,7 +1762,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get advisorAndCoordinatorDecisionsAnd =>
-      'هتظهر هنا قرارات المرشد والمنسق والدرجات الجديدة';
+      'هتظهر هنا قرارات المرشد والكنترول والدرجات الجديدة';
 
   @override
   String get notSentYet => 'لم يُرسل بعد';
@@ -1772,7 +1771,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get waitingForTheAcademicAdvisor => 'في انتظار المرشد الأكاديمي';
 
   @override
-  String get waitingForTheProgramCoordinator => 'في انتظار منسق البرنامج';
+  String get waitingForTheProgramCoordinator => 'في انتظار اعتماد الكنترول';
 
   @override
   String get deleteAnApprovedCourse => 'حذف مادة معتمدة';
@@ -1826,7 +1825,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get theAcademicAdvisorApprovedYour =>
-      'وافق المرشد الأكاديمي على طلبك، وهو في انتظار اعتماد منسق البرنامج.';
+      'وافق المرشد الأكاديمي على طلبك، وهو في انتظار اعتماد الكنترول.';
 
   @override
   String get yourRegistrationForThisSemester => 'تم اعتماد تسجيلك لهذا الفصل.';
@@ -2071,9 +2070,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get roleAdvisor => 'المرشد الأكاديمي';
-
-  @override
-  String get roleCoordinator => 'منسق البرنامج';
 
   @override
   String get roleAdmin => 'مدير النظام';
@@ -2642,7 +2638,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'مجموع ساعات الخطة (الإجباري + الحد الأدنى للمجموعات الاختيارية) لا يساوي ساعات البرنامج';
 
   @override
-  String get rejectNotACoordinator => 'هذا الحساب ليس منسق برنامج';
+  String get rejectNotACoordinator => 'الحساب ده مش معيد';
 
   @override
   String get rejectStudentNotFound => 'هذا الطالب غير موجود';
@@ -2971,11 +2967,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'مراجعة طلبات طلابك والموافقة عليها أو رفضها، وشعبك ورصد درجاتها';
 
   @override
-  String get roleDescCoordinator =>
-      'الاعتماد النهائي للطلبات ومتابعة الشعب والإنذارات';
-
-  @override
-  String get roleDescAdmin => 'تشغيل الفصل: الفصول والشعب والدرجات واللوائح';
+  String get roleDescAdmin =>
+      'تشغيل الفصل: الاعتماد النهائي للطلبات، والفصول والشعب والدرجات واللوائح';
 
   @override
   String get roleDescSystemManager => 'الحسابات واللوائح والخطط ونقل البيانات';
@@ -4014,4 +4007,81 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get accountActions => 'خيارات الحساب';
+
+  @override
+  String get department => 'القسم';
+
+  @override
+  String get noDepartment => 'من غير قسم';
+
+  @override
+  String get manageDepartments => 'إدارة الأقسام';
+
+  @override
+  String get departmentsTitle => 'الأقسام (التخصص الرئيسي)';
+
+  @override
+  String get departmentsHelp =>
+      'القسم بيضم البرامج (التخصصات الفرعية)، والشعب والجدول بيتعرضوا قسم ← برنامج. قسم البرنامج بيتحدد من فورم البرنامج.';
+
+  @override
+  String get newDepartment => 'قسم جديد';
+
+  @override
+  String get editDepartment => 'تعديل قسم';
+
+  @override
+  String get departmentCode => 'كود القسم';
+
+  @override
+  String get departmentCodeHelp => 'مثال: ELEC';
+
+  @override
+  String get departmentNameAr => 'اسم القسم';
+
+  @override
+  String get departmentNameEn => 'الاسم بالإنجليزي';
+
+  @override
+  String get deleteDepartment => 'حذف القسم';
+
+  @override
+  String deleteDepartmentMessage(Object name) {
+    return 'هيتمسح قسم $name، وبرامجه هتفضل زي ما هي من غير قسم.';
+  }
+
+  @override
+  String get noDepartments => 'مفيش أقسام لسه';
+
+  @override
+  String departmentProgramsCount(Object count) {
+    return '$count برنامج';
+  }
+
+  @override
+  String get rejectDepartmentNotFound => 'القسم مش موجود';
+
+  @override
+  String get allDepartments => 'كل الأقسام';
+
+  @override
+  String get sectionsActions => 'إجراءات الشعب';
+
+  @override
+  String get sectionsScopeLabel => 'العرض';
+
+  @override
+  String get chooseSectionsScope => 'اختار القسم والبرنامج';
+
+  @override
+  String planYearTermHeading(Object year, Object term) {
+    return '$year · $term';
+  }
+
+  @override
+  String get notPlacedInPlan => 'من غير سنة في الخطة';
+
+  @override
+  String get noSectionsForProgram =>
+      'مفيش شعب لمواد البرنامج ده في الاختيار ده';
 }

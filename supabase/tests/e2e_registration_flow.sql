@@ -6,7 +6,7 @@
 -- 2) الأدمن: شعبتين ومواعيدهم في الترم الحالي، ورفع جدول (migration 42): مجموعة جديدة لـ TST 102 ميعادها متداخل مع TST 101
 -- 3) الطالب: المواد المتاحة، إضافة، إرسال، والشعبة المتعارضة بتقول متعارضة مع إيه (conflicts_with)
 -- 3t) المعيد (migration 39): الطالب لازم يختار معيد، المعيد بيرجّع الطلب بملاحظة ثم بيبعته للمرشد
--- 4) المرشد: بيشوف الطلب بملاحظاته (أولها ملاحظة المعيد) وملاحظة الطالب ويوافق  5) المنسق: اعتماد نهائي  6) الطالب: approved والمواد enrolled
+-- 4) المرشد: بيشوف الطلب بملاحظاته (أولها ملاحظة المعيد) وملاحظة الطالب ويوافق  5) الكنترول (الأدمن): اعتماد نهائي (مفيش منسق من migration 47)  6) الطالب: approved والمواد enrolled
 -- 7) الدكتور (هو المرشد؛ مفيش دور منفصل لعضو هيئة التدريس): كشف شعبته ورصد درجة
 -- 8) عدد طلاب المرشد: لما يكمل، تعيين طالب جديد ليه بيترفض advisor_full، والتوزيع التلقائي بيلاقي مكان عند غيره
 -- 9) الطالب بيغيّر كلمة سره ومسئول النظام بيشوف النسخة المحفوظة، وحذف حساب بتأكيد الكود (المقعد بيرجع)
@@ -18,9 +18,8 @@ do $$
 declare
     v_sm   uuid := (select id from profiles where university_code = 'sysmanager');
     v_adm  uuid := (select id from profiles where university_code = 'admin');
-    v_adv  uuid := (select id from profiles where university_code = 'advisor');
-    v_crd  uuid := (select id from profiles where university_code = 'coordinator');
-    v_ins  uuid := (select id from profiles where university_code = 'advisor');  -- الدكتور بيدرّس وبيرشد
+    v_adv  uuid := (select id from profiles where role = 'advisor' order by university_code limit 1);
+    v_ins  uuid := (select id from profiles where role = 'advisor' order by university_code limit 1);  -- الدكتور بيدرّس وبيرشد
     v_n    int;
     v_sem  int  := (select id from semesters where is_current);
     v_log  text := '';
@@ -135,8 +134,8 @@ begin
     perform set_config('request.jwt.claims', json_build_object('sub', v_sm, 'role', 'authenticated')::text, true);
     v_log := v_log || E'\n5a system manager final approval (not_allowed): ' || coordinator_decide(v_req, true, null);
 
-    perform set_config('request.jwt.claims', json_build_object('sub', v_crd, 'role', 'authenticated')::text, true);
-    v_log := v_log || E'\n5b coordinator approves (ok): ' || coordinator_decide(v_req, true, null);
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    v_log := v_log || E'\n5b control (admin) gives final approval (ok): ' || coordinator_decide(v_req, true, null);
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_stu, 'role', 'authenticated')::text, true);
     v_j := my_registration();

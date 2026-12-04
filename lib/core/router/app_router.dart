@@ -7,9 +7,7 @@ import '../../features/admin/presentation/sections_admin_screen.dart';
 import '../../features/admin/presentation/semesters_screen.dart';
 import '../../features/advising/presentation/advisor_shell.dart';
 import '../../features/coordination/presentation/approvals_screen.dart';
-import '../../features/coordination/presentation/coordinator_shell.dart';
 import '../../features/coordination/presentation/overview_screen.dart';
-import '../../features/coordination/presentation/sections_screen.dart';
 import '../../features/coordination/presentation/staff_students_screen.dart';
 import '../../features/coordination/presentation/warnings_screen.dart';
 import '../../features/advising/presentation/requests_screen.dart';
@@ -41,7 +39,6 @@ abstract final class AppRoutes {
   static const studentCourses = '/student/courses';
   static const studentCart = '/student/cart';
   static const studentPlan = '/student/plan';
-  static const coordinatorHome = '/coordinator';
   static const advisorHome = '/advisor';
   static const advisorStudents = '/advisor/students';
   static const assistantHome = '/assistant';
@@ -121,15 +118,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       _adminRoutes(),
       _advisorRoutes(),
       _assistantRoutes(),
-      _coordinatorRoutes(),
       GoRoute(
         path: '/advisor/section/:sectionId',
         builder: (context, state) => SectionRosterScreen(
           sectionId: int.tryParse(state.pathParameters['sectionId']!),
         ),
       ),
-      // صفحات كاملة للمنسق والأدمن (فوق الـ shell) للموبايل والتابلت
-      for (final base in const ['/coordinator', '/admin']) ...[
+      // صفحات كاملة للأدمن (فوق الـ shell) للموبايل والتابلت
+      for (final base in const ['/admin']) ...[
         GoRoute(
           path: '$base/request/:requestId',
           builder: (context, state) => ApprovalDetailScreen(
@@ -222,59 +218,6 @@ RouteBase _studentRoutes() => StatefulShellRoute.indexedStack(
         GoRoute(
           path: AppRoutes.studentPlan,
           builder: (context, state) => const StudyPlanScreen(),
-        ),
-      ],
-    ),
-  ],
-);
-
-/// شاشات منسق البرنامج: نظرة عامة، الاعتماد النهائي، الطلاب، الشعب، الإنذارات.
-RouteBase _coordinatorRoutes() => StatefulShellRoute.indexedStack(
-  builder: (context, state, navigationShell) =>
-      CoordinatorShell(navigationShell: navigationShell),
-  branches: [
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: AppRoutes.coordinatorHome,
-          builder: (context, state) => const OverviewScreen(
-            basePath: AppRoutes.coordinatorHome,
-            studentsPath: '/coordinator/students',
-          ),
-        ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: '/coordinator/requests',
-          builder: (context, state) =>
-              const ApprovalsScreen(basePath: AppRoutes.coordinatorHome),
-        ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: '/coordinator/students',
-          builder: (context, state) =>
-              const StaffStudentsScreen(basePath: AppRoutes.coordinatorHome),
-        ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: '/coordinator/sections',
-          builder: (context, state) => const SectionsScreen(),
-        ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: '/coordinator/warnings',
-          builder: (context, state) => const WarningsScreen(),
         ),
       ],
     ),

@@ -37,7 +37,7 @@ void main() {
   });
 
   test('roles match the database enum', () {
-    expect(UserRole.tryParse('coordinator'), UserRole.coordinator);
+    expect(UserRole.tryParse('coordinator'), UserRole.admin);
     expect(UserRole.tryParse(null), isNull);
   });
 }

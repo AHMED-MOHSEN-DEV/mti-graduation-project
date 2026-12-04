@@ -213,34 +213,6 @@ void main() {
     });
   });
 
-  group('students', () {
-    for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {
-      testWidgets('$name: lists students and opens the plan', (tester) async {
-        final repo = await pumpStaffApp(tester, size: size);
-        await openTab(tester, 'الطلاب');
-
-        expect(find.text('20260001'), findsOneWidget);
-        expect(find.text('2.67'), findsOneWidget);
-        expect(find.textContaining('160 من 171 ساعة'), findsOneWidget);
-
-        await tester.tap(find.text('منى حسن'));
-        await tester.pumpAndSettle();
-        expect(repo.calls, ['plan(stu-2)']);
-        expect(find.text('الإعدادي'), findsOneWidget);
-      });
-    }
-
-    testWidgets('search narrows the list', (tester) async {
-      await pumpStaffApp(tester, size: desktop);
-      await openTab(tester, 'الطلاب');
-
-      await tester.enterText(find.byType(TextField), '0002');
-      await tester.pumpAndSettle();
-      expect(find.text('منى حسن'), findsOneWidget);
-      expect(find.text('أحمد محسن'), findsNothing);
-    });
-  });
-
   group('sections', () {
     testWidgets('shows capacity, waitlist and missing instructors', (tester) async {
       await pumpStaffApp(tester, size: desktop);
@@ -274,27 +246,17 @@ void main() {
       expect(find.text('MATH 101'), findsOneWidget);
     });
 
-    testWidgets('a section opens its details', (tester) async {
-      await pumpStaffApp(tester, size: desktop);
-      await openTab(tester, 'الشعب');
-
-      await tester.tap(find.text('PHY 107'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
-      expect(find.textContaining('37 (منهم 20 معتمد)'), findsOneWidget);
-      expect(find.text('د. أحمد'), findsWidgets);
-    });
   });
 
   group('warnings', () {
-    testWidgets('lists warnings, with no way to record them', (tester) async {
+    testWidgets('lists warnings, and control can record them', (tester) async {
       await pumpStaffApp(tester, size: desktop);
       await openTab(tester, 'الإنذارات');
 
       expect(find.text('20260001'), findsOneWidget);
       expect(find.text('1.50'), findsOneWidget);
       expect(find.textContaining('فصل الربيع 2025/2026'), findsOneWidget);
-      expect(find.byKey(const Key('record-warnings')), findsNothing);
+      expect(find.byKey(const Key('record-warnings')), findsOneWidget);
     });
   });
 }

@@ -159,7 +159,6 @@ ParsedImport parseTableWithSpec(
 const _roleValues = {
   'طالب': 'student',
   'مرشد': 'advisor',
-  'منسق': 'coordinator',
   'أدمن': 'admin',
   'ادمن': 'admin',
   'مدير': 'admin',
@@ -562,7 +561,6 @@ String credentialsCsv(Iterable<({String code, String name, String password})> ro
 const staffRoles = [
   UserRole.advisor,
   UserRole.assistant,
-  UserRole.coordinator,
   UserRole.admin,
   UserRole.systemManager,
 ];

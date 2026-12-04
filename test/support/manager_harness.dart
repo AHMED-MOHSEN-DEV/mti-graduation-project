@@ -491,6 +491,7 @@ Map<String, dynamic> programJson({
   int regulationId = 1,
   String code = 'COMM',
   String nameAr = 'هندسة الاتصالات',
+  int? departmentId = 1,
 }) => {
   'id': id,
   'regulation_id': regulationId,
@@ -500,6 +501,7 @@ Map<String, dynamic> programJson({
   'total_credits': 171,
   'max_main_terms': 20,
   'min_credits_per_term': null,
+  'department_id': departmentId,
 };
 
 Map<String, dynamic> courseJson(
@@ -555,6 +557,9 @@ class FakeCatalogRepository implements CatalogRepository {
 
   final regulations = [regulationJson()];
   final programs = [programJson()];
+  final departments = [
+    {'id': 1, 'code': 'ELEC', 'name_ar': 'الهندسة الكهربائية', 'name_en': 'Electrical Engineering'},
+  ];
   final courses = [math101, math102, elte201, hum115, spare];
   final groups = [
     {
@@ -587,6 +592,42 @@ class FakeCatalogRepository implements CatalogRepository {
   Future<List<ProgramOption>> fetchPrograms() async => [
     for (final p in programs) ProgramOption.fromJson(p),
   ];
+
+  @override
+  Future<List<Department>> fetchDepartments() async => [
+    for (final d in departments) Department.fromJson(d),
+  ];
+
+  @override
+  Future<SaveResult> saveDepartment({
+    int? id,
+    required String code,
+    required String nameAr,
+    required String nameEn,
+  }) async {
+    calls.add('department($id, $code, $nameAr, $nameEn)');
+    if (result == 'ok' && id == null) {
+      departments.add({'id': 9, 'code': code.toUpperCase(), 'name_ar': nameAr, 'name_en': nameEn});
+    }
+    return SaveResult(result: result, id: result == 'ok' ? (id ?? 9) : null);
+  }
+
+  @override
+  Future<String> deleteDepartment(int id) async {
+    calls.add('delete_department($id)');
+    return result;
+  }
+
+  @override
+  Future<String> setProgramDepartment(int programId, int? departmentId) async {
+    calls.add('program_department($programId, $departmentId)');
+    if (result == 'ok') {
+      for (final p in programs) {
+        if (p['id'] == programId) p['department_id'] = departmentId;
+      }
+    }
+    return result;
+  }
 
   @override
   Future<List<CourseInfo>> fetchCourses() async => [

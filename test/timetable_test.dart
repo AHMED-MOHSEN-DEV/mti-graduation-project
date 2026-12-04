@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/coordination_harness.dart';
+import 'support/nav.dart';
 
 StaffSection section(
   int id,
@@ -50,6 +51,7 @@ final plan = [
 
 void main() {
   periodTests();
+  scopeTests();
 
   test('overlaps between courses of the same year and term are conflicts', () {
     final sections = [
@@ -113,11 +115,15 @@ void main() {
           programPrerequisiteMapProvider.overrideWith((ref, id) => plan),
         ],
       );
-      await tester.tap(find.text('الشعب').last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('الجدول الأسبوعي'));
-      await tester.pumpAndSettle();
+      await openNavTab(tester, 'الشعب');
+      await openTimetable(tester);
 
+      if (size == mobile) {
+        await tester.ensureVisible(find.widgetWithText(Tab, 'الأحد'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(Tab, 'الأحد'));
+        await tester.pumpAndSettle();
+      }
       // برنامج واحد بيتختار لوحده، والميعادين المتداخلين في نفس الترم بيتعلموا
       expect(find.byKey(const Key('slot-1-0-09:00')), findsOneWidget);
       expect(
@@ -126,6 +132,8 @@ void main() {
       );
       expect(find.byKey(const Key('timetable-conflicts')), findsOneWidget);
 
+      await tester.ensureVisible(find.byKey(const Key('slot-1-0-09:00')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('slot-1-0-09:00')));
       await tester.pumpAndSettle();
       expect(find.text('Mathematics (I)'), findsWidgets);
@@ -160,11 +168,15 @@ void main() {
           'group_name': 'Electrical Phase 1-B',
         };
         await pumpStaffApp(tester, size: size, repository: repo);
-        await tester.tap(find.text('الشعب').last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('الجدول الأسبوعي'));
-        await tester.pumpAndSettle();
+        await openNavTab(tester, 'الشعب');
+        await openTimetable(tester);
 
+        if (size == mobile) {
+          await tester.ensureVisible(find.widgetWithText(Tab, 'الأحد'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.widgetWithText(Tab, 'الأحد'));
+          await tester.pumpAndSettle();
+        }
         // أول مجموعة بتتعرض لوحدها من غير ما نختار برنامج، والمادتين المتداخلتين فيها بيتعلموا
         expect(find.byKey(const Key('timetable-group')), findsOneWidget);
         expect(find.byKey(const Key('timetable-title')), findsOneWidget);
@@ -185,11 +197,149 @@ void main() {
           expect(find.text('Eng. Ali'), findsOneWidget);
         }
 
-        // حسب البرنامج: محتاج يختار برنامج
-        await tester.tap(find.text('حسب البرنامج'));
-        await tester.pumpAndSettle();
-        expect(find.byKey(const Key('timetable-program')), findsOneWidget);
+        // من غير برامج في النطاق مفيش اختيار قسم وبرنامج
+        expect(find.byKey(const Key('sections-scope')), findsNothing);
+        expect(find.byKey(const Key('department-all')), findsNothing);
+      },
+    );
+  }
+}
+
+Future<void> openTimetable(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byKey(const Key('sections-mode')),
+      matching: find.byIcon(Icons.calendar_view_week_outlined),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+ScopeProgram scopeProgram(int id, String code, int? departmentId) =>
+    ScopeProgram(
+      id: id,
+      code: code,
+      name: code,
+      regulationCode: '2022',
+      regulationName: '2022',
+      published: true,
+      departmentId: departmentId,
+      departmentCode: switch (departmentId) {
+        10 => 'ELEC',
+        20 => 'CIVIL',
+        _ => null,
+      },
+      departmentName: switch (departmentId) {
+        10 => 'الهندسة الكهربائية',
+        20 => 'الهندسة المدنية',
+        _ => null,
+      },
+    );
+
+void scopeTests() {
+  for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {
+    testWidgets(
+      '$name: sections are chosen by department, then program, then year',
+      (tester) async {
+        await pumpStaffApp(
+          tester,
+          size: size,
+          overrides: [
+            accountScopeProvider.overrideWith(
+              (ref) => AccountScope(
+                all: true,
+                programs: [
+                  scopeProgram(1, 'COMM22', 10),
+                  scopeProgram(2, 'CONTROL22', 10),
+                  scopeProgram(3, 'CIVIL22', 20),
+                ],
+              ),
+            ),
+            programPrerequisiteMapProvider.overrideWith(
+              (ref, id) => switch (id) {
+                1 => plan,
+                2 => [planCourse(101, 'MATH 101', 1, 1)],
+                _ => <CoursePrerequisites>[],
+              },
+            ),
+          ],
+        );
+        await openNavTab(tester, 'الشعب');
+        final mobileSize = size == mobile;
+
+        Future<void> choose(String key) async {
+          if (mobileSize && find.byKey(const Key('sections-scope-done')).evaluate().isEmpty) {
+            await tester.tap(find.byKey(const Key('sections-scope')));
+            await tester.pumpAndSettle();
+          }
+          await tester.ensureVisible(find.byKey(Key(key)));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(Key(key)));
+          await tester.pumpAndSettle();
+        }
+
+        Future<void> done() async {
+          if (!mobileSize) return;
+          await tester.ensureVisible(find.byKey(const Key('sections-scope-done')));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('sections-scope-done')));
+          await tester.pumpAndSettle();
+        }
+
+        Finder card(String code) => find.descendant(
+          of: find.byKey(const Key('sections-list')),
+          matching: find.text(code),
+        );
+
+        // كل الأقسام: كل الشعب
+        expect(card('MATH 101'), findsOneWidget);
+        expect(card('PHY 107'), findsOneWidget);
+
+        // التخصص الرئيسي: برامجه بس
+        await choose('department-chip-10');
+        expect(find.byKey(const Key('program-chip-1')), findsOneWidget);
+        expect(find.byKey(const Key('program-chip-2')), findsOneWidget);
+        expect(find.byKey(const Key('program-chip-3')), findsNothing);
+
+        // التخصص الفرعي: مواد خطته بس، وعنوان السنة والترم
+        await choose('program-chip-2');
+        await done();
+        expect(card('MATH 101'), findsOneWidget);
+        expect(card('PHY 107'), findsNothing);
+        expect(find.text('أولى تخصص · الترم الأول'), findsOneWidget);
+        if (mobileSize) {
+          expect(
+            find.descendant(
+              of: find.byKey(const Key('sections-scope')),
+              matching: find.textContaining('CONTROL22'),
+            ),
+            findsOneWidget,
+          );
+        }
+
+        // برنامج تاني وسنة معينة
+        await choose('program-chip-1');
+        await choose('year-chip-2');
+        await done();
+        expect(card('CHM 106'), findsOneWidget);
+        expect(card('MATH 101'), findsNothing);
+        expect(find.text('ثانية تخصص · الترم الأول'), findsOneWidget);
+
+        // قسم برنامجه الوحيد من غير شعب
+        await choose('department-chip-20');
+        await done();
+        expect(find.byKey(const Key('sections-list')), findsNothing);
+        expect(find.text('مفيش شعب لمواد البرنامج ده في الاختيار ده'), findsOneWidget);
+
+        // الجدول الأسبوعي على نفس الاختيار: برنامج مختار = جدول خطته
+        await choose('department-chip-10');
+        await choose('program-chip-2');
+        await done();
+        await openTimetable(tester);
         expect(find.byKey(const Key('timetable-group')), findsNothing);
+        expect(find.byKey(const Key('slot-1-0-09:00'), skipOffstage: false), findsOneWidget);
+        expect(find.byKey(const Key('slot-2-0-09:00'), skipOffstage: false), findsNothing);
+        expect(tester.takeException(), isNull);
       },
     );
   }

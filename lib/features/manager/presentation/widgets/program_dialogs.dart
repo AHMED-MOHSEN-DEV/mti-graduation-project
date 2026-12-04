@@ -5,6 +5,7 @@ import '../../../../core/widgets/form_dialog.dart';
 import '../../data/catalog_models.dart';
 import '../../data/manager_models.dart';
 import '../../providers/catalog_providers.dart';
+import 'departments_dialog.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// إضافة برنامج ([program] = null) أو تعديل برنامج موجود.
@@ -51,6 +52,13 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
   late final _min = TextEditingController(
       text: widget.program?.minCreditsPerTerm?.toString());
   late int? _regulationId = widget.program?.regulationId ?? widget.regulationId;
+  late int? _departmentId = widget.program?.departmentId ?? _onlyDepartment();
+
+  /// برنامج جديد: لو فيه قسم واحد بس بيتختار لوحده.
+  int? _onlyDepartment() {
+    final departments = ref.read(departmentsProvider).value ?? const [];
+    return departments.length == 1 ? departments.single.id : null;
+  }
 
   bool get _editing => widget.program != null;
 
@@ -73,7 +81,15 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
           maxTerms: IntField.parse(_terms)!,
           minCredits: IntField.parse(_min),
         );
-    if (result.ok && result.id != null) widget.onSaved?.call(result.id!);
+    if (!result.ok || result.id == null) return result.result;
+    // القسم بيتحفظ بعد البرنامج (sm_set_program_department)
+    if (_departmentId != widget.program?.departmentId) {
+      final code = await ref
+          .read(catalogActionsProvider)
+          .setProgramDepartment(result.id!, _departmentId);
+      if (code != 'ok') return code;
+    }
+    widget.onSaved?.call(result.id!);
     return result.result;
   }
 
@@ -81,6 +97,8 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
   Widget build(BuildContext context) {
     final regulations =
         ref.watch(regulationsProvider).value ?? const <Regulation>[];
+    final departments =
+        ref.watch(departmentsProvider).value ?? const <Department>[];
 
     return FormDialogFrame(
       title: _editing ? context.l10n.editProgram : context.l10n.newProgram,
@@ -102,6 +120,34 @@ class _ProgramFormDialogState extends ConsumerState<ProgramFormDialog> {
           items: [
             for (final r in regulations)
               DropdownMenuItem(value: r.id, child: Text('${r.code} · ${r.displayName}')),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<int?>(
+                key: const Key('program-department'),
+                initialValue: departments.any((d) => d.id == _departmentId)
+                    ? _departmentId
+                    : null,
+                isExpanded: true,
+                decoration: InputDecoration(labelText: context.l10n.department),
+                onChanged: (id) => setState(() => _departmentId = id),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(context.l10n.noDepartment)),
+                  for (final d in departments)
+                    DropdownMenuItem(value: d.id, child: Text('${d.code} · ${d.displayName}')),
+                ],
+              ),
+            ),
+            IconButton(
+              key: const Key('manage-departments'),
+              tooltip: context.l10n.manageDepartments,
+              onPressed: () => showDepartmentsDialog(context),
+              icon: const Icon(Icons.account_tree_outlined),
+            ),
           ],
         ),
         const SizedBox(height: 12),

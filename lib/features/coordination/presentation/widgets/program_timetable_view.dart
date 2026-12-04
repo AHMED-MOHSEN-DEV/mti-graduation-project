@@ -10,22 +10,11 @@ import '../../../../core/widgets/async_views.dart';
 import '../../../../core/widgets/period_timetable.dart';
 import '../../../admin/data/prerequisite_models.dart';
 import '../../../admin/providers/admin_providers.dart';
-import '../../../auth/providers/auth_providers.dart';
 import '../../../courses/data/offered_section.dart';
 import '../../../courses/providers/courses_providers.dart';
 import '../../data/coordination_models.dart';
 import '../../providers/coordination_providers.dart';
-
-/// البرنامج والسنة والترم المختارين في الجدول الأسبوعي.
-final timetableProgramProvider = NotifierProvider<ValueController<int?>, int?>(
-  () => ValueController(null),
-);
-final timetableYearProvider = NotifierProvider<ValueController<int?>, int?>(
-  () => ValueController(null),
-);
-final timetableTermProvider = NotifierProvider<ValueController<int?>, int?>(
-  () => ValueController(null),
-);
+import 'sections_scope.dart';
 
 /// ميعاد واحد في الجدول: الشعبة ومكان مادتها في خطة البرنامج.
 class TimetableSlot {
@@ -140,18 +129,15 @@ groupTimetable(List<StaffSection> sections, String group) {
 List<String> timetableGroups(List<StaffSection> sections) =>
     {for (final s in sections) ?s.groupName}.toList()..sort();
 
-/// طريقة العرض: true = حسب المجموعة، false = حسب البرنامج والسنة، null = تلقائي
-/// (المجموعة لو الشعب جاية من رفع جدول الكلية).
-final timetableByGroupProvider =
-    NotifierProvider<ValueController<bool?>, bool?>(
-      () => ValueController(null),
-    );
+/// المجموعة المختارة في الجدول لما مفيش برنامج مختار.
 final timetableGroupProvider =
     NotifierProvider<ValueController<String?>, String?>(
       () => ValueController(null),
     );
 
-/// الجدول الأسبوعي بشكل جداول الكلية (الأيام صفوف والفترات أعمدة): لمجموعة، أو لبرنامج بالسنة والترم.
+/// الجدول الأسبوعي بشكل جداول الكلية (الأيام صفوف والفترات أعمدة)، على الاختيار اللي فوق ([SectionsScopeBar]):
+/// برنامج مختار = مواد خطته بالسنة والترم (والتعارض بين مواد نفس السنة والترم)،
+/// من غير برنامج = مجموعة واحدة زي صفحة الـ PDF، من مجموعات القسم المختار.
 /// على الموبايل الأيام في tabs.
 class ProgramTimetableView extends ConsumerWidget {
   const ProgramTimetableView({
@@ -166,157 +152,41 @@ class ProgramTimetableView extends ConsumerWidget {
   final int? semesterId;
   final Widget? header;
 
-  /// الأدمن: تعديل الشعبة. المنسق: تفاصيلها.
+  /// تعديل الشعبة.
   final void Function(StaffSection section)? onTap;
 
-  /// الأدمن: تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
+  /// تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
   final void Function(StaffSection section, Meeting meeting)? onMeetingTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final programs =
-        ref.watch(accountScopeProvider).value?.programs ?? const [];
-    final chosen = ref.watch(timetableProgramProvider);
-    final programId =
-        chosen ?? (programs.length == 1 ? programs.single.id : null);
-    final year = ref.watch(timetableYearProvider);
-    final term = ref.watch(timetableTermProvider);
-    final byGroupChoice = ref.watch(timetableByGroupProvider);
+    final selection = ref.watch(sectionsSelectionProvider);
     final groupChoice = ref.watch(timetableGroupProvider);
     final sectionsProvider = staffSectionsProvider(semesterId);
-    final sections = ref.watch(sectionsProvider);
-    final planProvider = programId == null
+    final program = selection.program;
+    final planProvider = program == null
         ? null
-        : programPrerequisiteMapProvider(programId);
+        : programPrerequisiteMapProvider(program.id);
     final plan = planProvider == null ? null : ref.watch(planProvider);
+    final placement = ref.watch(sectionsPlacementProvider);
 
     final body = AsyncValueView<List<StaffSection>>(
-      value: sections,
+      value: ref.watch(sectionsProvider),
       onRetry: () => ref.invalidate(sectionsProvider),
       loading: const SkeletonList(itemHeight: 90),
       data: (sections) {
-        final groups = timetableGroups(sections);
-        final byGroup = byGroupChoice ?? groups.isNotEmpty;
-        final group = groups.contains(groupChoice)
-            ? groupChoice
-            : (groups.isEmpty ? null : groups.first);
-
-        final filters = Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              SegmentedButton<bool>(
-                key: const Key('timetable-mode'),
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(
-                    value: true,
-                    label: Text(context.l10n.timetableByGroup),
-                  ),
-                  ButtonSegment(
-                    value: false,
-                    label: Text(context.l10n.timetableByProgram),
-                  ),
-                ],
-                selected: {byGroup},
-                onSelectionChanged: (v) =>
-                    ref.read(timetableByGroupProvider.notifier).set(v.first),
-              ),
-              if (byGroup && groups.isNotEmpty)
-                DropdownMenu<String>(
-                  key: const Key('timetable-group'),
-                  initialSelection: group,
-                  label: Text(context.l10n.timetableGroupLabel),
-                  width: context.isMobile ? 260 : 320,
-                  enableFilter: true,
-                  requestFocusOnTap: !context.isMobile,
-                  dropdownMenuEntries: [
-                    for (final g in groups)
-                      DropdownMenuEntry(value: g, label: g),
-                  ],
-                  onSelected: (g) =>
-                      ref.read(timetableGroupProvider.notifier).set(g),
-                ),
-              if (!byGroup) ...[
-                DropdownMenu<int>(
-                  key: const Key('timetable-program'),
-                  initialSelection: programId,
-                  label: Text(context.l10n.program),
-                  width: context.isMobile ? 240 : 300,
-                  dropdownMenuEntries: [
-                    for (final p in programs)
-                      DropdownMenuEntry(
-                        value: p.id,
-                        label: '${p.code} · ${p.name}',
-                      ),
-                  ],
-                  onSelected: (id) =>
-                      ref.read(timetableProgramProvider.notifier).set(id),
-                ),
-                DropdownMenu<int?>(
-                  key: const Key('timetable-year'),
-                  initialSelection: year,
-                  label: Text(context.l10n.allYears),
-                  width: 190,
-                  dropdownMenuEntries: [
-                    DropdownMenuEntry(
-                      value: null,
-                      label: context.l10n.allYears,
-                    ),
-                    for (final y in const [0, 1, 2, 3, 4])
-                      DropdownMenuEntry(value: y, label: planYearLabel(y)),
-                  ],
-                  onSelected: (y) =>
-                      ref.read(timetableYearProvider.notifier).set(y),
-                ),
-                SegmentedButton<int?>(
-                  key: const Key('timetable-term'),
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                      value: null,
-                      label: Text(context.l10n.allTerms),
-                    ),
-                    ButtonSegment(value: 1, label: Text(planTermLabel(1))),
-                    ButtonSegment(value: 2, label: Text(planTermLabel(2))),
-                  ],
-                  selected: {term},
-                  onSelectionChanged: (v) =>
-                      ref.read(timetableTermProvider.notifier).set(v.first),
-                ),
-              ],
-            ],
-          ),
-        );
-
-        Widget content;
-        if (byGroup) {
-          content = group == null
-              ? EmptyView(
-                  icon: Icons.calendar_view_week_outlined,
-                  title: context.l10n.timetableNoGroups,
-                )
-              : _timetable(
-                  context,
-                  groupTimetable(sections, group),
-                  title: group,
-                  conflictsText: context.l10n.timetableGroupConflicts,
-                );
-        } else if (programId == null || plan == null) {
-          content = EmptyView(
-            icon: Icons.calendar_view_week_outlined,
-            title: context.l10n.chooseProgramForTimetable,
-          );
-        } else {
-          content = AsyncValueView<List<CoursePrerequisites>>(
-            value: plan,
+        if (program != null) {
+          return AsyncValueView<List<CoursePrerequisites>>(
+            value: plan!,
             onRetry: () => ref.invalidate(planProvider!),
             loading: const SkeletonList(itemHeight: 90),
             data: (plan) {
-              final t = buildTimetable(sections, plan, year: year, term: term);
+              final t = buildTimetable(
+                sections,
+                plan,
+                year: selection.year,
+                term: selection.term,
+              );
               if (t.slots.isEmpty && t.noMeetings.isEmpty) {
                 return EmptyView(
                   icon: Icons.event_busy_outlined,
@@ -326,6 +196,11 @@ class ProgramTimetableView extends ConsumerWidget {
               return _timetable(
                 context,
                 t,
+                title: [
+                  program.name,
+                  if (selection.year != null) planYearLabel(selection.year),
+                  if (selection.term != null) planTermLabel(selection.term),
+                ].join(' · '),
                 showGroup: true,
                 conflictsText: context.l10n.timetableConflicts,
               );
@@ -333,12 +208,60 @@ class ProgramTimetableView extends ConsumerWidget {
           );
         }
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            filters,
-            Expanded(child: content),
-          ],
+        return AsyncValueView<Map<int, List<CoursePrerequisites>>?>(
+          value: placement,
+          onRetry: () => ref.invalidate(sectionsProvider),
+          loading: const SkeletonList(itemHeight: 90),
+          data: (placement) {
+            final inScope = [
+              for (final s in sections)
+                if (sectionInScope(s, placement)) s,
+            ];
+            final groups = timetableGroups(inScope);
+            final group = groups.contains(groupChoice)
+                ? groupChoice
+                : (groups.isEmpty ? null : groups.first);
+            if (group == null) {
+              return EmptyView(
+                icon: Icons.calendar_view_week_outlined,
+                title: context.l10n.timetableNoGroups,
+                message: context.l10n.chooseProgramForTimetable,
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: DropdownMenu<String>(
+                      key: const Key('timetable-group'),
+                      initialSelection: group,
+                      label: Text(context.l10n.timetableGroupLabel),
+                      width: context.isMobile ? 260 : 320,
+                      enableFilter: true,
+                      requestFocusOnTap: !context.isMobile,
+                      dropdownMenuEntries: [
+                        for (final g in groups)
+                          DropdownMenuEntry(value: g, label: g),
+                      ],
+                      onSelected: (g) =>
+                          ref.read(timetableGroupProvider.notifier).set(g),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _timetable(
+                    context,
+                    groupTimetable(inScope, group),
+                    title: group,
+                    conflictsText: context.l10n.timetableGroupConflicts,
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
@@ -449,72 +372,72 @@ class _Notice extends StatelessWidget {
   }
 }
 
-/// شاشة الشعب: قائمة، أو الجدول الأسبوعي لبرنامج.
+/// شاشة الشعب: قائمة، أو الجدول الأسبوعي.
 final sectionsTimetableModeProvider =
     NotifierProvider<ValueController<bool>, bool>(() => ValueController(false));
 
-/// الشعب كقائمة ([StaffSectionsView]) أو كجدول أسبوعي ([ProgramTimetableView]) بزرار فوق.
+/// زرار "قائمة / الجدول الأسبوعي" (على الموبايل أيقونات بس).
+class SectionsModeToggle extends ConsumerWidget {
+  const SectionsModeToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final timetable = ref.watch(sectionsTimetableModeProvider);
+    final compact = context.isMobile;
+    return SegmentedButton<bool>(
+      key: const Key('sections-mode'),
+      showSelectedIcon: false,
+      segments: [
+        ButtonSegment(
+          value: false,
+          icon: const Icon(Icons.view_list_outlined),
+          tooltip: compact ? context.l10n.sectionsListView : null,
+          label: compact ? null : Text(context.l10n.sectionsListView),
+        ),
+        ButtonSegment(
+          value: true,
+          icon: const Icon(Icons.calendar_view_week_outlined),
+          tooltip: compact ? context.l10n.weeklyTimetable : null,
+          label: compact ? null : Text(context.l10n.weeklyTimetable),
+        ),
+      ],
+      selected: {timetable},
+      onSelectionChanged: (v) =>
+          ref.read(sectionsTimetableModeProvider.notifier).set(v.first),
+    );
+  }
+}
+
+/// الشعب كقائمة ([list]) أو كجدول أسبوعي ([ProgramTimetableView]) على نفس الاختيار،
+/// و[header] فوق الاتنين (الفصل والزراير و[SectionsModeToggle] و[SectionsScopeBar]).
 class SectionsOrTimetable extends ConsumerWidget {
   const SectionsOrTimetable({
     super.key,
     required this.list,
+    required this.header,
     this.semesterId,
-    this.header,
     this.onTap,
     this.onMeetingTap,
   });
 
   /// القائمة، وفوقها الهيدر اللي بيتبعت لها.
   final Widget Function(Widget header) list;
+  final Widget header;
   final int? semesterId;
-  final Widget? header;
   final void Function(StaffSection section)? onTap;
 
-  /// الأدمن: تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
+  /// تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
   final void Function(StaffSection section, Meeting meeting)? onMeetingTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final timetable = ref.watch(sectionsTimetableModeProvider);
-    final top = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SegmentedButton<bool>(
-              key: const Key('sections-mode'),
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: false,
-                  icon: const Icon(Icons.view_list_outlined),
-                  label: Text(context.l10n.sectionsListView),
-                ),
-                ButtonSegment(
-                  value: true,
-                  icon: const Icon(Icons.calendar_view_week_outlined),
-                  label: Text(context.l10n.weeklyTimetable),
-                ),
-              ],
-              selected: {timetable},
-              onSelectionChanged: (v) =>
-                  ref.read(sectionsTimetableModeProvider.notifier).set(v.first),
-            ),
-          ),
-        ),
-        ?header,
-      ],
-    );
-    return timetable
+    return ref.watch(sectionsTimetableModeProvider)
         ? ProgramTimetableView(
             semesterId: semesterId,
-            header: top,
+            header: header,
             onTap: onTap,
             onMeetingTap: onMeetingTap,
           )
-        : list(top);
+        : list(header);
   }
 }

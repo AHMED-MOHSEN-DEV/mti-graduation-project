@@ -13,7 +13,6 @@ extension UserRoleStyle on UserRole {
   IconData get icon => switch (this) {
     UserRole.student => Icons.school_outlined,
     UserRole.advisor => Icons.supervisor_account_outlined,
-    UserRole.coordinator => Icons.verified_user_outlined,
     UserRole.admin => Icons.admin_panel_settings_outlined,
     UserRole.assistant => Icons.fact_check_outlined,
     UserRole.systemManager => Icons.build_circle_outlined,
@@ -23,7 +22,6 @@ extension UserRoleStyle on UserRole {
     // ألوان الأدوار من نفس عيلة ألوان الهوية (حبر، فيروزي، بنفسجي، ختم، أخضر، أحمر طوبي)
     UserRole.student => const Color(0xFF2A5BB0),
     UserRole.advisor => const Color(0xFF2D6B66),
-    UserRole.coordinator => const Color(0xFF6B3F8F),
     UserRole.admin => const Color(0xFFA94E08),
     UserRole.assistant => const Color(0xFF2F7A4C),
     UserRole.systemManager => const Color(0xFFA12A2A),
@@ -124,7 +122,6 @@ extension UserRoleDescription on UserRole {
   String get description => switch (this) {
     UserRole.student => tr.roleDescStudent,
     UserRole.advisor => tr.roleDescAdvisor,
-    UserRole.coordinator => tr.roleDescCoordinator,
     UserRole.admin => tr.roleDescAdmin,
     UserRole.assistant => tr.roleDescAssistant,
     UserRole.systemManager => tr.roleDescSystemManager,

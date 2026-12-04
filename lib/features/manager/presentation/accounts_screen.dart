@@ -240,7 +240,7 @@ class _UserTile extends StatelessWidget {
           user.regulationCode == null
               ? user.programCode!
               : '${user.programCode} (${user.regulationCode})',
-        if (user.role == UserRole.coordinator || user.role == UserRole.assistant)
+        if (user.role == UserRole.assistant)
           user.staffProgramIds.isEmpty
               ? context.l10n.allPrograms
               : user.staffProgramIds.map((id) => programCodes[id] ?? '$id').join(' + '),

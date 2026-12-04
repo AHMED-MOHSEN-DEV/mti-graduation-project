@@ -47,7 +47,12 @@
 - أي function جديدة في `public` لازم يتعملها `revoke execute ... from public, anon`، لأن Supabase بيدي الـ anon صلاحية تلقائيًا.
 
 ## الأدوار
-`student` · `assistant` (معيد) · `advisor` (مرشد أكاديمي) · `coordinator` (منسق البرنامج) · `admin` (مدير النظام) · `system_manager` (مسئول النظام)
+`student` · `assistant` (معيد) · `advisor` (مرشد أكاديمي) · `admin` (مدير النظام = الكنترول / IT) · `system_manager` (مسئول النظام)
+
+- **مفيش منسق برنامج** (migration 47): الاعتماد النهائي بعد المرشد عند الكنترول (`admin`). قيمة `coordinator` لسه في الـ enum بس
+  ممنوعة (`profiles_role_active`)، وإنشاء/استيراد حساب منسق بيرجع `invalid_role`، و`UserRole.tryParse('coordinator')` بترجع `admin`.
+  الحالة `pending_coordinator` والدالتين `coordinator_requests` / `coordinator_decide` فضلوا بأسمائهم بس معناهم "عند الكنترول".
+  `staff_programs` بقت للمعيدين بس (`sm_set_staff_programs` بترجع `not_an_assistant` لغيرهم). أي "منسق" تحت في الملف ده = الأدمن.
 
 - **المعيد `assistant`** (migration 39): بيراجع طلب التسجيل قبل المرشد. الطالب بيختار المعيد وقت الإرسال (`my_assistants()`: المعيدين اللي
   `staff_programs` بتاعتهم فاضية أو فيها برنامجه)، ولو فيه معيدين لبرنامجه الاختيار إجباري (`assistant_required`). المعيد يا إما يرجّعه
@@ -76,7 +81,7 @@
   (للتطوير فقط، متشغلوش على نسخة الجامعة).
 
 مسار الطلب: الطالب يضيف مواد (draft) ← `submit_request` ← `pending_assistant` (لو فيه معيدين لبرنامجه) ← المعيد يبعته ← `pending_advisor` ← موافقة المرشد
-← `pending_coordinator` ← اعتماد المنسق ← `approved`. الرفض في أي مرحلة يرجّع الأماكن.
+← `pending_coordinator` ← اعتماد الكنترول (الأدمن) ← `approved`. الرفض في أي مرحلة يرجّع الأماكن.
 
 ## الـ RPC functions
 | Function | مين يستخدمها | بترجع |
@@ -132,7 +137,7 @@
 | `instructor_roster(p_section)` | مرشد (الدكتور) | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
 | `instructor_set_grade(p_section, p_student, p_grade)` | مرشد (الدكتور) | `ok` / `not_allowed` / `not_found` / `invalid_grade`. `null` بيمسح الدرجة، و `W` محجوزة للنظام |
 
-الشاشات: المنسق (`/coordinator`): نظرة عامة، الاعتماد، الطلاب، الشعب، الإنذارات. الأدمن (`/admin`): نفس شاشات المنسق + الفصول والشعب
+الشاشات: الأدمن/الكنترول (`/admin`): نظرة عامة، الاعتماد، الطلاب، الشعب، الإنذارات، الفصول والشعب
 ومواعيدها + المتطلبات والدرجات. المرشد (`/advisor`): الطلبات بملاحظاتها، طلابه، وشعبه (`/advisor/sections`) وكشف طلابها لرصد الدرجات، وجدوله (`/advisor/schedule`).
 **رفع جدول الكلية (Excel)** (migration 42): في شاشة الشعب عند الأدمن زرار "رفع جدول (Excel)" على الفصل المختار (`timetableSpec` في `import_file.dart`،
 و`timetableImportJob` في `sections_admin_screen.dart`). صف لكل ميعاد: `group, course, kind, day, start, end, room, staff` واختياري `program, section, capacity`
@@ -154,7 +159,13 @@
 (`linked_section`)، ومش بتتحسب في تعارض القاعة والمدرس والمجموعة، و`_shared_slot` بيعتبر المادتين المربوطتين نفس المحاضرة. فك الربط بيشيل الشعب المربوطة
 اللي مفيهاش طلاب. `staff_sections` فيها `linked_to` و`linked_codes`، والجدول بيعرض الأصل بس وتحته "ومعاها: …".
 
-**الجدول الأسبوعي** (محاضرات / تمارين / معامل): في شاشة الشعب عند المنسق والأدمن زرار "قائمة / الجدول الأسبوعي"
+**الأقسام** (migration 48): `departments(code, name_ar, name_en)` و`programs.department_id` (القسم = التخصص الرئيسي، والبرنامج = الفرعي؛ ELEC = الكهرباء لكل البرامج الحالية).
+`my_scope()` بيرجع مع كل برنامج `department_id/code/name`. الإدارة من فورم البرنامج (قائمة القسم + زرار إدارة الأقسام) ومن شاشة الشعب (`departments_dialog.dart`).
+الأقسام مش جزء من نسخة التصدير/الاستيراد لسه.
+**شاشة الشعب عند الأدمن** (`sections_admin_screen.dart` + `coordination/presentation/widgets/sections_scope.dart`): الفصل وزرار قائمة/جدول والإجراءات
+(على الموبايل في قائمة ⋮)، وتحتهم الاختيار بالترتيب: القسم ← البرنامج ← السنة ← الترم (`sectionsSelectionProvider`؛ قسم أو برنامج واحد بيتختار لوحده).
+ديسكتوب: صفوف chips، موبايل: شريط صغير بيفتح bottom sheet. القائمة والجدول بيتبعوا نفس الاختيار، والقائمة مع برنامج بتتقسم بعناوين السنة والترم.
+**الجدول الأسبوعي** (محاضرات / تمارين / معامل): في شاشة الشعب عند الأدمن زرار "قائمة / الجدول الأسبوعي"
 (`SectionsOrTimetable` و`ProgramTimetableView` في `coordination/presentation/widgets/program_timetable_view.dart`). بشكل جداول الكلية (PDF):
 الأيام صفوف والفترات أعمدة، وفي الخانة النوع والقاعة والمادة والمحاضر (`PeriodTimetable` في `core/widgets/period_timetable.dart`، والفترات بتتحسب من المواعيد نفسها
 بـ `timetablePeriods`، والمعمل الطويل بياخد فتراته). نفس الـ widget لجدول الدكتور (`/advisor/schedule`). العرض "حسب المجموعة" (الافتراضي لو الشعب جاية من رفع جدول):
@@ -162,7 +173,7 @@
 وبيربط الشعب (`staff_sections`) بمكان المادة في الخطة (`admin_prerequisite_map(p_program)`) على الجهاز من غير migration.
 `buildTimetable` بيعلّم التعارض: ميعادين متداخلين لمادتين مختلفتين في نفس السنة والترم (شعبتين لنفس المادة عادي). الضغط على ميعاد
 عند الأدمن بيفتح تعديل الميعاد ده (`showMeetingEditDialog` في `admin/presentation/widgets/meeting_edit_dialog.dart`: التحذيرات بتظهر و"احفظ برضه"،
-وأي تغيير بعدها بيتفحص تاني، و"تعديل الشعبة كلها" بيفتح فورم الشعبة)، وعند المنسق تفاصيلها. ديسكتوب: الجدول كامل (السبت للخميس)، موبايل: الأيام tabs.
+وأي تغيير بعدها بيتفحص تاني، و"تعديل الشعبة كلها" بيفتح فورم الشعبة)، ديسكتوب: الجدول كامل (السبت للخميس)، موبايل: الأيام tabs.
 
 **ملاحظات الطلب** (`notes` في `advisor_requests()` و`coordinator_requests()`، من `_request_notes` الداخلية، ومعاها `student_note`):
 مصفوفة `{kind, a, b, codes}`: `over_limit` (a ساعات، b الحد) · `below_min` · `improvement` / `retake` (codes) ·
@@ -194,7 +205,9 @@
 | `sm_set_advisor_capacity(p_user, p_capacity)` | `ok` / `user_not_found` / `not_an_advisor` / `invalid_value` / `capacity_below_assigned` (`null` = من غير حد) |
 | `sm_distribute_advisees(p_program, p_dry_run)` | JSON `{result, dry_run, assigned, remaining, rows:[{code, name, advisor_code, advisor_name}]}`: الطلاب اللي من غير مرشد للمرشدين اللي ليهم حد وعندهم مكان، الأولوية للي معاه طلاب من نفس البرنامج ثم الأقل نسبة |
 | `sm_assign_advisees(p_advisor, p_codes, p_dry_run)` | لستة طلاب بأكوادهم لدكتور (`p_advisor = null` بيشيل مرشدهم)، كله أو ولا حاجة. JSON `{result, assigned, moved, already, unknown, not_students, load, capacity}`، و`result`: `ok` / `empty` / `not_an_advisor` / `unknown_codes` / `advisor_full` (migration 38) |
-| `sm_set_staff_programs(p_user, p_programs)` | برامج المنسق (فاضية = كل البرامج): `ok` / `not_a_coordinator` / `program_not_found` / `user_not_found` |
+| `sm_set_staff_programs(p_user, p_programs)` | برامج المعيد (فاضية = كل البرامج): `ok` / `not_an_assistant` / `program_not_found` / `user_not_found` |
+| `sm_save_department(p_id, p_code, p_name_ar, p_name_en)` / `sm_delete_department(p_id)` | الأقسام (migration 48، `is_admin()`): صف `result, saved_id`: `ok` / `invalid_code` / `invalid_name` / `code_exists` / `not_found` |
+| `sm_set_program_department(p_program, p_department)` | قسم البرنامج (`null` = من غير قسم): `ok` / `department_not_found` / `not_found` |
 | `sm_save_program` / `sm_delete_program` / `sm_duplicate_program` | برنامج تابع للائحة؛ النسخ بيعمل نسخة بخطتها ومجموعاتها |
 | `sm_save_course` / `sm_delete_course` | مادة (مشتركة بين البرامج)؛ مبتتحذفش لو عليها سكاشن أو درجات (`in_use`) |
 | `sm_save_elective_group` / `sm_delete_elective_group` | مجموعات اختيارية لبرنامج |
@@ -220,7 +233,7 @@
   مسئول النظام بيضيف لائحة كاملة من شاشة اللوائح بزرار "لائحة جديدة بخطتها" (شيت Excel أو CSV بصيغة `templates/regulation_2022_plan.csv`،
   فحص ثم إنشاء)، واللائحة بتبقى مسودة لحد ما ينشرها. المادة المشتركة بين لائحتين بنفس الكود لازم تتطابق في الاسم والساعات.
   مادة ليها `min_earned_credits` (مشروع التخرج 1 = 115 ساعة) بترفض بـ `min_credits_not_met` لو الطالب منجزش العدد ده.
-- **نطاق الأدوار:** الطالب تابع لبرنامجه ولائحته، المرشد لطلابه ولشعبه اللي بيدرّسها، والمنسق للبرامج اللي مسئول النظام يعيّنها له
+- **نطاق الأدوار:** الطالب تابع لبرنامجه ولائحته، المرشد لطلابه ولشعبه اللي بيدرّسها، والمعيد للبرامج اللي مسئول النظام يعيّنها له
   (`staff_programs`؛ من غير تعيين بيشوف الكل). الأدمن ومسئول النظام بيشوفوا كل شيء. `my_scope()` بترجع البرامج واللوائح لأي حساب،
   و`my_regulation()` لبرنامج الطالب وهل لائحته منشورة. دوال المنسق (`coordinator_requests` و`staff_*` و`admin_list_students`
   و`coordinator_decide`) بتفلتر بـ `staff_sees_program` / `staff_sees_course` الداخليتين.
@@ -233,7 +246,7 @@
   `grade_not_in_regulation` / `retake_grade_capped`، والتسجيل بيرفض `improvement_limit_reached`. بتتحفظ بـ `sm_set_regulation_grading`،
   وشرط ساعات المادة بـ `sm_set_course_min_credits`. جدول التقديرات فيه A+ و IP (لائحة 2022).
 - رصد فصل كامل لطالب (migration 30): `admin_set_semester_grades(p_student, p_semester, p_grades)`، كل الصفوف أو ولا صف.
-- الحسابات بأسماء الأدوار (`31_role_accounts_and_first_students.sql`): sysmanager / admin / coordinator / advisor / instructor (بقى مرشد من migration 37)،
+- الحسابات بأسماء الأدوار (`31_role_accounts_and_first_students.sql`): sysmanager / admin / coordinator (بقى أدمن من migration 47) / advisor / instructor (بقى مرشد من migration 37؛ الحسابين دول اتشالوا بعد كده والدكاترة دلوقتي حسابات بأكوادهم)،
   والطالبين 103052 و100640. سكربت بيتشغل مرة واحدة بـ SQL (مش migration)، واتشغل على المشروع 2026-12-03. الأكواد وكلمات السر
   في `accounts.local.md` (محلي، في `.gitignore`)؛ ممنوع تتكتب في أي ملف متضاف للـ git.
 - الترم الحالي (id 1، خريف 2026/2027): الإضافة مفتوحة لحد 2026-12-20 (`add_deadline`) للتجربة. الشعب التجريبية اتشالت (`43_clear_demo_timetable.sql`، 2026-12-04)، والشعب بتيجي من رفع جداول الكلية بس.
@@ -299,7 +312,7 @@ group_name, conflicts_with`
 - كل الهوية في `core/theme/brand.dart` و`core/theme/app_theme.dart`. ممنوع لون أو `BorderRadius` أو ظل مكتوب في الشاشات:
   الألوان من `context.brand` (`BrandPalette`: حبر ink، ورق paper، ختم seal برتقالي MTI) أو `colorScheme`، والأشكال من
   `Brand.shape()` / `Brand.panel()` / `Brand.tint()` (زاويتين مقصوصتين بس: أول البداية وآخر النهاية)، والأرقام والأكواد بـ `Brand.numeric()` / `Brand.code()` (IBM Plex Mono).
-- مفيش ظلال؛ حدود رفيعة (`hairline`). الحقول بخط تحت. الشريط الجانبي على الديسكتوب حبر غامق عليه نقشة الخاتم (`KhatamPattern`) وحافة بلون الختم، والعلامة `BrandMark`.
+- مفيش ظلال؛ حدود رفيعة (`hairline`). الحقول بخط تحت. الشريط الجانبي على الديسكتوب حبر غامق عليه نقشة الخاتم (`KhatamPattern`) وحافة بلون الختم، والعلامة `BrandMark` = حروف MTI من لوجو الجامعة (`assets/images/mti-mark.png`، مقصوصة من `mti-logo-light-roboto.png`) على لوح ورق بزوايا مقصوصة، و`BrandMark.full` اللوجو كامل في شاشة الدخول.
 - الخط: `IBM Plex Sans Arabic` للعربي والإنجليزي، و`IBM Plex Mono` للأرقام والأكواد
 - Light و Dark mode الاتنين
 - ألوان الحالات ثابتة في كل التطبيق:
@@ -331,7 +344,7 @@ lib/
 │   ├── courses/     # available courses, course details
 │   ├── registration/# cart, request status, schedule
 │   ├── advising/    # المرشد: طلبات التسجيل (موافقة/رفض بملاحظة، مادة إضافية للتخرج) وطلابه وخططهم
-│   ├── coordination/# المنسق (والأدمن): الاعتماد النهائي، نظرة عامة، الشعب والسعة، الإنذارات
+│   ├── coordination/# الكنترول (الأدمن): الاعتماد النهائي، نظرة عامة، الشعب والسعة، الإنذارات
 │   ├── admin/       # المتطلبات السابقة + درجات الطلاب (للأدمن ومسئول النظام)
 │   ├── manager/     # مسئول النظام: الحسابات، اللوائح والخطط، نقل البيانات
 │   ├── notifications/ # جرس الإشعارات في كل الشاشات: القايمة، تعليم كمقروء، تحديث لحظي (Realtime)
@@ -339,7 +352,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 46 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 47 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 48 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 49 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

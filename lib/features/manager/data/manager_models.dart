@@ -93,6 +93,7 @@ class ProgramOption {
     this.regulationId,
     this.maxMainTerms = 20,
     this.minCreditsPerTerm,
+    this.departmentId,
   });
 
   factory ProgramOption.fromJson(Map<String, dynamic> json) => ProgramOption(
@@ -104,6 +105,7 @@ class ProgramOption {
     regulationId: json['regulation_id'] as int?,
     maxMainTerms: json['max_main_terms'] as int? ?? 20,
     minCreditsPerTerm: json['min_credits_per_term'] as int?,
+    departmentId: json['department_id'] as int?,
   );
 
   final int id;
@@ -120,6 +122,34 @@ class ProgramOption {
 
   /// null = اللائحة لسه مش محددة الحد الأدنى.
   final int? minCreditsPerTerm;
+
+  /// القسم (التخصص الرئيسي)؛ null = من غير قسم.
+  final int? departmentId;
+}
+
+/// قسم (التخصص الرئيسي): بيضم برامج (التخصصات الفرعية)، زي الهندسة الكهربائية ← اتصالات وتحكم.
+class Department {
+  const Department({
+    required this.id,
+    required this.code,
+    required this.nameAr,
+    this.nameEn = '',
+  });
+
+  factory Department.fromJson(Map<String, dynamic> json) => Department(
+    id: json['id'] as int,
+    code: json['code'] as String,
+    nameAr: json['name_ar'] as String,
+    nameEn: json['name_en'] as String? ?? '',
+  );
+
+  final int id;
+  final String code;
+  final String nameAr;
+  final String nameEn;
+
+  String get displayName =>
+      currentLocale.languageCode == 'en' && nameEn.isNotEmpty ? nameEn : nameAr;
 }
 
 /// نتيجة إنشاء حساب أو إعادة تعيين كلمة سر: الكود + كلمة السر (بتظهر مرة واحدة).

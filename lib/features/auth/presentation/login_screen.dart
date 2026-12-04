@@ -128,7 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const Center(child: BrandMark(size: 52)),
+                              const Center(child: BrandMark.full(size: 88)),
                               const SizedBox(height: 12),
                               Text(
                                 context.l10n.courseRegistrationSystem,

@@ -10,9 +10,11 @@ import '../../../courses/presentation/widgets/meetings_list.dart';
 import '../../data/coordination_models.dart';
 import '../../providers/coordination_providers.dart';
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/theme/brand.dart';
+import 'sections_scope.dart';
 
-/// شعب فصل بسعتها وعدد المسجلين وقوائم الانتظار، مع بحث وفلاتر.
-/// المنسق بيقراها بس، والأدمن بيستخدمها مع [onTap] و [header] لتعديل الشعب.
+/// شعب فصل بسعتها وعدد المسجلين وقوائم الانتظار، مع بحث وفلاتر، على الاختيار اللي فوق
+/// ([SectionsScopeBar]: القسم ← البرنامج ← السنة والترم). لما برنامج يتختار القائمة بتتقسم بعناوين السنة والترم.
 class StaffSectionsView extends ConsumerWidget {
   const StaffSectionsView({
     super.key,
@@ -36,13 +38,61 @@ class StaffSectionsView extends ConsumerWidget {
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       loading: const SkeletonList(itemHeight: 110),
-      data: (sections) {
+      data: (all) {
+        final selection = ref.watch(sectionsSelectionProvider);
+        final placementValue = ref.watch(sectionsPlacementProvider);
+        if (selection.filtered && !placementValue.hasValue) {
+          return Column(
+            children: [
+              ?header,
+              const Expanded(child: SkeletonList(itemHeight: 110)),
+            ],
+          );
+        }
+        final placement = placementValue.value;
+        final sections = [
+          for (final s in all)
+            if (sectionInScope(
+              s,
+              placement,
+              year: selection.year,
+              term: selection.term,
+            ))
+              s,
+        ];
         final query = ref.watch(sectionSearchProvider);
         final filter = ref.watch(sectionFilterProvider);
         final shown = [
           for (final s in sections)
             if (filter.accepts(s) && s.matches(query)) s,
         ];
+        // برنامج مختار: الشعب بالسنة والترم في خطته، وعنوان قبل كل مجموعة
+        final items = <Object>[];
+        if (selection.program != null && placement != null) {
+          int rank(int? v) => v ?? 99;
+          shown.sort((a, b) {
+            final pa = placementOf(a, placement), pb = placementOf(b, placement);
+            final c = rank(pa.year).compareTo(rank(pb.year));
+            if (c != 0) return c;
+            final t = rank(pa.term).compareTo(rank(pb.term));
+            return t != 0 ? t : a.code.compareTo(b.code);
+          });
+          String? last;
+          for (final s in shown) {
+            final p = placementOf(s, placement);
+            final heading = p.year == null
+                ? context.l10n.notPlacedInPlan
+                : context.l10n.planYearTermHeading(
+                    planYearLabel(p.year),
+                    planTermLabel(p.term),
+                  );
+            if (heading != last) items.add(heading);
+            last = heading;
+            items.add(s);
+          }
+        } else {
+          items.addAll(shown);
+        }
 
         return Column(
           children: [
@@ -95,10 +145,14 @@ class StaffSectionsView extends ConsumerWidget {
                                       ? Icons.view_list_outlined
                                       : Icons.search_off,
                                   title: sections.isEmpty
-                                      ? context.l10n.noSectionsOffered
+                                      ? (all.isEmpty
+                                            ? context.l10n.noSectionsOffered
+                                            : context.l10n.noSectionsForProgram)
                                       : context.l10n.noResults,
                                   message: sections.isEmpty
-                                      ? context.l10n.noSectionsHaveBeenOffered
+                                      ? (all.isEmpty
+                                            ? context.l10n.noSectionsHaveBeenOffered
+                                            : null)
                                       : context.l10n.tryADifferentSearchOr,
                                 ),
                               ),
@@ -108,18 +162,48 @@ class StaffSectionsView extends ConsumerWidget {
                         key: const Key('sections-list'),
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                        itemCount: shown.length,
+                        itemCount: items.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, i) => SectionCard(
-                          shown[i],
-                          onTap: onTap == null ? null : () => onTap!(shown[i]),
-                        ),
+                        itemBuilder: (context, i) {
+                          final item = items[i];
+                          if (item is String) {
+                            return _YearHeading(item, first: i == 0);
+                          }
+                          final section = item as StaffSection;
+                          return SectionCard(
+                            section,
+                            onTap: onTap == null ? null : () => onTap!(section),
+                          );
+                        },
                       ),
               ),
             ),
           ],
         );
       },
+    );
+  }
+}
+
+/// عنوان السنة والترم في قائمة شعب برنامج.
+class _YearHeading extends StatelessWidget {
+  const _YearHeading(this.text, {this.first = false});
+
+  final String text;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.only(top: first ? 4 : 14),
+      child: Row(
+        children: [
+          Container(width: Brand.ruleWidth, height: 18, color: context.brand.seal),
+          const SizedBox(width: 8),
+          Text(text, style: theme.textTheme.titleSmall),
+        ],
+      ),
     );
   }
 }

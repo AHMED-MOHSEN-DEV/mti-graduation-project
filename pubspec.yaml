@@ -66,6 +66,11 @@ flutter:
   uses-material-design: true
   generate: true
 
+  # لوجو الجامعة (بخلفية شفافة): كامل لشاشة الدخول، وحروف MTI للشريط والكروت
+  assets:
+    - assets/images/mti-logo-light-roboto.png
+    - assets/images/mti-mark.png
+
   # الخطوط متضمنة في التطبيق عشان يشتغل من غير نت
   fonts:
     - family: IBM Plex Sans Arabic

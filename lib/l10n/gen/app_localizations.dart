@@ -1109,7 +1109,7 @@ abstract class AppLocalizations {
   /// No description provided for @sRequestCreditsWillBe.
   ///
   /// In ar, this message translates to:
-  /// **'سيتم تحويل طلب {fullName} ({totalCredits} ساعة) إلى منسق البرنامج للاعتماد النهائي.'**
+  /// **'سيتم تحويل طلب {fullName} ({totalCredits} ساعة) إلى الكنترول للاعتماد النهائي.'**
   String sRequestCreditsWillBe(Object fullName, Object totalCredits);
 
   /// No description provided for @approve.
@@ -1121,7 +1121,7 @@ abstract class AppLocalizations {
   /// No description provided for @approvedAndSentToThe.
   ///
   /// In ar, this message translates to:
-  /// **'تمت الموافقة وتحويل الطلب إلى منسق البرنامج'**
+  /// **'تمت الموافقة وتحويل الطلب إلى الكنترول'**
   String get approvedAndSentToThe;
 
   /// No description provided for @writeTheReasonForRejection.
@@ -1235,7 +1235,7 @@ abstract class AppLocalizations {
   /// No description provided for @coordinatorsNote.
   ///
   /// In ar, this message translates to:
-  /// **'ملاحظة المنسق'**
+  /// **'ملاحظة الكنترول'**
   String get coordinatorsNote;
 
   /// No description provided for @waitingForMyReview.
@@ -1265,7 +1265,7 @@ abstract class AppLocalizations {
   /// No description provided for @approvedByAdvisorWithCoordinator.
   ///
   /// In ar, this message translates to:
-  /// **'وافقت — عند المنسق'**
+  /// **'وافقت — عند الكنترول'**
   String get approvedByAdvisorWithCoordinator;
 
   /// No description provided for @approved2.
@@ -3140,7 +3140,7 @@ abstract class AppLocalizations {
   /// No description provided for @programsTheyCoordinate.
   ///
   /// In ar, this message translates to:
-  /// **'البرامج التي ينسقها'**
+  /// **'البرامج اللي بيراجع طلبات طلابها'**
   String get programsTheyCoordinate;
 
   /// No description provided for @ifNoneIsChosenThey.
@@ -3206,7 +3206,7 @@ abstract class AppLocalizations {
   /// No description provided for @advisorAndCoordinatorDecisionsAnd.
   ///
   /// In ar, this message translates to:
-  /// **'هتظهر هنا قرارات المرشد والمنسق والدرجات الجديدة'**
+  /// **'هتظهر هنا قرارات المرشد والكنترول والدرجات الجديدة'**
   String get advisorAndCoordinatorDecisionsAnd;
 
   /// No description provided for @notSentYet.
@@ -3224,7 +3224,7 @@ abstract class AppLocalizations {
   /// No description provided for @waitingForTheProgramCoordinator.
   ///
   /// In ar, this message translates to:
-  /// **'في انتظار منسق البرنامج'**
+  /// **'في انتظار اعتماد الكنترول'**
   String get waitingForTheProgramCoordinator;
 
   /// No description provided for @deleteAnApprovedCourse.
@@ -3308,7 +3308,7 @@ abstract class AppLocalizations {
   /// No description provided for @theAcademicAdvisorApprovedYour.
   ///
   /// In ar, this message translates to:
-  /// **'وافق المرشد الأكاديمي على طلبك، وهو في انتظار اعتماد منسق البرنامج.'**
+  /// **'وافق المرشد الأكاديمي على طلبك، وهو في انتظار اعتماد الكنترول.'**
   String get theAcademicAdvisorApprovedYour;
 
   /// No description provided for @yourRegistrationForThisSemester.
@@ -3710,12 +3710,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المرشد الأكاديمي'**
   String get roleAdvisor;
-
-  /// No description provided for @roleCoordinator.
-  ///
-  /// In ar, this message translates to:
-  /// **'منسق البرنامج'**
-  String get roleCoordinator;
 
   /// No description provided for @roleAdmin.
   ///
@@ -4620,7 +4614,7 @@ abstract class AppLocalizations {
   /// No description provided for @rejectNotACoordinator.
   ///
   /// In ar, this message translates to:
-  /// **'هذا الحساب ليس منسق برنامج'**
+  /// **'الحساب ده مش معيد'**
   String get rejectNotACoordinator;
 
   /// No description provided for @rejectStudentNotFound.
@@ -5145,16 +5139,10 @@ abstract class AppLocalizations {
   /// **'مراجعة طلبات طلابك والموافقة عليها أو رفضها، وشعبك ورصد درجاتها'**
   String get roleDescAdvisor;
 
-  /// No description provided for @roleDescCoordinator.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاعتماد النهائي للطلبات ومتابعة الشعب والإنذارات'**
-  String get roleDescCoordinator;
-
   /// No description provided for @roleDescAdmin.
   ///
   /// In ar, this message translates to:
-  /// **'تشغيل الفصل: الفصول والشعب والدرجات واللوائح'**
+  /// **'تشغيل الفصل: الاعتماد النهائي للطلبات، والفصول والشعب والدرجات واللوائح'**
   String get roleDescAdmin;
 
   /// No description provided for @roleDescSystemManager.
@@ -6782,6 +6770,144 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'خيارات الحساب'**
   String get accountActions;
+
+  /// No description provided for @department.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم'**
+  String get department;
+
+  /// No description provided for @noDepartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير قسم'**
+  String get noDepartment;
+
+  /// No description provided for @manageDepartments.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة الأقسام'**
+  String get manageDepartments;
+
+  /// No description provided for @departmentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقسام (التخصص الرئيسي)'**
+  String get departmentsTitle;
+
+  /// No description provided for @departmentsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم بيضم البرامج (التخصصات الفرعية)، والشعب والجدول بيتعرضوا قسم ← برنامج. قسم البرنامج بيتحدد من فورم البرنامج.'**
+  String get departmentsHelp;
+
+  /// No description provided for @newDepartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسم جديد'**
+  String get newDepartment;
+
+  /// No description provided for @editDepartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل قسم'**
+  String get editDepartment;
+
+  /// No description provided for @departmentCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'كود القسم'**
+  String get departmentCode;
+
+  /// No description provided for @departmentCodeHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: ELEC'**
+  String get departmentCodeHelp;
+
+  /// No description provided for @departmentNameAr.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم القسم'**
+  String get departmentNameAr;
+
+  /// No description provided for @departmentNameEn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم بالإنجليزي'**
+  String get departmentNameEn;
+
+  /// No description provided for @deleteDepartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القسم'**
+  String get deleteDepartment;
+
+  /// No description provided for @deleteDepartmentMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتمسح قسم {name}، وبرامجه هتفضل زي ما هي من غير قسم.'**
+  String deleteDepartmentMessage(Object name);
+
+  /// No description provided for @noDepartments.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أقسام لسه'**
+  String get noDepartments;
+
+  /// No description provided for @departmentProgramsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} برنامج'**
+  String departmentProgramsCount(Object count);
+
+  /// No description provided for @rejectDepartmentNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم مش موجود'**
+  String get rejectDepartmentNotFound;
+
+  /// No description provided for @allDepartments.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأقسام'**
+  String get allDepartments;
+
+  /// No description provided for @sectionsActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجراءات الشعب'**
+  String get sectionsActions;
+
+  /// No description provided for @sectionsScopeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العرض'**
+  String get sectionsScopeLabel;
+
+  /// No description provided for @chooseSectionsScope.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار القسم والبرنامج'**
+  String get chooseSectionsScope;
+
+  /// No description provided for @planYearTermHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'{year} · {term}'**
+  String planYearTermHeading(Object year, Object term);
+
+  /// No description provided for @notPlacedInPlan.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير سنة في الخطة'**
+  String get notPlacedInPlan;
+
+  /// No description provided for @noSectionsForProgram.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش شعب لمواد البرنامج ده في الاختيار ده'**
+  String get noSectionsForProgram;
 }
 
 class _AppLocalizationsDelegate

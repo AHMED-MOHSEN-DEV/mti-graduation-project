@@ -4,7 +4,6 @@ import '../../../core/l10n/l10n.dart';
 enum UserRole {
   student('student', '/student'),
   advisor('advisor', '/advisor'),
-  coordinator('coordinator', '/coordinator'),
   admin('admin', '/admin', landing: '/admin/overview'),
 
   /// المعيد: بيراجع طلب التسجيل قبل المرشد (الطالب بيختاره).
@@ -26,7 +25,6 @@ enum UserRole {
   String get labelAr => switch (this) {
         student => tr.roleStudent,
         advisor => tr.roleAdvisor,
-        coordinator => tr.roleCoordinator,
         admin => tr.roleAdmin,
         assistant => tr.roleAssistant,
         systemManager => tr.roleSystemManager,
@@ -48,6 +46,8 @@ enum UserRole {
     }
     // عضو هيئة التدريس اتدمج في المرشد (migration 37): الدكتور بيرشد وبيدرّس
     if (value == 'instructor') return advisor;
+    // منسق البرنامج اتلغى (migration 47): الاعتماد النهائي للكنترول (الأدمن)
+    if (value == 'coordinator') return admin;
     return null;
   }
 }

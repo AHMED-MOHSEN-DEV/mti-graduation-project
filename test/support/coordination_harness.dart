@@ -222,7 +222,7 @@ final _session = Session(
 Future<FakeCoordinationRepository> pumpStaffApp(
   WidgetTester tester, {
   required Size size,
-  UserRole role = UserRole.coordinator,
+  UserRole role = UserRole.admin,
   String result = 'ok',
   List<Override> overrides = const [],
   FakeCoordinationRepository? repository,
