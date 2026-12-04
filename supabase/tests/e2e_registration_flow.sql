@@ -52,7 +52,8 @@ begin
     v_log := v_log || E'\n1d publish (ok): ' || sm_set_regulation_published(v_reg, true);
     select result into v_t from admin_save_section(null, v_sem, v_c1, 1, 30, v_ins);
     v_log := v_log || E'\n1e sm creates a section (not_allowed): ' || v_t
-          || ', imports a timetable (not_allowed): ' || (admin_import_timetable(v_sem, '[{}]', true)->>'result');
+          || ', imports a timetable (not_allowed): ' || (admin_import_timetable(v_sem, '[{}]', true)->>'result')
+          || ', edits a meeting (not_allowed): ' || (admin_edit_meeting(0, 0, '09:00', null, '{}')->>'result');
     select * into r from sm_create_user('99990001', 'طالب تجربة', 'student', v_prog, v_adv, null, 'Test#2026pass');
     v_stu := r.created_id;
     v_log := v_log || E'\n1f create student (ok): ' || r.result;
@@ -86,6 +87,15 @@ begin
     v_log := v_log || E'\n3b add (ok/ok, then already_registered): ' || add_course(v_s1) || '/' || add_course(v_s2) || ', ' || add_course(v_s1);
     v_log := v_log || E'\n3b2 the E2E-G section clashes with (["TST 101"]): ' || (select conflicts_with::text
           from my_offered_sections() where group_name = 'E2E-G');
+    perform set_config('request.jwt.claims', json_build_object('sub', v_adm, 'role', 'authenticated')::text, true);
+    -- تعديل ميعاد واحد من الجدول (migration 45): القاعة والدكتور بيمنعوا، والحفظ من غير تحذيرات بيحصل على طول
+    -- (التحذيرات: group_conflict / staff_busy / students_clash / source_has_students، والحفظ معاها بـ p_force)
+    v_log := v_log || E'\n3b3 edit one meeting: room of TST 101 (room_conflict), same doctor at that time (instructor_conflict): '
+          || (admin_edit_meeting(v_s2, 4, '19:00', null, '{"day":4,"start":"17:30","end":"19:00","kind":"lecture","room":"ZZ901"}')->>'result')
+          || ', ' || (admin_edit_meeting(v_s2, 4, '19:00', null, '{"day":4,"start":"17:30","end":"19:00","kind":"lecture","room":"ZZ903"}')->>'result')
+          || E'\n3b4 move it to 20:00 (applied, no warnings): '
+          || (admin_edit_meeting(v_s2, 4, '19:00', null, '{"day":4,"start":"20:00","end":"21:00","kind":"lab","room":"ZZ903","staff":"Dr. E2E"}')::text);
+    perform set_config('request.jwt.claims', json_build_object('sub', v_stu, 'role', 'authenticated')::text, true);
     v_j := my_registration();
     v_log := v_log || E'\n3c student approves own request (not_allowed): ' || coordinator_decide((v_j->'request'->>'id')::int, true, null);
     v_log := v_log || E'\n3d submit without a TA (assistant_required), TAs offered (99990009): '

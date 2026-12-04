@@ -64,7 +64,8 @@ class SemesterRow {
   DateTime dropDeadline,
   DateTime withdrawDeadline,
   DateTime endsOn,
-}) suggestedSemesterDates(String term, DateTime start) {
+})
+suggestedSemesterDates(String term, DateTime start) {
   final summer = term == 'summer';
   final opensBefore = term == 'fall' ? 21 : 7;
   return (
@@ -85,7 +86,8 @@ class InstructorOption {
     required this.fullName,
   });
 
-  factory InstructorOption.fromJson(Map<String, dynamic> json) => InstructorOption(
+  factory InstructorOption.fromJson(Map<String, dynamic> json) =>
+      InstructorOption(
         id: json['id'] as String,
         universityCode: json['university_code'] as String,
         fullName: json['full_name'] as String,
@@ -104,15 +106,17 @@ class MeetingInput {
     required this.end,
     this.kind = 'lecture',
     this.room = '',
+    this.staff = '',
   });
 
   factory MeetingInput.fromMeeting(Meeting m) => MeetingInput(
-        day: m.day,
-        start: m.start,
-        end: m.end,
-        kind: m.kind,
-        room: m.room ?? '',
-      );
+    day: m.day,
+    start: m.start,
+    end: m.end,
+    kind: m.kind,
+    room: m.room ?? '',
+    staff: m.staff ?? '',
+  );
 
   final int day;
   final String start;
@@ -120,17 +124,67 @@ class MeetingInput {
   final String kind;
   final String room;
 
+  /// اسم المحاضر زي ما هو في جدول الكلية (نص).
+  final String staff;
+
   Map<String, dynamic> toJson() => {
-        'day': day,
-        'start': start,
-        'end': end,
-        'kind': kind,
-        'room': room,
-      };
+    'day': day,
+    'start': start,
+    'end': end,
+    'kind': kind,
+    'room': room,
+    if (staff.isNotEmpty) 'staff': staff,
+  };
 
   /// "HH:mm" صالحة (00:00 → 23:59).
   static bool validTime(String value) =>
       RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(value.trim());
+}
+
+/// تحذير من تعديل ميعاد ([MeetingEditResult]): النوع والمواد والعدد.
+class MeetingWarning {
+  const MeetingWarning({required this.kind, this.codes = const [], this.count});
+
+  factory MeetingWarning.fromJson(Map<String, dynamic> json) => MeetingWarning(
+    kind: json['kind'] as String,
+    codes: [for (final c in json['codes'] as List? ?? const []) c as String],
+    count: json['a'] as int?,
+  );
+
+  /// group_conflict / staff_busy / students_clash / source_has_students
+  final String kind;
+  final List<String> codes;
+  final int? count;
+}
+
+/// نتيجة admin_edit_meeting: [result] = 'ok' أو كود رفض، و[applied] = اتحفظ ولا مستني تأكيد التحذيرات.
+class MeetingEditResult {
+  const MeetingEditResult({
+    required this.result,
+    this.applied = false,
+    this.warnings = const [],
+    this.codes = const [],
+  });
+
+  factory MeetingEditResult.fromJson(Map<String, dynamic> json) =>
+      MeetingEditResult(
+        result: json['result'] as String,
+        applied: json['applied'] as bool? ?? false,
+        warnings: [
+          for (final w in json['warnings'] as List? ?? const [])
+            MeetingWarning.fromJson(Map<String, dynamic>.from(w as Map)),
+        ],
+        codes: [
+          for (final c in json['codes'] as List? ?? const []) c as String,
+        ],
+      );
+
+  final String result;
+  final bool applied;
+  final List<MeetingWarning> warnings;
+
+  /// المواد اللي واخدة القاعة أو المدرس (مع room_conflict / instructor_conflict).
+  final List<String> codes;
 }
 
 /// إضافة أيام بحساب التقويم مش بالساعات، عشان تغيير التوقيت الصيفي ميخليش اليوم يتأخر أو يتقدم.

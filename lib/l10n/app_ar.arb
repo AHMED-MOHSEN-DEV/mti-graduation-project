@@ -1465,7 +1465,7 @@
   "allTerms": "الترمين",
   "timetableConflicts": "فيه {count} تعارض بين مواد نفس السنة والترم (متعلّم باللون الأحمر)",
   "conflictWith": "متعارضة مع {codes}",
-  "timetableEditHint": "اضغط على أي ميعاد عشان تعدّل الشعبة ومواعيدها",
+  "timetableEditHint": "اضغط على أي ميعاد عشان تغيّر مادته أو يومه أو وقته أو قاعته",
   "sectionsWithoutMeetings": "شعب من غير مواعيد: {codes}",
   "noDay": "مفيش مواعيد اليوم ده",
   "deleteAccount": "حذف الحساب",
@@ -1528,5 +1528,25 @@
   "timetableByProgram": "حسب البرنامج",
   "timetableGroupLabel": "المجموعة",
   "timetableNoGroups": "مفيش جداول مجموعات في الفصل ده لسه. ارفع جدول الكلية من زرار \"رفع جدول (Excel)\"",
-  "timetableGroupConflicts": "فيه {count} ميعاد متداخل بين مواد المجموعة دي (متعلّم باللون الأحمر)"
+  "timetableGroupConflicts": "فيه {count} ميعاد متداخل بين مواد المجموعة دي (متعلّم باللون الأحمر)",
+  "editMeetingTitle": "تعديل الميعاد",
+  "meetingCourseLabel": "المادة",
+  "meetingChangeCourseHint": "لو غيّرت المادة، الميعاد بيتنقل لشعبتها في نفس المجموعة (ولو مفيش بتتعمل)",
+  "meetingStaffLabel": "المحاضر",
+  "meetingWarningsTitle": "تحذيرات قبل الحفظ",
+  "saveAnyway": "احفظ برضه",
+  "meetingHasWarnings": "فيه تحذيرات فوق. راجعها واضغط \"احفظ برضه\" لو متأكد",
+  "warnGroupConflict": "متداخل مع {codes} في نفس المجموعة",
+  "warnStaffBusy": "المحاضر عنده ميعاد تاني في نفس الوقت ({codes})",
+  "warnStudentsClash": "{count} طالب مسجلين في الشعبة دي عندهم {codes} في الوقت الجديد",
+  "@warnStudentsClash": {
+    "placeholders": {
+      "count": {},
+      "codes": {}
+    }
+  },
+  "warnSourceHasStudents": "فيه {count} طالب مسجلين في شعبة المادة القديمة، والميعاد ده هيتشال منها",
+  "takenBy": "واخدها: {codes}",
+  "rejectMeetingOverlap": "الشعبة دي ليها ميعاد تاني في نفس الوقت",
+  "editWholeSection": "تعديل الشعبة كلها"
 }

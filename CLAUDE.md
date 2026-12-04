@@ -124,6 +124,7 @@
 | `admin_save_semester(...)` / `admin_delete_semester(p_id)` | أدمن | `ok` / `invalid_semester` / `invalid_dates` / `semester_exists` / `in_use`. فصل واحد بس بيبقى `is_current` |
 | `admin_save_section(p_id, p_semester, p_course, p_section_no, p_capacity, p_instructor)` / `admin_delete_section` | أدمن | `ok` / `section_exists` / `instructor_not_found` / `capacity_below_enrolled` / `has_enrollments` |
 | `admin_set_section_meetings(p_section, p_meetings)` | أدمن | بيستبدل المواعيد (وفيها `staff` اختياري): `ok` / `invalid_meeting` / `instructor_conflict` / `room_conflict`. المحاضرة المشتركة (نفس المادة واليوم والوقت بالظبط) مش تعارض قاعة ولا مدرس (`_shared_slot`) |
+| `admin_edit_meeting(p_section, p_day, p_start, p_course, p_meeting, p_force)` | أدمن | تعديل ميعاد واحد من الجدول (migration 45): المادة (`null` = نفسها؛ غيرها = الميعاد بيتنقل لشعبتها في نفس المجموعة أو بتتعمل، والشعبة القديمة لو فضيت ومفيهاش طلاب بتتشال) واليوم والوقت والنوع والقاعة والمحاضر. JSON `{result, applied, warnings, codes}`. بيمنع: `meeting_overlap` / `room_conflict` / `instructor_conflict` (و`codes` = المواد اللي واخداها) / `invalid_meeting` / `course_not_found`. بيحذّر (الحفظ بـ `p_force` بس): `group_conflict` / `staff_busy` / `students_clash` / `source_has_students` |
 | `admin_import_timetable(p_semester, p_rows, p_dry_run, p_skip_unknown)` | أدمن | رفع جدول المحاضرات والسكاشن (migration 42)، فحص ثم تطبيق كله أو ولا حاجة. JSON زي باقي الاستيرادات + `notes` (ملاحظات مبتمنعش) و`sections` (`new_sections` / `updated_sections` / `meetings` / `skipped_rows`). تحت |
 | `instructor_sections()` | مرشد (الدكتور) | شعبه في الفصل الحالي |
 | `instructor_roster(p_section)` | مرشد (الدكتور) | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
@@ -151,7 +152,8 @@
 مجموعة واحدة زي صفحة الـ PDF (`groupTimetable`، التداخل بين موادها بالأحمر). و"حسب البرنامج": بيختار برنامج وسنة وترم،
 وبيربط الشعب (`staff_sections`) بمكان المادة في الخطة (`admin_prerequisite_map(p_program)`) على الجهاز من غير migration.
 `buildTimetable` بيعلّم التعارض: ميعادين متداخلين لمادتين مختلفتين في نفس السنة والترم (شعبتين لنفس المادة عادي). الضغط على ميعاد
-عند الأدمن بيفتح تعديل الشعبة ومواعيدها، وعند المنسق تفاصيلها. ديسكتوب: الجدول كامل (السبت للخميس)، موبايل: الأيام tabs.
+عند الأدمن بيفتح تعديل الميعاد ده (`showMeetingEditDialog` في `admin/presentation/widgets/meeting_edit_dialog.dart`: التحذيرات بتظهر و"احفظ برضه"،
+وأي تغيير بعدها بيتفحص تاني، و"تعديل الشعبة كلها" بيفتح فورم الشعبة)، وعند المنسق تفاصيلها. ديسكتوب: الجدول كامل (السبت للخميس)، موبايل: الأيام tabs.
 
 **ملاحظات الطلب** (`notes` في `advisor_requests()` و`coordinator_requests()`، من `_request_notes` الداخلية، ومعاها `student_note`):
 مصفوفة `{kind, a, b, codes}`: `over_limit` (a ساعات، b الحد) · `below_min` · `improvement` / `retake` (codes) ·
@@ -328,7 +330,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 44 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 45 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 45 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 46 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

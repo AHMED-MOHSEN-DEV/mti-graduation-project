@@ -3645,7 +3645,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get timetableEditHint =>
-      'اضغط على أي ميعاد عشان تعدّل الشعبة ومواعيدها';
+      'اضغط على أي ميعاد عشان تغيّر مادته أو يومه أو وقته أو قاعته';
 
   @override
   String sectionsWithoutMeetings(Object codes) {
@@ -3884,4 +3884,58 @@ class AppLocalizationsAr extends AppLocalizations {
   String timetableGroupConflicts(Object count) {
     return 'فيه $count ميعاد متداخل بين مواد المجموعة دي (متعلّم باللون الأحمر)';
   }
+
+  @override
+  String get editMeetingTitle => 'تعديل الميعاد';
+
+  @override
+  String get meetingCourseLabel => 'المادة';
+
+  @override
+  String get meetingChangeCourseHint =>
+      'لو غيّرت المادة، الميعاد بيتنقل لشعبتها في نفس المجموعة (ولو مفيش بتتعمل)';
+
+  @override
+  String get meetingStaffLabel => 'المحاضر';
+
+  @override
+  String get meetingWarningsTitle => 'تحذيرات قبل الحفظ';
+
+  @override
+  String get saveAnyway => 'احفظ برضه';
+
+  @override
+  String get meetingHasWarnings =>
+      'فيه تحذيرات فوق. راجعها واضغط \"احفظ برضه\" لو متأكد';
+
+  @override
+  String warnGroupConflict(Object codes) {
+    return 'متداخل مع $codes في نفس المجموعة';
+  }
+
+  @override
+  String warnStaffBusy(Object codes) {
+    return 'المحاضر عنده ميعاد تاني في نفس الوقت ($codes)';
+  }
+
+  @override
+  String warnStudentsClash(Object count, Object codes) {
+    return '$count طالب مسجلين في الشعبة دي عندهم $codes في الوقت الجديد';
+  }
+
+  @override
+  String warnSourceHasStudents(Object count) {
+    return 'فيه $count طالب مسجلين في شعبة المادة القديمة، والميعاد ده هيتشال منها';
+  }
+
+  @override
+  String takenBy(Object codes) {
+    return 'واخدها: $codes';
+  }
+
+  @override
+  String get rejectMeetingOverlap => 'الشعبة دي ليها ميعاد تاني في نفس الوقت';
+
+  @override
+  String get editWholeSection => 'تعديل الشعبة كلها';
 }

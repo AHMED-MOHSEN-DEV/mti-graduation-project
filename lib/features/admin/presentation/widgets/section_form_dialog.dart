@@ -40,12 +40,16 @@ class _MeetingRow {
     String end = '',
     this.kind = 'lecture',
     String room = '',
+    this.staff = '',
   }) : start = TextEditingController(text: start),
        end = TextEditingController(text: end),
        room = TextEditingController(text: room);
 
   int day;
   String kind;
+
+  /// المحاضر من جدول الكلية: بيتساب زي ما هو (مش بيتعدل من هنا).
+  final String staff;
   final TextEditingController start;
   final TextEditingController end;
   final TextEditingController room;
@@ -62,6 +66,7 @@ class _MeetingRow {
     end: end.text.trim(),
     kind: kind,
     room: room.text.trim(),
+    staff: staff,
   );
 }
 
@@ -91,6 +96,7 @@ class _SectionFormDialogState extends ConsumerState<SectionFormDialog> {
         end: m.end,
         kind: m.kind,
         room: m.room ?? '',
+        staff: m.staff ?? '',
       ),
   ];
   CourseInfo? _course;

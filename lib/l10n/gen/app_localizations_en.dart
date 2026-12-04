@@ -3694,7 +3694,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timetableEditHint =>
-      'Tap a meeting to edit its section and meetings';
+      'Tap a meeting to change its course, day, time or room';
 
   @override
   String sectionsWithoutMeetings(Object codes) {
@@ -3937,4 +3937,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String timetableGroupConflicts(Object count) {
     return '$count overlapping meetings between this group\'s courses (marked in red)';
   }
+
+  @override
+  String get editMeetingTitle => 'Edit meeting';
+
+  @override
+  String get meetingCourseLabel => 'Course';
+
+  @override
+  String get meetingChangeCourseHint =>
+      'Changing the course moves this meeting to that course\'s section in the same group (created if missing)';
+
+  @override
+  String get meetingStaffLabel => 'Lecturer';
+
+  @override
+  String get meetingWarningsTitle => 'Warnings before saving';
+
+  @override
+  String get saveAnyway => 'Save anyway';
+
+  @override
+  String get meetingHasWarnings =>
+      'There are warnings above. Review them and press \"Save anyway\" if you are sure';
+
+  @override
+  String warnGroupConflict(Object codes) {
+    return 'Overlaps $codes in the same group';
+  }
+
+  @override
+  String warnStaffBusy(Object codes) {
+    return 'The lecturer has another meeting at that time ($codes)';
+  }
+
+  @override
+  String warnStudentsClash(Object count, Object codes) {
+    return '$count students registered in this section have $codes at the new time';
+  }
+
+  @override
+  String warnSourceHasStudents(Object count) {
+    return '$count students are registered in the old course\'s section, and this meeting will leave it';
+  }
+
+  @override
+  String takenBy(Object codes) {
+    return 'Taken by: $codes';
+  }
+
+  @override
+  String get rejectMeetingOverlap =>
+      'This section already has another meeting at that time';
+
+  @override
+  String get editWholeSection => 'Edit the whole section';
 }

@@ -449,4 +449,84 @@ void main() {
     expect(find.byKey(const Key('import-valid')), findsOneWidget);
     expect(find.byKey(const Key('import-fix-toggle')), findsNothing);
   });
+
+  group('editing a meeting from the timetable', () {
+    /// الشعب جاية من رفع جدول: MATH 101 و PHY 107 في نفس المجموعة.
+    Future<ManagerEnv> openTimetable(WidgetTester tester) async {
+      final env = await pumpAdmin(tester);
+      for (final i in [0, 1]) {
+        env.coordination.sections[i] = {
+          ...env.coordination.sections[i],
+          'group_name': 'Electrical Phase 1-A',
+        };
+      }
+      await openNavTab(tester, 'الشعب');
+      await tester.tap(find.text('الجدول الأسبوعي'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('slot-1-0-09:00')));
+      await tester.pumpAndSettle();
+      expect(find.text('تعديل الميعاد'), findsOneWidget);
+      return env;
+    }
+
+    testWidgets('warnings are shown first, then "save anyway" saves', (tester) async {
+      final env = await openTimetable(tester);
+      await tester.enterText(find.byKey(const Key('meeting-start')), '10:00');
+      await tester.enterText(find.byKey(const Key('meeting-end')), '11:30');
+      await tester.enterText(find.byKey(const Key('meeting-staff')), 'Dr. X');
+      await tester.tap(inDialog(find.text('حفظ')));
+      await tester.pumpAndSettle();
+
+      expect(env.operations.calls, ['edit(1 0 09:00 -> course null, 0 10:00-11:30 lecture A101 Dr. X)']);
+      expect(find.byKey(const Key('meeting-warnings')), findsOneWidget);
+      expect(find.textContaining('متداخل مع PHY 107 في نفس المجموعة'), findsOneWidget);
+
+      await tester.tap(inDialog(find.text('احفظ برضه')));
+      await tester.pumpAndSettle();
+      expect(env.operations.calls.last,
+          'edit(1 0 09:00 -> course null, 0 10:00-11:30 lecture A101 Dr. X, force)');
+      expect(find.text('تعديل الميعاد'), findsNothing);
+    });
+
+    testWidgets('changing a field after the warnings checks again', (tester) async {
+      final env = await openTimetable(tester);
+      await tester.tap(inDialog(find.text('حفظ')));
+      await tester.pumpAndSettle();
+      expect(find.text('احفظ برضه'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('meeting-room')), 'B7');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('meeting-warnings')), findsNothing);
+      await tester.tap(inDialog(find.text('حفظ')));
+      await tester.pumpAndSettle();
+      expect(env.operations.calls.last, isNot(contains('force')));
+    });
+
+    testWidgets('a taken room is refused with the course that has it', (tester) async {
+      final env = await openTimetable(tester);
+      env.operations.editResult =
+          const MeetingEditResult(result: 'room_conflict', codes: ['ELE 311']);
+      await tester.tap(inDialog(find.text('حفظ')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('form-error')), findsOneWidget);
+      expect(find.text('واخدها: ELE 311'), findsOneWidget);
+      expect(find.text('تعديل الميعاد'), findsOneWidget);
+    });
+
+    testWidgets('an end before the start is caught before sending', (tester) async {
+      final env = await openTimetable(tester);
+      await tester.enterText(find.byKey(const Key('meeting-end')), '08:00');
+      await tester.tap(inDialog(find.text('حفظ')));
+      await tester.pumpAndSettle();
+      expect(env.operations.calls, isEmpty);
+    });
+
+    testWidgets('"edit the whole section" opens the section form', (tester) async {
+      await openTimetable(tester);
+      await tester.tap(find.byKey(const Key('meeting-whole-section')));
+      await tester.pumpAndSettle();
+      expect(find.text('تعديل شعبة'), findsOneWidget);
+    });
+  });
 }

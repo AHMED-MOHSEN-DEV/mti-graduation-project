@@ -158,6 +158,7 @@ class ProgramTimetableView extends ConsumerWidget {
     this.semesterId,
     this.header,
     this.onTap,
+    this.onMeetingTap,
   });
 
   /// null = الفصل الحالي.
@@ -166,6 +167,9 @@ class ProgramTimetableView extends ConsumerWidget {
 
   /// الأدمن: تعديل الشعبة. المنسق: تفاصيلها.
   final void Function(StaffSection section)? onTap;
+
+  /// الأدمن: تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
+  final void Function(StaffSection section, Meeting meeting)? onMeetingTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -376,7 +380,9 @@ class ProgramTimetableView extends ConsumerWidget {
           staff: s.meeting.staff ?? s.section.instructorName,
           group: showGroup ? s.section.groupName : null,
           clashes: t.conflicts[s] ?? const {},
-          onTap: onTap == null ? null : () => onTap!(s.section),
+          onTap: onMeetingTap != null
+              ? () => onMeetingTap!(s.section, s.meeting)
+              : (onTap == null ? null : () => onTap!(s.section)),
         ),
     ];
     return PeriodTimetable(
@@ -396,7 +402,7 @@ class ProgramTimetableView extends ConsumerWidget {
               t.noMeetings.map((s) => '${s.code}/${s.sectionNo}').join('، '),
             ),
           ),
-        if (onTap != null && entries.isNotEmpty)
+        if ((onTap != null || onMeetingTap != null) && entries.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
@@ -447,6 +453,7 @@ class SectionsOrTimetable extends ConsumerWidget {
     this.semesterId,
     this.header,
     this.onTap,
+    this.onMeetingTap,
   });
 
   /// القائمة، وفوقها الهيدر اللي بيتبعت لها.
@@ -454,6 +461,9 @@ class SectionsOrTimetable extends ConsumerWidget {
   final int? semesterId;
   final Widget? header;
   final void Function(StaffSection section)? onTap;
+
+  /// الأدمن: تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
+  final void Function(StaffSection section, Meeting meeting)? onMeetingTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -495,6 +505,7 @@ class SectionsOrTimetable extends ConsumerWidget {
             semesterId: semesterId,
             header: top,
             onTap: onTap,
+            onMeetingTap: onMeetingTap,
           )
         : list(top);
   }

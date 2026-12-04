@@ -6192,7 +6192,7 @@ abstract class AppLocalizations {
   /// No description provided for @timetableEditHint.
   ///
   /// In ar, this message translates to:
-  /// **'اضغط على أي ميعاد عشان تعدّل الشعبة ومواعيدها'**
+  /// **'اضغط على أي ميعاد عشان تغيّر مادته أو يومه أو وقته أو قاعته'**
   String get timetableEditHint;
 
   /// No description provided for @sectionsWithoutMeetings.
@@ -6572,6 +6572,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فيه {count} ميعاد متداخل بين مواد المجموعة دي (متعلّم باللون الأحمر)'**
   String timetableGroupConflicts(Object count);
+
+  /// No description provided for @editMeetingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الميعاد'**
+  String get editMeetingTitle;
+
+  /// No description provided for @meetingCourseLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get meetingCourseLabel;
+
+  /// No description provided for @meetingChangeCourseHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'لو غيّرت المادة، الميعاد بيتنقل لشعبتها في نفس المجموعة (ولو مفيش بتتعمل)'**
+  String get meetingChangeCourseHint;
+
+  /// No description provided for @meetingStaffLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحاضر'**
+  String get meetingStaffLabel;
+
+  /// No description provided for @meetingWarningsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحذيرات قبل الحفظ'**
+  String get meetingWarningsTitle;
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'احفظ برضه'**
+  String get saveAnyway;
+
+  /// No description provided for @meetingHasWarnings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه تحذيرات فوق. راجعها واضغط \"احفظ برضه\" لو متأكد'**
+  String get meetingHasWarnings;
+
+  /// No description provided for @warnGroupConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'متداخل مع {codes} في نفس المجموعة'**
+  String warnGroupConflict(Object codes);
+
+  /// No description provided for @warnStaffBusy.
+  ///
+  /// In ar, this message translates to:
+  /// **'المحاضر عنده ميعاد تاني في نفس الوقت ({codes})'**
+  String warnStaffBusy(Object codes);
+
+  /// No description provided for @warnStudentsClash.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طالب مسجلين في الشعبة دي عندهم {codes} في الوقت الجديد'**
+  String warnStudentsClash(Object count, Object codes);
+
+  /// No description provided for @warnSourceHasStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'فيه {count} طالب مسجلين في شعبة المادة القديمة، والميعاد ده هيتشال منها'**
+  String warnSourceHasStudents(Object count);
+
+  /// No description provided for @takenBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'واخدها: {codes}'**
+  String takenBy(Object codes);
+
+  /// No description provided for @rejectMeetingOverlap.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشعبة دي ليها ميعاد تاني في نفس الوقت'**
+  String get rejectMeetingOverlap;
+
+  /// No description provided for @editWholeSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الشعبة كلها'**
+  String get editWholeSection;
 }
 
 class _AppLocalizationsDelegate

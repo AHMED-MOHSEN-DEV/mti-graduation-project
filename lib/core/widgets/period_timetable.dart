@@ -430,29 +430,28 @@ class _EntryCell extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // النوع في البداية والقاعة في الآخر، والقاعة الطويلة (اسم معمل) بتنزل سطر بدل ما تطلع برا الخانة
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Flexible(
-                      child: Text(
-                        meetingKindLabel(e.kind),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: color,
-                        ),
-                      ),
+                    Text(
+                      meetingKindLabel(e.kind),
+                      style: theme.textTheme.labelSmall?.copyWith(color: color),
                     ),
-                    const Spacer(),
-                    if (e.room != null && e.room!.isNotEmpty)
-                      Text(
-                        e.room!,
-                        textDirection: TextDirection.ltr,
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        e.room ?? '',
+                        textAlign: TextAlign.end,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: Brand.code(
                           context,
                           size: 11,
                           color: theme.colorScheme.onSurface,
                         ),
                       ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 2),
@@ -460,7 +459,7 @@ class _EntryCell extends StatelessWidget {
                   e.title,
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.ltr,
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
@@ -477,7 +476,7 @@ class _EntryCell extends StatelessWidget {
                     e.staff!,
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.ltr,
-                    maxLines: 2,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: muted,
                   ),

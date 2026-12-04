@@ -90,6 +90,30 @@ class OperationsRepository {
           )
           as String;
 
+  /// تعديل ميعاد واحد من الجدول (بيتحدد بشعبته ويومه ووقت بدايته): المادة ([courseId] = null نفس المادة)
+  /// والمعاد الجديد. من غير تحذيرات بيتحفظ على طول، ومعاها بيستنى [force].
+  Future<MeetingEditResult> editMeeting({
+    required int sectionId,
+    required int day,
+    required String start,
+    int? courseId,
+    required MeetingInput meeting,
+    bool force = false,
+  }) async {
+    final json = await _client.rpc(
+      'admin_edit_meeting',
+      params: {
+        'p_section': sectionId,
+        'p_day': day,
+        'p_start': start,
+        'p_course': courseId,
+        'p_meeting': meeting.toJson(),
+        'p_force': force,
+      },
+    );
+    return MeetingEditResult.fromJson(Map<String, dynamic>.from(json as Map));
+  }
+
   /// جدول المحاضرات والسكاشن من Excel: فحص ([dryRun]) ثم تطبيق، كله أو ولا حاجة.
   Future<ImportReport> importTimetable(
     int semesterId,

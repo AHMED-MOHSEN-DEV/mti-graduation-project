@@ -971,6 +971,32 @@ class FakeOperationsRepository implements OperationsRepository {
     return meetingsResult;
   }
 
+  /// بيرجع ده من editMeeting لو مش null، وغير كده: تحذير group_conflict لو مفيش force، وok بعده.
+  MeetingEditResult? editResult;
+
+  @override
+  Future<MeetingEditResult> editMeeting({
+    required int sectionId,
+    required int day,
+    required String start,
+    int? courseId,
+    required MeetingInput meeting,
+    bool force = false,
+  }) async {
+    calls.add(
+      'edit($sectionId $day $start -> course $courseId, ${meeting.day} ${meeting.start}-${meeting.end} ${meeting.kind} ${meeting.room} ${meeting.staff}${force ? ', force' : ''})',
+    );
+    if (editResult != null) return editResult!;
+    return force
+        ? const MeetingEditResult(result: 'ok', applied: true)
+        : const MeetingEditResult(
+            result: 'ok',
+            warnings: [
+              MeetingWarning(kind: 'group_conflict', codes: ['PHY 107']),
+            ],
+          );
+  }
+
   @override
   Future<ImportReport> importTimetable(
     int semesterId,

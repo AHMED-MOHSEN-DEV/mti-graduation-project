@@ -92,6 +92,27 @@ class OperationsActions {
     List<MeetingInput> meetings,
   ) => _run(_repo.setSectionMeetings(sectionId, meetings));
 
+  /// بيعمل refresh بس لو اتحفظ.
+  Future<MeetingEditResult> editMeeting({
+    required int sectionId,
+    required int day,
+    required String start,
+    int? courseId,
+    required MeetingInput meeting,
+    bool force = false,
+  }) async {
+    final result = await _repo.editMeeting(
+      sectionId: sectionId,
+      day: day,
+      start: start,
+      courseId: courseId,
+      meeting: meeting,
+      force: force,
+    );
+    if (result.applied) await refresh();
+    return result;
+  }
+
   Future<ImportReport> importTimetable(
     int semesterId,
     List<Map<String, String>> rows, {

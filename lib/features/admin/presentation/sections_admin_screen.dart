@@ -11,6 +11,7 @@ import '../providers/operations_providers.dart';
 import '../../../core/files/spreadsheet.dart';
 import '../../manager/data/import_file.dart';
 import '../../manager/presentation/widgets/import_dialog.dart';
+import 'widgets/meeting_edit_dialog.dart';
 import 'widgets/section_form_dialog.dart';
 import '../../../core/l10n/l10n.dart';
 
@@ -38,6 +39,15 @@ class SectionsAdminScreen extends ConsumerWidget {
     return SectionsOrTimetable(
       semesterId: selected?.id,
       onTap: edit,
+      // في الجدول: الضغط على ميعاد بيعدّله هو (المادة واليوم والوقت والقاعة)
+      onMeetingTap: selected == null
+          ? null
+          : (section, meeting) => showMeetingEditDialog(
+              context,
+              semesterId: selected.id,
+              section: section,
+              meeting: meeting,
+            ),
       list: (header) => StaffSectionsView(
         semesterId: selected?.id,
         onTap: edit,

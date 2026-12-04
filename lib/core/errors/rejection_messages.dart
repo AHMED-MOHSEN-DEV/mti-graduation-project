@@ -75,6 +75,7 @@ Map<String, String> get rejectionMessages => {
   'invalid_meeting': tr.rejectInvalidMeeting,
   'instructor_conflict': tr.rejectInstructorConflict,
   'room_conflict': tr.rejectRoomConflict,
+  'meeting_overlap': tr.rejectMeetingOverlap,
   'course_not_found': tr.rejectCourseNotFound,
   'invalid_semester': tr.rejectInvalidSemester,
   'invalid_package': tr.rejectInvalidPackage,
