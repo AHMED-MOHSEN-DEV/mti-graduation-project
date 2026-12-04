@@ -249,8 +249,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             bytes: spec.templateXlsx,
             mimeType: xlsxMimeType,
           );
-      if (saved && mounted)
+      if (saved && mounted) {
         setState(() => _notice = context.l10n.theTemplateWasSaved);
+      }
     } catch (_) {
       if (mounted) setState(() => _error = context.l10n.couldntSaveTheFile);
     }
@@ -276,8 +277,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
         setState(() => _report = report);
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _error = context.l10n.couldntReachTheServerPlease);
+      }
     }
     if (mounted) setState(() => _busy = false);
   }
@@ -303,8 +305,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             fileName: _job.credentialsFile,
             content: credentialsCsv(rows),
           );
-      if (saved && mounted)
+      if (saved && mounted) {
         setState(() => _notice = context.l10n.theSignInDetailsWere);
+      }
     } catch (_) {
       if (mounted) setState(() => _error = context.l10n.couldntSaveTheFile);
     }
@@ -498,7 +501,9 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
           label: Text(context.l10n.importSkipRowsAndCheck(report.failed)),
         ),
       ],
-      if (report.allValid) ..._sectionsSummary(context, report),
+      // الأرقام كلها صفر لو الفحص وقف قبل التطبيق (زي الجدول)، فمبنعرضهاش
+      if (report.allValid || report.sections.values.any((c) => c.total > 0))
+        ..._sectionsSummary(context, report),
       if (!report.allValid) ...[
         const SizedBox(height: 8),
         ConstrainedBox(
