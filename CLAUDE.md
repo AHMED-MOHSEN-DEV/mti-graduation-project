@@ -135,6 +135,7 @@
 | `admin_course_equivalents()` / `admin_equivalence_suggestions()` | أدمن | معادلة المواد (migration 46): المربوطة (`course_id, code, title, regulations, taught_with, with_code, with_title, with_regulations, linked_sections`)، والاقتراحات بنفس الشكل + `score` (تشابه الاسم ≥ 0.45 مع مادة ليها شعب في الفصل الحالي من لائحة تانية) |
 | `admin_set_course_equivalent(p_course, p_taught_with)` | أدمن | `ok` / `not_allowed` / `not_found` / `same_course` / `chained`. `null` بيفك الربط |
 | `admin_import_timetable(p_semester, p_rows, p_dry_run, p_skip_unknown)` | أدمن | رفع جدول المحاضرات والسكاشن (migration 42)، فحص ثم تطبيق كله أو ولا حاجة. JSON زي باقي الاستيرادات + `notes` (ملاحظات مبتمنعش) و`sections` (`new_sections` / `updated_sections` / `meetings` / `skipped_rows`). تحت |
+| `admin_export_registrations(p_semester)` | الكنترول بس (`is_operator`) | التسجيل المعتمد نهائيًا لسيرفر الجامعة (migration 50): صف لكل مادة `enrolled` أو `withdrawn` في طلب `approved`: `student_code, student_name, program_code, regulation_code, academic_year, term (1/2/3), course_code, course_title, credits, section_no, group_name, is_improvement, status, advisor_code, approved_by, approved_at`. exception `not_allowed` لغيره (الـ IT كمان). في التطبيق زرار ⬇ جنب البحث في شاشة الاعتماد: Excel أو CSV بأعمدة Oracle (`STUDENT_CODE`, `COURSE_CODE`، ...، `registration_export.dart`)، والفصل الحالي بس |
 | `instructor_sections()` | مرشد (الدكتور) | شعبه في الفصل الحالي |
 | `instructor_roster(p_section)` | مرشد (الدكتور) | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
 | `instructor_set_grade(p_section, p_student, p_grade)` | مرشد (الدكتور) | `ok` / `not_allowed` / `not_found` / `invalid_grade`. `null` بيمسح الدرجة، و `W` محجوزة للنظام |
@@ -355,7 +356,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 49 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 50 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 50 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 51 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

@@ -11,6 +11,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../registration/data/review_request.dart';
 import '../providers/coordination_providers.dart';
 import 'widgets/approval_detail_view.dart';
+import 'widgets/export_registrations_button.dart';
 import '../../../core/l10n/l10n.dart';
 
 /// طلبات الاعتماد النهائي: اللي مستنية قرارك أول، والتفاصيل جنب القائمة على الديسكتوب.
@@ -57,15 +58,24 @@ class _Pane extends ConsumerWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: TextField(
-            onChanged: ref.read(approvalSearchProvider.notifier).set,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: context.l10n.searchByUniversityCodeOr,
-              prefixIcon: Icon(Icons.search),
-              isDense: true,
-            ),
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  onChanged: ref.read(approvalSearchProvider.notifier).set,
+                  textInputAction: TextInputAction.search,
+                  decoration: InputDecoration(
+                    hintText: context.l10n.searchByUniversityCodeOr,
+                    prefixIcon: Icon(Icons.search),
+                    isDense: true,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              // التسجيل المعتمد كملف لسيرفر الجامعة
+              const ExportRegistrationsButton(),
+            ],
           ),
         ),
         Padding(

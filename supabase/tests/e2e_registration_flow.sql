@@ -16,8 +16,8 @@
 
 do $$
 declare
-    v_sm   uuid := (select id from profiles where university_code = 'sysmanager');
-    v_adm  uuid := (select id from profiles where university_code = 'admin');
+    v_sm   uuid := (select id from profiles where role = 'system_manager' order by university_code limit 1);
+    v_adm  uuid := (select id from profiles where role = 'admin' order by university_code limit 1);
     v_adv  uuid := (select id from profiles where role = 'advisor' order by university_code limit 1);
     v_ins  uuid := (select id from profiles where role = 'advisor' order by university_code limit 1);  -- الدكتور بيدرّس وبيرشد
     v_n    int;

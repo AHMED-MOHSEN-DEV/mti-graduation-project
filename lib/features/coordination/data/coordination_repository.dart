@@ -70,6 +70,13 @@ class CoordinationRepository {
         'p_note': note,
       }) as String;
 
+  /// الكنترول بس: التسجيل المعتمد نهائيًا في الفصل (null = الحالي)، صف لكل مادة، لسيرفر الجامعة.
+  Future<List<Map<String, dynamic>>> fetchRegistrationExport({int? semesterId}) async {
+    final rows = await _client.rpc('admin_export_registrations',
+        params: {'p_semester': semesterId}) as List;
+    return [for (final r in rows) Map<String, dynamic>.from(r as Map)];
+  }
+
   /// الأدمن بس: بيسجل إنذارات الفصل (معدل فصلي أقل من 2.0). بترجع عدد الجديد.
   Future<int> recordWarnings(int semesterId) async =>
       await _client.rpc('record_semester_warnings',

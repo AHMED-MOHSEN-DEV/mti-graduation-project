@@ -204,6 +204,34 @@ class FakeCoordinationRepository implements CoordinationRepository {
     calls.add('record_warnings($semesterId)');
     return 3;
   }
+
+  /// صفوف التصدير (`admin_export_registrations`).
+  List<Map<String, dynamic>> exportRows = [
+    {
+      'student_code': '20260001',
+      'student_name': 'أحمد محمد',
+      'program_code': 'COMM',
+      'regulation_code': 'R2007',
+      'academic_year': '2026/2027',
+      'term': 1,
+      'course_code': 'ELTE 310',
+      'course_title': 'Antennas & Waves Propagation',
+      'credits': 3,
+      'section_no': 1,
+      'group_name': 'Communication Phase 3-D',
+      'is_improvement': false,
+      'status': 'enrolled',
+      'advisor_code': 'sharaf',
+      'approved_by': '90003',
+      'approved_at': '2026-12-04T15:56:42.050938+00:00',
+    },
+  ];
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchRegistrationExport({int? semesterId}) async {
+    calls.add('export_registrations($semesterId)');
+    return exportRows;
+  }
 }
 
 final _session = Session(

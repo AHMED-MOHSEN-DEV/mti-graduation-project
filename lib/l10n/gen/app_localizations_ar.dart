@@ -4088,4 +4088,26 @@ class AppLocalizationsAr extends AppLocalizations {
   String sharedLectureGroups(Object groups) {
     return 'محاضرة مشتركة، والتعديل هيتطبق على المجموعات كلها: $groups';
   }
+
+  @override
+  String get exportApprovedRegistrations => 'تصدير التسجيل المعتمد';
+
+  @override
+  String get exportApprovedRegistrationsHelp =>
+      'التسجيل المعتمد نهائيًا في الفصل الحالي، صف لكل مادة، لسيرفر الجامعة';
+
+  @override
+  String get exportAsExcel => 'ملف Excel (.xlsx)';
+
+  @override
+  String get exportAsCsv => 'ملف CSV';
+
+  @override
+  String get noApprovedRegistrationsToExport =>
+      'مفيش تسجيل معتمد نهائيًا في الفصل الحالي لسه';
+
+  @override
+  String registrationsExported(Object students, Object courses) {
+    return 'اتصدّر تسجيل $students طالب ($courses مادة)';
+  }
 }

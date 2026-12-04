@@ -1597,5 +1597,17 @@
   },
   "notPlacedInPlan": "من غير سنة في الخطة",
   "noSectionsForProgram": "مفيش شعب لمواد البرنامج ده في الاختيار ده",
-  "sharedLectureGroups": "محاضرة مشتركة، والتعديل هيتطبق على المجموعات كلها: {groups}"
+  "sharedLectureGroups": "محاضرة مشتركة، والتعديل هيتطبق على المجموعات كلها: {groups}",
+  "exportApprovedRegistrations": "تصدير التسجيل المعتمد",
+  "exportApprovedRegistrationsHelp": "التسجيل المعتمد نهائيًا في الفصل الحالي، صف لكل مادة، لسيرفر الجامعة",
+  "exportAsExcel": "ملف Excel (.xlsx)",
+  "exportAsCsv": "ملف CSV",
+  "noApprovedRegistrationsToExport": "مفيش تسجيل معتمد نهائيًا في الفصل الحالي لسه",
+  "registrationsExported": "اتصدّر تسجيل {students} طالب ({courses} مادة)",
+  "@registrationsExported": {
+    "placeholders": {
+      "students": {},
+      "courses": {}
+    }
+  }
 }

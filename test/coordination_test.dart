@@ -1,9 +1,13 @@
+import 'package:course_registration/core/files/file_gateway.dart';
+import 'package:course_registration/core/files/xlsx.dart';
 import 'package:course_registration/features/coordination/data/coordination_models.dart';
+import 'package:course_registration/features/coordination/data/registration_export.dart';
 import 'package:course_registration/features/coordination/presentation/widgets/approval_detail_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/coordination_harness.dart';
+import 'support/manager_harness.dart' show FakeFileGateway;
 
 Finder inDetails(Finder f) =>
     find.descendant(of: find.byType(ApprovalDetailView), matching: f);
@@ -112,6 +116,52 @@ void main() {
       expect(inDetails(find.text('ELTE 310')), findsOneWidget);
       expect(inDetails(find.text('160 من 171')), findsOneWidget);
     });
+
+    test('the export table uses Oracle-style columns, one row per course', () {
+      final rows = FakeCoordinationRepository().exportRows;
+      final table = registrationExportTable(rows);
+      expect(table.first.take(3), ['STUDENT_CODE', 'STUDENT_NAME', 'PROGRAM_CODE']);
+      final row = Map.fromIterables(table.first, table[1]);
+      expect(row['COURSE_CODE'], 'ELTE 310');
+      expect(row['TERM'], '1');
+      expect(row['IS_IMPROVEMENT'], 'N');
+      expect(row['STATUS'], 'ENROLLED');
+      expect(row['APPROVED_AT'], '2026-12-04T15:56:42');
+      expect(registrationExportFileName(rows, 'xlsx'), 'registrations_2026-2027_term1.xlsx');
+      // الملف بيتقري تاني بنفس القارئ اللي بيستورد الـ Excel
+      final sheet = readXlsx(registrationExportXlsx(rows)).first;
+      expect(sheet.rows[1][6], 'ELTE 310');
+    });
+
+    for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {
+      testWidgets('$name: control exports the approved registrations', (tester) async {
+        final files = FakeFileGateway();
+        final repo = await pumpStaffApp(tester,
+            size: size, overrides: [fileGatewayProvider.overrideWithValue(files)]);
+        await openTab(tester, 'الاعتماد');
+
+        await tester.tap(find.byKey(const Key('export-registrations')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('export-registrations-xlsx')));
+        await tester.pumpAndSettle();
+        expect(repo.calls, contains('export_registrations(null)'));
+        expect(files.savedBytes.keys, ['registrations_2026-2027_term1.xlsx']);
+        expect(find.text('اتصدّر تسجيل 1 طالب (1 مادة)'), findsOneWidget);
+
+        await tester.tap(find.byKey(const Key('export-registrations')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('export-registrations-csv')));
+        await tester.pumpAndSettle();
+        expect(files.saved['registrations_2026-2027_term1.csv'], startsWith('STUDENT_CODE,'));
+
+        repo.exportRows = [];
+        await tester.tap(find.byKey(const Key('export-registrations')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const Key('export-registrations-csv')));
+        await tester.pumpAndSettle();
+        expect(find.text('مفيش تسجيل معتمد نهائيًا في الفصل الحالي لسه'), findsOneWidget);
+      });
+    }
 
     testWidgets('mobile: the request opens as its own page', (tester) async {
       await pumpStaffApp(tester, size: mobile);

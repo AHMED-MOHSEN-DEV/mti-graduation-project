@@ -6914,6 +6914,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'محاضرة مشتركة، والتعديل هيتطبق على المجموعات كلها: {groups}'**
   String sharedLectureGroups(Object groups);
+
+  /// No description provided for @exportApprovedRegistrations.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير التسجيل المعتمد'**
+  String get exportApprovedRegistrations;
+
+  /// No description provided for @exportApprovedRegistrationsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسجيل المعتمد نهائيًا في الفصل الحالي، صف لكل مادة، لسيرفر الجامعة'**
+  String get exportApprovedRegistrationsHelp;
+
+  /// No description provided for @exportAsExcel.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف Excel (.xlsx)'**
+  String get exportAsExcel;
+
+  /// No description provided for @exportAsCsv.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف CSV'**
+  String get exportAsCsv;
+
+  /// No description provided for @noApprovedRegistrationsToExport.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش تسجيل معتمد نهائيًا في الفصل الحالي لسه'**
+  String get noApprovedRegistrationsToExport;
+
+  /// No description provided for @registrationsExported.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتصدّر تسجيل {students} طالب ({courses} مادة)'**
+  String registrationsExported(Object students, Object courses);
 }
 
 class _AppLocalizationsDelegate

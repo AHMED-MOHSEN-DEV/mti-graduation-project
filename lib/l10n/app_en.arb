@@ -1133,5 +1133,11 @@
   "planYearTermHeading": "{year} · {term}",
   "notPlacedInPlan": "Not placed in a plan year",
   "noSectionsForProgram": "No sections for this program's courses in this selection",
-  "sharedLectureGroups": "Shared lecture; the change applies to all its groups: {groups}"
+  "sharedLectureGroups": "Shared lecture; the change applies to all its groups: {groups}",
+  "exportApprovedRegistrations": "Export approved registrations",
+  "exportApprovedRegistrationsHelp": "Final approved registrations of the current semester, one row per course, for the university server",
+  "exportAsExcel": "Excel file (.xlsx)",
+  "exportAsCsv": "CSV file",
+  "noApprovedRegistrationsToExport": "No registration has been finally approved in the current semester yet",
+  "registrationsExported": "Exported the registrations of {students} students ({courses} courses)"
 }

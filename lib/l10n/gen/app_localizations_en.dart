@@ -4144,4 +4144,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String sharedLectureGroups(Object groups) {
     return 'Shared lecture; the change applies to all its groups: $groups';
   }
+
+  @override
+  String get exportApprovedRegistrations => 'Export approved registrations';
+
+  @override
+  String get exportApprovedRegistrationsHelp =>
+      'Final approved registrations of the current semester, one row per course, for the university server';
+
+  @override
+  String get exportAsExcel => 'Excel file (.xlsx)';
+
+  @override
+  String get exportAsCsv => 'CSV file';
+
+  @override
+  String get noApprovedRegistrationsToExport =>
+      'No registration has been finally approved in the current semester yet';
+
+  @override
+  String registrationsExported(Object students, Object courses) {
+    return 'Exported the registrations of $students students ($courses courses)';
+  }
 }
