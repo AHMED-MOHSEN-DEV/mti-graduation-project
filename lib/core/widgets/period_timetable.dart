@@ -19,6 +19,7 @@ class TimetableEntry {
     this.room,
     this.staff,
     this.group,
+    this.linked,
     this.clashes = const {},
     this.onTap,
     this.key,
@@ -38,6 +39,9 @@ class TimetableEntry {
 
   /// المجموعة (بتتكتب لو الجدول فيه أكتر من مجموعة).
   final String? group;
+
+  /// سطر الربط بين اللوائح (زي "ومعاها: COMP 113").
+  final String? linked;
 
   /// أكواد المواد اللي الميعاد ده متداخل معاها (بيتعلّم بالأحمر).
   final Set<String> clashes;
@@ -410,6 +414,7 @@ class _EntryCell extends StatelessWidget {
         if (e.room != null && e.room!.isNotEmpty) e.room!,
         if (e.staff != null && e.staff!.isNotEmpty) e.staff!,
         if (e.group != null) e.group!,
+        if (e.linked != null) e.linked!,
         if (clash) context.l10n.conflictWith(e.clashes.join('، ')),
       ].join('\n'),
       child: Material(
@@ -486,6 +491,14 @@ class _EntryCell extends StatelessWidget {
                     textAlign: TextAlign.center,
                     textDirection: TextDirection.ltr,
                     maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: muted,
+                  ),
+                if (e.linked != null)
+                  Text(
+                    e.linked!,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: muted,
                   ),

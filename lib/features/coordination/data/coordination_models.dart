@@ -10,7 +10,8 @@ class OverviewSemester {
     this.registrationOpens,
   });
 
-  factory OverviewSemester.fromJson(Map<String, dynamic> json) => OverviewSemester(
+  factory OverviewSemester.fromJson(Map<String, dynamic> json) =>
+      OverviewSemester(
         id: json['id'] as int,
         academicYear: json['academic_year'] as String,
         term: json['term'] as String,
@@ -24,7 +25,8 @@ class OverviewSemester {
   final DateTime? addDeadline;
   final DateTime? registrationOpens;
 
-  static DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);
+  static DateTime? _date(Object? v) =>
+      v == null ? null : DateTime.parse(v as String);
 }
 
 /// نتيجة `staff_overview()`: أرقام الفصل الحالي.
@@ -54,7 +56,9 @@ class StaffOverview {
     return StaffOverview(
       semester: json['semester'] == null
           ? null
-          : OverviewSemester.fromJson(Map<String, dynamic>.from(json['semester'] as Map)),
+          : OverviewSemester.fromJson(
+              Map<String, dynamic>.from(json['semester'] as Map),
+            ),
       pendingAdvisor: n(requests, 'pending_advisor'),
       pendingCoordinator: n(requests, 'pending_coordinator'),
       approved: n(requests, 'approved'),
@@ -106,25 +110,31 @@ class StaffSection {
     this.instructorId,
     this.instructorName,
     this.groupName,
+    this.linkedTo,
+    this.linkedCodes = const [],
   });
 
   factory StaffSection.fromJson(Map<String, dynamic> json) => StaffSection(
-        sectionId: json['section_id'] as int,
-        semesterId: json['semester_id'] as int,
-        courseId: json['course_id'] as int,
-        code: json['code'] as String,
-        title: json['title'] as String,
-        credits: json['credits'] as int,
-        sectionNo: json['section_no'] as int,
-        instructorId: json['instructor_id'] as String?,
-        instructorName: json['instructor_name'] as String?,
-        capacity: json['capacity'] as int,
-        enrolledCount: json['enrolled_count'] as int,
-        confirmedCount: (json['confirmed_count'] as num?)?.toInt() ?? 0,
-        waitlistCount: (json['waitlist_count'] as num?)?.toInt() ?? 0,
-        meetings: Meeting.listFromJson(json['meetings']),
-        groupName: json['group_name'] as String?,
-      );
+    sectionId: json['section_id'] as int,
+    semesterId: json['semester_id'] as int,
+    courseId: json['course_id'] as int,
+    code: json['code'] as String,
+    title: json['title'] as String,
+    credits: json['credits'] as int,
+    sectionNo: json['section_no'] as int,
+    instructorId: json['instructor_id'] as String?,
+    instructorName: json['instructor_name'] as String?,
+    capacity: json['capacity'] as int,
+    enrolledCount: json['enrolled_count'] as int,
+    confirmedCount: (json['confirmed_count'] as num?)?.toInt() ?? 0,
+    waitlistCount: (json['waitlist_count'] as num?)?.toInt() ?? 0,
+    meetings: Meeting.listFromJson(json['meetings']),
+    groupName: json['group_name'] as String?,
+    linkedTo: json['linked_to'] as int?,
+    linkedCodes: [
+      for (final c in json['linked_codes'] as List? ?? const []) c as String,
+    ],
+  );
 
   final int sectionId;
   final int semesterId;
@@ -138,6 +148,14 @@ class StaffSection {
 
   /// المجموعة في جدول الكلية لو الشعبة اترفعت من Excel.
   final String? groupName;
+
+  /// شعبة مادة من لائحة تانية بتحضر مع شعبة أصل (معادلة المواد): مواعيدها نسخة من الأصل.
+  final int? linkedTo;
+
+  /// الأصل: أكواد المواد اللي بتحضر معاه. المربوطة: كود الأصل.
+  final List<String> linkedCodes;
+
+  bool get isLinked => linkedTo != null;
   final int capacity;
 
   /// المحجوز (مختارة + المعتمد).
@@ -148,7 +166,8 @@ class StaffSection {
   final int waitlistCount;
   final List<Meeting> meetings;
 
-  double get fill => capacity == 0 ? 0 : (enrolledCount / capacity).clamp(0, 1).toDouble();
+  double get fill =>
+      capacity == 0 ? 0 : (enrolledCount / capacity).clamp(0, 1).toDouble();
   bool get isFull => enrolledCount >= capacity;
 
   /// 90% فأكتر ومش ممتلئة.
@@ -178,14 +197,14 @@ class StaffWarning {
   });
 
   factory StaffWarning.fromJson(Map<String, dynamic> json) => StaffWarning(
-        studentId: json['student_id'] as String,
-        universityCode: json['university_code'] as String,
-        fullName: json['full_name'] as String,
-        programName: json['program_name'] as String,
-        academicYear: json['academic_year'] as String,
-        term: json['term'] as String,
-        semesterGpa: (json['semester_gpa'] as num).toDouble(),
-      );
+    studentId: json['student_id'] as String,
+    universityCode: json['university_code'] as String,
+    fullName: json['full_name'] as String,
+    programName: json['program_name'] as String,
+    academicYear: json['academic_year'] as String,
+    term: json['term'] as String,
+    semesterGpa: (json['semester_gpa'] as num).toDouble(),
+  );
 
   final String studentId;
   final String universityCode;

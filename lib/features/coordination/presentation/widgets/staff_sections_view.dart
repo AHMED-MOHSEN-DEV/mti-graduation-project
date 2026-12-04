@@ -160,6 +160,12 @@ class SectionCard extends StatelessWidget {
                       [
                         context.l10n.section2(s.sectionNo),
                         if (s.groupName != null) s.groupName!,
+                        if (s.linkedCodes.isNotEmpty)
+                          s.isLinked
+                              ? context.l10n.taughtWithCode(s.linkedCodes.first)
+                              : context.l10n.alsoTaughtTo(
+                                  s.linkedCodes.join('، '),
+                                ),
                       ].join(' · '),
                       textAlign: TextAlign.end,
                       style: muted,

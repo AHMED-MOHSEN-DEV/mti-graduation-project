@@ -3942,4 +3942,73 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get yourRequestHasntBeenSentToAssistant =>
       'طلبك لم يُرسل بعد. راجع المواد واختار المعيد وأرسله له؛ المعيد بيراجعه الأول وبعدين بيبعته لمرشدك.';
+
+  @override
+  String get courseEquivalentsButton => 'معادلة المواد';
+
+  @override
+  String get courseEquivalentsTitle => 'معادلة المواد بين اللوائح';
+
+  @override
+  String get courseEquivalentsHelp =>
+      'المادة التابعة بتحضر مع شعب المادة الأصل في الجدول: نفس المجموعة والمواعيد والقاعات والدكاترة، وبتتحدث لوحدها مع أي تعديل أو رفع جدول. الطالب بيسجل في مادته هو ودرجته بتتحسب لها.';
+
+  @override
+  String get linkedCoursesTitle => 'المواد المربوطة';
+
+  @override
+  String get noCourseEquivalents => 'مفيش مواد مربوطة لسه';
+
+  @override
+  String get equivalenceSuggestionsTitle =>
+      'اقتراحات بالاسم (راجع كل اقتراح قبل الربط)';
+
+  @override
+  String get noEquivalenceSuggestions => 'مفيش اقتراحات';
+
+  @override
+  String get taughtWithLabel => 'بتحضر مع';
+
+  @override
+  String get linkCoursesAction => 'ربط';
+
+  @override
+  String get unlinkCoursesAction => 'فك الربط';
+
+  @override
+  String get linkCoursesManually => 'ربط مادتين بإيدك';
+
+  @override
+  String get chooseLinkedCourse => 'اختار المادة اللي هتحضر (اللائحة القديمة)';
+
+  @override
+  String get chooseHostCourse => 'اختار المادة اللي ليها الشعب في الجدول';
+
+  @override
+  String linkedSectionsCount(Object count) {
+    return '$count شعبة مربوطة';
+  }
+
+  @override
+  String matchScore(Object score) {
+    return 'تشابه $score%';
+  }
+
+  @override
+  String get rejectChained =>
+      'مينفعش: المادة الأصل تابعة لمادة تانية، أو المادة دي أصل لمواد تانية';
+
+  @override
+  String get rejectLinkedSection =>
+      'الشعبة دي مربوطة بشعبة مادة تانية (معادلة المواد) ومواعيدها بتمشي وراها. عدّل الشعبة الأصل.';
+
+  @override
+  String alsoTaughtTo(Object codes) {
+    return 'ومعاها: $codes';
+  }
+
+  @override
+  String taughtWithCode(Object code) {
+    return 'بتحضر مع $code';
+  }
 }

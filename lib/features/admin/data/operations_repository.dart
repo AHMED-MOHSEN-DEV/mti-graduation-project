@@ -114,6 +114,30 @@ class OperationsRepository {
     return MeetingEditResult.fromJson(Map<String, dynamic>.from(json as Map));
   }
 
+  Future<List<CourseEquivalent>> fetchCourseEquivalents() async {
+    final rows = await _client.rpc('admin_course_equivalents') as List;
+    return [
+      for (final r in rows)
+        CourseEquivalent.fromJson(Map<String, dynamic>.from(r as Map)),
+    ];
+  }
+
+  Future<List<CourseEquivalent>> fetchEquivalenceSuggestions() async {
+    final rows = await _client.rpc('admin_equivalence_suggestions') as List;
+    return [
+      for (final r in rows)
+        CourseEquivalent.fromJson(Map<String, dynamic>.from(r as Map)),
+    ];
+  }
+
+  /// [taughtWith] = null بيشيل الربط.
+  Future<String> setCourseEquivalent(int courseId, int? taughtWith) async =>
+      await _client.rpc(
+            'admin_set_course_equivalent',
+            params: {'p_course': courseId, 'p_taught_with': taughtWith},
+          )
+          as String;
+
   /// جدول المحاضرات والسكاشن من Excel: فحص ([dryRun]) ثم تطبيق، كله أو ولا حاجة.
   Future<ImportReport> importTimetable(
     int semesterId,

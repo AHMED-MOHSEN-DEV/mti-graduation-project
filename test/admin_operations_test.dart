@@ -529,4 +529,70 @@ void main() {
       expect(find.text('تعديل شعبة'), findsOneWidget);
     });
   });
+
+  group('course equivalents (one timetable for every regulation)', () {
+    testWidgets('a suggestion is linked, then unlinked', (tester) async {
+      final env = await pumpAdmin(tester);
+      await openNavTab(tester, 'الشعب');
+      await tester.tap(find.byKey(const Key('course-equivalents')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('مفيش مواد مربوطة لسه'), findsOneWidget);
+      expect(find.byKey(const Key('suggestion-501')), findsOneWidget);
+      expect(find.text('تشابه 91%'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('link-501')));
+      await tester.pumpAndSettle();
+
+      expect(env.operations.calls, ['equivalent(501, 101)']);
+      expect(find.byKey(const Key('linked-501')), findsOneWidget);
+      expect(find.byKey(const Key('suggestion-501')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('unlink-501')));
+      await tester.pumpAndSettle();
+      expect(env.operations.calls.last, 'equivalent(501, null)');
+      expect(find.byKey(const Key('linked-501')), findsNothing);
+    });
+
+    testWidgets('a refused link is explained', (tester) async {
+      final env = await pumpAdmin(tester);
+      env.operations.equivalentResult = 'chained';
+      await openNavTab(tester, 'الشعب');
+      await tester.tap(find.byKey(const Key('course-equivalents')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('link-501')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('equivalents-error')), findsOneWidget);
+      expect(find.textContaining('المادة الأصل تابعة لمادة تانية'), findsOneWidget);
+    });
+
+    testWidgets('a linked section shows once in its group, under the original', (tester) async {
+      final env = await pumpAdmin(tester);
+      final sections = env.coordination.sections;
+      sections[0] = {
+        ...sections[0],
+        'group_name': 'Electrical Phase 1-A',
+        'linked_codes': ['COMP 113'],
+      };
+      // شعبة المادة القديمة: نفس الميعاد بالظبط، مربوطة بالأصل
+      sections.add({
+        ...sections[0],
+        'section_id': 9,
+        'course_id': 501,
+        'code': 'COMP 113',
+        'title': 'Computer Programming',
+        'linked_to': 1,
+        'linked_codes': ['MATH 101'],
+      });
+      await openNavTab(tester, 'الشعب');
+      expect(find.textContaining('بتحضر مع MATH 101'), findsOneWidget);
+
+      await tester.tap(find.text('الجدول الأسبوعي'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('slot-1-0-09:00')), findsOneWidget);
+      expect(find.byKey(const Key('slot-9-0-09:00')), findsNothing);
+      expect(find.text('ومعاها: COMP 113'), findsOneWidget);
+      expect(find.byKey(const Key('timetable-conflicts')), findsNothing);
+    });
+  });
 }

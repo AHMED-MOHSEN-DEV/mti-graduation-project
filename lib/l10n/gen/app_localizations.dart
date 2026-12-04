@@ -6662,6 +6662,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'طلبك لم يُرسل بعد. راجع المواد واختار المعيد وأرسله له؛ المعيد بيراجعه الأول وبعدين بيبعته لمرشدك.'**
   String get yourRequestHasntBeenSentToAssistant;
+
+  /// No description provided for @courseEquivalentsButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'معادلة المواد'**
+  String get courseEquivalentsButton;
+
+  /// No description provided for @courseEquivalentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معادلة المواد بين اللوائح'**
+  String get courseEquivalentsTitle;
+
+  /// No description provided for @courseEquivalentsHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة التابعة بتحضر مع شعب المادة الأصل في الجدول: نفس المجموعة والمواعيد والقاعات والدكاترة، وبتتحدث لوحدها مع أي تعديل أو رفع جدول. الطالب بيسجل في مادته هو ودرجته بتتحسب لها.'**
+  String get courseEquivalentsHelp;
+
+  /// No description provided for @linkedCoursesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المواد المربوطة'**
+  String get linkedCoursesTitle;
+
+  /// No description provided for @noCourseEquivalents.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش مواد مربوطة لسه'**
+  String get noCourseEquivalents;
+
+  /// No description provided for @equivalenceSuggestionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراحات بالاسم (راجع كل اقتراح قبل الربط)'**
+  String get equivalenceSuggestionsTitle;
+
+  /// No description provided for @noEquivalenceSuggestions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش اقتراحات'**
+  String get noEquivalenceSuggestions;
+
+  /// No description provided for @taughtWithLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتحضر مع'**
+  String get taughtWithLabel;
+
+  /// No description provided for @linkCoursesAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط'**
+  String get linkCoursesAction;
+
+  /// No description provided for @unlinkCoursesAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'فك الربط'**
+  String get unlinkCoursesAction;
+
+  /// No description provided for @linkCoursesManually.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط مادتين بإيدك'**
+  String get linkCoursesManually;
+
+  /// No description provided for @chooseLinkedCourse.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار المادة اللي هتحضر (اللائحة القديمة)'**
+  String get chooseLinkedCourse;
+
+  /// No description provided for @chooseHostCourse.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار المادة اللي ليها الشعب في الجدول'**
+  String get chooseHostCourse;
+
+  /// No description provided for @linkedSectionsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} شعبة مربوطة'**
+  String linkedSectionsCount(Object count);
+
+  /// No description provided for @matchScore.
+  ///
+  /// In ar, this message translates to:
+  /// **'تشابه {score}%'**
+  String matchScore(Object score);
+
+  /// No description provided for @rejectChained.
+  ///
+  /// In ar, this message translates to:
+  /// **'مينفعش: المادة الأصل تابعة لمادة تانية، أو المادة دي أصل لمواد تانية'**
+  String get rejectChained;
+
+  /// No description provided for @rejectLinkedSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشعبة دي مربوطة بشعبة مادة تانية (معادلة المواد) ومواعيدها بتمشي وراها. عدّل الشعبة الأصل.'**
+  String get rejectLinkedSection;
+
+  /// No description provided for @alsoTaughtTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'ومعاها: {codes}'**
+  String alsoTaughtTo(Object codes);
+
+  /// No description provided for @taughtWithCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتحضر مع {code}'**
+  String taughtWithCode(Object code);
 }
 
 class _AppLocalizationsDelegate

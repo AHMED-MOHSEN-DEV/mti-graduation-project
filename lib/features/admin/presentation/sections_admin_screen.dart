@@ -11,6 +11,7 @@ import '../providers/operations_providers.dart';
 import '../../../core/files/spreadsheet.dart';
 import '../../manager/data/import_file.dart';
 import '../../manager/presentation/widgets/import_dialog.dart';
+import 'widgets/course_equivalents_dialog.dart';
 import 'widgets/meeting_edit_dialog.dart';
 import 'widgets/section_form_dialog.dart';
 import '../../../core/l10n/l10n.dart';
@@ -106,6 +107,12 @@ class SectionsAdminScreen extends ConsumerWidget {
                     ),
               icon: const Icon(Icons.upload_file),
               label: Text(context.l10n.importTimetableButton),
+            ),
+            OutlinedButton.icon(
+              key: const Key('course-equivalents'),
+              onPressed: () => showCourseEquivalentsDialog(context),
+              icon: const Icon(Icons.link),
+              label: Text(context.l10n.courseEquivalentsButton),
             ),
           ],
         ),

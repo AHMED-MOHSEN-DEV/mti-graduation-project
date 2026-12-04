@@ -25,6 +25,26 @@ Future<bool> showMeetingEditDialog(
   required StaffSection section,
   required Meeting meeting,
 }) async {
+  // الشعبة المربوطة بتمشي ورا أصلها: التعديل هناك
+  if (section.isLinked) {
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.editMeetingTitle),
+        content: Text(
+          context.l10n.rejectLinkedSection,
+          key: const Key('linked-section-note'),
+        ),
+        actions: [
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(context.l10n.close),
+          ),
+        ],
+      ),
+    );
+    return false;
+  }
   final result = await showDialog<Object>(
     context: context,
     builder: (context) => MeetingEditDialog(section: section, meeting: meeting),

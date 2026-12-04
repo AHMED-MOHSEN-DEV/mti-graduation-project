@@ -19,6 +19,17 @@ final semesterRowsProvider = FutureProvider<List<SemesterRow>>((ref) {
   return ref.watch(operationsRepositoryProvider).fetchSemesters();
 });
 
+/// معادلة المواد (اللي بتحضر مع بعض في الجدول) واقتراحاتها بالاسم.
+final courseEquivalentsProvider =
+    FutureProvider.autoDispose<List<CourseEquivalent>>(
+      (ref) => ref.watch(operationsRepositoryProvider).fetchCourseEquivalents(),
+    );
+final equivalenceSuggestionsProvider =
+    FutureProvider.autoDispose<List<CourseEquivalent>>(
+      (ref) =>
+          ref.watch(operationsRepositoryProvider).fetchEquivalenceSuggestions(),
+    );
+
 final instructorsProvider = FutureProvider<List<InstructorOption>>((ref) {
   ref.watch(dataScopeProvider);
   return ref.watch(operationsRepositoryProvider).fetchInstructors();
@@ -91,6 +102,16 @@ class OperationsActions {
     int sectionId,
     List<MeetingInput> meetings,
   ) => _run(_repo.setSectionMeetings(sectionId, meetings));
+
+  Future<String> setCourseEquivalent(int courseId, int? taughtWith) async {
+    try {
+      return await _repo.setCourseEquivalent(courseId, taughtWith);
+    } finally {
+      _ref.invalidate(courseEquivalentsProvider);
+      _ref.invalidate(equivalenceSuggestionsProvider);
+      await refresh();
+    }
+  }
 
   /// بيعمل refresh بس لو اتحفظ.
   Future<MeetingEditResult> editMeeting({

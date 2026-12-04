@@ -125,6 +125,8 @@
 | `admin_save_section(p_id, p_semester, p_course, p_section_no, p_capacity, p_instructor)` / `admin_delete_section` | أدمن | `ok` / `section_exists` / `instructor_not_found` / `capacity_below_enrolled` / `has_enrollments` |
 | `admin_set_section_meetings(p_section, p_meetings)` | أدمن | بيستبدل المواعيد (وفيها `staff` اختياري): `ok` / `invalid_meeting` / `instructor_conflict` / `room_conflict`. المحاضرة المشتركة (نفس المادة واليوم والوقت بالظبط) مش تعارض قاعة ولا مدرس (`_shared_slot`) |
 | `admin_edit_meeting(p_section, p_day, p_start, p_course, p_meeting, p_force)` | أدمن | تعديل ميعاد واحد من الجدول (migration 45): المادة (`null` = نفسها؛ غيرها = الميعاد بيتنقل لشعبتها في نفس المجموعة أو بتتعمل، والشعبة القديمة لو فضيت ومفيهاش طلاب بتتشال) واليوم والوقت والنوع والقاعة والمحاضر. JSON `{result, applied, warnings, codes}`. بيمنع: `meeting_overlap` / `room_conflict` / `instructor_conflict` (و`codes` = المواد اللي واخداها) / `invalid_meeting` / `course_not_found`. بيحذّر (الحفظ بـ `p_force` بس): `group_conflict` / `staff_busy` / `students_clash` / `source_has_students` |
+| `admin_course_equivalents()` / `admin_equivalence_suggestions()` | أدمن | معادلة المواد (migration 46): المربوطة (`course_id, code, title, regulations, taught_with, with_code, with_title, with_regulations, linked_sections`)، والاقتراحات بنفس الشكل + `score` (تشابه الاسم ≥ 0.45 مع مادة ليها شعب في الفصل الحالي من لائحة تانية) |
+| `admin_set_course_equivalent(p_course, p_taught_with)` | أدمن | `ok` / `not_allowed` / `not_found` / `same_course` / `chained`. `null` بيفك الربط |
 | `admin_import_timetable(p_semester, p_rows, p_dry_run, p_skip_unknown)` | أدمن | رفع جدول المحاضرات والسكاشن (migration 42)، فحص ثم تطبيق كله أو ولا حاجة. JSON زي باقي الاستيرادات + `notes` (ملاحظات مبتمنعش) و`sections` (`new_sections` / `updated_sections` / `meetings` / `skipped_rows`). تحت |
 | `instructor_sections()` | مرشد (الدكتور) | شعبه في الفصل الحالي |
 | `instructor_roster(p_section)` | مرشد (الدكتور) | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
@@ -144,6 +146,13 @@
 جدول قسم الكهرباء خريف 2026 من PDF الكلية (aSc Timetables، 21 مجموعة، 308 ميعاد) في `docs/timetables/electrical_fall_2026.xlsx` بأسماء المواد زي ما هي
 والبرنامج: مجموعات `Electrical Phase N-A/B` (السنة التانية والتالتة) مشتركة بين الاتصالات والتحكم والبايو فبرنامجها `COMM22, CONTROL22, BIO22`،
 و`Communication/Control/Bio-Electronics Phase C/D` لبرنامجها بس. الجدول ده للترم الأول من السنة التانية للخامسة، وجداول الإعدادي لسه جاية. صفوف البايو والاختياري بتتخطى لحد ما خططها تترفع.
+
+**جدول موحد للوائح** (migration 46): طلاب اللائحة القديمة بيحضروا مع طلاب الجديدة. `course_equivalents` (المادة ← `taught_with` المادة اللي ليها الشعب)،
+زرار "معادلة المواد" في شاشة الشعب عند الأدمن (`course_equivalents_dialog.dart`: المربوطة، اقتراحات بالاسم بتتأكد واحد واحد، ربط يدوي).
+لكل شعبة أصل بتتعمل شعبة مربوطة للمادة التابعة (`sections.linked_to`) في نفس المجموعة، ومواعيدها ومدرسها ومجموعتها بتتنسخ وتتحدث لوحدها
+(triggers على `section_meetings` و`sections` بتنادي `_sync_linked_sections`). الطالب بيسجل في شعبة مادته وسعتها لوحدها. المربوطة مبتتعدلش لوحدها
+(`linked_section`)، ومش بتتحسب في تعارض القاعة والمدرس والمجموعة، و`_shared_slot` بيعتبر المادتين المربوطتين نفس المحاضرة. فك الربط بيشيل الشعب المربوطة
+اللي مفيهاش طلاب. `staff_sections` فيها `linked_to` و`linked_codes`، والجدول بيعرض الأصل بس وتحته "ومعاها: …".
 
 **الجدول الأسبوعي** (محاضرات / تمارين / معامل): في شاشة الشعب عند المنسق والأدمن زرار "قائمة / الجدول الأسبوعي"
 (`SectionsOrTimetable` و`ProgramTimetableView` في `coordination/presentation/widgets/program_timetable_view.dart`). بشكل جداول الكلية (PDF):
@@ -330,7 +339,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 45 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 46 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 46 (كلها متطبقة؛ 31 و43 سكربتات بتتشغل مرة واحدة مش migrations)، وأي تعديل جديد يبقى 47 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

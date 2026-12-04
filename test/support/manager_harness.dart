@@ -971,6 +971,44 @@ class FakeOperationsRepository implements OperationsRepository {
     return meetingsResult;
   }
 
+  final equivalents = <CourseEquivalent>[];
+  final suggestions = <CourseEquivalent>[
+    const CourseEquivalent(
+      courseId: 501,
+      code: 'COMP 113',
+      title: 'Computer Programming',
+      regulations: 'R2007',
+      taughtWith: 101,
+      withCode: 'MATH 101',
+      withTitle: 'Mathematics (I)',
+      withRegulations: 'R2022',
+      score: 0.91,
+    ),
+  ];
+  String equivalentResult = 'ok';
+
+  @override
+  Future<List<CourseEquivalent>> fetchCourseEquivalents() async =>
+      List.of(equivalents);
+
+  @override
+  Future<List<CourseEquivalent>> fetchEquivalenceSuggestions() async =>
+      List.of(suggestions);
+
+  @override
+  Future<String> setCourseEquivalent(int courseId, int? taughtWith) async {
+    calls.add('equivalent($courseId, $taughtWith)');
+    if (equivalentResult != 'ok') return equivalentResult;
+    if (taughtWith == null) {
+      equivalents.removeWhere((e) => e.courseId == courseId);
+    } else {
+      final s = suggestions.firstWhere((e) => e.courseId == courseId);
+      suggestions.remove(s);
+      equivalents.add(s);
+    }
+    return 'ok';
+  }
+
   /// بيرجع ده من editMeeting لو مش null، وغير كده: تحذير group_conflict لو مفيش force، وok بعده.
   MeetingEditResult? editResult;
 

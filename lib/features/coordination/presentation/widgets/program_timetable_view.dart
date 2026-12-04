@@ -117,7 +117,8 @@ groupTimetable(List<StaffSection> sections, String group) {
   final slots = <TimetableSlot>[];
   final noMeetings = <StaffSection>[];
   for (final s in sections) {
-    if (s.groupName != group) continue;
+    // الشعب المربوطة (معادلة المواد) نسخة من أصلها، وبتظهر سطر تحت الأصل
+    if (s.groupName != group || s.isLinked) continue;
     if (s.meetings.isEmpty) noMeetings.add(s);
     for (final m in s.meetings) {
       slots.add(TimetableSlot(section: s, meeting: m));
@@ -379,6 +380,13 @@ class ProgramTimetableView extends ConsumerWidget {
           room: s.meeting.room,
           staff: s.meeting.staff ?? s.section.instructorName,
           group: showGroup ? s.section.groupName : null,
+          linked: s.section.linkedCodes.isEmpty
+              ? null
+              : (s.section.isLinked
+                    ? context.l10n.taughtWithCode(s.section.linkedCodes.first)
+                    : context.l10n.alsoTaughtTo(
+                        s.section.linkedCodes.join('، '),
+                      )),
           clashes: t.conflicts[s] ?? const {},
           onTap: onMeetingTap != null
               ? () => onMeetingTap!(s.section, s.meeting)

@@ -9,17 +9,23 @@ import '../../providers/catalog_providers.dart';
 import '../../../../core/l10n/l10n.dart';
 
 /// اختيار مادة من الكتالوج بالبحث. بيرجّع المادة أو null لو اتلغى.
-Future<CourseInfo?> showCoursePickerDialog(BuildContext context) =>
-    showDialog<CourseInfo>(
-      context: context,
-      builder: (context) => const _CoursePickerDialog(),
-    );
+/// [title] بيبدّل العنوان الافتراضي (اختيار مادة).
+Future<CourseInfo?> showCoursePickerDialog(
+  BuildContext context, {
+  String? title,
+}) => showDialog<CourseInfo>(
+  context: context,
+  builder: (context) => _CoursePickerDialog(title: title),
+);
 
 class _CoursePickerDialog extends ConsumerStatefulWidget {
-  const _CoursePickerDialog();
+  const _CoursePickerDialog({this.title});
+
+  final String? title;
 
   @override
-  ConsumerState<_CoursePickerDialog> createState() => _CoursePickerDialogState();
+  ConsumerState<_CoursePickerDialog> createState() =>
+      _CoursePickerDialogState();
 }
 
 class _CoursePickerDialogState extends ConsumerState<_CoursePickerDialog> {
@@ -28,7 +34,7 @@ class _CoursePickerDialogState extends ConsumerState<_CoursePickerDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(context.l10n.chooseACourse2),
+      title: Text(widget.title ?? context.l10n.chooseACourse2),
       contentPadding: const EdgeInsets.fromLTRB(0, 16, 0, 0),
       content: SizedBox(
         width: 460,
@@ -61,15 +67,25 @@ class _CoursePickerDialogState extends ConsumerState<_CoursePickerDialog> {
                       if (c.matches(_query)) c,
                   ];
                   if (shown.isEmpty) {
-                    return EmptyView(icon: Icons.search_off, title: context.l10n.noCourses);
+                    return EmptyView(
+                      icon: Icons.search_off,
+                      title: context.l10n.noCourses,
+                    );
                   }
                   return ListView.builder(
                     itemCount: shown.length,
                     itemBuilder: (context, i) => ListTile(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                      title: CourseHeading(code: shown[i].code, title: shown[i].title),
-                      trailing: Text(creditsLabel(shown[i].credits),
-                          style: Theme.of(context).textTheme.labelSmall),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                      ),
+                      title: CourseHeading(
+                        code: shown[i].code,
+                        title: shown[i].title,
+                      ),
+                      trailing: Text(
+                        creditsLabel(shown[i].credits),
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
                       onTap: () => Navigator.of(context).pop(shown[i]),
                     ),
                   );

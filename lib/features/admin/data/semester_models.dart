@@ -141,6 +141,47 @@ class MeetingInput {
       RegExp(r'^([01]\d|2[0-3]):[0-5]\d$').hasMatch(value.trim());
 }
 
+/// معادلة مواد: [code] (مادة لائحة قديمة غالبًا) بتحضر مع شعب [withCode] في الجدول.
+/// نفس الشكل للربط الموجود ([linkedSections] = شعبها المربوطة في الفصل الحالي) وللاقتراحات ([score]).
+class CourseEquivalent {
+  const CourseEquivalent({
+    required this.courseId,
+    required this.code,
+    required this.title,
+    required this.taughtWith,
+    required this.withCode,
+    required this.withTitle,
+    this.regulations,
+    this.withRegulations,
+    this.linkedSections = 0,
+    this.score,
+  });
+
+  factory CourseEquivalent.fromJson(Map<String, dynamic> json) => CourseEquivalent(
+        courseId: json['course_id'] as int,
+        code: json['code'] as String,
+        title: json['title'] as String,
+        regulations: json['regulations'] as String?,
+        taughtWith: json['taught_with'] as int,
+        withCode: json['with_code'] as String,
+        withTitle: json['with_title'] as String,
+        withRegulations: json['with_regulations'] as String?,
+        linkedSections: (json['linked_sections'] as num?)?.toInt() ?? 0,
+        score: (json['score'] as num?)?.toDouble(),
+      );
+
+  final int courseId;
+  final String code;
+  final String title;
+  final String? regulations;
+  final int taughtWith;
+  final String withCode;
+  final String withTitle;
+  final String? withRegulations;
+  final int linkedSections;
+  final double? score;
+}
+
 /// تحذير من تعديل ميعاد ([MeetingEditResult]): النوع والمواد والعدد.
 class MeetingWarning {
   const MeetingWarning({required this.kind, this.codes = const [], this.count});

@@ -3996,4 +3996,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get yourRequestHasntBeenSentToAssistant =>
       'Your request hasn\'t been sent yet. Review the courses, choose a teaching assistant and send it; the assistant reviews it first, then forwards it to your advisor.';
+
+  @override
+  String get courseEquivalentsButton => 'Course equivalents';
+
+  @override
+  String get courseEquivalentsTitle => 'Course equivalents across regulations';
+
+  @override
+  String get courseEquivalentsHelp =>
+      'The linked course is taught with the original course\'s sections: same group, meetings, rooms and staff, kept in sync with every edit or timetable upload. Students register in their own course and get their grade in it.';
+
+  @override
+  String get linkedCoursesTitle => 'Linked courses';
+
+  @override
+  String get noCourseEquivalents => 'No linked courses yet';
+
+  @override
+  String get equivalenceSuggestionsTitle =>
+      'Suggestions by name (check each one before linking)';
+
+  @override
+  String get noEquivalenceSuggestions => 'No suggestions';
+
+  @override
+  String get taughtWithLabel => 'taught with';
+
+  @override
+  String get linkCoursesAction => 'Link';
+
+  @override
+  String get unlinkCoursesAction => 'Unlink';
+
+  @override
+  String get linkCoursesManually => 'Link two courses manually';
+
+  @override
+  String get chooseLinkedCourse =>
+      'Choose the course that will attend (older regulation)';
+
+  @override
+  String get chooseHostCourse =>
+      'Choose the course that has the timetable sections';
+
+  @override
+  String linkedSectionsCount(Object count) {
+    return '$count linked sections';
+  }
+
+  @override
+  String matchScore(Object score) {
+    return '$score% match';
+  }
+
+  @override
+  String get rejectChained =>
+      'Not allowed: the original course is itself linked to another course, or this course hosts other courses';
+
+  @override
+  String get rejectLinkedSection =>
+      'This section is linked to another course\'s section (course equivalents) and follows its meetings. Edit the original section.';
+
+  @override
+  String alsoTaughtTo(Object codes) {
+    return 'Also: $codes';
+  }
+
+  @override
+  String taughtWithCode(Object code) {
+    return 'Taught with $code';
+  }
 }
