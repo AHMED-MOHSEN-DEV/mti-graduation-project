@@ -323,6 +323,10 @@ group_name, conflicts_with`
   متاحة = أخضر · في السلة = أزرق · معتمدة = أخضر غامق · مقفولة (متطلبات) = رمادي بقفل
   تعارض/ممتلئة = برتقالي · مرفوض = أحمر · قيد المراجعة = كهرماني
 - كل شاشة ليها loading (skeleton) و empty state و error state فيه زرار "إعادة المحاولة"
+- **أيقونة التطبيق:** `node tool/app_icon.js` بيعمل الأيقونات كلها (أندرويد mipmap، iOS AppIcon، ويندوز `app_icon.ico`، و`assets/images/app-icon.png` 1024) من `mti-mark.png`. الاسم تحت الأيقونة "تسجيل MTI"، وعنوان نافذة ويندوز "MTI Course Registration".
+- **صور الشاشات** (للعرض والمراجعة) من التطبيق نفسه ببيانات الاختبار: `flutter test test/screenshots_test.dart --dart-define=SCREENSHOTS=true` → `build/screenshots/`. من غير الـ define الاختبار بيتخطى.
+- **الطالب على الموبايل:** الرئيسية بتبدأ بحالة التسجيل وبعدها الأرقام (المعدل والمستوى جنب بعض)، وفي تفاصيل المادة زرار الإضافة ثابت تحت (`section-actions-bar`).
+- **البناء:** `flutter build windows --release --dart-define-from-file=dev.json` و`flutter build apk --release --dart-define-from-file=dev.json` (الـ APK لسه بتوقيع debug لحد ما يتعمل keystore للنشر).
 - كود المادة دايمًا بخط monospace صغير فوق اسمها
 
 **أكواد الرفض** (محتاجة رسائل عربي في التطبيق):

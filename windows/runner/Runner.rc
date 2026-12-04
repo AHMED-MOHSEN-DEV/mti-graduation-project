@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "eg.edu.mti" "\0"
-            VALUE "FileDescription", "course_registration" "\0"
+            VALUE "FileDescription", "MTI Course Registration" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "course_registration" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 eg.edu.mti. All rights reserved." "\0"
             VALUE "OriginalFilename", "course_registration.exe" "\0"
-            VALUE "ProductName", "course_registration" "\0"
+            VALUE "ProductName", "MTI Course Registration" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

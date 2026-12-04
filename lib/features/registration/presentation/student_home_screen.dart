@@ -20,6 +20,57 @@ class StudentHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final name = ref.watch(currentUserNameProvider).value;
+    final mobile = context.isMobile;
+    final stats = AsyncValueView<AcademicSummary>(
+      value: ref.watch(academicSummaryProvider),
+      onRetry: () => ref.invalidate(academicSummaryProvider),
+      loading: const _StatsRow(
+        children: [
+          Skeleton(height: 108, radius: 12),
+          Skeleton(height: 108, radius: 12),
+          Skeleton(height: 108, radius: 12),
+        ],
+      ),
+      data: (summary) => _StatsRow(
+        children: [
+          _StatCard(
+            icon: Icons.insights,
+            label: context.l10n.cumulativeGpa,
+            value: summary.gpa?.toStringAsFixed(2) ?? '—',
+            caption: summary.gpa == null
+                ? context.l10n.noGpaYet
+                : context.l10n.outOf400,
+          ),
+          _StatCard(
+            icon: Icons.stairs_outlined,
+            label: context.l10n.academicLevel,
+            value: levelLabel(summary.level),
+            caption: summary.level,
+          ),
+          _StatCard(
+            icon: Icons.school_outlined,
+            label: context.l10n.creditsEarned,
+            value: summary.programTotalCredits == null
+                ? '${summary.earnedCredits}'
+                : context.l10n.of5(
+                    summary.earnedCredits,
+                    summary.programTotalCredits ?? 0,
+                  ),
+            progress:
+                summary.programTotalCredits == null ||
+                    summary.programTotalCredits == 0
+                ? null
+                : summary.earnedCredits / summary.programTotalCredits!,
+          ),
+        ],
+      ),
+    );
+    final registration = AsyncValueView<Registration>(
+      value: ref.watch(registrationProvider),
+      onRetry: () => ref.invalidate(registrationProvider),
+      loading: const Skeleton(height: 180, radius: 12),
+      data: (registration) => _RegistrationCard(registration),
+    );
 
     return RefreshIndicator(
       onRefresh: () => ref.read(registrationActionsProvider).refresh(),
@@ -35,57 +86,16 @@ class StudentHomeScreen extends ConsumerWidget {
           const SizedBox(height: 4),
           const StudentProgramNotice(),
           const SizedBox(height: 12),
-          AsyncValueView<AcademicSummary>(
-            value: ref.watch(academicSummaryProvider),
-            onRetry: () => ref.invalidate(academicSummaryProvider),
-            loading: const _StatsRow(
-              children: [
-                Skeleton(height: 108, radius: 12),
-                Skeleton(height: 108, radius: 12),
-                Skeleton(height: 108, radius: 12),
-              ],
-            ),
-            data: (summary) => _StatsRow(
-              children: [
-                _StatCard(
-                  icon: Icons.insights,
-                  label: context.l10n.cumulativeGpa,
-                  value: summary.gpa?.toStringAsFixed(2) ?? '—',
-                  caption: summary.gpa == null
-                      ? context.l10n.noGpaYet
-                      : context.l10n.outOf400,
-                ),
-                _StatCard(
-                  icon: Icons.school_outlined,
-                  label: context.l10n.creditsEarned,
-                  value: summary.programTotalCredits == null
-                      ? '${summary.earnedCredits}'
-                      : context.l10n.of5(
-                          summary.earnedCredits,
-                          summary.programTotalCredits ?? 0,
-                        ),
-                  progress:
-                      summary.programTotalCredits == null ||
-                          summary.programTotalCredits == 0
-                      ? null
-                      : summary.earnedCredits / summary.programTotalCredits!,
-                ),
-                _StatCard(
-                  icon: Icons.stairs_outlined,
-                  label: context.l10n.academicLevel,
-                  value: levelLabel(summary.level),
-                  caption: summary.level,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          AsyncValueView<Registration>(
-            value: ref.watch(registrationProvider),
-            onRetry: () => ref.invalidate(registrationProvider),
-            loading: const Skeleton(height: 180, radius: 12),
-            data: (registration) => _RegistrationCard(registration),
-          ),
+          // على الموبايل: حالة التسجيل أول (دي اللي الطالب فاتح عشانها)، وبعدها الأرقام
+          if (mobile) ...[
+            registration,
+            const SizedBox(height: 16),
+            stats,
+          ] else ...[
+            stats,
+            const SizedBox(height: 16),
+            registration,
+          ],
         ],
       ),
     );
@@ -101,11 +111,22 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (context.isMobile) {
+      // أول كارتين جنب بعض، والباقي بعرض الشاشة
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0) const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: children[0]),
+                const SizedBox(width: 12),
+                Expanded(child: children[1]),
+              ],
+            ),
+          ),
+          for (final child in children.skip(2)) ...[
+            const SizedBox(height: 12),
             child,
           ],
         ],

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/errors/rejection_messages.dart';
+import '../../../../core/layout/breakpoints.dart';
+import '../../../../core/theme/brand.dart';
 import '../../../../core/theme/status_style.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/course_heading.dart';
@@ -76,7 +78,9 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
     final section = _section;
     final status = section.uiStatus;
 
-    return ListView(
+    // على الموبايل زرار الإضافة ثابت تحت (مكان الإبهام)، وعلى الديسكتوب آخر التفاصيل
+    final pinned = context.isMobile;
+    final details = ListView(
       padding: const EdgeInsets.all(20),
       children: [
         CourseHeading(code: section.code, title: section.title, large: true),
@@ -164,8 +168,31 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
             color: scheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 24),
-        ..._actions(context),
+        if (!pinned) ...[
+          const SizedBox(height: 24),
+          ..._actions(context),
+        ],
+      ],
+    );
+    if (!pinned) return details;
+    return Column(
+      children: [
+        Expanded(child: details),
+        DecoratedBox(
+          key: const Key('section-actions-bar'),
+          decoration: BoxDecoration(
+            color: scheme.surface,
+            border: Border(top: BorderSide(color: context.brand.hairline)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: _actions(context),
+            ),
+          ),
+        ),
       ],
     );
   }
