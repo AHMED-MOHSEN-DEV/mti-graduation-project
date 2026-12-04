@@ -5,6 +5,7 @@ import '../../auth/providers/auth_providers.dart';
 import '../../coordination/providers/coordination_providers.dart';
 import '../../courses/providers/courses_providers.dart';
 import '../../manager/data/catalog_models.dart';
+import '../../manager/data/manager_models.dart';
 import '../data/operations_repository.dart';
 import '../data/semester_models.dart';
 import 'admin_providers.dart';
@@ -24,8 +25,9 @@ final instructorsProvider = FutureProvider<List<InstructorOption>>((ref) {
 });
 
 /// الفصل المعروض في صفحة الشعب. null = الحالي.
-final sectionsSemesterProvider =
-    NotifierProvider<ValueController<int?>, int?>(() => ValueController(null));
+final sectionsSemesterProvider = NotifierProvider<ValueController<int?>, int?>(
+  () => ValueController(null),
+);
 
 /// عمليات الفصول والشعب. كل عملية بترجع كود النتيجة، وبعدها بنحدّث كل اللي بيعرضها.
 class OperationsActions {
@@ -47,20 +49,21 @@ class OperationsActions {
     required DateTime dropDeadline,
     required DateTime withdrawDeadline,
     required bool isCurrent,
-  }) =>
-      _run(_repo.saveSemester(
-        id: id,
-        academicYear: academicYear,
-        term: term,
-        startsOn: startsOn,
-        endsOn: endsOn,
-        registrationOpens: registrationOpens,
-        lateRegistrationEnd: lateRegistrationEnd,
-        addDeadline: addDeadline,
-        dropDeadline: dropDeadline,
-        withdrawDeadline: withdrawDeadline,
-        isCurrent: isCurrent,
-      ));
+  }) => _run(
+    _repo.saveSemester(
+      id: id,
+      academicYear: academicYear,
+      term: term,
+      startsOn: startsOn,
+      endsOn: endsOn,
+      registrationOpens: registrationOpens,
+      lateRegistrationEnd: lateRegistrationEnd,
+      addDeadline: addDeadline,
+      dropDeadline: dropDeadline,
+      withdrawDeadline: withdrawDeadline,
+      isCurrent: isCurrent,
+    ),
+  );
 
   Future<String> deleteSemester(int id) => _run(_repo.deleteSemester(id));
 
@@ -71,20 +74,38 @@ class OperationsActions {
     required int sectionNo,
     required int capacity,
     String? instructorId,
-  }) =>
-      _run(_repo.saveSection(
-        id: id,
-        semesterId: semesterId,
-        courseId: courseId,
-        sectionNo: sectionNo,
-        capacity: capacity,
-        instructorId: instructorId,
-      ));
+  }) => _run(
+    _repo.saveSection(
+      id: id,
+      semesterId: semesterId,
+      courseId: courseId,
+      sectionNo: sectionNo,
+      capacity: capacity,
+      instructorId: instructorId,
+    ),
+  );
 
   Future<String> deleteSection(int id) => _run(_repo.deleteSection(id));
 
-  Future<String> setSectionMeetings(int sectionId, List<MeetingInput> meetings) =>
-      _run(_repo.setSectionMeetings(sectionId, meetings));
+  Future<String> setSectionMeetings(
+    int sectionId,
+    List<MeetingInput> meetings,
+  ) => _run(_repo.setSectionMeetings(sectionId, meetings));
+
+  Future<ImportReport> importTimetable(
+    int semesterId,
+    List<Map<String, String>> rows, {
+    required bool dryRun,
+    bool skipUnknown = false,
+  }) {
+    final action = _repo.importTimetable(
+      semesterId,
+      rows,
+      dryRun: dryRun,
+      skipUnknown: skipUnknown,
+    );
+    return dryRun ? action : _run(action);
+  }
 
   Future<T> _run<T>(Future<T> action) async {
     try {
@@ -103,7 +124,9 @@ class OperationsActions {
     try {
       await Future.wait<Object>([
         _ref.read(semesterRowsProvider.future),
-        _ref.read(staffSectionsProvider(_ref.read(sectionsSemesterProvider)).future),
+        _ref.read(
+          staffSectionsProvider(_ref.read(sectionsSemesterProvider)).future,
+        ),
       ]).timeout(const Duration(seconds: 8));
     } catch (_) {
       // الشاشات نفسها بتعرض حالة الخطأ وزرار إعادة المحاولة
@@ -111,5 +134,6 @@ class OperationsActions {
   }
 }
 
-final operationsActionsProvider =
-    Provider<OperationsActions>((ref) => OperationsActions(ref));
+final operationsActionsProvider = Provider<OperationsActions>(
+  (ref) => OperationsActions(ref),
+);

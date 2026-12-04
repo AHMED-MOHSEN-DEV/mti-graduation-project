@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../manager/data/catalog_models.dart';
+import '../../manager/data/manager_models.dart';
 import 'semester_models.dart';
 
 /// الأدمن: الفصول الدراسية والشعب ومواعيدها. الكتابة من خلال functions بتتحقق من كل شيء.
@@ -10,7 +11,10 @@ class OperationsRepository {
   final SupabaseClient _client;
 
   Future<List<SemesterRow>> fetchSemesters() async {
-    final rows = await _client.from('semesters').select().order('starts_on', ascending: false);
+    final rows = await _client
+        .from('semesters')
+        .select()
+        .order('starts_on', ascending: false);
     return [for (final row in rows) SemesterRow.fromJson(row)];
   }
 
@@ -35,23 +39,23 @@ class OperationsRepository {
     required DateTime dropDeadline,
     required DateTime withdrawDeadline,
     required bool isCurrent,
-  }) =>
-      _save('admin_save_semester', {
-        'p_id': id,
-        'p_year': academicYear,
-        'p_term': term,
-        'p_starts_on': isoDate(startsOn),
-        'p_ends_on': isoDate(endsOn),
-        'p_registration_opens': isoDate(registrationOpens),
-        'p_late_registration_end': isoDate(lateRegistrationEnd),
-        'p_add_deadline': isoDate(addDeadline),
-        'p_drop_deadline': isoDate(dropDeadline),
-        'p_withdraw_deadline': isoDate(withdrawDeadline),
-        'p_is_current': isCurrent,
-      });
+  }) => _save('admin_save_semester', {
+    'p_id': id,
+    'p_year': academicYear,
+    'p_term': term,
+    'p_starts_on': isoDate(startsOn),
+    'p_ends_on': isoDate(endsOn),
+    'p_registration_opens': isoDate(registrationOpens),
+    'p_late_registration_end': isoDate(lateRegistrationEnd),
+    'p_add_deadline': isoDate(addDeadline),
+    'p_drop_deadline': isoDate(dropDeadline),
+    'p_withdraw_deadline': isoDate(withdrawDeadline),
+    'p_is_current': isCurrent,
+  });
 
   Future<String> deleteSemester(int id) async =>
-      await _client.rpc('admin_delete_semester', params: {'p_id': id}) as String;
+      await _client.rpc('admin_delete_semester', params: {'p_id': id})
+          as String;
 
   Future<SaveResult> saveSection({
     int? id,
@@ -60,29 +64,57 @@ class OperationsRepository {
     required int sectionNo,
     required int capacity,
     String? instructorId,
-  }) =>
-      _save('admin_save_section', {
-        'p_id': id,
-        'p_semester': semesterId,
-        'p_course': courseId,
-        'p_section_no': sectionNo,
-        'p_capacity': capacity,
-        'p_instructor': instructorId,
-      });
+  }) => _save('admin_save_section', {
+    'p_id': id,
+    'p_semester': semesterId,
+    'p_course': courseId,
+    'p_section_no': sectionNo,
+    'p_capacity': capacity,
+    'p_instructor': instructorId,
+  });
 
   Future<String> deleteSection(int id) async =>
       await _client.rpc('admin_delete_section', params: {'p_id': id}) as String;
 
   /// بيستبدل كل مواعيد الشعبة بالقايمة دي.
-  Future<String> setSectionMeetings(int sectionId, List<MeetingInput> meetings) async =>
-      await _client.rpc('admin_set_section_meetings', params: {
-        'p_section': sectionId,
-        'p_meetings': [for (final m in meetings) m.toJson()],
-      }) as String;
+  Future<String> setSectionMeetings(
+    int sectionId,
+    List<MeetingInput> meetings,
+  ) async =>
+      await _client.rpc(
+            'admin_set_section_meetings',
+            params: {
+              'p_section': sectionId,
+              'p_meetings': [for (final m in meetings) m.toJson()],
+            },
+          )
+          as String;
+
+  /// جدول المحاضرات والسكاشن من Excel: فحص ([dryRun]) ثم تطبيق، كله أو ولا حاجة.
+  Future<ImportReport> importTimetable(
+    int semesterId,
+    List<Map<String, String>> rows, {
+    required bool dryRun,
+    bool skipUnknown = false,
+  }) async {
+    final json = await _client.rpc(
+      'admin_import_timetable',
+      params: {
+        'p_semester': semesterId,
+        'p_rows': rows,
+        'p_dry_run': dryRun,
+        'p_skip_unknown': skipUnknown,
+      },
+    );
+    return ImportReport.fromJson(Map<String, dynamic>.from(json as Map));
+  }
 
   Future<SaveResult> _save(String fn, Map<String, dynamic> params) async {
     final rows = await _client.rpc(fn, params: params) as List;
     final row = Map<String, dynamic>.from(rows.first as Map);
-    return SaveResult(result: row['result'] as String, id: row['saved_id'] as int?);
+    return SaveResult(
+      result: row['result'] as String,
+      id: row['saved_id'] as int?,
+    );
   }
 }

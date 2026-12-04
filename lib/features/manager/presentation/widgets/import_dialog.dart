@@ -39,6 +39,8 @@ class ImportJob {
     this.parse,
     this.spec,
     this.credentialsFile = 'credentials.csv',
+    this.toggleLabel,
+    this.context,
   });
 
   final String title;
@@ -54,7 +56,14 @@ class ImportJob {
 
   /// لغير الجداول (النسخة الكاملة JSON).
   final JobInput Function(String text)? parse;
-  final Future<ImportReport> Function(WidgetRef ref, Object payload, {required bool dryRun}) run;
+  /// اختيار إضافي (Checkbox) بيتبعت لـ [run] كـ `toggle`، زي "تخطي المواد المجهولة".
+  final String? toggleLabel;
+
+  /// سطر بيوضح الاستيراد رايح فين (زي الفصل المختار).
+  final String? context;
+
+  final Future<ImportReport> Function(WidgetRef ref, Object payload,
+      {required bool dryRun, bool toggle}) run;
 }
 
 /// استيراد ورقة Excel أو ملف CSV من نوع [spec] (مواد، خطة، متطلبات، درجات).
@@ -64,7 +73,7 @@ ImportJob csvImportJob(ImportSpec spec) => ImportJob(
       unit: spec.unit,
       extensions: spreadsheetExtensions,
       spec: spec,
-      run: (ref, payload, {required dryRun}) => ref
+      run: (ref, payload, {required dryRun, toggle = false}) => ref
           .read(dataActionsProvider)
           .importRows(spec.kind, payload as List<Map<String, String>>, dryRun: dryRun),
     );
@@ -76,7 +85,7 @@ ImportJob get usersImportJob => ImportJob(
   unit: usersSpec.unit,
   extensions: spreadsheetExtensions,
   spec: usersSpec,
-  run: (ref, payload, {required dryRun}) => ref
+  run: (ref, payload, {required dryRun, toggle = false}) => ref
       .read(accountActionsProvider)
       .importUsers(payload as List<Map<String, String>>, dryRun: dryRun),
 );
@@ -115,7 +124,7 @@ ImportJob get packageImportJob => ImportJob(
         ? JobInput.error(tr.theFileContainsNoData)
         : JobInput.ok(package, count);
   },
-  run: (ref, payload, {required dryRun}) => ref
+  run: (ref, payload, {required dryRun, toggle = false}) => ref
       .read(dataActionsProvider)
       .importPackage(payload as Map<String, dynamic>, dryRun: dryRun),
 );
@@ -130,6 +139,10 @@ Map<String, String> get sectionLabels => {
   'semesters': tr.academicSemesters,
   'users': tr.accounts,
   'grades': tr.grades,
+  'new_sections': tr.importNewSections,
+  'updated_sections': tr.importUpdatedSections,
+  'meetings': tr.importMeetings,
+  'skipped_rows': tr.importSkippedRows,
     };
 
 /// اختيار ملف ← فحص ← استيراد. الفحص والاستيراد في الداتابيز في transaction واحدة،
@@ -158,6 +171,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
   bool _busy = false;
   String? _error;
   String? _notice;
+  bool _toggle = false;
 
   ImportJob get _job => widget.job;
   bool get _applied => _report?.applied ?? false;
@@ -226,7 +240,8 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
       _notice = null;
     });
     try {
-      final report = await _job.run(ref, _input!.payload!, dryRun: dryRun);
+      final report =
+          await _job.run(ref, _input!.payload!, dryRun: dryRun, toggle: _toggle);
       if (!mounted) return;
       if (report.result != 'ok') {
         setState(() => _error = rejectionMessage(report.result));
@@ -283,6 +298,25 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             children: [
               if (!_applied) ...[
                 Text(_job.help, style: muted),
+                if (_job.context != null) ...[
+                  const SizedBox(height: 4),
+                  Text(_job.context!, style: theme.textTheme.titleSmall),
+                ],
+                if (_job.toggleLabel != null)
+                  CheckboxListTile(
+                    key: const Key('import-toggle'),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _toggle,
+                    title: Text(_job.toggleLabel!),
+                    onChanged: _busy
+                        ? null
+                        : (v) => setState(() {
+                              _toggle = v ?? false;
+                              _report = null;
+                            }),
+                  ),
                 if (_job.spec != null) ...[
                   const SizedBox(height: 4),
                   Text(context.l10n.importFormatsHint, style: muted),
@@ -402,6 +436,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
               ?.copyWith(color: UiStatus.rejected.color(context)),
         ),
       ..._sectionsSummary(context, report),
+      ..._notes(context, report),
       if (!report.allValid) ...[
         const SizedBox(height: 8),
         ConstrainedBox(
@@ -424,6 +459,40 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
           ),
         ),
       ],
+    ];
+  }
+
+  /// ملاحظات مش بتمنع الاستيراد (لونها كهرماني).
+  List<Widget> _notes(BuildContext context, ImportReport report) {
+    if (report.notes.isEmpty) return const [];
+    final theme = Theme.of(context);
+    final color = UiStatus.pending.color(context);
+
+    return [
+      const SizedBox(height: 8),
+      Text(context.l10n.importNotesTitle,
+          key: const Key('import-notes'),
+          style: theme.textTheme.bodyMedium?.copyWith(color: color)),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 160),
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final r in report.notes)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Text('${r.row}', style: theme.textTheme.labelLarge),
+                title: Text(rejectionMessage(r.result),
+                    style: TextStyle(color: color)),
+                subtitle: Text(
+                  [r.code, r.name].where((s) => s.isNotEmpty).join(' · '),
+                  textDirection: TextDirection.ltr,
+                ),
+              ),
+          ],
+        ),
+      ),
     ];
   }
 
@@ -461,6 +530,7 @@ class _ImportDialogState extends ConsumerState<ImportDialog> {
             ?.copyWith(color: UiStatus.available.color(context)),
       ),
       ..._sectionsSummary(context, report),
+      ..._notes(context, report),
       if (passwords.isNotEmpty) ...[
         const SizedBox(height: 4),
         Text(

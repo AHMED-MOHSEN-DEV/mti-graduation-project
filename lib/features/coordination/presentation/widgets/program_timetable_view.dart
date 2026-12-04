@@ -548,7 +548,9 @@ class _SlotCard extends StatelessWidget {
       context.l10n.section2(slot.section.sectionNo),
       if (m.room != null && m.room!.isNotEmpty) m.room!,
       if (!compact) '${m.start}–${m.end}',
-      if (!compact && slot.section.instructorName != null) slot.section.instructorName!,
+      if (!compact && slot.section.groupName != null) slot.section.groupName!,
+      if (!compact && (m.staff ?? slot.section.instructorName) != null)
+        (m.staff ?? slot.section.instructorName)!,
     ].join(' · ');
 
     return Tooltip(

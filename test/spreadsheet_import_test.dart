@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -170,6 +171,29 @@ void main() {
         ['code', 'name'],
         ['1', 'x'],
       ]);
+    });
+  });
+
+  test('the Electrical timetable sheet (from the faculty PDF) reads with every column', () {
+    final bytes = File('docs/timetables/electrical_fall_2026.xlsx').readAsBytesSync();
+    final sheet = readSheets(xlsxFile('electrical_fall_2026.xlsx', bytes)).first;
+    final parsed = parseTableWithSpec(timetableSpec, sheet.rows);
+    expect(parsed.error, isNull);
+    expect(parsed.rows, hasLength(308));
+    expect(parsed.rows.first.keys,
+        containsAll(['group', 'program', 'course', 'kind', 'day', 'start', 'end', 'room', 'staff']));
+    expect(parsed.rows.map((r) => r['group']).toSet(), hasLength(21));
+  });
+
+  test('a timetable with Arabic headers and one time column maps to the same fields', () {
+    final parsed = parseTableWithSpec(timetableSpec, [
+      ['المجموعة', 'المادة', 'النوع', 'اليوم', 'الوقت', 'القاعة', 'المحاضر'],
+      ['Phase 1-A', 'MATH 101', 'محاضرة', 'الأحد', '09:00 - 10:30', 'H101', 'Dr. X'],
+    ]);
+    expect(parsed.error, isNull);
+    expect(parsed.rows.single, {
+      'group': 'Phase 1-A', 'course': 'MATH 101', 'kind': 'محاضرة', 'day': 'الأحد',
+      'start': '09:00 - 10:30', 'room': 'H101', 'staff': 'Dr. X',
     });
   });
 

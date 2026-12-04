@@ -123,13 +123,25 @@
 | `record_semester_warnings(p_semester)` | أدمن | عدد الإنذارات الجديدة |
 | `admin_save_semester(...)` / `admin_delete_semester(p_id)` | أدمن | `ok` / `invalid_semester` / `invalid_dates` / `semester_exists` / `in_use`. فصل واحد بس بيبقى `is_current` |
 | `admin_save_section(p_id, p_semester, p_course, p_section_no, p_capacity, p_instructor)` / `admin_delete_section` | أدمن | `ok` / `section_exists` / `instructor_not_found` / `capacity_below_enrolled` / `has_enrollments` |
-| `admin_set_section_meetings(p_section, p_meetings)` | أدمن | بيستبدل المواعيد: `ok` / `invalid_meeting` / `instructor_conflict` / `room_conflict` |
+| `admin_set_section_meetings(p_section, p_meetings)` | أدمن | بيستبدل المواعيد (وفيها `staff` اختياري): `ok` / `invalid_meeting` / `instructor_conflict` / `room_conflict`. المحاضرة المشتركة (نفس المادة واليوم والوقت بالظبط) مش تعارض قاعة ولا مدرس (`_shared_slot`) |
+| `admin_import_timetable(p_semester, p_rows, p_dry_run, p_skip_unknown)` | أدمن | رفع جدول المحاضرات والسكاشن (migration 42)، فحص ثم تطبيق كله أو ولا حاجة. JSON زي باقي الاستيرادات + `notes` (ملاحظات مبتمنعش) و`sections` (`new_sections` / `updated_sections` / `meetings` / `skipped_rows`). تحت |
 | `instructor_sections()` | مرشد (الدكتور) | شعبه في الفصل الحالي |
 | `instructor_roster(p_section)` | مرشد (الدكتور) | الطلاب المعتمدين في شعبته ودرجاتهم. exception `not_allowed` لو الشعبة مش بتاعته |
 | `instructor_set_grade(p_section, p_student, p_grade)` | مرشد (الدكتور) | `ok` / `not_allowed` / `not_found` / `invalid_grade`. `null` بيمسح الدرجة، و `W` محجوزة للنظام |
 
 الشاشات: المنسق (`/coordinator`): نظرة عامة، الاعتماد، الطلاب، الشعب، الإنذارات. الأدمن (`/admin`): نفس شاشات المنسق + الفصول والشعب
 ومواعيدها + المتطلبات والدرجات. المرشد (`/advisor`): الطلبات بملاحظاتها، طلابه، وشعبه (`/advisor/sections`) وكشف طلابها لرصد الدرجات، وجدوله (`/advisor/schedule`).
+**رفع جدول الكلية (Excel)** (migration 42): في شاشة الشعب عند الأدمن زرار "رفع جدول (Excel)" على الفصل المختار (`timetableSpec` في `import_file.dart`،
+و`timetableImportJob` في `sections_admin_screen.dart`). صف لكل ميعاد: `group, course, kind, day, start, end, room, staff` واختياري `program, section, capacity`
+(الأعمدة بالعربي كمان، والوقت ممكن يبقى عمود واحد `09:00 - 10:30`، واليوم والنوع بالعربي أو الإنجليزي). كل مجموعة = شعبة للمادة (`sections.group_name`)،
+ومواعيدها بتتبدل باللي في الملف، واسم المحاضر بيتحفظ نص في `section_meetings.staff` (ولو طابق اسم مرشد واحد بالظبط بيبقى مدرس الشعبة).
+المادة بالكود، أو بالاسم جوه خطة `program` (أكتر من مادة بنفس الاسم = `ambiguous_course`)، أو بأقرب اسم (pg_trgm ≥ 0.55 وكل كلمة ليها شبيه في الاسم) وده
+ملاحظة `course_guessed`. الأخطاء: `course_not_found` / `ambiguous_course` / `program_not_found` / `invalid_day` / `invalid_time` / `invalid_meeting` /
+`group_missing` / `room_conflict` / `capacity_below_enrolled`، والملاحظات: `course_guessed` / `group_conflict` (مادتين لنفس المجموعة في نفس الوقت) / `skipped_unknown`.
+"تخطي المواد اللي مش في النظام" (`p_skip_unknown`) بيتخطى المادة أو البرنامج المجهول بدل ما يرفض (لبرامج خطتها لسه مترفعتش).
+جدول قسم الكهرباء خريف 2026 من PDF الكلية (aSc Timetables، 21 مجموعة، 308 ميعاد) في `docs/timetables/electrical_fall_2026.xlsx` بأسماء المواد زي ما هي
+والبرنامج (COMM22 / CONTROL22 / BIO22)؛ الفحص عليه: 96 شعبة و243 ميعاد، و65 صف بيتخطى (Bio مش موجود، واختياري COMM22 فاضي).
+
 **جدول البرنامج الأسبوعي** (محاضرات / تمارين / معامل): في شاشة الشعب عند المنسق والأدمن زرار "قائمة / الجدول الأسبوعي"
 (`SectionsOrTimetable` و`ProgramTimetableView` في `coordination/presentation/widgets/program_timetable_view.dart`). بيختار برنامج وسنة وترم،
 وبيربط الشعب (`staff_sections`) بمكان المادة في الخطة (`admin_prerequisite_map(p_program)`) على الجهاز من غير migration.
@@ -250,10 +262,13 @@
 
 ### أعمدة `my_offered_sections()`
 `section_id, course_id, code, title, credits, kind, phase, requirement, elective_group, section_no,
-capacity, enrolled_count, already_passed, my_status, on_waitlist, eligibility, meetings, prerequisites`
+capacity, enrolled_count, already_passed, my_status, on_waitlist, eligibility, meetings, prerequisites, plan_year, plan_term,
+group_name, conflicts_with`
 - `eligibility`: `null` = يقدر يسجل. غير كده كود السبب (`already_registered` لو مسجلها بالفعل)
 - `already_passed = true` → التسجيل هيبقى تحسين، اعرض badge "تحسين"
-- `meetings`: `[{day: 0-6 (0 = الأحد), start: "09:00", end: "10:40", kind, room}]`
+- `meetings`: `[{day: 0-6 (0 = الأحد), start: "09:00", end: "10:40", kind, room, staff}]`
+- `conflicts_with`: أكواد المواد اللي في طلب الطالب (requested / enrolled) ومواعيدها متداخلة مع الشعبة دي. الكارت بيعرض "بتتعارض مع مواعيد X اللي في طلبك"
+  حتى لو فيه سبب رفض تاني، والتفاصيل بتقول "مفيش تعارض" لو فاضية (`OfferedSection.hasConflict`)
 - `prerequisites`: `[{code, title, passed}]`
 - `my_status`: `requested` (في السلة) / `enrolled` (معتمد) / `null`
 
@@ -308,7 +323,7 @@ lib/
 │   └── teaching/    # شعب الدكتور (جوه حساب المرشد): كشف الطلاب ورصد الدرجات، الجدول
 ├── l10n/            # app_ar.arb (القالب) / app_en.arb + gen/ (الكود المتولّد)
 └── main.dart
-supabase/            # ملفات SQL بالترتيب 01 → 41 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 42 وهكذا
+supabase/            # ملفات SQL بالترتيب 01 → 42 (كلها متطبقة؛ 31 سكربت حسابات مش migration)، وأي تعديل جديد يبقى 43 وهكذا
   tests/             # e2e_registration_flow.sql: لائحة جديدة ← طالب ← موافقة نهائية ← درجة، وكل خطوة بتشيك صلاحيات الأدوار (بيعمل rollback)
   templates/         # regulation_2022_plan.csv: ورقة خطة لائحة 2022 (نموذج لمعالج اللائحة)
 ```

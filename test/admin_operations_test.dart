@@ -1,3 +1,4 @@
+import 'package:course_registration/core/files/file_gateway.dart';
 import 'package:course_registration/features/admin/data/semester_models.dart';
 import 'package:course_registration/features/auth/data/user_role.dart';
 import 'package:course_registration/features/coordination/presentation/widgets/approval_detail_view.dart';
@@ -382,5 +383,40 @@ void main() {
       expect(env.operations.calls, ['delete_section(1)']);
       expect(find.textContaining('لا يمكن حذف شعبة فيها طلاب'), findsOneWidget);
     });
+  });
+
+  testWidgets('the timetable sheet is checked, then imported into the chosen semester',
+      (tester) async {
+    final env = await pumpAdmin(tester);
+    env.files.picked = const PickedTextFile(
+      name: 'electrical_fall_2026.csv',
+      content: 'المجموعة,المادة,النوع,اليوم,الوقت,القاعة,المحاضر\n'
+          'Phase 1-A,MATH 101,محاضرة,الأحد,09:00 - 10:30,H101,Dr. X\n'
+          'Phase 1-A,Engineering Drawng,سكشن,الاثنين,10:45 - 12:15,S201,Eng. Y\n',
+    );
+    await openNavTab(tester, 'الشعب');
+
+    await tester.tap(find.byKey(const Key('import-timetable')));
+    await tester.pumpAndSettle();
+    expect(find.text('رفع جدول المحاضرات والسكاشن'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('import-toggle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اختيار ملف'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('فحص الملف'));
+    await tester.pumpAndSettle();
+
+    expect(env.operations.calls,
+        ['timetable(1, 2, dry=true, skip=true, MATH 101 الأحد 09:00 - 10:30)']);
+    expect(find.byKey(const Key('import-valid')), findsOneWidget);
+    expect(find.byKey(const Key('import-notes')), findsOneWidget);
+    expect(find.textContaining('اتعرف بالأقرب'), findsOneWidget);
+    expect(find.text('شعب جديدة: 1'), findsOneWidget);
+
+    await tester.tap(find.text('استيراد 2 ميعاد'));
+    await tester.pumpAndSettle();
+    expect(env.operations.calls.last,
+        'timetable(1, 2, dry=false, skip=true, MATH 101 الأحد 09:00 - 10:30)');
+    expect(find.byKey(const Key('import-applied')), findsOneWidget);
   });
 }

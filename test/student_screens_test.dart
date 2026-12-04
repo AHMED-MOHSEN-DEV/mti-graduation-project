@@ -254,6 +254,24 @@ void main() {
         findsOneWidget);
   });
 
+  testWidgets('a clashing section names the course it clashes with, and the group',
+      (tester) async {
+    await pumpStudentApp(tester, size: desktop);
+    await openTab(tester, 'المواد');
+
+    expect(find.byKey(const Key('section-conflict')), findsOneWidget);
+    expect(find.text('بتتعارض مع مواعيد PHY 107 اللي في طلبك'), findsOneWidget);
+    expect(find.text('المجموعة Phase 1-A'), findsOneWidget);
+
+    await tester.tap(find.text('CHM 106'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('details-conflict')), findsOneWidget);
+
+    await tester.tap(find.text('MATH 101'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('details-no-conflict')), findsOneWidget);
+  });
+
   testWidgets('details: prerequisites, full section and locked reason',
       (tester) async {
     final repo = await pumpStudentApp(tester, size: desktop);

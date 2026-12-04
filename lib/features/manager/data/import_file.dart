@@ -29,6 +29,7 @@ class ImportSpec {
         'prerequisites' => tr.importPrerequisitesTitle,
         'grades' => tr.importGradesTitle,
         'plan_sheet' => tr.importPlanSheetTitle,
+        'timetable' => tr.importTimetableTitle,
         _ => kind,
       };
 
@@ -39,6 +40,7 @@ class ImportSpec {
         'prerequisites' => tr.importPrerequisitesUnit,
         'grades' => tr.importGradesUnit,
         'plan_sheet' => tr.importPlanSheetUnit,
+        'timetable' => tr.importTimetableUnit,
         _ => kind,
       };
 
@@ -49,6 +51,7 @@ class ImportSpec {
         'prerequisites' => tr.importPrerequisitesHelp,
         'grades' => tr.importGradesHelp,
         'plan_sheet' => tr.importPlanSheetHelp,
+        'timetable' => tr.importTimetableHelp,
         _ => kind,
       };
   final String templateFile;
@@ -471,6 +474,76 @@ const planSheetSpec = ImportSpec(
     'type': {'مجموعة': 'group', 'مادة': 'course'},
     'kind': _kindValues,
   },
+);
+
+/// جدول المحاضرات والسكاشن (الأدمن): صف لكل ميعاد. المجموعة بتبقى شعبة للمادة في الفصل المختار.
+/// اليوم والنوع بالعربي أو الإنجليزي بيتفهموا في الداتابيز (`admin_import_timetable`)،
+/// والوقت ممكن يبقى في عمود واحد "09:00 - 10:30".
+const timetableSpec = ImportSpec(
+  kind: 'timetable',
+  templateFile: 'timetable-template.csv',
+  template: [
+    ['group', 'course', 'kind', 'day', 'start', 'end', 'room', 'staff', 'program', 'capacity'],
+    ['Communication Phase 3-D', 'ELTE 301', 'lecture', 'Sunday', '09:00', '10:30', 'H101', 'Dr. Ahmed Ali', 'COMM', '60'],
+    ['Communication Phase 3-D', 'ELTE 301', 'section', 'Monday', '10:45', '12:15', 'S201', 'Eng. Mona Hassan', 'COMM', ''],
+    ['Communication Phase 3-D', 'ELTE 305', 'lab', 'Tuesday', '12:30', '14:00', 'C1 Lab', 'Eng. Omar Adel', 'COMM', ''],
+  ],
+  aliases: {
+    'group': 'group',
+    'group_name': 'group',
+    'class': 'group',
+    'level': 'group',
+    'المجموعة': 'group',
+    'الدفعة': 'group',
+    'course': 'course',
+    'course_code': 'course',
+    'course_name': 'course',
+    'subject': 'course',
+    'code': 'course',
+    'المادة': 'course',
+    'كود المادة': 'course',
+    'اسم المادة': 'course',
+    'المقرر': 'course',
+    'kind': 'kind',
+    'type': 'kind',
+    'النوع': 'kind',
+    'day': 'day',
+    'اليوم': 'day',
+    'start': 'start',
+    'from': 'start',
+    'start_time': 'start',
+    'time': 'start',
+    'من': 'start',
+    'البداية': 'start',
+    'الوقت': 'start',
+    'end': 'end',
+    'to': 'end',
+    'end_time': 'end',
+    'إلى': 'end',
+    'الى': 'end',
+    'النهاية': 'end',
+    'room': 'room',
+    'hall': 'room',
+    'location': 'room',
+    'القاعة': 'room',
+    'المكان': 'room',
+    'staff': 'staff',
+    'instructor': 'staff',
+    'doctor': 'staff',
+    'lecturer': 'staff',
+    'المحاضر': 'staff',
+    'الدكتور': 'staff',
+    'المدرس': 'staff',
+    'program': 'program',
+    'program_code': 'program',
+    'البرنامج': 'program',
+    'section': 'section',
+    'section_no': 'section',
+    'الشعبة': 'section',
+    'capacity': 'capacity',
+    'السعة': 'capacity',
+  },
+  required: ['course', 'day', 'start'],
 );
 
 ParsedImport parseUsersCsv(String text) => parseCsvWithSpec(usersSpec, text);

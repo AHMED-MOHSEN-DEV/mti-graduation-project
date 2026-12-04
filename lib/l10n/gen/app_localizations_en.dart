@@ -3834,4 +3834,79 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get rejectNoCopy =>
       'No saved copy for this account (created before this update). Reset its password.';
+
+  @override
+  String get rejectAmbiguousCourse =>
+      'This name matches more than one course: use the course code or set the program';
+
+  @override
+  String get rejectInvalidDay => 'Unknown day (write e.g. Sunday or Sun)';
+
+  @override
+  String get rejectInvalidTime =>
+      'Invalid time: write the start and end like 09:00 and 10:30, with the end after the start';
+
+  @override
+  String get rejectGroupMissing => 'Fill in the group or the section number';
+
+  @override
+  String get noteCourseGuessed =>
+      'The course name isn\'t an exact match and was matched to the closest one: check it';
+
+  @override
+  String get noteGroupConflict => 'This group has two courses at the same time';
+
+  @override
+  String get noteSkippedUnknown =>
+      'The course isn\'t in the system, so the row was skipped';
+
+  @override
+  String get importTimetableTitle => 'Upload the lecture and section timetable';
+
+  @override
+  String get importTimetableUnit => 'meetings';
+
+  @override
+  String get importTimetableHelp =>
+      'One row per meeting: group, course (code or name), kind (lecture / section / lab), day, start, end, room and staff. Each group becomes a section of the course in the chosen semester, and the section\'s meetings are replaced by the file. A lecture shared by two groups (same course, room and time) is not a conflict.';
+
+  @override
+  String get importTimetableButton => 'Upload timetable (Excel)';
+
+  @override
+  String importTimetableSemester(Object semester) {
+    return 'Will be added to: $semester';
+  }
+
+  @override
+  String get skipUnknownCourses =>
+      'Skip courses that aren\'t in the system (for programs whose plan isn\'t uploaded yet)';
+
+  @override
+  String get importNotesTitle => 'Notes (they don\'t block the import):';
+
+  @override
+  String get importNewSections => 'New sections';
+
+  @override
+  String get importUpdatedSections => 'Updated sections';
+
+  @override
+  String get importMeetings => 'Meetings';
+
+  @override
+  String get importSkippedRows => 'Skipped rows';
+
+  @override
+  String conflictsWithCourses(Object codes) {
+    return 'Clashes with $codes in your request';
+  }
+
+  @override
+  String get noConflictWithRequest => 'No clash with the times in your request';
+
+  @override
+  String sectionGroup(Object group) {
+    return 'Group $group';
+  }
 }

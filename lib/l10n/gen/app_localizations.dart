@@ -6404,6 +6404,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفيش نسخة محفوظة لكلمة سر الحساب ده (اتعمل قبل التحديث ده). اعمل إعادة تعيين.'**
   String get rejectNoCopy;
+
+  /// No description provided for @rejectAmbiguousCourse.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم ده بيطابق أكتر من مادة: اكتب كود المادة أو حدد البرنامج'**
+  String get rejectAmbiguousCourse;
+
+  /// No description provided for @rejectInvalidDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم مش مفهوم (اكتب Sunday أو الأحد مثلًا)'**
+  String get rejectInvalidDay;
+
+  /// No description provided for @rejectInvalidTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت مش صالح: اكتب البداية والنهاية زي 09:00 و 10:30، والنهاية بعد البداية'**
+  String get rejectInvalidTime;
+
+  /// No description provided for @rejectGroupMissing.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب المجموعة أو رقم الشعبة'**
+  String get rejectGroupMissing;
+
+  /// No description provided for @noteCourseGuessed.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المادة مش مطابق بالظبط، واتعرف بالأقرب: راجعه'**
+  String get noteCourseGuessed;
+
+  /// No description provided for @noteGroupConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة دي عندها مادتين في نفس الوقت'**
+  String get noteGroupConflict;
+
+  /// No description provided for @noteSkippedUnknown.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة مش موجودة في النظام، والصف اتخطى'**
+  String get noteSkippedUnknown;
+
+  /// No description provided for @importTimetableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع جدول المحاضرات والسكاشن'**
+  String get importTimetableTitle;
+
+  /// No description provided for @importTimetableUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'ميعاد'**
+  String get importTimetableUnit;
+
+  /// No description provided for @importTimetableHelp.
+  ///
+  /// In ar, this message translates to:
+  /// **'صف لكل ميعاد: المجموعة، المادة (الكود أو الاسم)، النوع (محاضرة / سكشن / معمل)، اليوم، البداية، النهاية، القاعة، والمحاضر. كل مجموعة بتبقى شعبة للمادة في الفصل المختار، ومواعيد الشعبة بتتبدل باللي في الملف. المحاضرة المشتركة بين مجموعتين (نفس المادة والقاعة والوقت) مش تعارض.'**
+  String get importTimetableHelp;
+
+  /// No description provided for @importTimetableButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفع جدول (Excel)'**
+  String get importTimetableButton;
+
+  /// No description provided for @importTimetableSemester.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيتضاف على: {semester}'**
+  String importTimetableSemester(Object semester);
+
+  /// No description provided for @skipUnknownCourses.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي المواد اللي مش موجودة في النظام (لبرامج لسه خطتها مترفعتش)'**
+  String get skipUnknownCourses;
+
+  /// No description provided for @importNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات (مش بتمنع الاستيراد):'**
+  String get importNotesTitle;
+
+  /// No description provided for @importNewSections.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعب جديدة'**
+  String get importNewSections;
+
+  /// No description provided for @importUpdatedSections.
+  ///
+  /// In ar, this message translates to:
+  /// **'شعب اتحدثت'**
+  String get importUpdatedSections;
+
+  /// No description provided for @importMeetings.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد'**
+  String get importMeetings;
+
+  /// No description provided for @importSkippedRows.
+  ///
+  /// In ar, this message translates to:
+  /// **'صفوف اتخطت'**
+  String get importSkippedRows;
+
+  /// No description provided for @conflictsWithCourses.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتتعارض مع مواعيد {codes} اللي في طلبك'**
+  String conflictsWithCourses(Object codes);
+
+  /// No description provided for @noConflictWithRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش تعارض مع مواعيد طلبك'**
+  String get noConflictWithRequest;
+
+  /// No description provided for @sectionGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموعة {group}'**
+  String sectionGroup(Object group);
 }
 
 class _AppLocalizationsDelegate

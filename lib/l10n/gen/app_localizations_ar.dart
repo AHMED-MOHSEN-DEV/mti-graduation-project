@@ -3782,4 +3782,78 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get rejectNoCopy =>
       'مفيش نسخة محفوظة لكلمة سر الحساب ده (اتعمل قبل التحديث ده). اعمل إعادة تعيين.';
+
+  @override
+  String get rejectAmbiguousCourse =>
+      'الاسم ده بيطابق أكتر من مادة: اكتب كود المادة أو حدد البرنامج';
+
+  @override
+  String get rejectInvalidDay => 'اليوم مش مفهوم (اكتب Sunday أو الأحد مثلًا)';
+
+  @override
+  String get rejectInvalidTime =>
+      'الوقت مش صالح: اكتب البداية والنهاية زي 09:00 و 10:30، والنهاية بعد البداية';
+
+  @override
+  String get rejectGroupMissing => 'اكتب المجموعة أو رقم الشعبة';
+
+  @override
+  String get noteCourseGuessed =>
+      'اسم المادة مش مطابق بالظبط، واتعرف بالأقرب: راجعه';
+
+  @override
+  String get noteGroupConflict => 'المجموعة دي عندها مادتين في نفس الوقت';
+
+  @override
+  String get noteSkippedUnknown => 'المادة مش موجودة في النظام، والصف اتخطى';
+
+  @override
+  String get importTimetableTitle => 'رفع جدول المحاضرات والسكاشن';
+
+  @override
+  String get importTimetableUnit => 'ميعاد';
+
+  @override
+  String get importTimetableHelp =>
+      'صف لكل ميعاد: المجموعة، المادة (الكود أو الاسم)، النوع (محاضرة / سكشن / معمل)، اليوم، البداية، النهاية، القاعة، والمحاضر. كل مجموعة بتبقى شعبة للمادة في الفصل المختار، ومواعيد الشعبة بتتبدل باللي في الملف. المحاضرة المشتركة بين مجموعتين (نفس المادة والقاعة والوقت) مش تعارض.';
+
+  @override
+  String get importTimetableButton => 'رفع جدول (Excel)';
+
+  @override
+  String importTimetableSemester(Object semester) {
+    return 'هيتضاف على: $semester';
+  }
+
+  @override
+  String get skipUnknownCourses =>
+      'تخطي المواد اللي مش موجودة في النظام (لبرامج لسه خطتها مترفعتش)';
+
+  @override
+  String get importNotesTitle => 'ملاحظات (مش بتمنع الاستيراد):';
+
+  @override
+  String get importNewSections => 'شعب جديدة';
+
+  @override
+  String get importUpdatedSections => 'شعب اتحدثت';
+
+  @override
+  String get importMeetings => 'مواعيد';
+
+  @override
+  String get importSkippedRows => 'صفوف اتخطت';
+
+  @override
+  String conflictsWithCourses(Object codes) {
+    return 'بتتعارض مع مواعيد $codes اللي في طلبك';
+  }
+
+  @override
+  String get noConflictWithRequest => 'مفيش تعارض مع مواعيد طلبك';
+
+  @override
+  String sectionGroup(Object group) {
+    return 'المجموعة $group';
+  }
 }

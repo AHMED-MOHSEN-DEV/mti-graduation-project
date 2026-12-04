@@ -104,6 +104,8 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
                 ? context.l10n.elective
                 : context.l10n.compulsory,
             if (section.electiveGroup != null) section.electiveGroup!,
+            if (section.groupName != null)
+              context.l10n.sectionGroup(section.groupName!),
           ].join(' · '),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
@@ -130,6 +132,10 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
           for (final p in section.prerequisites) _PrerequisiteRow(p),
         _SectionTitle(context.l10n.meetings),
         MeetingsList(section.meetings),
+        if (!section.isMine && section.meetings.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          _ConflictLine(section),
+        ],
         _SectionTitle(context.l10n.seats),
         ClipRect(
           child: LinearProgressIndicator(
@@ -255,6 +261,47 @@ class _SectionDetailsViewState extends ConsumerState<SectionDetailsView> {
       const SizedBox(height: 8),
       _Reason(rejectionMessage(section.eligibility), section.uiStatus),
     ];
+  }
+}
+
+/// هل مواعيد الشعبة بتتعارض مع اللي في طلب الطالب، ومع إيه بالظبط (من الداتابيز).
+class _ConflictLine extends StatelessWidget {
+  const _ConflictLine(this.section);
+
+  final OfferedSection section;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = section.hasConflict ? UiStatus.warning : UiStatus.available;
+    final color = status.color(context);
+    return Row(
+      key: Key(
+        section.hasConflict ? 'details-conflict' : 'details-no-conflict',
+      ),
+      children: [
+        Icon(
+          section.hasConflict
+              ? Icons.warning_amber_rounded
+              : Icons.check_circle_outline,
+          size: 18,
+          color: color,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            section.hasConflict
+                ? context.l10n.conflictsWithCourses(
+                    section.conflictsWith.join(context.l10n.csvListJoin),
+                  )
+                : context.l10n.noConflictWithRequest,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }
 

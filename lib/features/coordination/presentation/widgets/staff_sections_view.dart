@@ -153,7 +153,13 @@ class SectionCard extends StatelessWidget {
                   Expanded(
                     child: CourseHeading(code: s.code, title: s.title),
                   ),
-                  Text(context.l10n.section2(s.sectionNo), style: muted),
+                  Text(
+                    [
+                      context.l10n.section2(s.sectionNo),
+                      if (s.groupName != null) s.groupName!,
+                    ].join(' · '),
+                    style: muted,
+                  ),
                 ],
               ),
               const SizedBox(height: 8),

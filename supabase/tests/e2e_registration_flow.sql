@@ -3,8 +3,8 @@
 -- محتاج حسابات الأدوار (31_role_accounts_and_first_students.sql) وترم حالي مفتوح للإضافة.
 --
 -- 1) مسئول النظام: لائحة بخطتها (عدد مواد غلط → course_count_mismatch، ثم فحص، ثم إنشاء) ونشرها، وحساب طالب
--- 2) الأدمن: شعبتين ومواعيدهم في الترم الحالي
--- 3) الطالب: المواد المتاحة، إضافة، إرسال
+-- 2) الأدمن: شعبتين ومواعيدهم في الترم الحالي، ورفع جدول (migration 42): مجموعة جديدة لـ TST 102 ميعادها متداخل مع TST 101
+-- 3) الطالب: المواد المتاحة، إضافة، إرسال، والشعبة المتعارضة بتقول متعارضة مع إيه (conflicts_with)
 -- 3t) المعيد (migration 39): الطالب لازم يختار معيد، المعيد بيرجّع الطلب بملاحظة ثم بيبعته للمرشد
 -- 4) المرشد: بيشوف الطلب بملاحظاته (أولها ملاحظة المعيد) وملاحظة الطالب ويوافق  5) المنسق: اعتماد نهائي  6) الطالب: approved والمواد enrolled
 -- 7) الدكتور (هو المرشد؛ مفيش دور منفصل لعضو هيئة التدريس): كشف شعبته ورصد درجة
@@ -51,7 +51,8 @@ begin
     select id into v_c2 from courses where code = 'TST 102';
     v_log := v_log || E'\n1d publish (ok): ' || sm_set_regulation_published(v_reg, true);
     select result into v_t from admin_save_section(null, v_sem, v_c1, 1, 30, v_ins);
-    v_log := v_log || E'\n1e sm creates a section (not_allowed): ' || v_t;
+    v_log := v_log || E'\n1e sm creates a section (not_allowed): ' || v_t
+          || ', imports a timetable (not_allowed): ' || (admin_import_timetable(v_sem, '[{}]', true)->>'result');
     select * into r from sm_create_user('99990001', 'طالب تجربة', 'student', v_prog, v_adv, null, 'Test#2026pass');
     v_stu := r.created_id;
     v_log := v_log || E'\n1f create student (ok): ' || r.result;
@@ -68,11 +69,23 @@ begin
           || '/' || admin_set_section_meetings(v_s2, '[{"day":4,"start":"19:00","end":"20:40","kind":"lecture","room":"ZZ901"}]');
     v_log := v_log || E'\n2b admin creates an account (not_allowed): '
           || (select result from sm_create_user('99990002', 'x', 'student', v_prog, null, null, 'Test#2026pass'));
+    v_t := '[{"group":"E2E-G","course":"E2E Course Two","kind":"محاضرة","day":"الخميس","start":"17:30 - 19:00","room":"ZZ902","staff":"Dr. E2E"},
+             {"group":"E2E-G","course":"TST 102","kind":"lab","day":"Thursday","start":"17:00","end":"18:00","room":"ZZ901"},
+             {"group":"E2E-G","course":"TST 999","day":"Thursday","start":"09:00","end":"10:00"}]';
+    v_j := admin_import_timetable(v_sem, v_t::jsonb, true, false);
+    v_log := v_log || E'\n2c timetable check: unknown course (course_not_found): '
+          || (select string_agg(x->>'result', ',') from jsonb_array_elements(v_j->'rows') x);
+    v_j := admin_import_timetable(v_sem, (v_t::jsonb - 2 - 1), false, false);
+    v_log := v_log || E'\n2d timetable import (true, 1 new, 1 meeting): ' || (v_j->>'applied')
+          || ', ' || (v_j->'sections'->'new_sections'->>'total') || ' new, '
+          || (v_j->'sections'->'meetings'->>'total') || ' meeting';
 
     perform set_config('request.jwt.claims', json_build_object('sub', v_stu, 'role', 'authenticated')::text, true);
-    v_log := v_log || E'\n3a offered (both ok): ' || (select string_agg(code || '=' || coalesce(eligibility, 'ok'), ', ')
+    v_log := v_log || E'\n3a offered (all ok; TST 102 twice: its section + the imported E2E-G): ' || (select string_agg(code || '=' || coalesce(eligibility, 'ok'), ', ')
           from my_offered_sections() where course_id in (v_c1, v_c2));
     v_log := v_log || E'\n3b add (ok/ok, then already_registered): ' || add_course(v_s1) || '/' || add_course(v_s2) || ', ' || add_course(v_s1);
+    v_log := v_log || E'\n3b2 the E2E-G section clashes with (["TST 101"]): ' || (select conflicts_with::text
+          from my_offered_sections() where group_name = 'E2E-G');
     v_j := my_registration();
     v_log := v_log || E'\n3c student approves own request (not_allowed): ' || coordinator_decide((v_j->'request'->>'id')::int, true, null);
     v_log := v_log || E'\n3d submit without a TA (assistant_required), TAs offered (99990009): '

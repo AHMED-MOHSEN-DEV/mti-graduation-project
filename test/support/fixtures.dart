@@ -16,6 +16,8 @@ Map<String, dynamic> sectionJson({
   bool alreadyPassed = false,
   bool onWaitlist = false,
   List<Map<String, dynamic>> prerequisites = const [],
+  String? groupName,
+  List<String> conflictsWith = const [],
 }) =>
     {
       'section_id': id,
@@ -39,6 +41,8 @@ Map<String, dynamic> sectionJson({
         {'day': 2, 'start': '11:00', 'end': '12:40', 'kind': 'tutorial', 'room': 'A101'},
       ],
       'prerequisites': prerequisites,
+      'group_name': groupName,
+      'conflicts_with': conflictsWith,
     };
 
 /// سكشن لكل حالة عرض.
@@ -56,7 +60,8 @@ final sampleSections = [
       ]),
   sectionJson(
       id: 4, code: 'CHM 106', title: 'Engineering Chemistry',
-      eligibility: 'time_conflict'),
+      eligibility: 'time_conflict', groupName: 'Phase 1-A',
+      conflictsWith: ['PHY 107']),
   sectionJson(
       id: 5, code: 'HUM 115', title: 'History of Engineering and Technology',
       eligibility: 'section_full', capacity: 40, enrolled: 40),

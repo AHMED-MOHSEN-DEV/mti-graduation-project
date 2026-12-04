@@ -93,6 +93,14 @@ Map<String, String> get rejectionMessages => {
   'not_a_coordinator': tr.rejectNotACoordinator,
   'student_not_found': tr.rejectStudentNotFound,
   'semester_not_found': tr.rejectSemesterNotFound,
+  'ambiguous_course': tr.rejectAmbiguousCourse,
+  'invalid_day': tr.rejectInvalidDay,
+  'invalid_time': tr.rejectInvalidTime,
+  'group_missing': tr.rejectGroupMissing,
+  // ملاحظات الاستيراد (مش أخطاء)
+  'course_guessed': tr.noteCourseGuessed,
+  'group_conflict': tr.noteGroupConflict,
+  'skipped_unknown': tr.noteSkippedUnknown,
 };
 
 /// الأكواد اللي معناها إن العملية نجحت.

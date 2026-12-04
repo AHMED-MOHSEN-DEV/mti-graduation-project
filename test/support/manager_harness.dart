@@ -271,7 +271,9 @@ class FakeManagerRepository implements ManagerRepository {
       dryRun: dryRun,
       assigned: 1,
       remaining: 0,
-      rows: const [(student: '20260002 طالب تجريبي 2', advisor: '90001 مرشد تجريبي')],
+      rows: const [
+        (student: '20260002 طالب تجريبي 2', advisor: '90001 مرشد تجريبي'),
+      ],
     );
   }
 
@@ -967,6 +969,39 @@ class FakeOperationsRepository implements OperationsRepository {
       'meetings($sectionId, ${[for (final m in meetings) '${m.day} ${m.start}-${m.end} ${m.kind} ${m.room}'].join(' | ')})',
     );
     return meetingsResult;
+  }
+
+  @override
+  Future<ImportReport> importTimetable(
+    int semesterId,
+    List<Map<String, String>> rows, {
+    required bool dryRun,
+    bool skipUnknown = false,
+  }) async {
+    calls.add(
+      'timetable($semesterId, ${rows.length}, dry=$dryRun, skip=$skipUnknown, '
+      '${rows.first['course']} ${rows.first['day']} ${rows.first['start']})',
+    );
+    return ImportReport(
+      result: 'ok',
+      applied: !dryRun,
+      dryRun: dryRun,
+      total: rows.length,
+      failed: 0,
+      rows: const [],
+      notes: const [
+        ImportRowResult(
+          row: 2,
+          code: 'BENG 110',
+          name: 'Engineering Drawng',
+          result: 'course_guessed',
+        ),
+      ],
+      sections: const {
+        'new_sections': SectionCount(total: 1, failed: 0),
+        'meetings': SectionCount(total: 2, failed: 0),
+      },
+    );
   }
 }
 

@@ -84,6 +84,11 @@ class SectionCard extends StatelessWidget {
                 children: [
                   Text(creditsLabel(section.credits), style: meta),
                   Text(context.l10n.section3(section.sectionNo), style: meta),
+                  if (section.groupName != null)
+                    Text(
+                      context.l10n.sectionGroup(section.groupName!),
+                      style: meta,
+                    ),
                   Text(
                     section.remainingSeats == 0
                         ? context.l10n.noSeatsLeft
@@ -101,7 +106,35 @@ class SectionCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               MeetingsList(section.meetings),
-              if (!section.isMine && section.eligibility != null) ...[
+              if (section.hasConflict) ...[
+                const SizedBox(height: 8),
+                Row(
+                  key: const Key('section-conflict'),
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      size: 16,
+                      color: UiStatus.warning.color(context),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        context.l10n.conflictsWithCourses(
+                          section.conflictsWith.join(context.l10n.csvListJoin),
+                        ),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: UiStatus.warning.color(context),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (!section.isMine &&
+                  section.eligibility != null &&
+                  !(section.hasConflict &&
+                      section.eligibility == 'time_conflict')) ...[
                 const SizedBox(height: 8),
                 Text(
                   rejectionMessage(section.eligibility),

@@ -180,6 +180,7 @@ class ImportReport {
     required this.failed,
     required this.rows,
     this.sections = const {},
+    this.notes = const [],
     this.planCredits,
     this.programCredits,
     this.planCourses,
@@ -194,6 +195,10 @@ class ImportReport {
     failed: json['failed'] as int? ?? 0,
     rows: [
       for (final r in json['rows'] as List? ?? const [])
+        ImportRowResult.fromJson(Map<String, dynamic>.from(r as Map)),
+    ],
+    notes: [
+      for (final r in json['notes'] as List? ?? const [])
         ImportRowResult.fromJson(Map<String, dynamic>.from(r as Map)),
     ],
     sections: {
@@ -219,6 +224,9 @@ class ImportReport {
 
   /// للنسخة الكاملة بس: أرقام كل قسم (لوائح، مواد، حسابات...).
   final Map<String, SectionCount> sections;
+
+  /// ملاحظات مش بتمنع الاستيراد (زي مادة اتعرفت بأقرب اسم)، بنفس شكل الصفوف و`result` كود الملاحظة.
+  final List<ImportRowResult> notes;
 
   /// `ok` أو كود رفض عام (`not_allowed` / `empty` / `too_many`).
   final String result;
@@ -392,7 +400,15 @@ class DeleteImpact {
   bool get ok => result == 'ok';
 
   bool get isEmpty =>
-      grades + enrollments + requests + warnings + advisees + sections + reviewed + pendingReview == 0;
+      grades +
+          enrollments +
+          requests +
+          warnings +
+          advisees +
+          sections +
+          reviewed +
+          pendingReview ==
+      0;
 }
 
 /// كلمة السر المحفوظة لحساب (`sm_reveal_password`).

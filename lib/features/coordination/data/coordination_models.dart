@@ -105,6 +105,7 @@ class StaffSection {
     required this.meetings,
     this.instructorId,
     this.instructorName,
+    this.groupName,
   });
 
   factory StaffSection.fromJson(Map<String, dynamic> json) => StaffSection(
@@ -122,6 +123,7 @@ class StaffSection {
         confirmedCount: (json['confirmed_count'] as num?)?.toInt() ?? 0,
         waitlistCount: (json['waitlist_count'] as num?)?.toInt() ?? 0,
         meetings: Meeting.listFromJson(json['meetings']),
+        groupName: json['group_name'] as String?,
       );
 
   final int sectionId;
@@ -133,6 +135,9 @@ class StaffSection {
   final int sectionNo;
   final String? instructorId;
   final String? instructorName;
+
+  /// المجموعة في جدول الكلية لو الشعبة اترفعت من Excel.
+  final String? groupName;
   final int capacity;
 
   /// المحجوز (مختارة + المعتمد).
