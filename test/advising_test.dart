@@ -119,6 +119,10 @@ class FakeAdvisingRepository implements AdvisingRepository {
   String result;
   final calls = <String>[];
 
+  /// الطلب اللي اتقرر فيه بيختفي من القائمة، وقائمة الطلاب بتتأخر عنها
+  /// (زي الشبكة: الشاشة بتتبني تاني قبل ما التحديث يخلص).
+  bool dropDecided = false;
+
   final requests = [
     requestJson(id: 1, code: '20260001', name: 'أحمد محسن'),
     requestJson(
@@ -170,8 +174,10 @@ class FakeAdvisingRepository implements AdvisingRepository {
   ];
 
   @override
-  Future<List<AdvisedStudent>> fetchStudents() async =>
-      [for (final s in students) AdvisedStudent.fromJson(s)];
+  Future<List<AdvisedStudent>> fetchStudents() async {
+    if (dropDecided) await Future<void>.delayed(const Duration(milliseconds: 300));
+    return [for (final s in students) AdvisedStudent.fromJson(s)];
+  }
 
   @override
   Future<List<PlanCourse>> fetchStudentPlan(String studentId) async {
@@ -191,6 +197,7 @@ class FakeAdvisingRepository implements AdvisingRepository {
         r['status'] = approve ? 'pending_coordinator' : 'rejected';
       }
       r['advisor_note'] = note;
+      if (dropDecided) requests.remove(r);
     }
     return result;
   }
@@ -456,6 +463,33 @@ void main() {
     expect(find.text('رجّعته للطالب'), findsWidgets);
     expect(find.text('بعته للمرشد'), findsWidgets);
   });
+
+  for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {
+    testWidgets(
+        '$name: returning a request that leaves the list while refreshing does not crash',
+        (tester) async {
+      final repo = await pumpAdvisorApp(tester, size: size, role: UserRole.assistant)
+        ..dropDecided = true;
+      await openRequest(tester, 'أحمد محسن');
+      final back = find.byKey(const Key('return'));
+      await tester.scrollUntilVisible(back, 200,
+          scrollable: find
+              .descendant(of: find.byType(RequestDetailView), matching: find.byType(Scrollable))
+              .first);
+      await tester.enterText(find.byKey(const Key('assistant-note')), 'شيل مادة');
+      await tester.ensureVisible(back);
+      await tester.pumpAndSettle();
+      await tester.tap(back);
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.widgetWithText(FilledButton, 'رجّعه للطالب')));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(repo.calls, ['decide(1, false, شيل مادة)']);
+      expect(find.byType(RequestDetailView), findsNothing);
+    });
+  }
 
   testWidgets('rejecting needs a reason that reaches the student', (tester) async {
     final repo = await pumpAdvisorApp(tester, size: desktop);

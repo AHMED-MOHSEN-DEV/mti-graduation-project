@@ -4067,4 +4067,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String taughtWithCode(Object code) {
     return 'Taught with $code';
   }
+
+  @override
+  String get accountActions => 'Account actions';
 }

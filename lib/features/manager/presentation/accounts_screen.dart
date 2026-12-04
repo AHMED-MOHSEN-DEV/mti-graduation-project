@@ -11,6 +11,7 @@ import '../providers/catalog_providers.dart';
 import '../providers/manager_providers.dart';
 import 'widgets/advisor_loads_dialog.dart';
 import 'widgets/credentials_dialog.dart';
+import 'widgets/delete_user_dialog.dart';
 import 'widgets/import_dialog.dart';
 import 'widgets/user_form_dialog.dart';
 import '../../../core/l10n/l10n.dart';
@@ -141,6 +142,7 @@ class _Body extends ConsumerWidget {
                       shown[i],
                       programCodes: programCodes,
                       onTap: () => _edit(context, ref, shown[i]),
+                      onDelete: () => _delete(context, shown[i]),
                     ),
                   ),
           ),
@@ -167,6 +169,15 @@ class _Body extends ConsumerWidget {
     }
   }
 
+  Future<void> _delete(BuildContext context, ManagedUser user) async {
+    final deleted = await showDeleteUserDialog(context, user);
+    if (deleted && context.mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(context.l10n.accountDeleted(user.fullName))));
+    }
+  }
+
   Future<void> _edit(BuildContext context, WidgetRef ref, ManagedUser user) async {
     final saved = await showUserFormDialog(context, user: user);
     if (saved == UserFormDialog.deleted && context.mounted) {
@@ -187,11 +198,17 @@ class _Body extends ConsumerWidget {
 }
 
 class _UserTile extends StatelessWidget {
-  const _UserTile(this.user, {required this.onTap, this.programCodes = const {}});
+  const _UserTile(
+    this.user, {
+    required this.onTap,
+    required this.onDelete,
+    this.programCodes = const {},
+  });
 
   final ManagedUser user;
   final Map<int, String> programCodes;
   final VoidCallback onTap;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -230,10 +247,41 @@ class _UserTile extends StatelessWidget {
         if (user.advisorName != null) context.l10n.advisor(user.advisorName!),
         if (user.phone != null) user.phone!,
       ].join(' · ')),
-      trailing: user.isStudent && status != null && status != 'active'
-          ? StatusBadge(UiStatus.warning,
-              label: studentStatuses[status] ?? status, showIcon: false)
-          : const Icon(Icons.edit_outlined, size: 18),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (user.isStudent && status != null && status != 'active')
+            StatusBadge(UiStatus.warning,
+                label: studentStatuses[status] ?? status, showIcon: false),
+          // تعديل أو حذف من القائمة على طول (الحذف كمان في فورم الحساب)
+          PopupMenuButton<VoidCallback>(
+            key: Key('user-menu-${user.universityCode}'),
+            tooltip: context.l10n.accountActions,
+            onSelected: (action) => action(),
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: onTap,
+                child: ListTile(
+                  leading: const Icon(Icons.edit_outlined),
+                  title: Text(context.l10n.editAccount),
+                ),
+              ),
+              PopupMenuItem(
+                key: const Key('menu-delete-user'),
+                value: onDelete,
+                child: ListTile(
+                  leading: Icon(Icons.delete_outline,
+                      color: UiStatus.rejected.color(context)),
+                  title: Text(
+                    context.l10n.deleteAccount,
+                    style: TextStyle(color: UiStatus.rejected.color(context)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

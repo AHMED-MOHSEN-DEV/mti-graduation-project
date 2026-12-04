@@ -40,11 +40,13 @@ class _RequestDetailViewState extends ConsumerState<RequestDetailView> {
     Future<String> Function() action,
     String successMessage,
   ) async {
+    if (!mounted) return;
     setState(() => _busy = true);
     final ok = await runRegistrationAction(context,
         action: action, successMessage: successMessage);
+    if (!mounted) return;
     if (ok) _note.clear();
-    if (mounted) setState(() => _busy = false);
+    setState(() => _busy = false);
   }
 
   Future<void> _approve() async {

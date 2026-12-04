@@ -4011,4 +4011,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String taughtWithCode(Object code) {
     return 'بتحضر مع $code';
   }
+
+  @override
+  String get accountActions => 'خيارات الحساب';
 }

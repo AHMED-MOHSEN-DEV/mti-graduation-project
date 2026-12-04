@@ -375,6 +375,35 @@ void main() {
     expect(find.text('طالب تجريبي 2'), findsNothing);
   });
 
+  for (final (name, size) in [('mobile', mobile), ('desktop', desktop)]) {
+    testWidgets('$name: a staff account is deleted from the list menu', (tester) async {
+      final env = await pumpManagerApp(tester, size: size);
+
+      await tester.tap(find.textContaining('الموظفين ('));
+      await tester.pumpAndSettle();
+      final menu = find.byKey(const Key('user-menu-90001'));
+      await tester.scrollUntilVisible(menu, 200,
+          scrollable: find
+              .descendant(of: find.byKey(const Key('accounts-list')), matching: find.byType(Scrollable))
+              .first);
+      await tester.pumpAndSettle();
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('menu-delete-user')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('delete-user-dialog')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('delete-confirm-code')), '90001');
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('delete-user-confirm')));
+      await tester.pumpAndSettle();
+
+      expect(env.repo.calls, ['delete(adv-1, 90001)']);
+      expect(find.text('اتمسح حساب مرشد تجريبي'), findsOneWidget);
+      expect(menu, findsNothing);
+    });
+  }
+
   testWidgets('an account that cannot be deleted says why', (tester) async {
     final env = await pumpManagerApp(tester, size: desktop);
     env.repo.impactResult = 'cannot_delete_self';

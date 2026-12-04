@@ -1110,5 +1110,6 @@
   "rejectChained": "Not allowed: the original course is itself linked to another course, or this course hosts other courses",
   "rejectLinkedSection": "This section is linked to another course's section (course equivalents) and follows its meetings. Edit the original section.",
   "alsoTaughtTo": "Also: {codes}",
-  "taughtWithCode": "Taught with {code}"
+  "taughtWithCode": "Taught with {code}",
+  "accountActions": "Account actions"
 }

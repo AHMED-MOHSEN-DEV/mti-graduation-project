@@ -6776,6 +6776,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بتحضر مع {code}'**
   String taughtWithCode(Object code);
+
+  /// No description provided for @accountActions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات الحساب'**
+  String get accountActions;
 }
 
 class _AppLocalizationsDelegate
