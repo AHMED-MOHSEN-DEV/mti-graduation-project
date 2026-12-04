@@ -1132,5 +1132,6 @@
   "chooseSectionsScope": "Choose department and program",
   "planYearTermHeading": "{year} · {term}",
   "notPlacedInPlan": "Not placed in a plan year",
-  "noSectionsForProgram": "No sections for this program's courses in this selection"
+  "noSectionsForProgram": "No sections for this program's courses in this selection",
+  "sharedLectureGroups": "Shared lecture; the change applies to all its groups: {groups}"
 }

@@ -1061,9 +1061,10 @@ class FakeOperationsRepository implements OperationsRepository {
     int? courseId,
     required MeetingInput meeting,
     bool force = false,
+    List<int> shared = const [],
   }) async {
     calls.add(
-      'edit($sectionId $day $start -> course $courseId, ${meeting.day} ${meeting.start}-${meeting.end} ${meeting.kind} ${meeting.room} ${meeting.staff}${force ? ', force' : ''})',
+      'edit($sectionId $day $start -> course $courseId, ${meeting.day} ${meeting.start}-${meeting.end} ${meeting.kind} ${meeting.room} ${meeting.staff}${force ? ', force' : ''}${shared.isEmpty ? '' : ', shared $shared'})',
     );
     if (editResult != null) return editResult!;
     return force

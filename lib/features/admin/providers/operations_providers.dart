@@ -121,6 +121,7 @@ class OperationsActions {
     int? courseId,
     required MeetingInput meeting,
     bool force = false,
+    List<int> shared = const [],
   }) async {
     final result = await _repo.editMeeting(
       sectionId: sectionId,
@@ -129,6 +130,7 @@ class OperationsActions {
       courseId: courseId,
       meeting: meeting,
       force: force,
+      shared: shared,
     );
     if (result.applied) await refresh();
     return result;

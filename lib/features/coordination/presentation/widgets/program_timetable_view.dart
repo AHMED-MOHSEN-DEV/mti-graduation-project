@@ -146,6 +146,27 @@ List<List<TimetableSlot>> sharedMeetings(List<TimetableSlot> slots) {
   return byKey.values.toList();
 }
 
+/// نسخ المحاضرة المشتركة في شعب المجموعات التانية: نفس المادة والميعاد والقاعة والنوع، عشان تعديلها يتطبق على كلهم.
+List<StaffSection> sharedCopies(
+  List<StaffSection> all,
+  StaffSection section,
+  Meeting meeting,
+) => [
+  for (final o in all)
+    if (o.sectionId != section.sectionId &&
+        !o.isLinked &&
+        o.courseId == section.courseId &&
+        o.meetings.any(
+          (m) =>
+              m.day == meeting.day &&
+              m.start == meeting.start &&
+              m.end == meeting.end &&
+              m.room == meeting.room &&
+              m.kind == meeting.kind,
+        ))
+      o,
+];
+
 /// مجموعات الخانة: "Communication Phase 1-C، 2-C، 3-C" لو بادئتهم واحدة.
 String? groupsLabel(List<TimetableSlot> same) {
   final groups = {for (final s in same) ?s.section.groupName}.toList()..sort();
@@ -190,7 +211,7 @@ class ProgramTimetableView extends ConsumerWidget {
   final void Function(StaffSection section)? onTap;
 
   /// تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
-  final void Function(StaffSection section, Meeting meeting)? onMeetingTap;
+  final void Function(StaffSection section, Meeting meeting, List<StaffSection> shared)? onMeetingTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -236,6 +257,7 @@ class ProgramTimetableView extends ConsumerWidget {
                   if (selection.term != null) planTermLabel(selection.term),
                 ].join(' · '),
                 showGroup: true,
+                all: sections,
                 conflictsText: context.l10n.timetableConflicts,
               );
             },
@@ -290,6 +312,7 @@ class ProgramTimetableView extends ConsumerWidget {
                     context,
                     groupTimetable(inScope, group),
                     title: group,
+                    all: sections,
                     conflictsText: context.l10n.timetableGroupConflicts,
                   ),
                 ),
@@ -317,6 +340,7 @@ class ProgramTimetableView extends ConsumerWidget {
       List<StaffSection> noMeetings,
     })
     t, {
+    required List<StaffSection> all,
     String? title,
     bool showGroup = false,
     required String Function(int count) conflictsText,
@@ -352,7 +376,11 @@ class ProgramTimetableView extends ConsumerWidget {
                       )),
           clashes: {for (final x in same) ...?t.conflicts[x]},
           onTap: onMeetingTap != null
-              ? () => onMeetingTap!(s.section, s.meeting)
+              ? () => onMeetingTap!(
+                  s.section,
+                  s.meeting,
+                  sharedCopies(all, s.section, s.meeting),
+                )
               : (onTap == null ? null : () => onTap!(s.section)),
         ),
     ];
@@ -469,7 +497,7 @@ class SectionsOrTimetable extends ConsumerWidget {
   final void Function(StaffSection section)? onTap;
 
   /// تعديل الميعاد اللي اتداس عليه (بيغلب [onTap] في الجدول).
-  final void Function(StaffSection section, Meeting meeting)? onMeetingTap;
+  final void Function(StaffSection section, Meeting meeting, List<StaffSection> shared)? onMeetingTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

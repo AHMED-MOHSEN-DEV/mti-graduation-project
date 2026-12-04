@@ -522,6 +522,32 @@ void main() {
       expect(env.operations.calls, isEmpty);
     });
 
+    testWidgets('a lecture shared by several groups is edited for all of them', (tester) async {
+      final env = await pumpAdmin(tester);
+      final math = env.coordination.sections[0];
+      env.coordination.sections[0] = {...math, 'group_name': 'Electrical Phase 1-A'};
+      // نفس المحاضرة (نفس المادة والميعاد والقاعة) في مجموعة تانية
+      env.coordination.sections.add({
+        ...math,
+        'section_id': 99,
+        'section_no': 2,
+        'group_name': 'Electrical Phase 2-A',
+      });
+      await openNavTab(tester, 'الشعب');
+      await tester.tap(find.text('الجدول الأسبوعي'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('slot-1-0-09:00')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('meeting-shared-groups')), findsOneWidget);
+      expect(find.textContaining('Electrical Phase 1-A، Electrical Phase 2-A'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('meeting-start')), '10:00');
+      await tester.enterText(find.byKey(const Key('meeting-end')), '11:30');
+      await tester.tap(inDialog(find.text('حفظ')));
+      await tester.pumpAndSettle();
+      expect(env.operations.calls.last, endsWith(', shared [99])'));
+    });
+
     testWidgets('"edit the whole section" opens the section form', (tester) async {
       await openTimetable(tester);
       await tester.tap(find.byKey(const Key('meeting-whole-section')));

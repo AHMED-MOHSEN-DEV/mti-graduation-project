@@ -47,11 +47,12 @@ class SectionsAdminScreen extends ConsumerWidget {
       // في الجدول: الضغط على ميعاد بيعدّله هو (المادة واليوم والوقت والقاعة)
       onMeetingTap: selected == null
           ? null
-          : (section, meeting) => showMeetingEditDialog(
+          : (section, meeting, shared) => showMeetingEditDialog(
               context,
               semesterId: selected.id,
               section: section,
               meeting: meeting,
+              shared: shared,
             ),
       list: (header) => StaffSectionsView(
         semesterId: selected?.id,

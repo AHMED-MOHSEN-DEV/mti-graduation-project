@@ -1596,5 +1596,6 @@
     }
   },
   "notPlacedInPlan": "من غير سنة في الخطة",
-  "noSectionsForProgram": "مفيش شعب لمواد البرنامج ده في الاختيار ده"
+  "noSectionsForProgram": "مفيش شعب لمواد البرنامج ده في الاختيار ده",
+  "sharedLectureGroups": "محاضرة مشتركة، والتعديل هيتطبق على المجموعات كلها: {groups}"
 }

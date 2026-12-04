@@ -6908,6 +6908,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مفيش شعب لمواد البرنامج ده في الاختيار ده'**
   String get noSectionsForProgram;
+
+  /// No description provided for @sharedLectureGroups.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاضرة مشتركة، والتعديل هيتطبق على المجموعات كلها: {groups}'**
+  String sharedLectureGroups(Object groups);
 }
 
 class _AppLocalizationsDelegate

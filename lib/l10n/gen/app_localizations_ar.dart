@@ -4083,4 +4083,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get noSectionsForProgram =>
       'مفيش شعب لمواد البرنامج ده في الاختيار ده';
+
+  @override
+  String sharedLectureGroups(Object groups) {
+    return 'محاضرة مشتركة، والتعديل هيتطبق على المجموعات كلها: $groups';
+  }
 }

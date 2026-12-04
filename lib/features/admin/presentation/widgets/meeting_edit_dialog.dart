@@ -24,6 +24,7 @@ Future<bool> showMeetingEditDialog(
   required int semesterId,
   required StaffSection section,
   required Meeting meeting,
+  List<StaffSection> shared = const [],
 }) async {
   // الشعبة المربوطة بتمشي ورا أصلها: التعديل هناك
   if (section.isLinked) {
@@ -47,7 +48,11 @@ Future<bool> showMeetingEditDialog(
   }
   final result = await showDialog<Object>(
     context: context,
-    builder: (context) => MeetingEditDialog(section: section, meeting: meeting),
+    builder: (context) => MeetingEditDialog(
+      section: section,
+      meeting: meeting,
+      shared: shared,
+    ),
   );
   if (result == MeetingEditDialog.wholeSection && context.mounted) {
     return showSectionFormDialog(
@@ -64,6 +69,7 @@ class MeetingEditDialog extends ConsumerStatefulWidget {
     super.key,
     required this.section,
     required this.meeting,
+    this.shared = const [],
   });
 
   /// القيمة اللي الحوار بيرجعها لما يختار "تعديل الشعبة كلها".
@@ -71,6 +77,9 @@ class MeetingEditDialog extends ConsumerStatefulWidget {
 
   final StaffSection section;
   final Meeting meeting;
+
+  /// نفس المحاضرة في شعب المجموعات التانية (محاضرة مشتركة)، وبتتعدل معاها.
+  final List<StaffSection> shared;
 
   @override
   ConsumerState<MeetingEditDialog> createState() => _MeetingEditDialogState();
@@ -154,6 +163,7 @@ class _MeetingEditDialogState extends ConsumerState<MeetingEditDialog> {
             staff: _staff.text.trim(),
           ),
           force: _warnings.isNotEmpty,
+          shared: [for (final s in widget.shared) s.sectionId],
         );
     if (!mounted) return result.result;
     if (result.result != 'ok') {
@@ -216,7 +226,23 @@ class _MeetingEditDialogState extends ConsumerState<MeetingEditDialog> {
             ],
           ),
         ),
-        if (widget.section.groupName != null)
+        if (widget.shared.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              l10n.sharedLectureGroups(
+                ({
+                  for (final s in [widget.section, ...widget.shared])
+                    s.groupName ?? '${s.code}/${s.sectionNo}',
+                }.toList()..sort()).join('، '),
+              ),
+              key: const Key('meeting-shared-groups'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          )
+        else if (widget.section.groupName != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(

@@ -4139,4 +4139,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noSectionsForProgram =>
       'No sections for this program\'s courses in this selection';
+
+  @override
+  String sharedLectureGroups(Object groups) {
+    return 'Shared lecture; the change applies to all its groups: $groups';
+  }
 }

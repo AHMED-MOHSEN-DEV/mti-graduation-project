@@ -92,6 +92,7 @@ class OperationsRepository {
 
   /// تعديل ميعاد واحد من الجدول (بيتحدد بشعبته ويومه ووقت بدايته): المادة ([courseId] = null نفس المادة)
   /// والمعاد الجديد. من غير تحذيرات بيتحفظ على طول، ومعاها بيستنى [force].
+  /// [shared]: شعب المجموعات التانية اللي فيها نفس المحاضرة المشتركة، وبتتعدل معاها مرة واحدة.
   Future<MeetingEditResult> editMeeting({
     required int sectionId,
     required int day,
@@ -99,6 +100,7 @@ class OperationsRepository {
     int? courseId,
     required MeetingInput meeting,
     bool force = false,
+    List<int> shared = const [],
   }) async {
     final json = await _client.rpc(
       'admin_edit_meeting',
@@ -109,6 +111,7 @@ class OperationsRepository {
         'p_course': courseId,
         'p_meeting': meeting.toJson(),
         'p_force': force,
+        if (shared.isNotEmpty) 'p_shared': shared,
       },
     );
     return MeetingEditResult.fromJson(Map<String, dynamic>.from(json as Map));
