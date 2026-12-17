@@ -13,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'advising_test.dart' as advising;
 import 'student_screens_test.dart' as student;
@@ -20,6 +21,12 @@ import 'support/coordination_harness.dart' as staff;
 import 'support/manager_harness.dart' as manager;
 
 const _enabled = bool.fromEnvironment('SCREENSHOTS');
+
+/// `--dart-define=SCREENSHOT_LANG=en` بيصوّر الواجهة بالإنجليزي، والصور بتتحفظ بـ `_en` في آخر الاسم.
+const _en = String.fromEnvironment('SCREENSHOT_LANG') == 'en';
+
+/// النص اللي بيتضغط عليه باللغة اللي بنصوّر بيها.
+String _label(String ar, String en) => _en ? en : ar;
 const phone = Size(390, 844);
 const wide = Size(1440, 900);
 
@@ -65,7 +72,7 @@ Future<void> shot(WidgetTester tester, String name, {double ratio = 2}) async {
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();
   });
-  final file = File('build/screenshots/$name.png')..createSync(recursive: true);
+  final file = File('build/screenshots/$name${_en ? '_en' : ''}.png')..createSync(recursive: true);
   file.writeAsBytesSync(bytes!);
 }
 
@@ -76,6 +83,7 @@ Future<void> tapText(WidgetTester tester, String text) async {
 
 void main() {
   setUpAll(_loadFonts);
+  setUp(() => SharedPreferences.setMockInitialValues({if (_en) 'app_locale': 'en'}));
 
   group('screenshots', skip: !_enabled, () {
     testWidgets('login', (tester) async {
@@ -98,22 +106,22 @@ void main() {
     testWidgets('student on the phone', (tester) async {
       await student.pumpStudentApp(tester, size: phone);
       await shot(tester, 'mobile_02_student_home');
-      await tapText(tester, 'المواد');
+      await tapText(tester, _label('المواد', 'Courses'));
       await shot(tester, 'mobile_03_student_courses');
       await tester.tap(find.byType(Card).first);
       await tester.pumpAndSettle();
       await shot(tester, 'mobile_04_student_course_details');
       tester.state<NavigatorState>(find.byType(Navigator).first).pop();
       await tester.pumpAndSettle();
-      await tapText(tester, 'طلبي');
+      await tapText(tester, _label('طلبي', 'My request'));
       await shot(tester, 'mobile_05_student_request');
-      await tapText(tester, 'خطتي');
+      await tapText(tester, _label('خطتي', 'My plan'));
       await shot(tester, 'mobile_06_student_plan');
     });
 
     testWidgets('student on the desktop', (tester) async {
       await student.pumpStudentApp(tester, size: wide);
-      await tapText(tester, 'المواد');
+      await tapText(tester, _label('المواد', 'Courses'));
       await shot(tester, 'desktop_02_student_courses', ratio: 1.5);
     });
 
@@ -127,7 +135,7 @@ void main() {
     testWidgets('control', (tester) async {
       await staff.pumpStaffApp(tester, size: wide, role: UserRole.admin);
       await shot(tester, 'desktop_04_control_overview', ratio: 1.5);
-      await tapText(tester, 'الاعتماد');
+      await tapText(tester, _label('الاعتماد', 'Approvals'));
       await tester.tap(find.byType(Card).first);
       await tester.pumpAndSettle();
       await shot(tester, 'desktop_05_control_approval', ratio: 1.5);
@@ -141,8 +149,8 @@ void main() {
           'group_name': 'Communication Phase 1-C',
         };
       }
-      await tapText(tester, 'الشعب');
-      await tapText(tester, 'الجدول الأسبوعي');
+      await tapText(tester, _label('الشعب', 'Sections'));
+      await tapText(tester, _label('الجدول الأسبوعي', 'Weekly timetable'));
       await shot(tester, 'desktop_07_control_timetable', ratio: 1.5);
     });
 
